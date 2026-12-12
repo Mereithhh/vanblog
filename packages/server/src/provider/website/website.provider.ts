@@ -116,6 +116,7 @@ export class WebsiteProvider {
       this.ctx = spawn(cmd, args, {
         env: {
           ...process.env,
+          HOSTNAME: '0.0.0.0',
           ...loadEnvs,
         },
         cwd: websiteRoot,
