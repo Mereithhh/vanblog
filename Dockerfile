@@ -2,19 +2,19 @@
 # Supports embedded SQLite (zero external DB) and MongoDB seamlessly.
 # Native built-in comments, MCP Server, AI Polish, Theme & Plugin systems included.
 
-FROM node:22-alpine AS ADMIN_BUILDER
+FROM node:22-slim AS ADMIN_BUILDER
 ENV NODE_OPTIONS='--max_old_space_size=4096 --openssl-legacy-provider'
 ENV EEE=production
 WORKDIR /app
 USER root
-RUN apk add --no-cache python3 make g++
-COPY ./packages/admin/ ./
+COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./
+COPY ./packages/admin ./packages/admin
 RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
 RUN pnpm config set network-timeout 600000 -g \
   && pnpm config set fetch-retries 20 -g \
   && pnpm config set fetch-timeout 600000 -g
-RUN pnpm i --no-frozen-lockfile
-RUN pnpm build
+RUN pnpm install --filter @vanblog/admin --frozen-lockfile
+RUN pnpm --filter @vanblog/admin build
 
 FROM node:22-alpine AS SERVER_BUILDER
 ENV NODE_OPTIONS=--max_old_space_size=4096
@@ -86,7 +86,7 @@ COPY --from=WEBSITE_BUILDER /app/packages/website/.next/static ./packages/websit
 
 # Admin SPA static bundle
 WORKDIR /app/admin
-COPY --from=ADMIN_BUILDER /app/dist/ ./
+COPY --from=ADMIN_BUILDER /app/packages/admin/dist/ ./
 
 # Gateway & Entrypoint
 WORKDIR /app
