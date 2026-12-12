@@ -147,3 +147,6 @@ staticFolder
 localBuild.sh
 log
 log/**
+.pnpm-store/
+playwright-report/
+test-results/

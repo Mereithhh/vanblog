@@ -7,10 +7,11 @@ import {
   Post,
   Query,
   UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { SearchStaticOption } from 'src/types/setting.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
@@ -58,6 +59,55 @@ export class ImgController {
       statusCode: 200,
       data: res,
     };
+  }
+
+  @Post('upload-batch')
+  @UseInterceptors(FilesInterceptor('files', 20))
+  async uploadBatch(
+    @UploadedFiles() files: any[],
+    @Query('waterMarkText') waterMarkText?: string,
+    @Query('withWaterMark') withWaterMark?: string,
+  ) {
+    const updateConfig = {
+      withWaterMark: checkTrue(withWaterMark),
+      waterMarkText,
+    };
+    const results = await Promise.all(
+      (files || []).map(async (file) => {
+        try {
+          const uploaded = await this.staticProvider.upload(file, 'img', false, undefined, updateConfig);
+          return { name: file.originalname, ok: true, ...uploaded };
+        } catch (err: any) {
+          return { name: file?.originalname, ok: false, error: err?.message || '上传失败' };
+        }
+      }),
+    );
+    return { statusCode: 200, data: results };
+  }
+
+  @Get('unused')
+  async getUnusedImages() {
+    const drafts = await this.draftProvider.getAll();
+    const meta = await this.metaProvider.getAll();
+    const draftContents = (drafts || []).map((d: any) => d.content || '');
+    const extraRefs = [JSON.stringify(meta || {})];
+    const data = await this.staticProvider.findUnusedImages(draftContents, extraRefs);
+    return { statusCode: 200, data };
+  }
+
+  @Post('batch-delete')
+  async batchDelete(@Body() body: { signs: string[] }) {
+    if (config.demo && config.demo == 'true') {
+      return { statusCode: 401, message: '演示站禁止修改此项！' };
+    }
+    const data = await this.staticProvider.batchDeleteBySigns(body?.signs || []);
+    return { statusCode: 200, data };
+  }
+
+  @Post('test-s3')
+  async testS3(@Body() body: any) {
+    const data = await this.staticProvider.testS3Connection(body?.s3Config || body);
+    return { statusCode: 200, data };
   }
 
   @Get('all')
@@ -160,13 +210,20 @@ export class ImgController {
     };
   }
   @Get('')
-  async getByOption(@Query('page') page: number, @Query('pageSize') pageSize = 5) {
+  async getByOption(
+    @Query('page') page: number,
+    @Query('pageSize') pageSize = 5,
+    @Query('keyword') keyword?: string,
+    @Query('storageType') storageType?: any,
+  ) {
     const paging = sanitizePagination(page, pageSize);
     const option: SearchStaticOption = {
       page: paging.page,
       pageSize: paging.pageSize,
       staticType: 'img',
       view: 'public',
+      keyword,
+      storageType,
     };
     const data = await this.staticProvider.getByOption(option);
     return {

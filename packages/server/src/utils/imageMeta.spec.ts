@@ -14,15 +14,9 @@ describe('safeImageSize', () => {
     expect(meta.height).toBe(1);
   });
 
-  it('records type avif for sharp-encoded AVIF that image-size cannot parse', async () => {
+  it('records type avif for sharp-encoded AVIF', async () => {
     const buf = await compressImgToAvif(PNG_1X1);
     expect(isAvifBuffer(buf)).toBe(true);
-    expect(() => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const detect = require('image-size');
-      const fn = typeof detect === 'function' ? detect : detect.imageSize;
-      fn(buf);
-    }).toThrow(/unsupported file type/);
     const meta = safeImageSize(buf, 'png');
     expect(meta.type).toBe('avif');
   });

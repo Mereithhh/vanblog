@@ -15,7 +15,7 @@ import path from 'path';
 import { WebsiteProvider } from '../website/website.provider';
 import { CategoryDocument } from 'src/scheme/category.schema';
 import { CustomPageDocument } from 'src/scheme/customPage.schema';
-import e from 'express';
+import { config } from 'src/config';
 @Injectable()
 export class InitProvider {
   logger = new Logger(InitProvider.name);
@@ -43,7 +43,7 @@ export class InitProvider {
         id: 0,
         name: user.username,
         password: encryptPassword(user.username, user.password, salt),
-        mickname: user?.nickname || user.username,
+        nickname: user?.nickname || user.username,
         type: 'admin',
         salt,
       });
@@ -79,8 +79,9 @@ export class InitProvider {
   async initRestoreKey() {
     const key = makeSalt();
     await this.cacheProvider.set('restoreKey', key);
-    const filePath = path.join('/var/log/', 'restore.key');
+    const filePath = path.join(config.log || '/var/log/', 'restore.key');
     try {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, key, { encoding: 'utf-8' });
     } catch (err) {
       this.logger.error('写入恢复密钥到文件失败！');

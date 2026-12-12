@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Optional, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { SortOrder } from 'src/types/sort';
@@ -10,6 +10,8 @@ import { TagProvider } from 'src/provider/tag/tag.provider';
 import { VisitProvider } from 'src/provider/visit/visit.provider';
 import { version } from 'src/utils/loadConfig';
 import { CustomPageProvider } from 'src/provider/customPage/customPage.provider';
+import { ThemeProvider } from 'src/provider/theme/theme.provider';
+import { PluginProvider } from 'src/provider/plugin/plugin.provider';
 import { encode } from 'js-base64';
 import { getWalinePublicCommentSetting } from 'src/utils/walineExtra';
 import { sanitizeArticlesPerPage } from 'src/utils/articlesPerPage';
@@ -26,6 +28,8 @@ export class PublicController {
     private readonly visitProvider: VisitProvider,
     private readonly settingProvider: SettingProvider,
     private readonly customPageProvider: CustomPageProvider,
+    @Optional() private readonly themeProvider?: ThemeProvider,
+    @Optional() private readonly pluginProvider?: PluginProvider,
   ) {}
   @Get('/comment-setting')
   async getCommentSetting() {
@@ -209,6 +213,12 @@ export class PublicController {
       ...(metaDoc?.siteInfo || {}),
       articlesPerPage: sanitizeArticlesPerPage(metaDoc?.siteInfo?.articlesPerPage),
     };
+    const activeTheme = this.themeProvider
+      ? await this.themeProvider.getPublicActiveThemePayload().catch(() => null)
+      : null;
+    const pluginSlots = this.pluginProvider
+      ? await this.pluginProvider.getPublicFrontendSlots().catch(() => null)
+      : null;
     const data = {
       version: version,
       tags,
@@ -221,6 +231,8 @@ export class PublicController {
       totalArticles,
       totalWordCount,
       ...(LayoutSetting ? { layout: LayoutRes } : {}),
+      ...(activeTheme ? { activeTheme } : {}),
+      ...(pluginSlots ? { pluginSlots } : {}),
     };
     return {
       statusCode: 200,

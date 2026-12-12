@@ -99,7 +99,7 @@ describe('WebsiteProvider CDN prefix', () => {
       'node',
       ['./packages/website/server.js'],
       expect.objectContaining({
-        cwd: path.join(tmp, 'website'),
+        cwd: fs.realpathSync(path.join(tmp, 'website')),
         env: expect.objectContaining({
           VAN_BLOG_CDN_URL: 'https://cdn.example.com/',
         }),

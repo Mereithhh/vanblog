@@ -3,13 +3,20 @@ import {
   Controller,
   Delete,
   Get,
+  Optional,
   Param,
   Post,
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import { Response } from 'express';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import compressing from 'compressing';
 import { ApiHeader, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { config } from 'src/config';
 import { CreateArticleDto, UpdateArticleDto } from 'src/types/article.dto';
@@ -18,6 +25,8 @@ import { ArticleProvider } from 'src/provider/article/article.provider';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
+import { RevisionProvider } from 'src/provider/revision/revision.provider';
+import { PluginProvider } from 'src/provider/plugin/plugin.provider';
 import { ApiToken } from 'src/provider/swagger/token';
 import { sanitizePagination } from 'src/utils/pagination';
 import { assertArticleHasPassword } from 'src/utils/articleAccess';
@@ -30,6 +39,8 @@ export class ArticleController {
     private readonly articleProvider: ArticleProvider,
     private readonly isrProvider: ISRProvider,
     private readonly pipelineProvider: PipelineProvider,
+    @Optional() private readonly revisionProvider?: RevisionProvider,
+    @Optional() private readonly pluginProvider?: PluginProvider,
   ) {}
 
   @Get('/')
@@ -69,6 +80,46 @@ export class ArticleController {
     };
   }
 
+  @Get('/export/markdown-zip')
+  async exportAllMarkdownZip(@Res() res: Response) {
+    const articles = await this.articleProvider.getAll('admin', true);
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vanblog-md-export-'));
+    const mdDir = path.join(tmpDir, 'articles');
+    fs.mkdirSync(mdDir, { recursive: true });
+    for (const art of articles || []) {
+      const safeTitle = String(art.title || `article-${art.id}`)
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .slice(0, 80);
+      const fmLines = [
+        '---',
+        `id: ${art.id}`,
+        `title: ${JSON.stringify(art.title || '')}`,
+        `category: ${JSON.stringify(art.category || '')}`,
+        `tags: ${JSON.stringify(art.tags || [])}`,
+        `pathname: ${JSON.stringify(art.pathname || '')}`,
+        `cover: ${JSON.stringify(art.cover || '')}`,
+        `top: ${art.top || 0}`,
+        `hidden: ${Boolean(art.hidden)}`,
+        `private: ${Boolean(art.private)}`,
+        `createdAt: ${art.createdAt ? new Date(art.createdAt).toISOString() : ''}`,
+        `updatedAt: ${art.updatedAt ? new Date(art.updatedAt).toISOString() : ''}`,
+        '---',
+        '',
+        art.content || '',
+      ];
+      fs.writeFileSync(path.join(mdDir, `${art.id}-${safeTitle}.md`), fmLines.join('\n'), 'utf8');
+    }
+    const zipPath = path.join(tmpDir, 'vanblog-articles-markdown.zip');
+    await compressing.zip.compressDir(mdDir, zipPath);
+    res.download(zipPath, 'vanblog-articles-markdown.zip', () => {
+      try {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      } catch {
+        // ignore cleanup error
+      }
+    });
+  }
+
   @Get('/:id')
   async getOneByIdOrPathname(@Param('id') id: string) {
     const data = await this.articleProvider.getByIdOrPathname(id, 'admin');
@@ -96,6 +147,20 @@ export class ArticleController {
     }
     const before = await this.articleProvider.getById(id, 'admin');
     assertArticleHasPassword(updateDto, before);
+    if (before && this.revisionProvider && (updateDto.content !== undefined || updateDto.title !== undefined)) {
+      await this.revisionProvider
+        .createSnapshot({
+          targetType: 'article',
+          targetId: Number(id),
+          title: before.title,
+          content: before.content,
+          category: before.category,
+          tags: before.tags,
+          summary: '编辑更新前自动快照',
+          author: before.author,
+        })
+        .catch(() => {});
+    }
     const data = await this.articleProvider.updateById(id, updateDto);
     this.isrProvider.activeAll('更新文章触发增量渲染！', undefined, {
       postId: id,
@@ -103,6 +168,7 @@ export class ArticleController {
     });
     const updatedArticle = await this.articleProvider.getById(id, 'admin');
     this.pipelineProvider.dispatchEvent('afterUpdateArticle', updatedArticle);
+    this.pluginProvider?.runHook('afterUpdateArticle', { article: updatedArticle }).catch(() => {});
     return {
       statusCode: 200,
       data,
@@ -135,6 +201,7 @@ export class ArticleController {
       postId: data.id,
     });
     this.pipelineProvider.dispatchEvent('afterUpdateArticle', data);
+    this.pluginProvider?.runHook('afterCreateArticle', { article: data }).catch(() => {});
     return {
       statusCode: 200,
       data,

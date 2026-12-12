@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
 const http = require('http');
+const fs = require('fs');
 const { MongoClient } = require('mongodb');
 
-const uri = 'mongodb://mongo:27017/vanBlog?authSource=admin';
+const defaultMongoUri =
+  process.env.VAN_BLOG_DATABASE_URL || 'mongodb://mongo:27017/vanBlog?authSource=admin';
+const defaultSqlitePath = process.env.VAN_BLOG_SQLITE_PATH || '/app/data/vanblog.db';
 
 const readString = (prompt) => {
   if (!process.stdin.isTTY) {
@@ -70,7 +73,24 @@ const tryConnectDB = (client) => {
   });
 };
 
-const resetHttps = async (client, dbName) => {
+const resetSqliteHttps = async (sqlitePath) => {
+  const Database = require('better-sqlite3');
+  const db = new Database(sqlitePath);
+  try {
+    const info = db.prepare(`DELETE FROM settings WHERE type = 'https'`).run();
+    console.log('SQLite 删除 HTTPS 设置成功，删除的条目数：', info.changes);
+  } finally {
+    db.close();
+  }
+  const caddyOk = await disableCaddyRedirect();
+  if (caddyOk) {
+    console.log('已关闭 Caddy https 自动重定向，HTTP / IP 访问应已恢复');
+  } else {
+    console.log('未能通过 Caddy API 关闭重定向，请重启 vanblog 后生效');
+  }
+};
+
+const resetMongoHttps = async (client, dbName) => {
   const db = client.db(dbName);
   const col = db.collection('settings');
   const result = await col.deleteMany({ type: 'https' });
@@ -85,13 +105,30 @@ const resetHttps = async (client, dbName) => {
 
 const main = async () => {
   const uriFromUser = await readString(
-    '输入 MongoDB 连接 URL（如果看不懂或者使用的默认配置，请直接按回车）:    \n  ',
+    '输入数据库连接 URL（MongoDB 或 sqlite:///app/data/vanblog.db，留空自动检测）:    \n  ',
   );
-  const uriToUse = uriFromUser || uri;
-  const db = parseDBfromURI(uriToUse);
-  console.log('使用的 MongoDB 连接 URL: ', uriToUse, '数据库：', db);
+  const target = uriFromUser || defaultMongoUri;
+  const driver = String(process.env.VAN_BLOG_DATABASE_DRIVER || '').toLowerCase();
 
-  const client = new MongoClient(uriToUse);
+  if (
+    driver === 'sqlite' ||
+    target.startsWith('sqlite:') ||
+    target.startsWith('file:') ||
+    (!uriFromUser && !process.env.VAN_BLOG_DATABASE_URL && fs.existsSync(defaultSqlitePath))
+  ) {
+    const sqlitePath = target.startsWith('sqlite:')
+      ? target.replace(/^sqlite:\/?\/?/, '/')
+      : target.startsWith('file:')
+      ? target.replace(/^file:/, '')
+      : defaultSqlitePath;
+    console.log('使用 SQLite 数据库：', sqlitePath);
+    await resetSqliteHttps(sqlitePath);
+    process.exit(0);
+  }
+
+  const db = parseDBfromURI(target);
+  console.log('使用的 MongoDB 连接 URL: ', target, '数据库：', db);
+  const client = new MongoClient(target);
   console.log('尝试连接数据库...');
   try {
     await tryConnectDB(client);
@@ -101,7 +138,7 @@ const main = async () => {
     process.exit(1);
   }
   try {
-    await resetHttps(client, db);
+    await resetMongoHttps(client, db);
   } catch (err) {
     console.log('重置 HTTPS 出错：', err);
     await client.close().catch(() => {});

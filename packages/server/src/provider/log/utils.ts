@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isIP } from 'node:net';
 
 function headerValue(req: any, name: string): unknown {
   const headers = req?.headers;
@@ -48,13 +49,14 @@ export function normalizeClientIp(raw: string): string {
   }
   const mapped = ip.match(/^::ffff:((?:\d{1,3}\.){3}\d{1,3})$/i);
   if (mapped) {
-    return mapped[1];
+    return isIP(mapped[1]) ? mapped[1] : '';
   }
   const v4port = ip.match(/^((?:\d{1,3}\.){3}\d{1,3}):\d+$/);
   if (v4port) {
-    return v4port[1];
+    return isIP(v4port[1]) ? v4port[1] : '';
   }
-  return ip;
+  // Reject non-IP payloads (e.g. HTML/script injection via X-Real-IP / CF-Connecting-IP, #615).
+  return isIP(ip) ? ip : '';
 }
 
 /** Same IPv4 skip rules as the old getNetIp loop, plus loopback / ULA IPv6. */
@@ -148,20 +150,28 @@ export function pickClientIp(req: any): string {
   return ip;
 }
 
+function sanitizeLogField(value: string): string {
+  return String(value || '')
+    .replace(/[\r\n\t\x00-\x1f\x7f<>]/g, '')
+    .trim();
+}
+
 export async function getNetIp(req: any) {
   const ip = pickClientIp(req);
+  if (!ip || !isIP(ip)) {
+    return { address: '获取失败', ip: '' };
+  }
   try {
-    const { data } = await axios.get(`https://cip.cc/${ip}`);
-    // const ipApi = got.got
-    //   .get(`https://whois.pconline.com.cn/ipJson.jsp?ip=${ip}&json=true`)
-    //   .buffer();
+    const { data } = await axios.get(`https://cip.cc/${encodeURIComponent(ip)}`, {
+      timeout: 3000,
+    });
 
-    const ipRegx = /.*IP	:(.*)\n/;
-    const addrRegx = /.*数据二	:(.*)\n/;
-    if (data && ipRegx.test(data) && addrRegx.test(data)) {
-      const parsedIp = data.match(ipRegx)[1];
-      const addr = data.match(addrRegx)[1];
-      return { address: addr, ip: parsedIp };
+    const ipRegx = /.*IP\t:(.*)\n/;
+    const addrRegx = /.*数据二\t:(.*)\n/;
+    if (typeof data === 'string' && ipRegx.test(data) && addrRegx.test(data)) {
+      const parsedIp = sanitizeLogField(data.match(ipRegx)[1]);
+      const addr = sanitizeLogField(data.match(addrRegx)[1]);
+      return { address: addr || '获取失败', ip: isIP(parsedIp) ? parsedIp : ip };
     } else {
       return { address: `获取失败`, ip };
     }

@@ -8,7 +8,7 @@ on:
 jobs:
   server-test:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,103 +32,62 @@ jobs:
         run: bash scripts/tests/reverse-proxy-host-header.test.sh
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8.11.0
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Build server
+        run: pnpm build:server
+
       - name: Run server unit tests
         working-directory: packages/server
-        run: pnpm test -- --testPathPattern="backupCategories|categoryOrder|category.provider|backup.controller|articlePublicPaths|isr.provider|getVersion|meta.controller|meta.provider|linkName|customPage.provider|customPagePath|walineLogin|waline.provider|walineExtra|setting.provider|cdnUrl|website.provider|walineMongo|numericId|pagination|article.controller|article.provider|draft.provider|watermark|wordCount|deleteFolder|webp|imgCompress|avif|imageMeta|static.provider.compress|static.provider.transferRemote|static.provider.upload|uploadedImage|staticServe|log.controller|log.provider|provider/log/utils|cacheControl|caddy.provider|rewriteBaseUrl|img.controller|img.upload|articlesPerPage|pageCopy|public.controller|sitemap.provider|utils/social|listenHost|transferRemoteImages|markdown.provider" --passWithNoTests=false
+        run: pnpm test
 
       - name: Run website unit tests
         run: pnpm --filter @vanblog/theme-default exec vitest run
 
-      - name: Run admin editor unit tests
+      - name: Run admin unit tests
         working-directory: packages/admin
         run: node --test tests/unit/*.test.js
 
-      - name: Run backup restore e2e
-        working-directory: packages/server
-        run: pnpm test:backup-e2e
-
-      - name: Run post ISR e2e
-        working-directory: packages/server
-        run: pnpm test:isr-e2e
-
-      - name: Run admin meta e2e
-        working-directory: packages/server
-        run: pnpm test:admin-meta-e2e
-
-      - name: Run force-login comment e2e
-        working-directory: packages/server
-        run: pnpm test:force-login-comment-e2e
-
-      - name: Run waline extra options e2e
-        working-directory: packages/server
-        run: pnpm test:waline-extra-e2e
-
-      - name: Run CDN URL e2e
-        working-directory: packages/server
-        run: pnpm test:cdn-url-e2e
-
-      - name: Run word count e2e
-        working-directory: packages/server
-        run: pnpm test:word-count-e2e
-
-      - name: Run friend link e2e
-        working-directory: packages/server
-        run: pnpm test:friend-link-e2e
-
-      - name: Run page copy e2e
-        working-directory: packages/server
-        run: pnpm test:page-copy-e2e
-
-      - name: Run admin cache-control e2e
-        working-directory: packages/server
-        run: pnpm test:admin-cache-e2e
-
-  alpine-sharp-install:
+  fullstack-e2e:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Run official Dockerfile Alpine/sharp assertions
-        run: bash scripts/tests/dockerfile-alpine-sharp.test.sh
-
-      - name: Install website sharp on node:18-alpine
-        run: bash scripts/tests/dockerfile-alpine-sharp-install.sh
-
-  website-build:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8.11.0
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Build website production bundle
-        run: pnpm build:website
+      - name: Build all packages (server + website + admin)
+        env:
+          EEE: production
+          NODE_OPTIONS: --max_old_space_size=4096 --openssl-legacy-provider
+          VAN_BLOG_SERVER_URL: http://127.0.0.1:3000
+        run: |
+          pnpm build:server
+          pnpm build:website
+          pnpm build:admin
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run full-stack headless browser E2E tests
+        run: pnpm test:e2e

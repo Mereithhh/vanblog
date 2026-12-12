@@ -10,6 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "mongodb": "^5.9.1"
+    "better-sqlite3": "^12.11.1",
+    "mongodb": "^6.16.0"
   }
 }

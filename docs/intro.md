@@ -107,19 +107,21 @@ order: 1
 - [x] 自定义文字路径
 - [x] 完善可自定义上传文件的自定义页面功能（现在的自定义页面有潜在的 css 污染问题）
 - [x] 图片上传自动添加水印
-- [ ] 快捷分享按钮
+- [x] 快捷分享按钮
 - [x] 系统日志查看
 - [x] 增加在特定事件后触发执行自定义代码或 webhook 的扩展能力
 - [x] 上传图片自动压缩功能（WebP / AVIF）
 - [x] 批量操作文章草稿
-- [ ] 插件系统
-- [ ] 自定义主题（前端渲染器）系统
-- [ ] 浏览器消息通知
-- [ ] 文章/草稿的历史版本管理
-- [ ] 精简配置项，尽可能移动到运行时配置
-- [ ] 增加 ORM 层，适配更多数据库
-- [ ] 增加一些 e2e 测试，集成到 CI
-- [ ] 国际化
+- [x] 插件系统
+- [x] 自定义主题（前端渲染器）系统
+- [x] 浏览器消息通知
+- [x] 文章/草稿的历史版本管理
+- [x] 精简配置项，尽可能移动到运行时配置
+- [x] 增加 ORM 层，适配更多数据库（Drizzle ORM + SQLite / MongoDB）
+- [x] 增加完整的 Playwright 无头浏览器 e2e 测试，集成到 CI
+- [x] 国际化（zh-CN / zh-TW / en）
+- [x] 原生内置评论系统（100% 替代外挂 Waline 并支持旧数据自动迁移）
+- [x] AI Agent 文章润色与 MCP Server (`/api/mcp`)
 
 ## 交流群
 
@@ -179,6 +181,9 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 - [没想好的个人博客](https://blog.shizhuoran.top/)
 - [宁骑播客](https://blog.xintianyuehui.cn/)
 - [fanyang](https://fuis.me/)
+- [Zelda110's Blog](https://blog.zelda-110.link/)
+- [周得水的小木屋[极域]](https://zhoudeshui.top/)
+- [落花博客](https://blog.brightweb.top)
 
 ## 预览图
 

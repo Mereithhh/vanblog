@@ -6,16 +6,23 @@ redirectFrom: /ref/changelog.html
 ---
 
 
-## [0.55.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v0.55.0) (2026-10-31)
+## [1.0.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v1.0.0) (2026-12-13)
 
 ### 🔒 安全修复 | Security
 
-- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。公开报告：<https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>。请所有用户升级到 v0.55.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
-- `POST /api/public/article/:id`, RSS, and search could leak the bodies of encrypted or hidden articles. Fixed in [#613](https://github.com/Mereithhh/vanblog/pull/613). Public report: <https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>. All users should upgrade to v0.55.0 and make sure every encrypted article or encrypted category has a non-empty password.
-- 图片上传会先校验内容，只保存可解码的 png、jpeg、gif、webp、avif，并按解码结果决定扩展名。压缩失败时不再保留原文件。`/static/img` 和 `/static/tmp` 只按图片类型响应。SVG 不作为图片上传格式。
-- Image uploads are checked before they are saved. Only decodable png, jpeg, gif, webp, and avif files are stored, and the extension follows the decoded type. If compression fails, the original file is not kept. `/static/img` and `/static/tmp` are only served as images. SVG is not an upload format.
+- 修复后台「系统日志」页存储型 XSS（[#615](https://github.com/Mereithhh/vanblog/issues/615)）：`TerminalDisplay` 开启 `ansi-to-html` 的 `escapeXML: true`，并在 `pickClientIp` / `getNetIp` 中严格校验 IP 请求头。
+- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。请所有用户升级到 v1.0.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
+- 图片上传严格解码校验，仅允许 png / jpeg / gif / webp / avif，禁止 SVG 上传。
 
-### ✨ Features | 新功能
+### 🚀 重大重构与新特性 | Major Architecture & Features
+
+- **ORM 架构重构 & 嵌入式 SQLite 支持**：引入 Drizzle ORM + SQLite，支持单容器零外部数据库部署，100% 兼容既有 MongoDB 并提供一键迁移工具。
+- **100% 原生内置评论系统**：取代独立 Waline 子进程，内置完整评论引擎（嵌套回复、Markdown、表情、文章反应、防刷赞、先审后发、强制邮箱、SMTP 邮件/Webhook、原生后台管理及旧版 Waline 自动迁移）。
+- **主题系统 & 插件系统**：默认 100% 保留经典 UI，支持切换内置/自定义主题、在线编辑主题代码与外部渲染器；内置 SEO JSON-LD、阅读时长、定时自动备份、Webhook 通知等官方插件及沙箱自定义钩子。
+- **AI Agent 文章润色 & 内置 MCP Server (`/api/mcp`)**：编辑器内一键 AI 润色/摘要/标签/翻译（自动留存版本快照），并支持 Claude Code / Cursor / Antigravity 等 AI Agent 通过 MCP 直接管理与发布博客。
+- **图床优化 & Roadmap 全面完成**：新增零依赖原生 S3 兼容存储、未引用图片扫描清理、Sharp 水印压缩、历史版本管理、文章模板、一键导出全部 Markdown ZIP、快捷分享按钮、自定义 `robots.txt`、国际化与 Playwright 全栈端到端测试框架。
+
+### ✨ Features | 新功能（含 0.55.0 未发布累计更新）
 
 - 一键脚本「更新」（菜单 6 / `./vanblog.sh update`）会先把管理脚本更新到最新，再用新脚本继续更新 VanBlog；只刷新脚本仍用菜单 20 / `./vanblog.sh update_script`。自更新后带 `VANBLOG_SKIP_SCRIPT_UPDATE=1` / `--after-self-update`，避免反复下载执行。[#190](https://github.com/Mereithhh/vanblog/issues/190)
 - 前台文章页底部的标签链接前增加标签图标，避免被当成普通文字链接。图标跟随现有灰色文字、悬停下划线和夜间模式颜色；加密未解锁时仍不展示标签。首页列表卡片本来就不显示这行标签，行为不变。[#178](https://github.com/Mereithhh/vanblog/issues/178)

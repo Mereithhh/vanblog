@@ -11,8 +11,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private readonly metaProvider: MetaProvider,
   ) {
     super({
-      // 获取请求header token值
-      jwtFromRequest: ExtractJwt.fromHeader('token'),
+      // 支持 VanBlog 传统 token 头和标准 Authorization: Bearer 头（供 MCP / 外部客户端使用）
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromHeader('token'),
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ]),
       // 从 initJwtSecret 获取 jwt 密钥
       secretOrKey: global.jwtSecret,
     });

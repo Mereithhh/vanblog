@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Optional,
   Post,
   Put,
   Res,
@@ -30,6 +31,7 @@ import { SettingProvider } from 'src/provider/setting/setting.provider';
 import { config } from 'src/config';
 import { ApiToken } from 'src/provider/swagger/token';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
+import { CommentProvider } from 'src/provider/comment/comment.provider';
 import { collectCategoriesFromBackup, toExportCategory } from 'src/utils/backupCategories';
 
 @ApiTags('backup')
@@ -50,6 +52,7 @@ export class BackupController {
     private readonly settingProvider: SettingProvider,
     private readonly staticProvider: StaticProvider,
     private readonly isrProvider: ISRProvider,
+    @Optional() private readonly commentProvider?: CommentProvider,
   ) {}
 
   @Get('export')
@@ -67,6 +70,7 @@ export class BackupController {
     // 设置表
     const staticSetting = await this.settingProvider.getStaticSetting();
     const staticItems = await this.staticProvider.exportAll();
+    const comments = this.commentProvider ? await this.commentProvider.exportAllComments() : [];
     const data = {
       articles,
       tags,
@@ -77,6 +81,7 @@ export class BackupController {
       viewer,
       visit,
       static: staticItems,
+      comments,
       setting: { static: staticSetting },
     };
     // 拼接一个临时文件
@@ -146,6 +151,9 @@ export class BackupController {
     }
     if (viewer) {
       await this.viewerProvider.import(viewer);
+    }
+    if (Array.isArray(data.comments) && this.commentProvider) {
+      await this.commentProvider.importComments(data.comments);
     }
     this.isrProvider.activeAll('导入备份触发增量渲染！');
     return {

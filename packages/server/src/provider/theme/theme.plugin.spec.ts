@@ -1,0 +1,96 @@
+import { createSqliteConnection } from 'src/database/sqlite/client';
+import { SQLITE_TABLE_MAPPINGS } from 'src/database/sqlite/mappings';
+import { createSqliteModel } from 'src/database/sqlite/model-adapter';
+import { ThemeProvider } from './theme.provider';
+import { PluginProvider } from '../plugin/plugin.provider';
+import { RevisionProvider } from '../revision/revision.provider';
+
+describe('Theme, Plugin, and Revision Systems on SQLite', () => {
+  it('seeds builtin themes, activates custom theme, and compiles CSS', async () => {
+    const conn = createSqliteConnection(':memory:');
+    const ThemeModel = createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Theme')!,
+    );
+    const isrCalls: string[] = [];
+    const themeProvider = new ThemeProvider(ThemeModel, {
+      activeAll: (reason: string) => isrCalls.push(reason),
+    } as any);
+
+    const themes = await themeProvider.listThemes();
+    expect(themes.length).toBeGreaterThanOrEqual(4);
+    expect((await themeProvider.getActiveTheme()).themeId).toBe('default');
+
+    await themeProvider.createCustomTheme({
+      themeId: 'my-theme',
+      name: 'My Theme',
+      customCss: '.custom-marker { color: red; }',
+    });
+    await themeProvider.activateTheme('my-theme');
+    const payload = await themeProvider.getPublicActiveThemePayload();
+    expect(payload.themeId).toBe('my-theme');
+    expect(payload.compiledCss).toContain('.custom-marker');
+    expect(isrCalls.length).toBeGreaterThan(0);
+    conn.sqlite.close();
+  });
+
+  it('seeds builtin plugins, installs custom sandboxed hook plugin, and runs hooks', async () => {
+    const conn = createSqliteConnection(':memory:');
+    const PluginModel = createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Plugin')!,
+    );
+    const pluginProvider = new PluginProvider(PluginModel);
+    const plugins = await pluginProvider.listPlugins();
+    expect(plugins.length).toBeGreaterThanOrEqual(5);
+
+    await pluginProvider.installCustomPlugin({
+      pluginId: 'hello-hook',
+      name: 'Hello Hook',
+      enabled: true,
+      manifest: { hooks: ['afterCreateArticle'], articleBottomHtml: '<div class="plugin-slot">Hi</div>' },
+      script: 'return { greeted: payload.title };',
+    });
+
+    const results = await pluginProvider.runHook('afterCreateArticle', { title: 'Demo' });
+    expect(results.find((r) => r.pluginId === 'hello-hook')?.output).toEqual({ greeted: 'Demo' });
+
+    const slots = await pluginProvider.getPublicFrontendSlots();
+    expect(slots.articleBottom).toContain('<div class="plugin-slot">Hi</div>');
+    conn.sqlite.close();
+  });
+
+  it('creates and restores article revision snapshots', async () => {
+    const conn = createSqliteConnection(':memory:');
+    const RevisionModel = createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'ArticleRevision')!,
+    );
+    const ArticleModel = createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Article')!,
+    );
+    const DraftModel = createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Draft')!,
+    );
+
+    await ArticleModel.create({ id: 1, title: 'V2 Title', content: 'V2 Body', category: 'Tech', tags: [] });
+    const revProvider = new RevisionProvider(RevisionModel, ArticleModel, DraftModel);
+    const snap = await revProvider.createSnapshot({
+      targetType: 'article',
+      targetId: 1,
+      title: 'V1 Title',
+      content: 'V1 Body',
+      summary: 'Initial version',
+    });
+
+    const restored = await revProvider.restoreRevision(snap.id);
+    expect(restored.title).toBe('V1 Title');
+    expect(restored.content).toBe('V1 Body');
+
+    const history = await revProvider.listRevisions('article', 1);
+    expect(history.length).toBe(2); // V1 + auto-backup of V2 before restore
+    conn.sqlite.close();
+  });
+});

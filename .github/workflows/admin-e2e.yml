@@ -14,30 +14,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8.11.0
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
       - name: Build admin production bundle
+        env:
+          EEE: production
+          NODE_OPTIONS: --max_old_space_size=4096 --openssl-legacy-provider
         run: pnpm build:admin
 
-      - name: Run admin editor unit tests
+      - name: Run admin unit tests
         working-directory: packages/admin
         run: node --test tests/unit/*.test.js
-
-      - name: Install Playwright Chromium
-        working-directory: packages/admin
-        run: ./node_modules/.bin/playwright install --with-deps chromium
-
-      - name: Run admin mermaid e2e
-        working-directory: packages/admin
-        run: pnpm test:e2e

@@ -1,0 +1,27 @@
+# VanBlog 单容器 SQLite 轻量化部署编排（无需 MongoDB，内存占用极低）
+services:
+  vanblog:
+    image: mereith/van-blog:latest
+    restart: always
+    environment:
+      TZ: 'Asia/Shanghai'
+      EMAIL: 'someone@mereith.com'
+      VAN_BLOG_DATABASE_DRIVER: 'sqlite'
+      VAN_BLOG_SQLITE_PATH: '/app/data/vanblog.db'
+      # 前台 /_next/static 的 CDN 前缀，未配置 CDN 时不要设置
+      # VAN_BLOG_CDN_URL: 'https://cdn.example.com'
+      # 本机反代时仅监听回环。默认留空（所有网卡）
+      # VAN_BLOG_SERVER_HOST: '127.0.0.1'
+    volumes:
+      # SQLite 数据库持久化目录
+      - ${PWD}/data/db:/app/data
+      # 图床与静态文件持久化目录
+      - ${PWD}/data/static:/app/static
+      # 日志文件
+      - ${PWD}/log:/var/log
+      # Caddy 配置与自动 HTTPS 证书存储
+      - ${PWD}/caddy/config:/root/.config/caddy
+      - ${PWD}/caddy/data:/root/.local/share/caddy
+    ports:
+      - 80:80
+      - 443:443

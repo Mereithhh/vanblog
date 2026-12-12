@@ -43,7 +43,12 @@
 - [x] 版本号展示和更新提醒。
 - [x] 基于 React，项目工程化，二次开发友好。
 - [x] 内置强大的分析功能，可统计访客等数据。并配有精美看板。
-- [x] 内嵌评论系统。
+- [x] 内置 ORM 层（Drizzle ORM），开箱支持嵌入式 SQLite 单容器零依赖部署，同时 100% 兼容现有 MongoDB 部署并提供一键迁移工具。
+- [x] 100% 原生内置评论系统（取代外挂 Waline）：支持嵌套回复、Markdown、表情、文章反应、防刷赞、先审后发、违禁词、频率限制、邮件/Webhook 通知、原生后台管理，并自动兼容迁移旧版 Waline 数据。
+- [x] 完整的主题系统与插件系统：默认 100% 保留经典 UI，内置多套预设主题、支持直接编辑主题 CSS/Head/Script、外部前端渲染器，以及生命周期插件（SEO JSON-LD、定时自动备份、多渠道通知等）。
+- [x] 内置 AI Agent 文章润色与 MCP Server（`/api/mcp`）：编辑器一键润色/纠错/摘要/推荐标签/翻译，支持 Claude Code / Cursor / Antigravity 等 AI Agent 通过 MCP 协议直接管理与发布博客文章。
+- [x] 增强图床与媒体管理：支持本地存储、零依赖原生 S3 兼容对象存储（R2 / S3 / MinIO / OSS）与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印、未引用图片扫描清理与外链转存。
+- [x] 历史版本快照与一键恢复、文章模板、一键导出全部 Markdown ZIP、快捷分享按钮、自定义 `robots.txt`、国际化（简/繁/英）与完整 Playwright 无头浏览器端到端测试框架。
 - [x] 强大的 Markdown 编辑器，支持图表和数学公式，一键插入 more 标记，一键剪切板及本地图片上传，支持自定义高亮块语法，支持 Emoji 表情选取。
 - [x] TOC、草稿、代码复制、访客数、评论数、分类、标签、搜索、加密、友链、打赏、自定义导航栏。
 - [x] 多个布局设置，可自定义页面细节。
@@ -62,6 +67,21 @@
 - [x] 有较完善的日志记录，后台可直接查看登录日志和 Caddy 日志。
 
 ## 快速上手/部署教程
+
+### 单容器极速部署（嵌入式 SQLite，无需 MongoDB）
+
+```bash
+docker run -d --name vanblog \
+  -p 80:80 -p 443:443 \
+  -e EMAIL="you@example.com" \
+  -e VAN_BLOG_DATABASE_DRIVER="sqlite" \
+  -v $(pwd)/data/db:/app/data \
+  -v $(pwd)/data/static:/app/static \
+  -v $(pwd)/log:/var/log \
+  mereith/van-blog:latest
+```
+
+也可使用 [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml)；现有 MongoDB 用户无需修改任何配置即可无缝升级。
 
 ### 一键脚本部署
 
@@ -157,6 +177,9 @@ curl -L https://raw.githubusercontent.com/Mereithhh/vanblog/master/scripts/vanbl
 - [没想好的个人博客](https://blog.shizhuoran.top/)
 - [宁骑播客](https://blog.xintianyuehui.cn/)
 - [fanyang](https://fuis.me/)
+- [Zelda110's Blog](https://blog.zelda-110.link/)
+- [周得水的小木屋[极域]](https://zhoudeshui.top/)
+- [落花博客](https://blog.brightweb.top)
 
 ## TODO
 
@@ -188,21 +211,23 @@ curl -L https://raw.githubusercontent.com/Mereithhh/vanblog/master/scripts/vanbl
 - [x] 分类加密
 - [x] 自定义文字路径
 - [x] 系统日志查看
-- [ ] 快捷分享按钮
+- [x] 快捷分享按钮
 - [x] 完善可自定义上传文件的自定义页面功能（现在的自定义页面有潜在的 css 污染问题）
 - [x] 图片上传自动添加水印
 - [x] 迁移到 pnpm，使用 workspace
 - [x] 增加在特定事件后触发执行自定义代码或 webhook 的扩展能力
 - [x] 上传图片自动压缩功能
 - [x] 批量操作文章草稿
-- [ ] 插件系统
-- [ ] 自定义主题（前端渲染器）系统
-- [ ] 浏览器消息通知
-- [ ] 文章/草稿的历史版本管理
-- [ ] 精简配置项，尽可能移动到运行时配置
-- [ ] 增加 ORM 层，适配更多数据库
-- [ ] 增加一些 e2e 测试，集成到 CI
-- [ ] 国际化
+- [x] 插件系统
+- [x] 自定义主题（前端渲染器）系统
+- [x] 浏览器消息通知
+- [x] 文章/草稿的历史版本管理
+- [x] 精简配置项，尽可能移动到运行时配置
+- [x] 增加 ORM 层，适配更多数据库（Drizzle ORM + SQLite / MongoDB）
+- [x] 增加一些 e2e 测试，集成到 CI（Playwright 全栈无头浏览器端到端测试）
+- [x] 国际化（zh-CN / zh-TW / en）
+- [x] 原生内置评论系统（取代外挂 Waline）
+- [x] AI Agent 文章润色与 MCP Server (`/api/mcp`)
 
 ## 问题反馈
 

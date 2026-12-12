@@ -412,11 +412,9 @@ export class ArticleProvider {
         ],
       });
     }
-    return await this.articleModel
-      .find({
-        $and,
-      })
-      .count();
+    return await this.articleModel.countDocuments({
+      $and,
+    });
   }
 
   getView(view: ArticleView) {
@@ -667,7 +665,7 @@ export class ArticleProvider {
     }
     // withWordCount 只会返回当前分页的文字数量
 
-    const total = await this.articleModel.count(query).exec();
+    const total = await this.articleModel.countDocuments(query).exec();
     // 过滤私有文章
     if (isPublic) {
       const tmpArticles: any[] = [];
@@ -916,6 +914,7 @@ export class ArticleProvider {
     return articles.map((each) => ({
       title: each.title,
       id: each.id,
+      pathname: each.pathname || '',
       category: each.category,
       tags: each.tags,
       updatedAt: each.updatedAt,

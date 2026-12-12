@@ -25,32 +25,32 @@
   }
 
   handle /ui* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
   handle /user* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
   handle /token* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
   handle /db* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
   handle /comment* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
   handle /oauth* {
-    reverse_proxy 127.0.0.1:8360 {
+    reverse_proxy 127.0.0.1:3000 {
       import h
     }
   }
@@ -91,7 +91,7 @@
     reverse_proxy 127.0.0.1:3000
   }
   handle /atom.xml {
-    uri replace /feed.xml /rss/atom.xml
+    uri replace /atom.xml /rss/atom.xml
     reverse_proxy 127.0.0.1:3000
   }
 	handle /rss/* {
@@ -102,7 +102,7 @@
 	}
   handle /api/comment {
     uri strip_prefix /api
-		reverse_proxy 127.0.0.1:8360 {
+		reverse_proxy 127.0.0.1:3000 {
       import h
     }
 	}

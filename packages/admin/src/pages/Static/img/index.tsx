@@ -9,7 +9,7 @@ import {
 } from '@/services/van-blog/api';
 import { useNum } from '@/services/van-blog/useNum';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Empty, Image, message, Modal, Pagination, Space, Spin, Table } from 'antd';
+import { Button, Empty, Image, Input, message, Modal, Pagination, Space, Spin, Table } from 'antd';
 import RcResizeObserver from 'rc-resize-observer';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Item, Menu, Separator, useContextMenu } from 'react-contexify';
@@ -34,6 +34,7 @@ const ImgPage = () => {
   const [loading, setLoading] = useState(true);
 
   const [page, setPage] = useTab(1, 'page');
+  const [keyword, setKeyword] = useState('');
   const [responsive, setResponsive] = useState(false);
   const [pageSize, setPageSize] = useNum(responsive ? 9 : 15, 'static-img-page-size');
   const [clickItem, setClickItem] = useState<StaticItem>();
@@ -159,15 +160,60 @@ const ImgPage = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: res } = await getImgs(page, pageSize as number);
+      const token = window.localStorage.getItem('token') || '';
+      const qs = new URLSearchParams({
+        page: String(page || 1),
+        pageSize: String(pageSize || 15),
+      });
+      if (keyword.trim()) qs.set('keyword', keyword.trim());
+      const resp = await fetch(`/api/admin/img?${qs.toString()}`, { headers: { token } });
+      const json = await resp.json();
+      const res = json?.data || { total: 0, data: [] };
       setTotal(res.total || 0);
-      setData(res.data);
+      setData(res.data || []);
     } catch (err) {
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [setData, page, pageSize, setTotal, setLoading]);
+  }, [setData, page, pageSize, keyword, setTotal, setLoading]);
+
+  const handleScanUnused = async () => {
+    setLoading(true);
+    try {
+      const token = window.localStorage.getItem('token') || '';
+      const resp = await fetch('/api/admin/img/unused', { headers: { token } });
+      const json = await resp.json();
+      const info = json?.data;
+      if (!info) return;
+      if (!info.unusedCount) {
+        message.success(`扫描完成：共 ${info.total} 张图片，未发现孤立图片`);
+        return;
+      }
+      Modal.confirm({
+        title: `发现 ${info.unusedCount} 张未被任何文章/草稿/配置引用的图片`,
+        content: `共扫描 ${info.total} 张图片，是否一键清理这 ${info.unusedCount} 张未引用图片？（本地与原生 S3 文件将同步删除）`,
+        okText: '一键清理',
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          const delResp = await fetch('/api/admin/img/batch-delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', token },
+            body: JSON.stringify({ signs: info.unused.map((u) => u.sign) }),
+          });
+          const delJson = await delResp.json();
+          if (delJson?.statusCode === 200) {
+            message.success(`已清理 ${delJson.data?.deleted || 0} 张未引用图片`);
+            fetchData();
+          } else {
+            message.error(delJson?.message || '清理失败');
+          }
+        },
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
     fetchData();
   }, [fetchData]);
@@ -189,7 +235,19 @@ const ImgPage = () => {
         ),
       }}
       extra={
-        <Space>
+        <Space wrap>
+          <Input.Search
+            allowClear
+            placeholder="搜索图片名/路径"
+            style={{ width: 180 }}
+            onSearch={(val) => {
+              setPage(1);
+              setKeyword(val || '');
+            }}
+          />
+          {showDelBtn && (
+            <Button onClick={handleScanUnused}>扫描未引用图片</Button>
+          )}
           {showDelAllBtn && (
             <Button
               danger

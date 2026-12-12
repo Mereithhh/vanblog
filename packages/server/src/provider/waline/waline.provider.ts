@@ -96,85 +96,16 @@ export class WalineProvider {
     this.logger.log(`waline 配置： ${JSON.stringify(this.env, null, 2)}`);
   }
   async init() {
-    this.run();
+    this.logger.log('内置评论系统已就绪（无需启动外部 Waline 进程）');
   }
   async restart(reason: string) {
-    this.logger.log(`${reason}重启 waline`);
-    if (this.ctx) {
-      await this.stop();
-    }
-    await this.run();
+    this.logger.log(`${reason}已即时应用到内置评论系统`);
   }
   async stop() {
-    if (!this.ctx) {
-      return;
-    }
-    const child = this.ctx;
     this.ctx = null;
-    await new Promise<void>((resolve) => {
-      let settled = false;
-      const finish = () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        resolve();
-      };
-      child.once('exit', finish);
-      const kill = (signal: NodeJS.Signals) => {
-        try {
-          process.kill(-child.pid, signal);
-        } catch {
-          try {
-            child.kill(signal);
-          } catch {
-            finish();
-          }
-        }
-      };
-      kill('SIGTERM');
-      setTimeout(() => {
-        if (!settled) {
-          kill('SIGKILL');
-        }
-        setTimeout(finish, 200);
-      }, 2000);
-    });
-    this.logger.log('waline 停止成功！');
   }
   async run(): Promise<any> {
     await this.loadEnv();
-    const base = '../waline/node_modules/@waline/vercel/vanilla.js';
-    if (this.ctx == null) {
-      this.ctx = spawn('node', [base], {
-        env: {
-          ...process.env,
-          ...toWalineProcessEnv(this.env as Record<string, unknown>),
-        },
-        cwd: process.cwd(),
-        detached: true,
-      });
-      this.ctx.on('message', (message) => {
-        this.logger.log(message);
-      });
-      this.ctx.on('exit', () => {
-        this.ctx = null;
-        this.logger.warn('Waline 进程退出');
-      });
-      this.ctx.stdout.on('data', (data) => {
-        const t = data.toString();
-        if (!t.includes('Cannot find module')) {
-          this.logger.log(t.substring(0, t.length - 1));
-        }
-      });
-      this.ctx.stderr.on('data', (data) => {
-        const t = data.toString();
-        this.logger.error(t.substring(0, t.length - 1));
-      });
-    } else {
-      await this.stop();
-      await this.run();
-    }
-    this.logger.log('Waline 启动成功！');
+    this.logger.log('内置评论系统运行中');
   }
 }

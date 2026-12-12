@@ -191,7 +191,7 @@ export class DraftProvider {
       .skip(paging.skip)
       .limit(paging.pageSize)
       .exec();
-    const total = await this.draftModel.count(query).exec();
+    const total = await this.draftModel.countDocuments(query).exec();
 
     return {
       drafts,

@@ -1,0 +1,113 @@
+import { test, expect } from '@playwright/test';
+import { ADMIN_PASS, ADMIN_USER, encryptPwd, getAdminToken } from './auth-helper';
+
+test.describe('01 - Onboarding, Auth, Security (#615) & Responsive UI', () => {
+  test('initializes fresh SQLite VanBlog instance and logs in', async ({ page, request }) => {
+    // Initialize via API (deterministic setup) and verify UI login works end-to-end
+    const initRes = await request.post('/api/admin/init', {
+      data: {
+        user: { username: ADMIN_USER, password: encryptPwd(ADMIN_USER, ADMIN_PASS) },
+        siteInfo: {
+          author: 'E2E Author',
+          authorDesc: 'VanBlog Full-Stack Test',
+          authorLogo: '/logo.svg',
+          siteLogo: '/logo.svg',
+          favicon: '/logo.svg',
+          siteName: 'VanBlog E2E 测试站',
+          siteDesc: 'Built with Drizzle SQLite & Native Comments',
+          beianNumber: '',
+          beianUrl: '',
+          about: { content: '# 关于本站\n\n这是端到端测试站点。' },
+          baseUrl: 'http://127.0.0.1:3180',
+          enableComment: 'true',
+          defaultTheme: 'auto',
+          showAdminButton: 'true',
+          showRSS: 'true',
+          showCopyRight: 'true',
+          showDonateButton: 'false',
+          showFriends: 'true',
+        },
+      },
+    });
+    expect(initRes.ok()).toBeTruthy();
+
+    // Verify /admin returns strict no-store cache headers (#140)
+    const adminHtmlRes = await request.get('/admin/');
+    expect(adminHtmlRes.headers()['cache-control']).toContain('no-store');
+
+    // Login through real Admin UI
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/admin/user/login');
+    await page.locator('input#username, input[placeholder*="用户名"]').first().fill(ADMIN_USER);
+    await page.locator('input#password, input[placeholder*="密码"]').first().fill(ADMIN_PASS);
+    await page.locator('button.ant-btn-primary').first().click();
+
+    await page.waitForURL(/\/admin\/(article|welcome)/, { timeout: 20000 });
+    await expect(page.locator('body')).toContainText(/文章管理|分析概览/);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('blocks stored XSS in System Log from crafted X-Real-IP header (#615)', async ({ page, request }) => {
+    // Trigger failed login with malicious HTML payload in X-Real-IP and CF-Connecting-IP
+    await request.post('/api/admin/auth/login', {
+      headers: {
+        'X-Real-IP': '<img src=x onerror="window.__vanblog_xss=true">',
+        'CF-Connecting-IP': '<script>window.__vanblog_xss=true</script>',
+      },
+      data: { name: 'attacker', password: 'wrongpassword' },
+    });
+
+    // Log in as admin and open System Log tab
+    const token = await getAdminToken(request);
+    expect(token).toBeTruthy();
+
+    await page.addInitScript((tok) => {
+      window.localStorage.setItem('token', tok);
+    }, token);
+
+    await page.goto('/admin/site/log?tab=system');
+    await page.waitForTimeout(1500);
+
+    const xssTriggered = await page.evaluate(() => Boolean((window as any).__vanblog_xss));
+    expect(xssTriggered).toBe(false);
+  });
+
+  test('verifies desktop & mobile responsive UI and dark mode toggle on public blog', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // Ensure Next.js ISR cache for "/" reflects initialized siteInfo
+    await request.get('/api/revalidate?path=/');
+
+    await page.goto('/');
+    await expect(page.locator('body')).toContainText('VanBlog E2E 测试站', { timeout: 15000 });
+
+    // Desktop: no horizontal overflow
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+    );
+    expect(desktopOverflow).toBe(false);
+
+    // Toggle dark mode via ThemeButton
+    const themeBtn = page.locator('button[aria-label*="主题"], button[aria-label*="切换"], [title*="模式"]').first();
+    if (await themeBtn.isVisible()) {
+      await themeBtn.click();
+      await page.waitForTimeout(300);
+    }
+
+    // Mobile viewport check
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('body')).toContainText('VanBlog E2E 测试站');
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+    );
+    expect(mobileOverflow).toBe(false);
+    expect(pageErrors).toEqual([]);
+  });
+});

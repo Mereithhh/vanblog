@@ -1,4 +1,6 @@
 import Editor from '@/components/Editor';
+import AiPolishDrawer from '@/components/Editor/AiPolishDrawer';
+import RevisionDrawer from '@/components/Editor/RevisionDrawer';
 import EditorProfileModal from '@/components/EditorProfileModal';
 import PublishDraftModal from '@/components/PublishDraftModal';
 import Tags from '@/components/Tags';
@@ -38,6 +40,8 @@ export default function () {
   const [currObj, setCurrObj] = useState({});
   const [loading, setLoading] = useState(true);
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
+  const [aiDrawerVisible, setAiDrawerVisible] = useState(false);
+  const [revisionDrawerVisible, setRevisionDrawerVisible] = useState(false);
   const [editorConfig, setEditorConfig] = useCacheState(
     { afterSave: 'stay', useLocalCache: 'close', softLineBreaks: 'close' },
     'editorConfig',
@@ -470,6 +474,14 @@ export default function () {
           <Button key="extraSaveBtn" type="primary" onClick={handleSave}>
             {<SaveTip />}
           </Button>,
+          <Button key="aiPolishBtn" onClick={() => setAiDrawerVisible(true)}>
+            AI 润色
+          </Button>,
+          type != 'about' && (
+            <Button key="revisionBtn" onClick={() => setRevisionDrawerVisible(true)}>
+              历史版本
+            </Button>
+          ),
           <Button
             key="backBtn"
             onClick={() => {
@@ -499,6 +511,30 @@ export default function () {
           type={type}
           currObj={currObj}
           setLoading={setLoading}
+        />
+      )}
+      <AiPolishDrawer
+        visible={aiDrawerVisible}
+        onClose={() => setAiDrawerVisible(false)}
+        title={currObj?.title || ''}
+        content={value}
+        targetType={type}
+        targetId={currObj?.id}
+        onApplyContent={(nextVal) => setValue(nextVal)}
+        onInsertPrefix={(prefix) => setValue(`${prefix}${value || ''}`)}
+      />
+      {type != 'about' && (
+        <RevisionDrawer
+          visible={revisionDrawerVisible}
+          onClose={() => setRevisionDrawerVisible(false)}
+          targetType={type}
+          targetId={currObj?.id}
+          onRestored={(restored) => {
+            if (restored?.content !== undefined) {
+              setValue(restored.content);
+            }
+            fetchData(true);
+          }}
         />
       )}
       <div style={{ height: '100%' }}>

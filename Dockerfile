@@ -1,40 +1,41 @@
-# 具体每个服务的去看 packages 里面的 Dockerfile
-# 这个是 all in one 的。
-FROM  node:18-alpine as ADMIN_BUILDER
+# VanBlog v1.0 All-in-One Production Image
+# Supports embedded SQLite (zero external DB) and MongoDB seamlessly.
+# Native built-in comments, MCP Server, AI Polish, Theme & Plugin systems included.
+
+FROM node:22-alpine AS ADMIN_BUILDER
 ENV NODE_OPTIONS='--max_old_space_size=4096 --openssl-legacy-provider'
 ENV EEE=production
 WORKDIR /app
 USER root
-RUN apk add --update python3 make g++ && rm -rf /var/cache/apk/*
+RUN apk add --no-cache python3 make g++
 COPY ./packages/admin/ ./
-RUN corepack enable
-RUN corepack prepare pnpm@8.11.0 --activate
-RUN pnpm config set network-timeout 600000 -g
-RUN pnpm config set registry https://registry.npmjs.org -g
-RUN pnpm config set fetch-retries 20 -g
-RUN pnpm config set fetch-timeout 600000 -g
-# Standalone install (no workspace lockfile). package.json pnpm.overrides
-# pins cytoscape to 3.27.0 so mermaid mindmap can import cytoscape/dist/cytoscape.umd.js.
-RUN pnpm i
-# RUN sed -i 's/\/assets/\/admin\/assets/g' dist/admin/index.html
+RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
+RUN pnpm config set network-timeout 600000 -g \
+  && pnpm config set fetch-retries 20 -g \
+  && pnpm config set fetch-timeout 600000 -g
+RUN pnpm i --no-frozen-lockfile
 RUN pnpm build
 
-FROM node:18 as SERVER_BUILDER
+FROM node:22-alpine AS SERVER_BUILDER
 ENV NODE_OPTIONS=--max_old_space_size=4096
+ENV SHARP_IGNORE_GLOBAL_LIBVIPS=1
 WORKDIR /app
-COPY ./packages/server/ .
-RUN corepack enable
-RUN corepack prepare pnpm@8.11.0 --activate
-RUN pnpm config set network-timeout 600000 -g
-RUN pnpm config set registry https://registry.npmmirror.com -g
-RUN pnpm config set fetch-retries 20 -g
-RUN pnpm config set fetch-timeout 600000 -g
-RUN pnpm i
-RUN pnpm build
+RUN apk add --no-cache python3 make g++ libc6-compat
+COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./tsconfig.base.json ./
+COPY ./packages/server ./packages/server
+COPY ./packages/cli ./packages/cli
+RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
+RUN pnpm config set network-timeout 600000 -g \
+  && pnpm config set fetch-retries 20 -g \
+  && pnpm config set fetch-timeout 600000 -g
+RUN pnpm install --filter @vanblog/server --filter vanblog-cli --frozen-lockfile
+RUN pnpm --filter @vanblog/server build
+RUN pnpm --filter @vanblog/server deploy --prod --legacy /app/server-prod \
+  && pnpm --filter vanblog-cli deploy --prod --legacy /app/cli-prod \
+  && rm -rf /app/server-prod/src /app/server-prod/test /app/server-prod/dist/*.tsbuildinfo
 
-# 前台：Alpine + sharp。musl 版本号可能是 1.2.4_git*，sharp 0.31 会报
-# Installation error: Invalid Version。用 0.32.6 + 官方 musl prebuild，并装 vips 编译兜底。
-FROM node:18-alpine AS WEBSITE_BUILDER
+# Front-end: Node 22 Alpine + sharp 0.33.x prebuilt musl binaries
+FROM node:22-alpine AS WEBSITE_BUILDER
 WORKDIR /app
 ENV SHARP_IGNORE_GLOBAL_LIBVIPS=1
 RUN apk add --no-cache python3 make g++ libc6-compat vips-dev fftw-dev
@@ -43,78 +44,71 @@ COPY ./pnpm-lock.yaml ./
 COPY ./pnpm-workspace.yaml ./
 COPY ./tsconfig.base.json ./
 COPY ./packages/website ./packages/website
-ENV isBuild t
-ENV VAN_BLOG_ALLOW_DOMAINS "pic.mereith.com"
+ENV isBuild=t
+ENV VAN_BLOG_ALLOW_DOMAINS="pic.mereith.com"
 ARG VAN_BLOG_BUILD_SERVER
-ENV VAN_BLOG_SERVER_URL ${VAN_BLOG_BUILD_SERVER}
+ENV VAN_BLOG_SERVER_URL=${VAN_BLOG_BUILD_SERVER}
 ARG VAN_BLOG_VERSIONS
-ENV VAN_BLOG_VERSION ${VAN_BLOG_VERSIONS}
-RUN corepack enable
-RUN corepack prepare pnpm@8.11.0 --activate
-RUN pnpm config set network-timeout 600000 -g
-RUN pnpm config set registry https://registry.npmmirror.com -g
-RUN pnpm config set fetch-retries 20 -g
-RUN pnpm config set fetch-timeout 600000 -g
-RUN pnpm install --frozen-lockfile
+ENV VAN_BLOG_VERSION=${VAN_BLOG_VERSIONS}
+RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
+RUN pnpm config set network-timeout 600000 -g \
+  && pnpm config set fetch-retries 20 -g \
+  && pnpm config set fetch-timeout 600000 -g
+RUN pnpm install --filter @vanblog/theme-default --frozen-lockfile
 RUN pnpm build:website
 
-
-#运行容器
-FROM node:18-alpine AS RUNNER
+# Slim Production Runner
+FROM node:22-alpine AS RUNNER
 WORKDIR /app
-RUN  apk add --no-cache --update tzdata caddy nss-tools libwebp-tools libavif-apps libc6-compat \
+RUN apk add --no-cache tzdata caddy nss-tools libwebp-tools libavif-apps libc6-compat \
   && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
   && echo "Asia/Shanghai" > /etc/timezone \
-  && apk del tzdata
-RUN corepack enable
-RUN corepack prepare pnpm@8.11.0 --activate
-RUN pnpm config set network-timeout 600000 -g
-RUN pnpm config set registry https://registry.npmmirror.com -g
-RUN pnpm config set fetch-retries 20 -g
-RUN pnpm config set fetch-timeout 600000 -g
-# 复制 cli 工具
+  && apk del tzdata \
+  && mkdir -p /app/data /app/static /app/codeRunner /var/log
+
+# CLI tools (resetHttps + MongoDB->SQLite migrator)
 WORKDIR /app/cli
-COPY ./packages/cli/ ./
-RUN pnpm i
-# 安装 waline
-WORKDIR /app/waline
-COPY ./packages/waline/ ./
-RUN pnpm i
-# 复制 server
+COPY --from=SERVER_BUILDER /app/cli-prod/ ./
+
+# NestJS Server (production dependencies + compiled JS only)
 WORKDIR /app/server
-COPY --from=SERVER_BUILDER /app/node_modules ./node_modules
-COPY --from=SERVER_BUILDER /app/dist/src/ ./
-# 复制 website
+COPY --from=SERVER_BUILDER /app/server-prod/node_modules ./node_modules
+COPY --from=SERVER_BUILDER /app/packages/server/dist/ ./
+COPY --from=SERVER_BUILDER /app/packages/server/package.json ./package.json
+
+# Next.js 14 standalone Website
 WORKDIR /app/website
-COPY --from=WEBSITE_BUILDER  /app/packages/website/.next/standalone/ ./
+COPY --from=WEBSITE_BUILDER /app/packages/website/.next/standalone/ ./
 COPY --from=WEBSITE_BUILDER /app/packages/website/next.config.js ./packages/website/next.config.js
 COPY --from=WEBSITE_BUILDER /app/packages/website/public ./packages/website/public
 COPY --from=WEBSITE_BUILDER /app/packages/website/package.json ./packages/website/package.json
-COPY --from=WEBSITE_BUILDER  /app/packages/website/.next/static ./packages/website/.next/static
-RUN  cd  /app/website  && cd ..
-ENV NODE_ENV production
-ENV VAN_BLOG_SERVER_URL "http://127.0.0.1:3000"
-ENV VAN_BLOG_ALLOW_DOMAINS "pic.mereith.com"
-ENV VAN_BLOG_DATABASE_URL "mongodb://mongo:27017/vanBlog?authSource=admin"
-ENV EMAIL "vanblog@mereith.com"
-ENV VAN_BLOG_WALINE_DB "waline"
-# 复制静态文件
+COPY --from=WEBSITE_BUILDER /app/packages/website/.next/static ./packages/website/.next/static
+
+# Admin SPA static bundle
 WORKDIR /app/admin
 COPY --from=ADMIN_BUILDER /app/dist/ ./
-COPY caddyTemplate.json /app/caddyTemplate.json
-# 复制入口文件
+
+# Gateway & Entrypoint
 WORKDIR /app
+COPY caddyTemplate.json /app/caddyTemplate.json
 COPY ./scripts/start.js ./
 COPY ./entrypoint.sh ./
-ENV PORT 3001
-# 增加版本
+
+ENV NODE_ENV=production
+ENV VAN_BLOG_SERVER_URL="http://127.0.0.1:3000"
+ENV VAN_BLOG_ALLOW_DOMAINS="pic.mereith.com"
+ENV VAN_BLOG_SQLITE_PATH="/app/data/vanblog.db"
+ENV EMAIL="vanblog@mereith.com"
+ENV VAN_BLOG_WALINE_DB="waline"
+ENV PORT=3001
 ARG VAN_BLOG_VERSIONS
-ENV VAN_BLOG_VERSION ${VAN_BLOG_VERSIONS}
+ENV VAN_BLOG_VERSION=${VAN_BLOG_VERSIONS}
+
+VOLUME /app/data
 VOLUME /app/static
 VOLUME /var/log
 VOLUME /root/.config/caddy
 VOLUME /root/.local/share/caddy
 
-EXPOSE 80
-ENTRYPOINT [ "sh","entrypoint.sh" ]
-# CMD [ "entrypoint.sh" ]
+EXPOSE 80 443
+ENTRYPOINT ["sh", "entrypoint.sh"]

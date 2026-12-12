@@ -11,6 +11,7 @@ import SiteInfo from './tabs/SiteInfo';
 import User from './tabs/User';
 import WalineTab from './tabs/WalineTab';
 import Token from './tabs/Token';
+import AiTab from './tabs/AiTab';
 export default function () {
   const tabMap = {
     siteInfo: <SiteInfo />,
@@ -19,6 +20,7 @@ export default function () {
     user: <User />,
     img: <ImgTab />,
     waline: <WalineTab />,
+    ai: <AiTab />,
     caddy: <Caddy />,
     advance: <Advance />,
     migrate: <Migrate />,
@@ -53,6 +55,10 @@ export default function () {
         {
           tab: '评论设置',
           key: 'waline',
+        },
+        {
+          tab: 'AI 助手 & MCP',
+          key: 'ai',
         },
         {
           tab: '备份恢复',

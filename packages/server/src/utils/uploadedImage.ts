@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { spawnSync } from 'child_process';
 import { readFileSync, rmSync, writeFileSync } from 'fs';
-import Jimp from 'jimp';
+import { imageSize } from 'image-size';
 import os from 'os';
 import path from 'path';
 import { isAvifBuffer, tryLoadSharp } from './avif';
@@ -133,15 +133,30 @@ async function decodeWithSharp(sharp: any, buffer: Buffer): Promise<DecodedUploa
 
 async function rasterSize(buffer: Buffer): Promise<{ width: number; height: number; format?: UploadImageFormat }> {
   try {
-    const image = await Jimp.read(buffer);
-    const mime = image.getMIME();
+    const info = imageSize(buffer);
+    const rawType = String(info?.type || '').toLowerCase();
     const format =
-      mime === 'image/jpeg' ? 'jpeg' : mime === 'image/png' ? 'png' : mime === 'image/gif' ? 'gif' : undefined;
-    const { width, height, data } = image.bitmap;
-    if (!data || data.length < width * height) {
+      rawType === 'jpg' || rawType === 'jpeg'
+        ? 'jpeg'
+        : rawType === 'png'
+        ? 'png'
+        : rawType === 'gif'
+        ? 'gif'
+        : undefined;
+    if (!format || !info?.width || !info?.height) {
       rejectImage();
     }
-    return { width, height, format };
+    // Validate PNG/JPEG/GIF minimum structural integrity when sharp is unavailable
+    if (format === 'png' && !buffer.includes(Buffer.from('IEND'))) {
+      rejectImage();
+    }
+    if (format === 'jpeg' && (buffer[buffer.length - 2] !== 0xff || buffer[buffer.length - 1] !== 0xd9)) {
+      rejectImage();
+    }
+    if (format === 'gif' && (buffer.length < 20 || buffer[buffer.length - 1] !== 0x3b)) {
+      rejectImage();
+    }
+    return { width: info.width, height: info.height, format };
   } catch (err) {
     if (err instanceof BadRequestException) {
       throw err;

@@ -85,7 +85,7 @@ export default function (props: {
         >
           <div
             data-nav-site-name={NAV_SITE_NAME_MOBILE}
-            className={`${NAV_SITE_NAME_MOBILE_CLASS} cursor-pointer select-none dark:text-dark md:hidden`}
+            className={`${NAV_SITE_NAME_MOBILE_CLASS} cursor-pointer select-none whitespace-nowrap dark:text-dark md:hidden`}
           >
             <Link href="/">
               <div>{props.siteName}</div>

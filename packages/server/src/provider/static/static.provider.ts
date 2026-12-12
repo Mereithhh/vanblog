@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Injectable,
   NotImplementedException,
+  Optional,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -14,6 +15,7 @@ import { ArticleProvider } from '../article/article.provider';
 import { SettingProvider } from '../setting/setting.provider';
 import { LocalProvider } from './local.provider';
 import { PicgoProvider } from './picgo.provider';
+import { S3Provider } from './s3.provider';
 import { imageSize } from 'image-size';
 import { ImgMeta } from 'src/types/img';
 import { formatBytes } from 'src/utils/size';
@@ -45,6 +47,7 @@ export class StaticProvider {
     private readonly localProvider: LocalProvider,
     private readonly picgoProvider: PicgoProvider,
     private readonly articleProvder: ArticleProvider,
+    @Optional() private readonly s3Provider?: S3Provider,
   ) {}
   publicView = {
     _id: 0,
@@ -155,7 +158,7 @@ export class StaticProvider {
       if (!oldItem) {
         await this.createInDB(each);
       } else {
-        this.staticModel.updateOne({ _id: oldItem._id }, { each });
+        await this.staticModel.updateOne({ _id: oldItem._id }, each);
       }
     }
   }
@@ -360,6 +363,27 @@ export class StaticProvider {
           meta: picgoRes.meta,
         });
         return picgoRes.realPath;
+      case 's3': {
+        if (!this.s3Provider || !storageSetting?.s3Config) {
+          throw new HttpException('S3 图床尚未正确配置', HttpStatus.BAD_REQUEST);
+        }
+        const s3Res = await this.s3Provider.saveFile(
+          storageSetting.s3Config,
+          fileName,
+          buffer,
+          type,
+        );
+        await this.createInDB({
+          fileType: (s3Res.meta as any)?.type || fileType,
+          staticType: type,
+          storageType: 's3',
+          sign,
+          name: fileName,
+          realPath: s3Res.realPath,
+          meta: s3Res.meta,
+        });
+        return s3Res.realPath;
+      }
     }
   }
   async createInDB(dto: Partial<Static>) {
@@ -380,8 +404,19 @@ export class StaticProvider {
     if (option.staticType) {
       query.staticType = option.staticType;
     }
+    if (option.storageType) {
+      query.storageType = option.storageType;
+    }
+    if (option.keyword && option.keyword.trim()) {
+      const kw = option.keyword.trim();
+      query.$or = [
+        { name: { $regex: kw, $options: 'i' } },
+        { realPath: { $regex: kw, $options: 'i' } },
+        { sign: { $regex: kw, $options: 'i' } },
+      ];
+    }
     const paging = sanitizePagination(option.page, option.pageSize);
-    const total = await this.staticModel.count(query);
+    const total = await this.staticModel.countDocuments(query);
     const items = await this.staticModel
       .find(query, this.getView(option.view))
       .sort({ updatedAt: -1 })
@@ -391,6 +426,48 @@ export class StaticProvider {
       total,
       data: items,
     };
+  }
+
+  async findUnusedImages(draftContents: string[] = [], extraRefs: string[] = []) {
+    const allImgs = await this.getAll('img', 'public');
+    const allArticles = await this.articleProvder.getAll('admin', true);
+    const haystack = [
+      ...(allArticles || []).map((a: any) => `${a.content || ''}\n${a.cover || ''}`),
+      ...draftContents,
+      ...extraRefs,
+    ].join('\n');
+
+    const unused = (allImgs || []).filter((img: any) => {
+      if (!img?.realPath) return false;
+      if (img.name && img.name.startsWith('favicon.')) return false;
+      return !haystack.includes(img.realPath) && (!img.name || !haystack.includes(img.name));
+    });
+    return {
+      total: (allImgs || []).length,
+      unusedCount: unused.length,
+      unused,
+    };
+  }
+
+  async batchDeleteBySigns(signs: string[]) {
+    let deleted = 0;
+    for (const sign of signs || []) {
+      const existing = await this.staticModel.findOne({ sign }).exec();
+      if (existing) {
+        await this.deleteOneBySign(sign);
+        deleted++;
+      }
+    }
+    return { deleted };
+  }
+
+  async testS3Connection(override?: any) {
+    if (!this.s3Provider) {
+      throw new HttpException('S3 模块未加载', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    const setting = await this.settingProvider.getStaticSetting();
+    const cfg = override || setting?.s3Config;
+    return this.s3Provider.testConnection(cfg);
   }
   async deleteCustomPage(path: string) {
     const folderName = path.replace('/', '');
@@ -420,11 +497,26 @@ export class StaticProvider {
   async deleteOneBySign(sign: string) {
     // 先删除实际上的。
     const toDeleteData = await this.staticModel.findOne({ sign }).exec();
+    if (!toDeleteData) {
+      return { deletedCount: 0 };
+    }
     const storageType = toDeleteData.storageType;
     switch (storageType) {
       case 'local':
         await this.localProvider.deleteFile(toDeleteData.name, toDeleteData.staticType);
         break;
+      case 's3': {
+        const setting = await this.settingProvider.getStaticSetting();
+        if (this.s3Provider && setting?.s3Config) {
+          await this.s3Provider.deleteFile(
+            setting.s3Config,
+            toDeleteData.name,
+            toDeleteData.staticType,
+            toDeleteData.meta?.objectKey,
+          );
+        }
+        break;
+      }
       case 'picgo':
         console.log('实际上只删了数据库，网盘上还有的。');
     }

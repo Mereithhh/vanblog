@@ -1,4 +1,18 @@
-import type { WalineInitOptions } from "@waline/client";
+export type WalineInitOptions = {
+  wordLimit?: number | [number, number];
+  pageSize?: number;
+  meta?: string[];
+  requiredMeta?: string[];
+  emoji?: boolean | string[];
+  lang?: string;
+  locale?: Record<string, any>;
+  dark?: string | boolean;
+  search?: boolean | Record<string, any>;
+  reaction?: boolean | string[];
+  copyright?: boolean;
+  recaptchaV3Key?: string;
+  turnstileKey?: string;
+};
 
 export type WalineCommentSetting = {
   forceLoginComment?: boolean;

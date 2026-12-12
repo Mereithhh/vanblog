@@ -48,6 +48,7 @@ function createArticleModel(docs: any[]) {
     }),
     find: () => query,
     count: () => ({ exec: async () => docs.length }),
+    countDocuments: () => ({ exec: async () => docs.length }),
   };
 }
 

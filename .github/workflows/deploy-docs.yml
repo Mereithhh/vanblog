@@ -14,33 +14,35 @@ jobs:
 
       - name: Get version
         id: get_version
-        run: echo ::set-output name=VERSION::${GITHUB_REF/refs\/tags\//}
+        run: echo "VERSION=${GITHUB_REF/refs\/tags\//}" >> "$GITHUB_OUTPUT"
 
       - name: 展示版本
         run: echo ${{ steps.get_version.outputs.VERSION }}
+
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         id: buildx
-        uses: docker/setup-buildx-action@v1
+        uses: docker/setup-buildx-action@v3
 
       - name: Login to DockerHub
-        uses: docker/login-action@v1
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: 安装 pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          run_install: true
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
 
-      - name: 设置 Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
 
       - name: 构建文档
         id: image-name
@@ -51,24 +53,23 @@ jobs:
           > docs/.vuepress/dist/.nojekyll
 
       - name: 打包镜像并推送
-        uses: docker/build-push-action@v2
+        uses: docker/build-push-action@v6
         with:
           context: ./docs
           file: ./docs/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |
-            "docker.io/mereith/van-blog-website:${{ steps.get_version.outputs.VERSION }}"
+            docker.io/mereith/van-blog-website:${{ steps.get_version.outputs.VERSION }}
 
       - name: 部署到集群
+        continue-on-error: true
         uses: steebchen/kubectl@v2.0.0
-        with: # defaults to latest kubectl binary version
+        with:
           config: ${{ secrets.K8S_CONFIG_DATA }}
-          command: set image  deployment/vanblog-doc vanblog-doc=docker.io/mereith/van-blog-website:${{ steps.get_version.outputs.VERSION }}
-
-      - name: 等待部署生效
-        run: sleep 300
+          command: set image deployment/blog-doc blog-doc=docker.io/mereith/van-blog-website:${{ steps.get_version.outputs.VERSION }} -n tools
 
       - name: 刷新 CDN 缓存
+        continue-on-error: true
         run: |-
-          curl -X POST -H "Content-Type: application/json" --header 'token: ${{ secrets.CDN_REFLASH_SECRET }}'  -d '{"url":"https://vanblog.mereith.com/"}'  ${{ secrets.CDN_REFLASH_URL }}
+          curl -X POST -H "Content-Type: application/json" --header 'token: ${{ secrets.CDN_REFLASH_SECRET }}' -d '{"url":"https://vanblog.mereith.com/"}' ${{ secrets.CDN_REFLASH_URL }}

@@ -414,6 +414,41 @@ export default function (props: {
               '前台关于页标题。留空则为「关于我」。关于页正文仍在文章管理里点「编辑关于」修改，不是这段设置。'
             }
           />
+          <ProFormDigit
+            name={'expirationDays'}
+            label="文章过期提醒天数"
+            placeholder={'默认 30 天'}
+            min={1}
+            tooltip={'开启文章内容过时提醒后，超过此天数未更新的文章会展示提醒卡片（默认 30 天）'}
+          />
+          <ProFormSelect
+            name={'showViewCount'}
+            label="是否显示文章阅读量"
+            placeholder={'显示'}
+            valueEnum={{
+              true: '显示',
+              false: '隐藏',
+            }}
+            tooltip={'默认显示，关闭后前台不再展示阅读量统计'}
+          />
+          <ProFormSelect
+            name={'siteLanguage'}
+            label="前台站点语言 (i18n)"
+            placeholder={'简体中文'}
+            valueEnum={{
+              'zh-CN': '简体中文 (zh-CN)',
+              'zh-TW': '繁體中文 (zh-TW)',
+              en: 'English (en)',
+            }}
+            tooltip={'控制前台页面语言与内置组件文案，默认简体中文'}
+          />
+          <ProFormTextArea
+            name={'robotsTxt'}
+            label="自定义 robots.txt"
+            placeholder={'留空使用默认配置（允许抓取公开页面，禁止 /admin/）'}
+            tooltip={'保存后直接通过 /robots.txt 生效'}
+            fieldProps={{ autoSize: { minRows: 3, maxRows: 10 } }}
+          />
         </>
       )}
     </>

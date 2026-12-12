@@ -197,6 +197,30 @@ export default () => {
                 message.success('导入成功！');
               }}
             />,
+            <Button
+              key="exportAllMdZip"
+              onClick={async () => {
+                try {
+                  const token = window.localStorage.getItem('token') || '';
+                  const res = await fetch('/api/admin/article/export/markdown-zip', {
+                    headers: { token },
+                  });
+                  if (!res.ok) throw new Error('导出失败');
+                  const blob = await res.blob();
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'vanblog-articles-markdown.zip';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  message.success('已开始下载全部文章 Markdown 压缩包');
+                } catch {
+                  message.error('导出失败');
+                }
+              }}
+            >
+              导出全部 MD
+            </Button>,
           ]}
         />
       </RcResizeObserver>

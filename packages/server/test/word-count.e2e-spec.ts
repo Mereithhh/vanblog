@@ -42,6 +42,7 @@ function createMemoryArticleModel(initial: any[] = []) {
       };
     }),
     count: jest.fn(async (query: any) => findMatching(query).length),
+    countDocuments: jest.fn(async (query: any) => findMatching(query).length),
     updateOne: jest.fn((query: any, patch: any) => {
       const exec = async () => {
         const target = docs.find((item) => item.id === query.id);

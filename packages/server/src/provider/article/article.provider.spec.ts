@@ -101,6 +101,7 @@ function createPagedArticleModel() {
     skipValues,
     find: jest.fn().mockReturnValue(query),
     count: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue(0) }),
+    countDocuments: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue(0) }),
   };
 }
 

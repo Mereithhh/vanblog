@@ -54,6 +54,14 @@ export interface LayoutProps {
   customScript?: string;
   customHtml?: string;
   customHead?: HeadTag[];
+  activeThemeCss?: string;
+  activeThemeHead?: string;
+  activeThemeScript?: string;
+  pluginHeadHtml?: string[];
+  pluginBodyEndHtml?: string[];
+  siteLanguage?: string;
+  expirationDays?: number;
+  showViewCount?: "true" | "false";
 }
 
 export interface HeadTag {
@@ -174,6 +182,14 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
       DEFAULT_FRIEND_LINK_APPLY_CONTENT
     ),
     aboutTitle: resolvePageCopy(siteInfo.aboutTitle, DEFAULT_ABOUT_TITLE),
+    activeThemeCss: (data as any)?.activeTheme?.compiledCss || "",
+    activeThemeHead: (data as any)?.activeTheme?.customHead || "",
+    activeThemeScript: (data as any)?.activeTheme?.customScript || "",
+    pluginHeadHtml: (data as any)?.pluginSlots?.head || [],
+    pluginBodyEndHtml: (data as any)?.pluginSlots?.bodyEnd || [],
+    siteLanguage: (siteInfo as any).siteLanguage || "zh-CN",
+    expirationDays: Number((siteInfo as any).expirationDays) || 30,
+    showViewCount: (siteInfo as any).showViewCount === "false" ? "false" : "true",
     ...customSetting,
   };
 }

@@ -56,6 +56,9 @@ export default [
     routes: [
       { name: '数据管理', path: '/site/data', component: './DataManage' },
       { name: '评论管理', path: '/site/comment', component: './CommentManage' },
+      { name: '主题管理', path: '/site/theme', component: './ThemeManage' },
+      { name: '插件管理', path: '/site/plugin', component: './PluginManage' },
+      { name: '文章模板', path: '/site/template', component: './TemplateManage' },
       { name: '流水线', path: '/site/pipeline', component: './Pipeline' },
       { name: '系统设置', path: '/site/setting', component: './SystemConfig' },
       {

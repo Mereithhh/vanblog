@@ -18,7 +18,8 @@ export type SettingType =
   | 'login'
   | 'menu'
   | 'version'
-  | 'isr';
+  | 'isr'
+  | 'ai';
 
 export type SettingValue =
   | StaticSetting
@@ -37,8 +38,8 @@ export interface MenuSetting {
   data: MenuItem[];
 }
 
-export type StorageType = 'picgo' | 'local';
-export type StaticType = 'img' | 'customPage';
+export type StorageType = 'picgo' | 'local' | 's3';
+export type StaticType = 'img' | 'customPage' | 'media';
 export type CompressFormat = 'webp' | 'avif';
 export interface LoginSetting {
   enableMaxLoginRetry: boolean;
@@ -90,15 +91,19 @@ export interface SearchStaticOption {
   page: number;
   pageSize: number;
   view: 'admin' | 'public';
+  keyword?: string;
+  storageType?: StorageType;
 }
 export const StoragePath: Record<StaticType, string> = {
   img: `img`,
   customPage: `customPage`,
+  media: `media`,
 };
 export class StaticSetting {
   storageType: StorageType;
   picgoConfig: any;
   picgoPlugins: string;
+  s3Config?: any;
   enableWaterMark: boolean;
   waterMarkText: string;
   enableWebp: boolean;

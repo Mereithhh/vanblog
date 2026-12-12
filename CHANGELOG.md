@@ -1,15 +1,33 @@
 # Changelog
 
-## [0.55.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v0.55.0) (2026-10-31)
+## [1.0.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v1.0.0) (2026-12-13)
 
 ### 🔒 安全修复 | Security
 
-- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。公开报告：<https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>。请所有用户升级到 v0.55.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
-- `POST /api/public/article/:id`, RSS, and search could leak the bodies of encrypted or hidden articles. Fixed in [#613](https://github.com/Mereithhh/vanblog/pull/613). Public report: <https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>. All users should upgrade to v0.55.0 and make sure every encrypted article or encrypted category has a non-empty password.
-- 图片上传会先校验内容，只保存可解码的 png、jpeg、gif、webp、avif，并按解码结果决定扩展名。压缩失败时不再保留原文件。`/static/img` 和 `/static/tmp` 只按图片类型响应。SVG 不作为图片上传格式。
-- Image uploads are checked before they are saved. Only decodable png, jpeg, gif, webp, and avif files are stored, and the extension follows the decoded type. If compression fails, the original file is not kept. `/static/img` and `/static/tmp` are only served as images. SVG is not an upload format.
+- 修复后台「系统日志」页存储型 XSS（[#615](https://github.com/Mereithhh/vanblog/issues/615)）：`TerminalDisplay` 开启 `ansi-to-html` 的 `escapeXML: true`，并在 `pickClientIp` / `getNetIp` 中通过 `net.isIP()` 严格校验客户端 IP 请求头，拒绝恶意 HTML/脚本注入。
+- Fixed stored XSS in the Admin System Log page ([#615](https://github.com/Mereithhh/vanblog/issues/615)) by enabling `escapeXML: true` in `TerminalDisplay` and enforcing strict `net.isIP()` validation on client IP headers.
+- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。公开报告：<https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>。请所有用户升级到 v1.0.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
+- `POST /api/public/article/:id`, RSS, and search could leak the bodies of encrypted or hidden articles. Fixed in [#613](https://github.com/Mereithhh/vanblog/pull/613).
+- 图片上传会先校验内容，只保存可解码的 png、jpeg、gif、webp、avif，并按解码结果决定扩展名；压缩失败时不再保留原文件；`/static/img` 和 `/static/tmp` 仅按图片类型响应（禁止 SVG 上传）。
 
-### ✨ Features | 新功能
+### 🚀 重大重构与新特性 | Major Architecture & Features
+
+- **ORM 架构重构 & 原生嵌入式 SQLite 支持（[#463](https://github.com/Mereithhh/vanblog/issues/463)）**：引入 Drizzle ORM + `better-sqlite3`，支持**单容器零依赖开箱部署**（`VAN_BLOG_DATABASE_DRIVER=sqlite`），同时 100% 兼容既有 MongoDB 部署（未显式配置时自动探测 `mongo:27017`，老用户零修改无缝升级），内置 `packages/cli/migrate.js` 支持 MongoDB + 旧版 Waline 一键迁移至 SQLite。
+- **100% 原生内置评论系统（替代外挂 Waline）**：移除独立 Waline 子进程（大幅降低镜像体积与内存占用），在服务端原生内置完整评论引擎：支持嵌套回复、Markdown 渲染与严格防 XSS、表情选取、文章底部表情反应（[#393](https://github.com/Mereithhh/vanblog/issues/393)）、防刷赞去重（[#257](https://github.com/Mereithhh/vanblog/issues/257)）、强制填写邮箱（[#66](https://github.com/Mereithhh/vanblog/issues/66)）、强制登录评论、先审后发、违禁词、IP 频率限制、SMTP 邮件通知与 Webhook；后台评论管理改为原生 Ant Design 表格（告别 iframe 限制），并支持自动/一键迁移历史 Waline 评论。
+- **主题系统与插件系统（[#225](https://github.com/Mereithhh/vanblog/issues/225), [#491](https://github.com/Mereithhh/vanblog/issues/491), [#406](https://github.com/Mereithhh/vanblog/issues/406), [#137](https://github.com/Mereithhh/vanblog/issues/137)）**：
+  - 主题管理：默认启用 `default` 主题（100% 保留现有 UI 观感），内置书卷阅读 / 极简主义 / 深海夜色 4 套主题，支持代码高亮主题、居中单栏布局、在线编辑主题 CSS/Head/Script、创建自定义主题与配置外部前端渲染器。
+  - 插件管理：内置 SEO 结构化数据（JSON-LD）、阅读时长估算、定时自动备份（[#254](https://github.com/Mereithhh/vanblog/issues/254) / [#166](https://github.com/Mereithhh/vanblog/issues/166)）、多渠道 Webhook 通知、外链安全增强 5 个官方插件，支持安装沙箱自定义钩子插件与前台插槽。
+- **AI Agent 文章润色**：后台「系统设置 → AI 助手 & MCP」支持配置任意 OpenAI 兼容接口（OpenAI / DeepSeek / Claude Proxy / Ollama 等），编辑器顶部新增「AI 润色」抽屉（支持全文润色、语法纠错、扩写、精简、摘要生成、推荐标签、标题建议、中英互译与自定义指令），应用前自动存入历史版本。
+- **内置 MCP Server（`/api/mcp`）**：支持标准 Model Context Protocol (Streamable HTTP JSON-RPC 2.0)，使用现有 API Token（`Authorization: Bearer <token>` 或 `token` 头）鉴权，暴露 23 个工具、资源与提示词，可由 Claude Code / Cursor / Antigravity 等 AI Agent 直接读写与发布博客文章、管理草稿、回复评论与操作历史版本。
+- **图床全面优化（[#61](https://github.com/Mereithhh/vanblog/issues/61), [#88](https://github.com/Mereithhh/vanblog/issues/88)）**：新增零依赖原生 S3 兼容存储（AWS S3 / Cloudflare R2 / MinIO / RustFS / 阿里云 OSS，删除图片同步清理远端对象）、关键词搜索、未引用（孤立）图片一键扫描清理、多文件并发上传接口，水印改用 Sharp SVG 合成（支持中文水印并移除臃肿的 `jimp` 依赖）。
+- **完善 Roadmap 其余功能**：
+  - 文章与草稿历史版本快照管理与一键恢复（[#128](https://github.com/Mereithhh/vanblog/issues/128)）
+  - 文章模板管理（[#502](https://github.com/Mereithhh/vanblog/issues/502)）
+  - 一键导出全部文章为含 Front Matter 的 Markdown ZIP（[#143](https://github.com/Mereithhh/vanblog/issues/143) / [#281](https://github.com/Mereithhh/vanblog/issues/281)）
+  - 前台文章页快捷分享栏（[#55](https://github.com/Mereithhh/vanblog/issues/55)）、动态可编辑 `robots.txt`（[#142](https://github.com/Mereithhh/vanblog/issues/142)）、文章过期提醒天数配置（[#215](https://github.com/Mereithhh/vanblog/issues/215)）、隐藏阅读量开关（[#113](https://github.com/Mereithhh/vanblog/issues/113)）、前台国际化选项（`zh-CN` / `zh-TW` / `en`，[#462](https://github.com/Mereithhh/vanblog/issues/462) / [#348](https://github.com/Mereithhh/vanblog/issues/348)）、后台浏览器桌面通知与搜索 API 返回 `pathname`（[#366](https://github.com/Mereithhh/vanblog/pull/366)）。
+- **工具链升级、镜像瘦身与全栈 E2E 测试**：升级 Node 22 LTS + pnpm 10 + NestJS 10 + Mongoose 8 + Next.js 14.2 + Sharp 0.33 + TypeScript 5.8；多阶段构建裁剪生产依赖并移除外挂 Waline 与 `jimp`，显著控制 Docker 镜像体积；新增基于无头浏览器的全栈 Playwright 端到端测试框架并集成至 GitHub Actions CI。
+
+### ✨ Features | 新功能（含 0.55.0 未发布累计更新）
 
 - 一键脚本「更新」（菜单 6 / `./vanblog.sh update`）会先把管理脚本更新到最新，再用新脚本继续更新 VanBlog；只刷新脚本仍用菜单 20 / `./vanblog.sh update_script`。自更新后带 `VANBLOG_SKIP_SCRIPT_UPDATE=1` / `--after-self-update`，避免反复下载执行。[#190](https://github.com/Mereithhh/vanblog/issues/190)
 - 前台文章页底部的标签链接前增加标签图标，避免被当成普通文字链接。图标跟随现有灰色文字、悬停下划线和夜间模式颜色；加密未解锁时仍不展示标签。首页列表卡片本来就不显示这行标签，行为不变。[#178](https://github.com/Mereithhh/vanblog/issues/178)

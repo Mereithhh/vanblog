@@ -54,7 +54,7 @@ describe('pickClientIp / getNetIp (#127)', () => {
     const result = await getNetIp(req);
     expect(result.ip).toBe(CLIENT_IP);
     expect(result.address).toBe('测试地址');
-    expect(mockedAxios.get).toHaveBeenCalledWith(`https://cip.cc/${CLIENT_IP}`);
+    expect(mockedAxios.get).toHaveBeenCalledWith(`https://cip.cc/${CLIENT_IP}`, { timeout: 3000 });
   });
 
   it('reads cf-connecting-ip regardless of header casing and surrounding whitespace', () => {
@@ -217,7 +217,7 @@ describe('pickClientIp / getNetIp (#127)', () => {
       }),
     );
     expect(result).toEqual({ address: '获取失败', ip: CLIENT_IP });
-    expect(mockedAxios.get).toHaveBeenCalledWith(`https://cip.cc/${CLIENT_IP}`);
+    expect(mockedAxios.get).toHaveBeenCalledWith(`https://cip.cc/${CLIENT_IP}`, { timeout: 3000 });
   });
 
   it('never hits a real cip.cc host from these tests', async () => {

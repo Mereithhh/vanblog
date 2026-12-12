@@ -7,6 +7,7 @@ import Reward from "../Reward";
 import TopPinIcon from "../TopPinIcon";
 import UnLockCard from "../UnLockCard";
 import WaLine from "../WaLine";
+import ShareBar from "../ShareBar";
 import { PostBottom } from "./bottom";
 import { SubTitle, Title } from "./title";
 import { getTarget } from "../Link/tools";
@@ -165,6 +166,9 @@ export default function (props: {
           ></CopyRight>
         )}
 
+        {props.type == "article" && !lock && (
+          <ShareBar title={props.title} />
+        )}
         <PostBottom
           type={props.type}
           lock={lock}

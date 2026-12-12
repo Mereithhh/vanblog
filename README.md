@@ -38,9 +38,12 @@ The demo admin username and password are both `demo`. The documentation and appl
 - **Markdown publishing.** A ByteMD editor with Mermaid diagrams, mathematical formulas, custom highlight blocks, an emoji picker, and a shortcut for the `more` marker. Upload local or clipboard images directly from the editor, import Markdown files, and manage posts and drafts in bulk.
 - **Tools for readers.** Tables of contents, code copying, categories, tags, search, password-protected articles and categories, friend links, donation links, custom navigation, and RSS feeds.
 - **Built-in analytics.** Visitor statistics and dashboards, plus support for Google Analytics and Baidu Analytics.
-- **Integrated comments.** Waline comments with email notifications and webhooks.
-- **Image hosting.** Built-in image storage and external storage through PicGo, including object storage and GitHub. Images can be compressed and watermarked on upload.
-- **Customization.** Layout settings, custom pages, and custom CSS, HTML, and JavaScript. Extensions can run custom code or call webhooks after selected events. A full theme system and plugin system remain planned work.
+- **ORM & Embedded SQLite + MongoDB.** Powered by Drizzle ORM + SQLite out of the box (single-container deployment with zero external database required) while maintaining 100% backward compatibility with existing MongoDB setups and one-command migration tooling.
+- **Native built-in comments.** Fully native comment engine replacing external Waline processes—threaded replies, Markdown, emoji picker, article reactions, per-visitor like deduplication, pre-moderation, forbidden words, QPS rate limiting, SMTP email notifications, webhooks, native Admin management, and automatic migration from legacy Waline databases.
+- **Theme & Plugin systems.** Switchable built-in themes (`default`, Editorial, Minimal, Midnight Ocean) preserving the classic UI by default, live CSS/Head/Script code editing, external renderer support, and a full Plugin system (SEO JSON-LD, reading time, scheduled auto-backup, multi-channel webhooks, custom sandboxed hooks & frontend slots).
+- **AI Agent article polish & MCP Server.** Built-in OpenAI-compatible AI writing assistant directly in the editor (polish, grammar, expand, concise, summary, tag/title suggestions, translation) with automatic pre-apply version snapshots, plus a built-in Model Context Protocol (MCP) server at `/api/mcp` so AI agents can directly manage posts, drafts, comments, and site settings.
+- **Image hosting & media.** Local storage, zero-dependency native S3-compatible object storage (AWS S3 / Cloudflare R2 / MinIO / RustFS / Aliyun OSS), and PicGo—with Sharp-based WebP/AVIF compression, Unicode watermarking, unused image scanning & batch cleanup, and remote image transfer.
+- **Complete writing & reader tools.** Revision history with one-click restore, reusable article templates, one-click export all articles as Markdown ZIP, quick share bar, custom `robots.txt`, i18n (`zh-CN` / `zh-TW` / `en`), browser notifications, and full-stack Playwright headless browser E2E testing.
 - **Collaboration and APIs.** Collaborator accounts with configurable permissions, token management, and APIs for building a separate frontend or integrating another page generator.
 - **Deployment and operations.** A guided installation script, Docker deployment with AMD64 and ARM64 support, and automatic on-demand HTTPS certificate issuance and renewal through Caddy. The admin dashboard provides import/export, version and update notices, and access to login and Caddy logs.
 
@@ -53,6 +56,21 @@ Product releases and deployments are triggered by `v*` tags; documentation deplo
 If you encounter a problem, first check whether it is resolved in the latest [published release](https://github.com/Mereithhh/vanblog/releases).
 
 ## Quick start
+
+### Single-container quick start (SQLite, zero external DB)
+
+```bash
+docker run -d --name vanblog \
+  -p 80:80 -p 443:443 \
+  -e EMAIL="you@example.com" \
+  -e VAN_BLOG_DATABASE_DRIVER="sqlite" \
+  -v $(pwd)/data/db:/app/data \
+  -v $(pwd)/data/static:/app/static \
+  -v $(pwd)/log:/var/log \
+  mereith/van-blog:latest
+```
+
+Or use [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml) for single-container SQLite, or [docker-compose.yml](docker-compose/docker-compose.yml) for MongoDB. Existing MongoDB deployments upgrade seamlessly with zero config changes.
 
 ### Install with the setup script
 
@@ -99,18 +117,19 @@ VanBlog is a pnpm workspace with a Next.js/React frontend, a NestJS backend usin
 
 ## Roadmap
 
-Themes and internationalization are long-standing goals for making VanBlog easier to adapt and use across communities. The following items are planned and are not a list of currently available features:
+All major roadmap items have been delivered in **v1.0.0**:
 
-- [ ] A custom theme / frontend renderer system
-- [ ] Internationalization (i18n)
-- [ ] A plugin system
-- [ ] Quick sharing buttons
-- [ ] Browser notifications
-- [ ] Revision history for posts and drafts
-- [ ] Simpler configuration, with more settings configurable at runtime
-- [ ] An ORM layer and support for additional databases
-
-Expanding end-to-end test coverage is also ongoing; [server tests](.github/workflows/server-test.yml) and [admin end-to-end tests](.github/workflows/admin-e2e.yml) already run for pull requests.
+- [x] A custom theme / frontend renderer system
+- [x] Internationalization (i18n: `zh-CN`, `zh-TW`, `en`)
+- [x] A plugin system (lifecycle hooks, built-in SEO/auto-backup/webhook plugins & frontend slots)
+- [x] Quick sharing buttons
+- [x] Browser notifications
+- [x] Revision history for posts and drafts
+- [x] Simpler configuration, with more settings configurable at runtime (`robots.txt`, `expirationDays`, `showViewCount`, etc.)
+- [x] An ORM layer (Drizzle ORM) with embedded SQLite and full MongoDB compatibility
+- [x] Native built-in comment system replacing external Waline
+- [x] AI Agent article polish & built-in MCP Server (`/api/mcp`)
+- [x] Full-stack headless browser Playwright E2E test framework integrated into CI
 
 For the historical checklist of completed work, see the [Chinese README](README.zh-CN.md#todo).
 
@@ -140,6 +159,9 @@ These sites have been shared by the community. To add yours, [open an issue](htt
 - [没想好的个人博客](https://blog.shizhuoran.top/)
 - [宁骑播客](https://blog.xintianyuehui.cn/)
 - [fanyang](https://fuis.me/)
+- [Zelda110's Blog](https://blog.zelda-110.link/)
+- [周得水的小木屋[极域]](https://zhoudeshui.top/)
+- [落花博客](https://blog.brightweb.top)
 
 ## Support the project
 

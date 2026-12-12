@@ -70,6 +70,12 @@ export const VanblogSystemEvents: VanblogEventItem[] = [
     eventDescription: '手动触发事件事件',
     passive: true,
   },
+  {
+    eventName: 'afterComment',
+    eventNameChinese: '收到新评论之后',
+    eventDescription: '访客或管理员发表新评论后触发',
+    passive: true,
+  },
 ];
 
 export const VanblogSystemEventNames = VanblogSystemEvents.map((item) => item.eventName);
@@ -83,4 +89,5 @@ export type VanblogSystemEvent =
   | 'afterUpdateDraft'
   | 'deleteDraft'
   | 'updateSiteInfo'
-  | 'manualTriggerEvent';
+  | 'manualTriggerEvent'
+  | 'afterComment';

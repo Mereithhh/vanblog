@@ -51,6 +51,9 @@ export default function (props: {
         <link rel="icon" href={props.option.favicon}></link>
         <meta name="description" content={props.option.description}></meta>
         <meta name="robots" content="index, follow"></meta>
+        {props.option.activeThemeCss ? (
+          <style id="vanblog-active-theme-css">{props.option.activeThemeCss}</style>
+        ) : null}
       </Head>
       <BackToTopBtn></BackToTopBtn>
       {props.option.baiduAnalysisID != "" &&
@@ -97,7 +100,7 @@ export default function (props: {
             menus={props.option.menus}
           />
 
-          <div className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 ">
+          <div className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 vanblog-main-grid">
             <LayoutBody children={props.children} sideBar={props.sideBar} />
             <Footer
               ipcHref={props.option.ipcHref}

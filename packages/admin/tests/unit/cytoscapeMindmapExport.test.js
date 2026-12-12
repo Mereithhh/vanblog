@@ -41,7 +41,12 @@ describe('mermaid mindmap cytoscape pin', () => {
 
   it('keeps the workspace lockfile on cytoscape 3.27.0', () => {
     const lockfile = readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8');
-    const versions = [...lockfile.matchAll(/^ {2}\/cytoscape@([^:]+):/gm)].map((match) => match[1]);
+    // pnpm v8 uses `/cytoscape@3.27.0:`, pnpm v9/v10 uses `cytoscape@3.27.0:`
+    const versions = [
+      ...new Set(
+        [...lockfile.matchAll(/^ {2}\/?['"]?cytoscape@([^:'"]+)['"]?:/gm)].map((match) => match[1]),
+      ),
+    ];
     assert.deepEqual(versions, ['3.27.0']);
   });
 

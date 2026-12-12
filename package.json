@@ -1,6 +1,6 @@
 {
   "name": "root",
-  "version": "0.55.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "clean": "rm -rf node_modules && rm -rf packages/*/node_modules && rm -rf packages/*/dist",
@@ -15,6 +15,10 @@
     "dev:admin": "pnpm --filter @vanblog/admin dev",
     "docs:build": "pnpm run -r docs:build",
     "docs:dev": "pnpm run -r docs:dev",
+    "test:server": "pnpm --filter @vanblog/server test",
+    "test:website": "pnpm --filter @vanblog/theme-default exec vitest run",
+    "test:admin:unit": "node --test packages/admin/tests/unit/*.test.js",
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
     "kill": "sudo bash scripts/kill-all.sh",
     "release:local": "act -j local-build --secret-file=.env",
     "release": "standard-version",
@@ -26,13 +30,22 @@
     "sync-aliyun": "bash scripts/sync-aliyuncs.sh",
     "webhook": "node scripts/webhook.js"
   },
-  "packageManager": "pnpm@8.11.0",
+  "packageManager": "pnpm@10.22.0",
   "pnpm": {
     "overrides": {
       "cytoscape": "3.27.0"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "sharp",
+      "esbuild",
+      "@swc/core",
+      "core-js",
+      "core-js-pure"
+    ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.0",
     "cross-env": "^7.0.3",
     "nan": "^2.18.0",
     "@typescript-eslint/eslint-plugin": "^6.13.1",

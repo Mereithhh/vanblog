@@ -16,7 +16,8 @@ export class TokenGuard implements CanActivate {
     return await this.validateRequest(request);
   }
   async validateRequest(request: Request) {
-    const token = request.headers['token'];
+    const rawHeader = request.headers['token'] || request.headers['authorization'] || '';
+    const token = String(rawHeader).replace(/^Bearer\s+/i, '').trim();
     const ok = await this.tokenProvider.checkToken(token);
     if (!ok) {
       throw new UnauthorizedException();
