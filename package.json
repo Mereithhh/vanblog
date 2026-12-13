@@ -33,7 +33,8 @@
   "packageManager": "pnpm@10.22.0",
   "pnpm": {
     "overrides": {
-      "cytoscape": "3.27.0"
+      "cytoscape": "3.27.0",
+      "slimsearch": "2.0.0"
     },
     "onlyBuiltDependencies": [
       "better-sqlite3",

@@ -6,6 +6,7 @@ settings:
 
 overrides:
   cytoscape: 3.27.0
+  slimsearch: 2.0.0
 
 importers:
 
@@ -13501,9 +13502,9 @@ packages:
     resolution: {integrity: sha512-qMCMfhY040cVHT43K9BFygqYbUPFZKHOg7K73mtTWJRb8pyP3fzf4Ixd5SzdEJQ6MRUg/WBnOLxghZtKKurENQ==}
     engines: {node: '>=10'}
 
-  slimsearch@2.3.0:
-    resolution: {integrity: sha512-e0L+ke+DGxptl2os/9DshoGVB+XkD2u1nSnRH4Jh0MNIfqkRUmLFLjvwVJiDT7grAYhpCEfHRv5nBNvcADZ4pw==}
-    engines: {node: '>=18.18.0'}
+  slimsearch@2.0.0:
+    resolution: {integrity: sha512-+G9FHWeVkwOTbEyhFIWvCz1T2fQusbn9756KhttfLygAcdjDOy1hpcPtWjnH4V9lp4qRElbvRqefOnlf/R0OAg==}
+    engines: {node: '>=18'}
 
   smart-buffer@1.1.15:
     resolution: {integrity: sha512-1+8bxygjTsNfvQe0/0pNBesTOlSHtOeG6b6LYbvsZCCHDKYZ40zcQo6YTnZBWrBSLWOCbrHljLdEmGMYebu7aQ==}
@@ -27975,7 +27976,7 @@ snapshots:
       jest-environment-jsdom: 26.6.2
       jest-environment-node: 26.6.2
       jest-get-type: 26.3.0
-      jest-jasmine2: 26.6.3(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@22.20.8)(typescript@4.9.5))
+      jest-jasmine2: 26.6.3
       jest-regex-util: 26.0.0
       jest-resolve: 26.6.2
       jest-util: 26.6.2
@@ -28132,7 +28133,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  jest-jasmine2@26.6.3(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@22.20.8)(typescript@4.9.5)):
+  jest-jasmine2@26.6.3:
     dependencies:
       '@babel/traverse': 7.29.18
       '@jest/environment': 26.6.2
@@ -28153,11 +28154,7 @@ snapshots:
       pretty-format: 26.6.2
       throat: 5.0.0
     transitivePeerDependencies:
-      - bufferutil
-      - canvas
       - supports-color
-      - ts-node
-      - utf-8-validate
 
   jest-leak-detector@26.6.2:
     dependencies:
@@ -33683,7 +33680,7 @@ snapshots:
       astral-regex: 2.0.0
       is-fullwidth-code-point: 3.0.0
 
-  slimsearch@2.3.0: {}
+  slimsearch@2.0.0: {}
 
   smart-buffer@1.1.15: {}
 
@@ -36044,7 +36041,7 @@ snapshots:
       '@vueuse/core': 10.11.1(vue@3.5.47(typescript@5.9.3))
       cheerio: 1.0.0-rc.12
       chokidar: 3.6.0
-      slimsearch: 2.3.0
+      slimsearch: 2.0.0
       vue: 3.5.47(typescript@5.9.3)
       vue-router: 4.6.5(vue@3.5.47(typescript@5.9.3))
       vuepress-plugin-sass-palette: 2.0.0-rc.1(typescript@5.9.3)(vuepress-vite@2.0.0-rc.0(@types/node@22.20.8)(@vuepress/client@2.0.0-rc.0(typescript@5.9.3))(sass@1.109.0)(sugarss@2.0.0)(terser@5.51.4)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@22.20.8)(typescript@5.9.3))(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(vuepress@2.0.0-rc.0(@types/node@22.20.8)(@vuepress/client@2.0.0-rc.0(typescript@5.9.3))(sass@1.109.0)(sugarss@2.0.0)(terser@5.51.4)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@22.20.8)(typescript@5.9.3))(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))
