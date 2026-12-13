@@ -3,72 +3,99 @@
 </p>
 
 <p align="center">
-	<img src="/img/logo.svg" style="width: 200px"></img>
+  <img src="/img/logo.svg" alt="VanBlog" style="width: 180px" />
 </p>
+
+<h1 align="center">VanBlog v1.0</h1>
+
 <p align="center">
-	<strong>VanBlog是一款简洁、实用、优雅的个人博客系统，支持全自动按需申请HTTPS证书、黑暗模式、移动端自适应和评论功能。它内置了流量统计和图床，并集成了评论系统。此外，VanBlog还具有无限的可扩展性，提供完备的后台管理面板，支持黑暗模式、移动端、一键上传剪贴板图片到图床，并带有强大的编辑器。</strong>
+  <strong>AI 时代的简洁、实用、优雅的一站式个人博客系统</strong><br/>
+  单容器 SQLite 零依赖 · 100% 原生评论 · 主题与插件系统 · AI 文章润色 · 原生 MCP Server · 镜像瘦身 24%
 </p>
+
 <p align="center">
-	现在这个项目由 AI 全自动维护：可复现的代码问题会复现、补测试并开 PR，changelog 与官网文档会同步更新。合并到 master 以及打发版 tag（<code>v*</code> 部署产品、<code>doc*</code> 部署官网）仍由作者完成。演示站和官网会停留在最近一次已打 tag 的版本。欢迎继续提 issue 和 PR。
+  <a href="https://github.com/Mereithhh/vanblog/releases"><img src="https://img.shields.io/github/v/release/Mereithhh/vanblog?display_name=tag&color=2563eb" alt="Latest release" /></a>
+  <a href="https://hub.docker.com/r/mereith/van-blog"><img src="https://img.shields.io/docker/pulls/mereith/van-blog?color=0ea5e9" alt="Docker pulls" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/stargazers"><img src="https://img.shields.io/github/stars/Mereithhh/vanblog?color=f59e0b" alt="GitHub stars" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/issues"><img src="https://img.shields.io/github/issues/Mereithhh/vanblog" alt="GitHub issues" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml"><img src="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml/badge.svg" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-yellow.svg" alt="GPL v3" /></a>
 </p>
+
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/mereithhh/van-blog?display_name=tag" />
-  <img src="https://img.shields.io/docker/pulls/mereith/van-blog" />
-  <img src="https://img.shields.io/github/stars/mereithhh/van-blog" />
-  <img src="https://img.shields.io/bitbucket/issues/mereithhh/van-blog" />
-  <img src="https://github.com/mereithhh/van-blog/workflows/release/badge.svg" />
-  <img src="https://img.shields.io/badge/license-GPL%20v3-yellow.svg" />
+  <a href="https://vanblog.mereith.com"><strong>📖 官方网站与文档</strong></a> ·
+  <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
+  <a href="https://vanblog.mereith.com/features/ai-mcp.html"><strong>🤖 AI 与 MCP 接入</strong></a> ·
+  <a href="CHANGELOG.md"><strong>📋 v1.0.0 更新日志</strong></a>
 </p>
-<p align="center">
-	<strong>项目主页: </strong>  <a target="_blank" href='https://vanblog.mereith.com'>vanblog.mereith.com</a>
-</p>
-<p align="center">
-	<strong>Demo(后台账号密码均为 demo): </strong>  <a target="_blank" href='https://blog-demo.mereith.com'>blog-demo.mereith.com</a>
-</p>
+
+> [!IMPORTANT]
+> **🎉 VanBlog 正式恢复更新！时隔 3 年半，`v1.0.0` 重磅发布**
+>
+> 距离上一个正式版 `v0.54.0`（2023-06）已过去三年半。如今在 AI 编程生产力的加持下，我们对 VanBlog 完成了全面现代化重构与功能大满贯：
+> - **单容器开箱即用**：引入 Drizzle ORM + 嵌入式 **SQLite**（无需再装 MongoDB），老用户 MongoDB 100% 零改动无缝升级。
+> - **镜像反而瘦身 24%**：amd64 仅 **171 MiB**（arm64 **169 MiB**），彻底移除外挂 Waline 与 `jimp`。
+> - **首批原生支持 MCP Server 的开源博客**：内置 `/api/mcp`（23 个工具）+ 编辑器 **AI Agent 一键润色**。
+> - **主题系统 + 插件系统 + 原生评论 + S3/R2 图床 + 全栈 Playwright E2E 测试**：Roadmap 全部兑现，同时 **100% 保留经典默认 UI 观感**！
 
 ## 预览图
 
-![前台-白色](/img/合并.png)
+![前台与后台预览](/img/合并.png)
 
-## 特性
+## ✨ 为什么选择 VanBlog v1.0？
 
-- [x] 快到极致的响应速度，Lighthouse 接近满分。
-- [x] 独一份的按需全自动 HTTPS，甚至不用填域名。
-- [x] 包括完整的前后台和服务端。
-- [x] 前台和后台都为响应式设计，完美适配移动端和多尺寸设备。
-- [x] 前台和后台都支持黑暗模式，并可自动切换。
-- [x] 前台为静态网页（SSG），并支持秒级的增量渲染，每次改动无需重新构建全部页面。
-- [x] SEO 和无障碍友好，支持自定义文章路径。
-- [x] 静态网页，CDN 友好。
-- [x] 版本号展示和更新提醒。
-- [x] 基于 React，项目工程化，二次开发友好。
-- [x] 内置强大的分析功能，可统计访客等数据。并配有精美看板。
-- [x] 内置 ORM 层（Drizzle ORM），开箱支持嵌入式 SQLite 单容器零依赖部署，同时 100% 兼容现有 MongoDB 部署并提供一键迁移工具。
-- [x] 100% 原生内置评论系统（取代外挂 Waline）：支持嵌套回复、Markdown、表情、文章反应、防刷赞、先审后发、违禁词、频率限制、邮件/Webhook 通知、原生后台管理，并自动兼容迁移旧版 Waline 数据。
-- [x] 完整的主题系统与插件系统：默认 100% 保留经典 UI，内置多套预设主题、支持直接编辑主题 CSS/Head/Script、外部前端渲染器，以及生命周期插件（SEO JSON-LD、定时自动备份、多渠道通知等）。
-- [x] 内置 AI Agent 文章润色与 MCP Server（`/api/mcp`）：编辑器一键润色/纠错/摘要/推荐标签/翻译，支持 Claude Code / Cursor / Antigravity 等 AI Agent 通过 MCP 协议直接管理与发布博客文章。
-- [x] 增强图床与媒体管理：支持本地存储、零依赖原生 S3 兼容对象存储（R2 / S3 / MinIO / OSS）与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印、未引用图片扫描清理与外链转存。
-- [x] 历史版本快照与一键恢复、文章模板、一键导出全部 Markdown ZIP、快捷分享按钮、自定义 `robots.txt`、国际化（简/繁/英）与完整 Playwright 无头浏览器端到端测试框架。
-- [x] 强大的 Markdown 编辑器，支持图表和数学公式，一键插入 more 标记，一键剪切板及本地图片上传，支持自定义高亮块语法，支持 Emoji 表情选取。
-- [x] TOC、草稿、代码复制、访客数、评论数、分类、标签、搜索、加密、友链、打赏、自定义导航栏。
-- [x] 多个布局设置，可自定义页面细节。
-- [x] 高度定制化，可添加自定义 CSS、HTML 和 JS 代码。
-- [x] 支持自定义页面。
-- [x] 可添加具有指定权限的协作者。
-- [x] 内置图床，并支持各种 OSS 图床、github 图床（外部图床基于 picgo）等
-- [x] 支持上传图片自动添加水印，无论何种图床
-- [x] 支持上传图片自动压缩，无论何种图床
-- [x] 极致轻量化，没有花里胡哨。页面秒切换、图片懒加载。
-- [x] 脚本一键部署，多种部署方式，支持 ARM 平台。
-- [x] 支持 GA、百度分析
-- [x] 简单易用的后台，支持数据的导出与导入。
-- [x] 支持 RSS 订阅
-- [x] 完善的 API，完全利用本项目后台和服务端，自己写前端或适配其他页面生成器
-- [x] 有较完善的日志记录，后台可直接查看登录日志和 Caddy 日志。
+| 模块 | 核心亮点 |
+| --- | --- |
+| **💾 双引擎 ORM** | 内置 Drizzle ORM + **嵌入式 SQLite**，一行 `docker run` 30 秒建站；100% 兼容既有 MongoDB 自动探测升级，附带 `migrate.js` 一键迁移工具。 |
+| **🤖 AI 润色 & MCP** | 编辑器内置 **AI Agent 文章润色**（OpenAI / DeepSeek / Claude / Ollama）；内置标准 **MCP Server (`/api/mcp`)**，让 Claude Code / Cursor / Antigravity 直接读写与发布博客。 |
+| **💬 原生内置评论** | 100% 原生替代外挂 Waline（告别 iframe 与额外进程）：嵌套回复、防 XSS、文章表情反应、防刷赞去重、先审后发、SMTP 邮件/Webhook 通知，启动时自动无损迁移历史 Waline 评论。 |
+| **🎨 主题系统** | 默认 `default` 主题 100% 保留经典优雅 UI；内置 4 套预设主题，支持在线编辑主题 CSS / Head / Script、切换代码高亮与单栏居中布局，也支持对接外部自定义渲染器。 |
+| **🔌 插件系统** | 内置 5 个官方插件（SEO JSON-LD 结构化数据、阅读时长、**定时自动备份**、多渠道 Webhook 通知、外链增强），支持安装 `vm` 沙箱自定义生命周期钩子插件与前台插槽。 |
+| **🖼️ 图床全面升级** | 支持本地存储、**零依赖原生 S3 兼容存储**（Cloudflare R2 / AWS S3 / MinIO / 阿里云 OSS）与 PicGo；Sharp WebP/AVIF 压缩、中文水印、关键词检索、未引用图片一键清理、外链转存。 |
+| **⚡ 极致性能与安全** | Next.js 14 SSG + 秒级增量渲染（ISR）、全自动按需 HTTPS、Lighthouse 近满分、镜像瘦身 24%（171 MiB）；内置全栈无头浏览器 Playwright E2E 回归测试。 |
+| **✍️ 完整写作生态** | ByteMD 编辑器（公式 / Mermaid / 汇编高亮 / 剪贴板传图）、**历史版本快照与一键恢复**、**文章模板**、一键导出全站 Markdown ZIP、快捷分享栏、自定义 `robots.txt`、简/繁/英国际化。 |
 
-## 快速上手/部署教程
+## 🤖 AI 文章润色 & MCP Server（让 AI Agent 直接管理你的博客）
 
-### 单容器极速部署（嵌入式 SQLite，无需 MongoDB）
+### 1. 编辑器内置 AI Agent 润色
+在后台 **系统设置 → AI 助手 & MCP** 中配置任意 OpenAI 兼容接口（OpenAI、DeepSeek、Claude Proxy、本地 Ollama 等），即可在编辑器顶部一键唤起「AI 润色」抽屉：
+- 支持 **全文润色、语法错别字纠错、扩写、精简、生成摘要、推荐标签、标题建议、中英互译与自定义 Prompt**；
+- 替换正文前 **自动存入历史版本快照**，随时一键回滚。
+
+### 2. 原生 MCP Server（`/api/mcp`）
+VanBlog 内置标准 **Model Context Protocol（Streamable HTTP JSON-RPC 2.0）** 服务端，在后台 **站点管理 → Token 管理** 创建 API Token 后，即可接入 Claude Code、Cursor、Antigravity 等任意支持 MCP 的客户端：
+
+```json
+{
+  "mcpServers": {
+    "vanblog": {
+      "type": "http",
+      "url": "https://your-blog.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_VANBLOG_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+开箱暴露 **23 个 MCP 工具**、站点资源与写作提示词：文章增删改查、草稿创建与发布、分类/标签管理、评论审核与博主回复、图床查询、历史版本查看与恢复、AI 润色调用、流量统计与手动触发 ISR。详见 [AI 润色与 MCP Server 文档](https://vanblog.mereith.com/features/ai-mcp.html)。
+
+## 🎨 主题系统 & 🔌 插件系统
+
+- **主题管理（`/admin/site/theme`）**：
+  - 默认启用 `default` 经典主题，升级后原有站点观感零变化；
+  - 内置 **默认经典 / 书卷阅读 / 极简主义 / 深海夜色** 4 套主题，可在线编辑主题 CSS、Head、Script 与代码高亮配色，或新建/导入自定义主题、配置外部前端渲染器。
+  - 欢迎在 [Discussions / PR](https://github.com/Mereithhh/vanblog/issues/new/choose) 分享你的主题方案！详见 [主题系统文档](https://vanblog.mereith.com/features/theme.html)。
+- **插件管理（`/admin/site/plugin`）**：
+  - 内置 5 个开箱即用的官方插件：**SEO 结构化数据（JSON-LD）**、**文章阅读时长估算**、**定时自动备份**、**多渠道 Webhook 通知**、**外链安全增强**；
+  - 支持在后台安装自定义插件，通过隔离 `vm` 沙箱监听文章发布/更新/评论/备份等生命周期事件，并支持前台 HTML/CSS/JS 插槽注入。详见 [插件系统文档](https://vanblog.mereith.com/features/plugin.html)。
+
+## ⚡ 30 秒极速部署
+
+### 方式一：单容器 SQLite 零依赖部署（推荐新用户）
+
+无需额外安装 MongoDB，一条命令直接跑起完整博客（含全自动 HTTPS、内置评论、图床与后台）：
 
 ```bash
 docker run -d --name vanblog \
@@ -81,196 +108,83 @@ docker run -d --name vanblog \
   mereith/van-blog:latest
 ```
 
-也可使用 [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml)；现有 MongoDB 用户无需修改任何配置即可无缝升级。
+也可使用 [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml)。
 
-### 一键脚本部署
+### 方式二：MongoDB 老用户无缝升级 / 一键迁移至 SQLite
+
+- **原位无缝升级**：保留原有 `docker-compose.yml` 直接拉取 `mereith/van-blog:v1.0.0`（或 `:latest`）重启即可！服务端未显式指定驱动时会自动探测现有 MongoDB，并自动将历史 Waline 评论迁移至原生内置评论系统。
+- **MongoDB → SQLite 一键迁移**：可使用内置 CLI 工具 `node /app/cli/migrate.js` 将原有 MongoDB 数据与旧版 Waline 评论一键导出为单个 SQLite 文件。详见 [SQLite 部署与迁移文档](https://vanblog.mereith.com/features/sqlite.html)。
+
+### 方式三：一键管理脚本
 
 ```bash
 curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
 ```
 
-文档站不可达时，可用 GitHub raw：
+文档站不可达时，可使用 GitHub Raw 镜像：
 
 ```bash
 curl -L https://raw.githubusercontent.com/Mereithhh/vanblog/master/scripts/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
 ```
 
-将来如果需要再次运行脚本，可以运行：
-
-```bash
-./vanblog.sh
-```
-
-### 其他部署方式
-
-具体请移步项目文档：[快速上手](https://vanblog.mereith.com/guide/get-started.html)
-
-## 反代
-
-请参考： [反代](https://vanblog.mereith.com/reference/reverse-proxy.html)
+更多部署方式（宝塔面板 / 群晖 NAS / Kubernetes / 反向代理）请查看：[快速上手](https://vanblog.mereith.com/guide/get-started.html) · [反代指南](https://vanblog.mereith.com/reference/reverse-proxy.html)。
 
 ## 常见问题
 
-> [备份与迁移](https://vanblog.mereith.com/guide/backup.html)
->
-> [作者 logo 无法加载](https://vanblog.mereith.com/faq/usage.html#图片-作者-logo-加载不出来)
->
-> [http error](https://vanblog.mereith.com/faq/deploy.html#部署后-http-error)
->
-> [docker 镜像拉取慢](https://vanblog.mereith.com/faq/deploy.html#docker-镜像拉取慢)
->
-> [如何外部访问数据库](https://vanblog.mereith.com/faq/deploy.html#如何在外部访问数据库)
->
-> [如何回滚](https://vanblog.mereith.com/faq/update.html#如何回滚)
->
-> [如何升级](https://vanblog.mereith.com/guide/update.html)
->
-> [更新后后台报错||一直加载中](https://vanblog.mereith.com/faq/update.html#升级后后台报错或持续加载)
->
-> [开启了 https 重定向后关不掉](https://vanblog.mereith.com/faq/usage.html#开启了-https-重定向后关不掉)
->
-> [更多常见问题](https://vanblog.mereith.com/faq/)
-
-## 关于更新
-
-现在这个项目由 AI 全自动维护：可复现的代码问题会复现、补测试并以 PR 提交，changelog 和官网文档会跟着改。
-
-正式发版仍由作者打 tag：`v*` 部署产品，`doc*` 部署官网。演示站和官网会停留在最近一次已打 tag 的版本，直到作者发版。
-
-如果遇到了问题，可以先更新到已发布版本试试看。
-
-## 交流群
-
-- [VanBlog 交流群](https://jq.qq.com/?_wv=1027&k=5NRyK2Sw)
-
-## 说明与文档
-
-请移步项目主页： [https://vanblog.mereith.com](https://vanblog.mereith.com)
-
-## CHANGELOG
-
-[CHANGELOG](CHANGELOG.md)
-
-## 开发指南
-
-- [开发指南](https://vanblog.mereith.com/contribution.html)
+> - [备份与迁移（含 MongoDB → SQLite）](https://vanblog.mereith.com/guide/backup.html)
+> - [升级与回滚指南](https://vanblog.mereith.com/guide/update.html)
+> - [原生内置评论与邮件通知配置](https://vanblog.mereith.com/features/comment.html)
+> - [反代与缓存绕过配置（Nginx / 宝塔 / Cloudflare）](https://vanblog.mereith.com/reference/reverse-proxy.html)
+> - [更多常见问题 FAQ](https://vanblog.mereith.com/faq/)
 
 ## 谁在使用
 
-现在可能用的人有一些了吧 - -
-
-如果您想把自己加进来，请提一个 [issue](https://github.com/Mereithhh/van-blog/issues/new/choose)，我会尽快添加的。
+以下站点均经 2026-12 实测可正常访问。欢迎提 [样例提交 Issue](https://github.com/Mereithhh/vanblog/issues/new/choose) 把你的博客加进来！
 
 - [Mereith's Blog](https://www.mereith.com)
-- [GT 的官方博客](https://gt-it.net)
-- [無糧不聚兵‘s Blog](https://www.wongcw.cn)
 - [oldmoon](https://www.oldmoon.top/)
-- [seek.wiki](https://seek.wiki)
 - [SnailBlog](https://blog.mldd521.com)
-- [Peter's blog](https://niuery.com)
 - [我本无罪的博客](https://blog.rnaan.com/)
 - [青菜的杂货铺](https://211222.xyz)
 - [花菜的博客](https://blog.huacai.one)
-- [智芯物联的空间](https://www.tingshuo.online)
-- [Done](https://www.dong-blog.fun/)
-- [SpaceX](https://tech.twjblog.top/)
 - [没想好的个人博客](https://blog.shizhuoran.top/)
-- [宁骑播客](https://blog.xintianyuehui.cn/)
-- [fanyang](https://fuis.me/)
 - [Zelda110's Blog](https://blog.zelda-110.link/)
-- [周得水的小木屋[极域]](https://zhoudeshui.top/)
+- [周得水的小木屋 (极域)](https://zhoudeshui.top/)
 - [落花博客](https://blog.brightweb.top)
 
-## TODO
+## 交流群与反馈
 
-- [x] 精简前台 js 体积，优化性能
-- [x] 精简打包体积
-- [x] 集成 HTTPS 和自动证书申请续期
-- [x] 后台增加登录日志
-- [x] 内嵌评论系统
-- [x] 支持 ARM64
-- [x] 支持 mermaid 语法
-- [x] 替换编辑器为 bytemd（掘金同款）（老的编辑器有些臃肿，复制偶尔会有格式会错乱的问题）
-- [x] 导入 md 创建文章/草稿功能
-- [x] 标签管理
-- [x] 黑暗模式图标样式优化
-- [x] 内嵌评论的邮件通知和 webhook
-- [x] 自定义 css
-- [x] 添加自定义 script 标签
-- [x] 添加自定义 html 代码
-- [x] 可添加具有自定义权限的协作者
-- [x] 自定义页面
-- [x] RSS 订阅
-- [x] 自定义高亮块语法支持
-- [x] Emoji 表情选择器
-- [x] 自定义导航栏
-- [x] 后端性能优化一期（减少不必要的查询， ISR 防抖等）
-- [x] Token 管理
-- [x] picgo 插件安装
-- [x] 忘记密码
-- [x] 分类加密
-- [x] 自定义文字路径
-- [x] 系统日志查看
-- [x] 快捷分享按钮
-- [x] 完善可自定义上传文件的自定义页面功能（现在的自定义页面有潜在的 css 污染问题）
-- [x] 图片上传自动添加水印
-- [x] 迁移到 pnpm，使用 workspace
-- [x] 增加在特定事件后触发执行自定义代码或 webhook 的扩展能力
-- [x] 上传图片自动压缩功能
-- [x] 批量操作文章草稿
-- [x] 插件系统
-- [x] 自定义主题（前端渲染器）系统
-- [x] 浏览器消息通知
-- [x] 文章/草稿的历史版本管理
-- [x] 精简配置项，尽可能移动到运行时配置
-- [x] 增加 ORM 层，适配更多数据库（Drizzle ORM + SQLite / MongoDB）
-- [x] 增加一些 e2e 测试，集成到 CI（Playwright 全栈无头浏览器端到端测试）
-- [x] 国际化（zh-CN / zh-TW / en）
-- [x] 原生内置评论系统（取代外挂 Waline）
-- [x] AI Agent 文章润色与 MCP Server (`/api/mcp`)
+- **QQ 交流群**：[VanBlog 交流群](https://jq.qq.com/?_wv=1027&k=5NRyK2Sw)
+- **问题反馈 / 需求建议**：[GitHub Issues](https://github.com/Mereithhh/vanblog/issues/new/choose)
+- **开发指南**：[贡献与本地开发](https://vanblog.mereith.com/contribution.html) · [完整更新日志](CHANGELOG.md)
 
-## 问题反馈
+## 打赏与捐赠
 
-请提 [issue](https://github.com/Mereithhh/van-blog/issues/new/choose)。可复现的代码问题会进入 AI 全自动排查和修复流程并开出 PR；「样例提交」仍由作者处理。合并与发版由作者完成。
-
-## 打赏
-
-如果觉得项目不错的话可以打赏哦。您的支持就是我最大的动力！
-
-打赏时您可以备注名称，我会将您添加至打赏列表中。
+如果觉得 VanBlog 对你有帮助，欢迎请作者喝杯咖啡！打赏时可备注名称，会陆续收录到下方列表。
 
 <p align="center">
   <img alt="打赏-微信" src="/img/wechat.jpg" style="width: 200px;margin-right: 4px;" />
   <img alt="打赏-支付宝" src="/img/ali-pay.jpg" style="width: 200px" />
 </p>
 
-## 捐赠信息
-
-PS：如果打赏时请备注捐赠者，如有遗漏请联系我添加（有时候消息多可能会漏掉，十分抱歉）
-
-PS2: 不好意思中间有段时间没管，有些记录找不到了，后续有时间补上。
-
-| 捐赠者    | 捐赠金额 | 捐赠日期   |
-| --------- | -------- | ---------- |
-| Sirit     | 6.66 元  | 2022-09-01 |
-| jingcheng | 100 元   | 2022-09-06 |
-| mosuzi    | 100 元   | 2022-09-08 |
-| ym679     | 20 元    | 2022-09-08 |
-| wangcw    | 100 元   | 2022-09-13 |
-| ziva      | 8.80 元  | 2022-09-15 |
-| Velen     | 50 元    | 2022-09-18 |
-| pcz       | 50 元    | 2022-10-19 |
-| fanyang   | 100 元    | 2025-06-12 |
-
-
-
+| 捐赠者 | 捐赠金额 | 捐赠日期 |
+| --- | --- | --- |
+| Sirit | 6.66 元 | 2022-09-01 |
+| jingcheng | 100 元 | 2022-09-06 |
+| mosuzi | 100 元 | 2022-09-08 |
+| ym679 | 20 元 | 2022-09-08 |
+| wangcw | 100 元 | 2022-09-13 |
+| ziva | 8.80 元 | 2022-09-15 |
+| Velen | 50 元 | 2022-09-18 |
+| pcz | 50 元 | 2022-10-19 |
+| fanyang | 100 元 | 2025-06-12 |
 
 ## Star 趋势图
 
-[![Star History Chart](https://api.star-history.com/svg?repos=mereithhh/van-blog&type=Date)](https://star-history.com/#mereithhh/van-blog&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Mereithhh/vanblog&type=Date)](https://star-history.com/#Mereithhh/vanblog&Date)
 
-## LightHouse 截图
+## Lighthouse
 
 <p align="center">
-  <img src="/img/lighthouse.png" style="width: 400px"></img>
+  <img src="/img/lighthouse.png" alt="Lighthouse" style="width: 400px" />
 </p>

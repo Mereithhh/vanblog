@@ -2,62 +2,66 @@
 home: true
 icon: home
 index: false
-heroText: VanBlog
+heroText: VanBlog v1.0
 heroImage: /merge.png
-tagline: 一款简洁实用优雅的高性能个人博客系统。
+tagline: AI 时代的简洁实用优雅个人博客 · 单容器 SQLite · 原生评论 · 主题/插件 · MCP Server
 actions:
   - text: 💡 快速上手
     link: /guide/get-started.html
     type: primary
 
-  - text: ℹ️ 介绍
-    link: /intro.html
+  - text: 🎉 v1.0.0 重磅更新
+    link: /changelog.html
     type: secondary
 
-  - text: ✈️ Demo
+  - text: 🤖 AI & MCP 指南
+    link: /features/ai-mcp.html
+    type: secondary
+
+  - text: ✈️ 在线 Demo
     link: https://blog-demo.mereith.com
     type: secondary
 
 features:
-  - title: 优雅
-    icon: clover
-    details: 前后台都响应式、都支持暗色模式且能自动切换
+  - title: 单容器 SQLite / MongoDB 双引擎
+    icon: database
+    details: 内置 Drizzle ORM 与嵌入式 SQLite，一行 Docker 命令零外部数据库开箱部署；同时 100% 兼容既有 MongoDB 自动无缝升级并提供一键迁移工具
 
-  - title: 功能强大
-    icon: jet-fighter
-    details: 草稿、分类、标签、搜索、TOC、内嵌评论系统、图标和数学公式支持
+  - title: AI 文章润色 & 原生 MCP Server
+    icon: robot
+    details: 编辑器内置 OpenAI 兼容 AI 润色抽屉；原生暴露 /api/mcp（23 个工具），让 Claude Code / Cursor / Antigravity 直接写作、管理与发布文章
 
-  - title: 定制化
-    icon: wand-magic-sparkles
-    details: 可添加自定义 HTML、CSS、JS，强大的流水线功能，后续将支持主题与插件
+  - title: 主题系统与自由定制
+    icon: palette
+    details: 默认 100% 保留经典优雅 UI；内置 4 套主题、支持在线编辑 CSS/Head/Script 与代码高亮配色，并支持自定义主题与外部前端渲染器
 
-  - title: 内置图床
+  - title: 插件系统与自动化
+    icon: plug
+    details: 内置 SEO JSON-LD、定时自动备份、多渠道 Webhook 通知、阅读时长与外链增强 5 个官方插件，支持 vm 沙箱自定义钩子插件与前台插槽
+
+  - title: 100% 原生内置评论系统
+    icon: comments
+    details: 彻底取代外挂 Waline 子进程（告别 iframe），支持嵌套回复、防刷赞、文章表情反应、先审后发、SMTP 邮件通知，并自动无损迁移旧版 Waline 评论
+
+  - title: 增强图床与原生 S3/R2 存储
     icon: image
-    details: 本地图床，OSS 图床，Github 图床都支持，可一键上传剪切板图片，自动添加水印，自动压缩图片
+    details: 支持本地存储、零依赖原生 S3 兼容对象存储（R2 / S3 / MinIO / OSS）与 PicGo，内置 Sharp WebP/AVIF 压缩、中文水印与孤立图片一键清理
 
-  - title: 高性能
+  - title: 极致性能 · 镜像瘦身 24%
     icon: bolt
-    details: 快到极致的静态页面，秒响应的增量渲染，Lighthouse 近满分
+    details: Next.js 14 SSG + 秒级增量静态渲染（ISR），Lighthouse 近满分；多阶段 Alpine 构建，amd64 仅 171 MiB（arm64 169 MiB）
 
-  - title: SEO 友好
-    icon: search
-    details: Lighthouse SEO 近满分，支持百度分析和 GA，支持自定义文章路径
+  - title: 现代编辑器 · 历史版本 · 模板
+    icon: pen-nib
+    details: ByteMD 编辑器支持公式/Mermaid/剪贴板传图，新增文章历史版本快照恢复、文章模板管理、全站 Markdown ZIP 一键导出与快捷分享栏
 
-  - title: 可量化
-    icon: chart-area
-    details: 内置强大分析系统与精美看板，同时支持百度和GA，同时具有完善的日志
-
-  - title: 现代后台
-    icon: chess-king
-    details: 功能齐全的后台，精心优化的编辑器，极致的写作体验
-
-  - title: 安全第一
-    icon: key
-    details: 内置了可以自定义权限的协作者模式，未来将支持更多登录安全策略
-
-  - title: 易于部署
+  - title: 优雅响应式 · 全自动 HTTPS
     icon: rocket
-    details: Docker 一键部署，全自动 HTTPS 证书自动申请续期，支持 ARM
+    details: 前后台全响应式与自动暗黑模式，Caddy 全自动按需申请与续期 HTTPS 证书，支持 AMD64 / ARM64 多架构
+
+  - title: 安全加固 · 全栈 E2E 保障
+    icon: shield-halved
+    details: 协作者细粒度权限、后台防缓存、加密文章与日志 XSS 全面加固，集成无头浏览器 Playwright 全栈端到端自动化测试
 
 copyright: false
 footer: GPL-3.0 协议 | Copyright © 2022-present Mereith

@@ -28,6 +28,23 @@ order: 1
 
 但比较小的带宽可能会让页面加载变慢（第一次慢，后面的话有缓存加速就会快一些），如果带宽比较小的话可以尝试设置一下 [CDN](../faq/deploy.md#如何部署到-cdn)。
 
+## 单容器 SQLite 极速部署（v1.0.0 推荐）
+
+无需额外安装 MongoDB，一条 Docker 命令 30 秒即可跑起完整博客（含全自动 HTTPS、原生评论、图床与后台）：
+
+```bash
+docker run -d --name vanblog \
+  -p 80:80 -p 443:443 \
+  -e EMAIL="you@example.com" \
+  -e VAN_BLOG_DATABASE_DRIVER="sqlite" \
+  -v $(pwd)/data/db:/app/data \
+  -v $(pwd)/data/static:/app/static \
+  -v $(pwd)/log:/var/log \
+  mereith/van-blog:latest
+```
+
+也可查看 [嵌入式 SQLite 与 MongoDB 迁移指南](/features/sqlite.md) 或使用仓库内的 `docker-compose/docker-compose-sqlite.yml`。老版本 MongoDB 用户无需修改任何配置，直接拉取新镜像即可无缝升级！
+
 ## 部署方式
 
 :::: tabs#deploy

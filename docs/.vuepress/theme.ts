@@ -19,13 +19,23 @@ export default hopeTheme({
 
   logo: '/logo.svg',
 
-  repo: 'Mereithhh/van-blog',
+  repo: 'Mereithhh/vanblog',
 
   // navbar
   navbar: [
     '/intro',
     '/guide/get-started',
     '/features/',
+    {
+      text: 'AI & MCP',
+      icon: 'robot',
+      link: '/features/ai-mcp.html',
+    },
+    {
+      text: 'v1.0.0 更新',
+      icon: 'sparkles',
+      link: '/changelog.html',
+    },
     '/faq/',
     {
       text: 'API',

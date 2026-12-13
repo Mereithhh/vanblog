@@ -15,6 +15,7 @@ export default defineUserConfig({
 
   head: [
     ['link', { rel: 'icon', href: '/logo.svg' }],
+    ['script', { src: '/v1-announcement.js', defer: '' }],
     [
       'script',
       {

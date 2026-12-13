@@ -10,6 +10,13 @@ order: 1
 
 ## 特性
 
+- [x] **ORM 双引擎（Drizzle ORM）**：开箱支持嵌入式 SQLite 单容器零依赖部署，100% 兼容 MongoDB 无缝升级与一键迁移。
+- [x] **100% 原生内置评论系统**（取代外挂 Waline）：嵌套回复、表情反应、防刷赞、先审后发、SMTP/Webhook 通知、原生后台管理，自动无损迁移历史 Waline 评论。
+- [x] **主题系统与插件系统**：默认 100% 保留经典 UI，内置 4 套主题 + 在线编辑代码 + 外部渲染器；内置 5 个官方插件（SEO JSON-LD、定时自动备份、多渠道 Webhook、阅读时长、外链增强）+ `vm` 沙箱自定义插件。
+- [x] **AI Agent 润色 & 原生 MCP Server（`/api/mcp`）**：编辑器一键 AI 润色/纠错/摘要/翻译，暴露 23 个 MCP 工具供 Claude Code / Cursor / Antigravity 直接操作博客。
+- [x] **增强图床与原生 S3/R2 存储**：支持本地、零依赖原生 S3 兼容存储与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印与未引用图片清理。
+- [x] 历史版本快照与恢复、文章模板、全站 Markdown ZIP 导出、快捷分享栏、自定义 `robots.txt` 与简/繁/英国际化。
+- [x] 镜像瘦身 24%（amd64 171 MiB / arm64 169 MiB），集成全栈 Playwright 无头浏览器端到端测试。
 - [x] 快到极致的响应速度，Lighthouse 接近满分。
 - [x] 独一份的按需全自动 HTTPS，甚至不用填域名。
 - [x] 包括完整的前后台和服务端。
@@ -161,28 +168,17 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 
 ## 谁在使用
 
-现在可能用的人有一些了吧。
-
-如果您想把自己加进来，请提一个 [issue](https://github.com/Mereithhh/vanblog/issues/new?assignees=&labels=%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4&template=add-website.yml&title=%5B%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4%5D%3A+)，我会尽快添加的。
+以下社区站点均经 2026-12 实测可正常访问。如果您想把自己加进来，请提一个 [issue](https://github.com/Mereithhh/vanblog/issues/new?assignees=&labels=%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4&template=add-website.yml&title=%5B%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4%5D%3A+)，我会尽快添加的。
 
 - [Mereith's Blog](https://www.mereith.com)
-- [GT 的官方博客](https://gt-it.net)
-- [無糧不聚兵‘s Blog](https://www.wongcw.cn)
 - [oldmoon](https://www.oldmoon.top/)
-- [seek.wiki](https://seek.wiki)
 - [SnailBlog](https://blog.mldd521.com)
-- [Peter's blog](https://niuery.com)
 - [我本无罪的博客](https://blog.rnaan.com/)
 - [青菜的杂货铺](https://211222.xyz)
 - [花菜的博客](https://blog.huacai.one)
-- [智芯物联的空间](https://www.tingshuo.online)
-- [Done](https://www.dong-blog.fun/)
-- [SpaceX](https://tech.twjblog.top/)
 - [没想好的个人博客](https://blog.shizhuoran.top/)
-- [宁骑播客](https://blog.xintianyuehui.cn/)
-- [fanyang](https://fuis.me/)
 - [Zelda110's Blog](https://blog.zelda-110.link/)
-- [周得水的小木屋[极域]](https://zhoudeshui.top/)
+- [周得水的小木屋 (极域)](https://zhoudeshui.top/)
 - [落花博客](https://blog.brightweb.top)
 
 ## 预览图
