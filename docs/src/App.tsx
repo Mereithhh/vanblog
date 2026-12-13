@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AnnouncementModal } from './components/AnnouncementModal';
 import { Navbar } from './components/Navbar';
 import { SearchModal } from './components/SearchModal';
 import { DocsPage } from './pages/DocsPage';
@@ -40,7 +39,7 @@ function AppShell() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      <main className="flex-1">
+      <main className="min-w-0 flex-1">
         <Routes>
           <Route path="/" element={<HomePage isEn={false} />} />
           <Route path="/index.html" element={<HomePage isEn={false} />} />
@@ -68,7 +67,7 @@ function AppShell() {
       <footer className="border-t border-border bg-card/50 py-8 text-xs text-muted-foreground">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
-            VanBlog v2.0.0 · Crafted &amp; Maintained by{' '}
+            VanBlog · {isEn ? 'Maintained by' : '维护者'}{' '}
             <a
               href="https://www.mereith.com"
               target="_blank"
@@ -99,7 +98,6 @@ function AppShell() {
       </footer>
 
       <SearchModal open={searchOpen} onOpenChange={setSearchOpen} isEn={isEn} />
-      <AnnouncementModal isEn={isEn} />
     </div>
   );
 }

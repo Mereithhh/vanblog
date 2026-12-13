@@ -25,7 +25,7 @@ export default function (props: { showAdminButton: boolean }) {
         type="button"
         title={HEADER_ACTION_LABELS.rss}
         aria-label={HEADER_ACTION_LABELS.rss}
-        className={`${ICON_ACTION_BUTTON_CLASS} flex items-center justify-center cursor-pointer hover:scale-125 transform transition-all ${
+        className={`${ICON_ACTION_BUTTON_CLASS} nav-rss flex items-center justify-center cursor-pointer hover:scale-125 transform transition-all ${
           props.showAdminButton
             ? "mr-4 md:mr-6 lg:mr-2 "
             : "mr-4 md:mr-4 lg:mr-4"

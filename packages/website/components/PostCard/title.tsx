@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { encodeQuerystring } from "../../utils/encode";
 import PostViewer from "../PostViewer";
 import { getTarget } from "../Link/tools";
@@ -16,7 +16,9 @@ export function Title(props: {
   showEditButton: boolean;
 }) {
   const { t } = useLocale();
-  const showEditButton = props.showEditButton && checkLogin();
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => setLoggedIn(checkLogin()), []);
+  const showEditButton = props.showEditButton && loggedIn;
   const newTab = useMemo(() => {
     if (props.type == "overview" && props.openArticleLinksInNewWindow) {
       return true;
@@ -25,12 +27,14 @@ export function Title(props: {
   }, [props]);
   return (
     <div className="flex justify-center post-card-title ">
-      {props.type != "about" ? (
+      {props.type === "article" ? (
+        <h1 className="reader-title">{props.title}</h1>
+      ) : props.type === "overview" ? (
         <Link href={`/post/${props.id}`} target={getTarget(newTab)} style={{width:"90%"}} title={props.title}>
           <div
             className={`text-lg block font-medium overflow-hidden text-ellipsis whitespace-nowrap px-5  text-center mb-2 mt-2 dark:text-dark text-gray-700 ${
               showEditButton ? "ml-8" : ""
-            } md:text-${props.type == "overview" ? "xl" : "2xl"} ua ua-link`}
+            } md:text-xl ua ua-link`}
           >
             {props.title}
           </div>

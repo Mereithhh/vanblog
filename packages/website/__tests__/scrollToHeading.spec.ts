@@ -18,6 +18,11 @@ describe("headingScrollTop", () => {
     expect(headingScrollTop({ offsetTop: 400 } as HTMLElement, 56)).toBe(344);
   });
 
+  it("uses the document position inside a relatively positioned reader", () => {
+    const heading = { offsetTop: 40, getBoundingClientRect: () => ({ top: 390 }) };
+    expect(headingScrollTop(heading as HTMLElement, 56)).toBe(334);
+  });
+
   it("snaps near the top of the page to 0", () => {
     expect(headingScrollTop({ offsetTop: 80 } as HTMLElement, 0)).toBe(0);
   });
@@ -25,7 +30,8 @@ describe("headingScrollTop", () => {
 
 describe("scrollElUntilSettled", () => {
   it("re-scrolls when heading offsetTop grows after images load", async () => {
-    const el = { offsetTop: 240 } as HTMLElement;
+    const position = { offsetTop: 240 };
+    const el = position as HTMLElement;
     const jumps: number[] = [];
     let t = 0;
     let scrollY = 0;
@@ -37,7 +43,7 @@ describe("scrollElUntilSettled", () => {
       waitFrame: async () => {
         t += 20;
         if (t === 40) {
-          el.offsetTop = 2400;
+          position.offsetTop = 2400;
         }
       },
       jump: async (top) => {

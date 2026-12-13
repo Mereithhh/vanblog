@@ -31,7 +31,7 @@ export default function LogsPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('logs')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            登录审计与系统日志（严格 HTML 转义防 XSS #615 · 使用 `/api/admin/audit` #289）
+            查看登录记录、站点事件和流水线运行结果。
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={() => load(logType)}>

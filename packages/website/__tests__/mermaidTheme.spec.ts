@@ -45,7 +45,7 @@ function mockEl(className = "") {
     },
     getAttribute: (name: string) => attrs[name],
     get className() {
-      return [...classes].join(" ");
+      return Array.from(classes).join(" ");
     },
   };
 }

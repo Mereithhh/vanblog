@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { headingRehypePlugin, isFootnotesHeading } from "../components/Markdown/heading";
+import type { FixtureNode } from "./rehypeFixture";
 
 describe("heading plugin anchors", () => {
   it("strips trailing spaces from id and data-id", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -20,7 +21,7 @@ describe("heading plugin anchors", () => {
   });
 
   it("uses the full visible text when a heading has inline markdown", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -43,7 +44,7 @@ describe("heading plugin anchors", () => {
   });
 
   it("does not rewrite the GFM footnotes section heading", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -62,7 +63,7 @@ describe("heading plugin anchors", () => {
   });
 
   it("leaves already-clean titles unchanged", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -78,7 +79,7 @@ describe("heading plugin anchors", () => {
   });
 
   it("adds a selectable permalink with an encoded hash href", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -103,7 +104,7 @@ describe("heading plugin anchors", () => {
   });
 
   it("encodes spaces in the permalink href and keeps the raw id", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {

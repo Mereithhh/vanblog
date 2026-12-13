@@ -179,7 +179,7 @@ describe("PageNav arrow-key focus", () => {
 
   it("ArrowLeft / ArrowRight move among focusable controls via the shared handler", () => {
     const focused: number[] = [];
-    const items = [0, 1, 2].map((i) => ({
+    const items = [0, 1, 2].map((i) => Object.assign(new EventTarget(), {
       id: i,
       focus: () => {
         focused.push(i);

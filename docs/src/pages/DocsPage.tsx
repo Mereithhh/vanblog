@@ -1,10 +1,11 @@
 import { ArrowLeft, ArrowRight, List } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { findDocByPath, SIDEBAR_EN, SIDEBAR_ZH } from '@/lib/docsRegistry';
 import { renderDocMarkdown } from '@/lib/markdown';
 
 export function DocsPage({ isEn }: { isEn: boolean }) {
+  const navigate = useNavigate();
   const location = useLocation();
   const sidebar = isEn ? SIDEBAR_EN : SIDEBAR_ZH;
 
@@ -24,7 +25,7 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px] gap-8">
         {/* Left Sidebar */}
-        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pr-2 space-y-6">
+        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain pr-2 space-y-6">
           {sidebar.map((group) => (
             <div key={group.title} className="space-y-1">
               <div className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
@@ -52,8 +53,22 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
 
         {/* Main Content */}
         <article className="min-w-0">
+          <label className="lg:hidden block mb-6 text-sm">
+            {isEn ? 'Browse documentation' : '浏览文档'}
+            <select value={curIdx < 0 ? '' : flatItems[curIdx].slug}
+              onChange={(event) => navigate('/' + event.target.value)}
+              className="mt-2 w-full min-w-0 rounded-md border border-border bg-card px-3 py-2 text-base">
+              <option value="" disabled>{isEn ? 'Choose a topic' : '选择章节'}</option>
+              {sidebar.map(group => <optgroup key={group.title} label={group.title}>
+                {group.items.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              </optgroup>)}
+            </select>
+          </label>
           {doc ? (
             <>
+              {!/^#\s+/m.test(doc.body) && (
+                <h1 className="mb-6 text-3xl font-semibold tracking-tight">{doc.title}</h1>
+              )}
               <div
                 data-testid="doc-article-content"
                 className="vb-doc-prose"
@@ -112,7 +127,7 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
         </article>
 
         {/* Right TOC */}
-        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pl-2">
+        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain pl-2">
           {doc && doc.headings.length > 0 && (
             <div className="space-y-2 border-l border-border pl-3.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

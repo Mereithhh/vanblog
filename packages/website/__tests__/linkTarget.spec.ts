@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isInPageHashHref, linkTargetRehypePlugin } from "../components/Markdown/linkTarget";
+import type { FixtureNode } from "./rehypeFixture";
 
 describe("isInPageHashHref", () => {
   it("treats fragment-only hrefs as in-page", () => {
@@ -17,7 +18,7 @@ describe("isInPageHashHref", () => {
 
 describe("linkTarget plugin", () => {
   it("does not force target=_blank on footnote hash links", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {
@@ -43,7 +44,7 @@ describe("linkTarget plugin", () => {
   });
 
   it("still opens external links in a new tab", () => {
-    const tree = {
+    const tree: FixtureNode = {
       type: "root",
       children: [
         {

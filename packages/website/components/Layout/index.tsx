@@ -101,9 +101,9 @@ export default function (props: {
       window.onbeforeunload = handleClose;
     }
     return () => {
-      document.body.style.overflow = "auto";
+      window.onbeforeunload = null;
     };
-  }, [props]);
+  }, []);
 
   // Inject active theme head/script + enabled plugin head/bodyEnd slots
   useEffect(() => {
@@ -153,6 +153,8 @@ export default function (props: {
       <WebMcpBridge setTheme={setTheme} />
       <Head>
         <title>{props.title}</title>
+        {/* The original demo stored its v1 welcome overlay in custom layout data. */}
+        {props.option.demo && <style>{`#vb-demo-v1-ov { display: none !important; }`}</style>}
         <link rel="icon" href={props.option.favicon}></link>
         <meta name="description" content={props.option.description}></meta>
         <meta name="robots" content="index, follow"></meta>
@@ -213,6 +215,7 @@ export default function (props: {
           setIsOpen={setIsOpen}
           showAdminButton={props.option.showAdminButton}
           showFriends={props.option.showFriends}
+          showRSS={props.option.showRSS}
           menus={props.option.menus}
         />
 

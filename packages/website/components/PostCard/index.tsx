@@ -11,9 +11,7 @@ import ShareBar from "../ShareBar";
 import { PostBottom } from "./bottom";
 import { SubTitle, Title } from "./title";
 import { getTarget } from "../Link/tools";
-import TocMobile from "../TocMobile";
 import TocDrawer from "../TocDrawer";
-import { hasToc } from "../../utils/hasToc";
 import Markdown from "../Markdown";
 import { articleOverviewMarkdown } from "../../utils/articleExcerpt";
 import { useLocale } from "../../utils/localeContext";
@@ -79,14 +77,11 @@ export default function (props: {
     }
   }, [props, lock, content]);
 
-  const showToc = useMemo(() => {
-    if (!hasToc(props.content)) return false;
-    if (props.type == "article") return true;
-    return false;
-  }, [props.type, props.content]);
+  // The drawer checks for headings. Skip parsing the entire article on list pages.
+  const showToc = props.type === "article";
 
   return (
-    <div className="post-card-wrapper">
+    <div className="post-card-wrapper" data-post-type={props.type}>
       <div
         style={{ position: "relative" }}
         id="post-card"
@@ -113,7 +108,7 @@ export default function (props: {
           catelog={props.catelog}
           enableComment={props.enableComment}
         />
-        <div className="text-sm md:text-base  text-gray-600 mt-4 mx-2">
+        <div className="post-content text-sm md:text-base text-gray-600 mt-4 mx-2">
           {props.type == "article" && (
             <AlertCard
               showExpirationReminder={props.showExpirationReminder}
@@ -129,7 +124,6 @@ export default function (props: {
             />
           ) : (
             <>
-              {showToc && <TocMobile content={calContent} />}
               {showToc && <TocDrawer content={calContent} />}
               <Markdown content={calContent}></Markdown>
             </>

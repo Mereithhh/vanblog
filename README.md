@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog v2.1</h1>
 
 <p align="center">
-  <strong>An AI-native, minimalist, all-in-one self-hosted personal blogging engine &amp; Headless CMS.</strong><br/>
-  Vite 6 + React 19 Studio · Dual-Mode AI Editor · Theme Engine v2 (6 Layout Shells) · Headless CMS + Hexo Bridge · Browser WebMCP + Server MCP · Full-Stack GEO · Single-Container SQLite
+  <strong>Write, publish and answer comments on your own server.</strong><br/>
+  Run one Docker container. Write in Markdown or rich text and keep your posts, images and comments with you.
 </p>
 
 <p align="center">
@@ -31,43 +31,39 @@
   <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>⚡ Agent Skill</strong></a>
 </p>
 
-> [!IMPORTANT]
-> **🚀 VanBlog `v2.1.0` — Theme Engine v2 (6 Structural Shells) · Pure Headless CMS + Hexo Bridge · Zero-Hard-Refresh Cache!**
->
-> - **Theme Engine v2 (6 Distinct Layout Shells + `.vbtheme.json`)**: No longer CSS-only skin swaps—built-in themes render 6 distinct structural architectures (`studio`, `fluid`, `next-rail`, `cactus`, `bento`, `classic`) with one-click `.vbtheme.json` import/export in Admin, while `default` (`classic`) stays 100% pixel-identical for legacy sites.
-> - **Pure Headless CMS Mode & Official Hexo Bridge (`@vanblog/hexo-bridge`)**: Use VanBlog strictly as an AI-native CMS (`VAN_BLOG_CMS_ONLY=true` or Admin toggle) with CORS `/api/public/cms/manifest` & `/api/public/cms/export`, automatic Rebuild Webhooks, and a zero-dependency Hexo bridge (`pull` / `build` / `serve`) compatible with Fluid, NexT, Butterfly & Cactus.
-> - **Modern Vite 6 + React 19 Admin Studio & Dual-Mode AI Editor**: Zero Ant Design Pro / VuePress 2. Lossless CodeMirror 6 ↔ TipTap switching, `/` Slash commands, Inline AI + Line-by-Line Diff, live SEO/GEO audit, self-healing zero-hard-refresh caching, and 100% Playwright E2E coverage.
-> - **Browser WebMCP + Server MCP + Full-Stack GEO + 2 Official Agent Skills**: W3C WebMCP (12 browser tools) + `/api/mcp` (23 server tools) + `/llms.txt`, `/post/:slug.md`, SSR JSON-LD + `npx skills add Mereithhh/vanblog` (`vanblog-ops` & `vanblog-theme-dev`).
+## Start here
+
+- **Try the editor.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) with `demo` for both username and password. Switch between source and rich text, then preview your post. The demo is public and some changes are disabled. Keep personal details out of it.
+- **Host a blog.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites use SQLite. Existing MongoDB sites can keep their database.
+- **Choose a layout.** Try Terminal for short notes, Editorial for essays or Atelier for a portfolio. Switching themes leaves your posts intact.
+- **Keep your Hexo site.** Use VanBlog to manage posts and images and [pull public content into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo).
 
 ## Preview
 
-### New in v2.0.0
+### Admin and themes (v2.0 screenshots)
 
-| v2.0 Admin Studio Dashboard (Vite + React 19) | AI-Native Dual-Mode Editor + Live GEO Audit |
+| Check traffic and recent posts | Preview a draft and review its title and summary |
 | --- | --- |
 | ![v2.0 Admin Dashboard](img/v2/v2-admin-dashboard.png) | ![v2.0 Dual-Mode Editor](img/v2/v2-admin-editor.png) |
 
-| Flagship `vanblog-v2` Theme (New Installs) | Official Theme Marketplace (11 i18n Themes) |
+| Default theme for new blogs | Switch themes in the admin |
 | --- | --- |
 | ![v2.0 Storefront Theme](img/v2/v2-storefront-studio.png) | ![v2.0 Theme Marketplace](img/v2/v2-admin-themes.png) |
 
-## ✨ Highlights in v1.0.0
+## Everyday tasks
 
-| Pillar | What's Inside |
+| Task | Where to start |
 | --- | --- |
-| **💾 Dual-Engine ORM** | Drizzle ORM + embedded **SQLite** for single-container zero-DB hosting; automatic detection & 100% backward compatibility for **MongoDB** plus `packages/cli/migrate.js` migration tool. |
-| **🤖 AI Polish & MCP Server** | OpenAI-compatible **AI Polish Drawer** in the editor (polish, grammar, expand, summarize, tags, titles, translate) with auto-snapshots, plus a standard **MCP Server (`/api/mcp`)** with 23 tools. |
-| **💬 100% Native Comments** | Built-in comment engine replacing external Waline: threaded replies, XSS-safe Markdown, emoji reactions, per-visitor like deduplication, moderation, SMTP/webhooks, native Admin table, and automatic Waline data migration. |
-| **🎨 Theme Marketplace (10)** | Preserves the classic `default` UI out of the box; ships 10 original Light/Dark/i18n themes inspired by Hexo & [open-design](https://github.com/nexu-io/open-design), synced live with `vanblog.mereith.com/marketplace/themes.json`. |
-| **🔌 Plugin Marketplace (12)** | 12 official built-in plugins (reading progress, image lightbox, reading time, smart overview, bilingual announcement bar, copy attribution, RSS CTA, SEO JSON-LD, IndexNow ping, auto-backup, webhooks, safe links) + sandboxed custom plugins. |
-| **🌍 End-to-End i18n** | Default Chinese (`zh-CN`) with instant `English` and `繁體中文` switching across public blog, native comments, admin dashboard, themes, plugins, and bilingual docs. |
-| **🖼️ Modern Image Hosting** | Local storage, **zero-dependency native S3-compatible storage** (Cloudflare R2 / AWS S3 / MinIO / Aliyun OSS), and PicGo; Sharp WebP/AVIF compression, Unicode watermarks, unused image cleanup, and remote transfer. |
-| **⚡ Performance & Security** | Next.js 14 SSG + on-demand ISR, automatic on-demand HTTPS via Caddy, near-perfect Lighthouse scores, security hardening (#613/#615), and Playwright headless browser E2E CI. |
-| **✍️ Complete Authoring** | ByteMD editor (KaTeX / Mermaid / Assembly syntax / clipboard upload), **revision history & one-click restore**, **article templates**, full Markdown ZIP export, quick share bar, custom `robots.txt`, and i18n (`zh-CN` / `zh-TW` / `en`). |
+| Write a tutorial | Type `/` to insert tables, code or equations. Preview Markdown and Mermaid diagrams in the editor. |
+| Recover a draft | Open revision history to restore a previous version. Export posts as a Markdown ZIP. |
+| Manage images | Choose local or S3-compatible storage. Compress images, add watermarks or import remote images in the admin. |
+| Moderate comments | Review and reply from the dashboard. Comments live in the same database as your posts. |
 
-## 🤖 AI Article Polish & Native MCP Server
+## Editing with AI and MCP
 
-Connect **Claude Code**, **Cursor**, **Antigravity**, or any MCP-compatible AI agent directly to your VanBlog instance using an API Token generated in Admin -> Token Management:
+Connect an OpenAI-compatible service in settings to proofread a draft, shorten a paragraph, translate text or suggest a summary. The editor saves a revision before replacing your text.
+
+To manage the blog from an MCP client such as Claude Code or Cursor, create an API token in the admin. Replace the domain and token below with your own.
 
 ```json
 {
@@ -83,10 +79,11 @@ Connect **Claude Code**, **Cursor**, **Antigravity**, or any MCP-compatible AI a
 }
 ```
 
-Includes **23 MCP tools**, resources, and prompts: create/update/search/delete posts, manage & publish drafts, organize categories/tags, moderate & reply to comments, inspect/restore revision history, invoke AI polish, view analytics, and trigger ISR.
+The client can find posts, prepare drafts, organize tags and reply to comments. Keep the token private. A client with this token can also edit and delete posts.
 
-### Official VanBlog Agent Skills (`skills/vanblog-ops` & `skills/vanblog-theme-dev`)
-Install both official VanBlog Agent Skills into Claude Code, Codex, Antigravity, Cursor, or OpenClaw so your AI agent can deploy, migrate, troubleshoot, **and author or port Hexo themes into `.vbtheme.json` packages**:
+### Optional setup and theme development tools
+
+Install both sets of instructions for help with deployment, troubleshooting and porting Hexo themes.
 
 ```bash
 npx skills add Mereithhh/vanblog
@@ -94,15 +91,17 @@ npx skills add Mereithhh/vanblog
 
 See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-theme-dev/SKILL.md](skills/vanblog-theme-dev/SKILL.md), and the [Headless CMS & Hexo Bridge Guide](https://vanblog.mereith.com/en/features/headless-cms-hexo).
 
-## 🎨 Theme Engine v2, 🧩 Headless CMS & 🔌 Plugins
+## Themes, plugins and custom frontends
 
-- **Theme Engine v2 (`/admin/site/theme`)**: 11 original i18n themes across **6 structural layout shells** (`studio`, `fluid`, `next-rail`, `cactus`, `bento`, `classic`), live Light/Dark real-render gallery, CSS/Head/Script editor, and one-click `.vbtheme.json` import/export.
-- **Headless CMS & Hexo Bridge (`/admin/site/setting?tab=cms`)**: Run VanBlog purely as a CMS backend (`VAN_BLOG_CMS_ONLY=true`) with CORS `/api/public/cms/manifest` & `/api/public/cms/export`, automatic Rebuild Webhooks, and `packages/hexo-bridge` (`pull` / `build` / `serve`) for any Hexo theme.
-- **Plugins (`/admin/site/plugin`)**: 12 built-in production plugins + sandboxed custom JavaScript hook plugins with frontend slots.
+- **Change the design.** Pick one of 11 themes under `/admin/site/theme`, edit CSS or move a theme between blogs with a `.vbtheme.json` file. New blogs start with Studio. Upgrades keep your active theme.
+- **Add features.** Turn on a reading progress bar, photo lightbox or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or write a custom hook.
+- **Keep your frontend.** Enable CMS-only mode under `/admin/site/setting?tab=cms`. Pull public posts from `/api/public/cms/export` and use a webhook to trigger a rebuild.
 
-## ⚡ 30-Second Quick Start
+For local previews, run `pnpm build` and `pnpm preview:themes`. Open `dist/vanblog-preview.html` to compare pages across screen sizes in light and dark mode. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
 
-### Single-Container SQLite (Zero External DB — Recommended)
+## Docker quick start
+
+### Start a new blog with SQLite
 
 ```bash
 docker run -d --name vanblog \
@@ -115,7 +114,7 @@ docker run -d --name vanblog \
   mereith/van-blog:latest
 ```
 
-Or use [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml). Existing MongoDB deployments upgrade seamlessly with zero configuration changes—and can migrate to SQLite anytime with `node /app/cli/migrate.js`.
+Or use [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml). Back up your database before upgrading. Existing MongoDB sites can migrate to SQLite with `node /app/cli/migrate.js`.
 
 ### Guided Setup Script
 

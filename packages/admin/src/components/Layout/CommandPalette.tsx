@@ -63,7 +63,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-[2px] pt-[14vh] px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-[2px] pt-[10dvh] px-4"
       onClick={() => onOpenChange(false)}
     >
       <div
@@ -76,13 +76,13 @@ export function CommandPalette({
             <Command.Input
               autoFocus
               placeholder={t('searchPlaceholder')}
-              className="flex h-11 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="flex h-11 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
               ESC
             </kbd>
           </div>
-          <Command.List className="max-h-80 overflow-y-auto p-2 text-sm">
+          <Command.List className="max-h-[min(20rem,70dvh)] overflow-y-auto overscroll-contain p-2 text-sm">
             <Command.Empty className="py-6 text-center text-xs text-muted-foreground">
               No matching commands
             </Command.Empty>

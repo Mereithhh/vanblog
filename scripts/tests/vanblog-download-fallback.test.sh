@@ -4,7 +4,7 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SCRIPT="${ROOT}/scripts/vanblog.sh"
-PUBLIC_SCRIPT="${ROOT}/docs/.vuepress/public/vanblog.sh"
+PUBLIC_SCRIPT="${ROOT}/docs/public/vanblog.sh"
 TEMPLATE_FIXTURE="${ROOT}/docker-compose/docker-compose-template.yml"
 
 PASS=0
@@ -276,8 +276,10 @@ assert_eq "$(cmp -s "${SCRIPT}" "${PUBLIC_SCRIPT}" && echo same || echo diff)" "
 setup_case
 source_script
 VANBLOG_BASE_PATH="${TEST_DIR}/vanblog"
-mapfile -t COMPOSE_URL_LIST < <(compose_template_urls)
-mapfile -t SCRIPT_URL_LIST < <(script_urls)
+COMPOSE_URL_LIST=()
+while IFS= read -r url; do COMPOSE_URL_LIST+=("$url"); done < <(compose_template_urls)
+SCRIPT_URL_LIST=()
+while IFS= read -r url; do SCRIPT_URL_LIST+=("$url"); done < <(script_urls)
 assert_eq "${#COMPOSE_URL_LIST[@]}" "3" "compose fallback list has 3 URLs"
 assert_eq "${COMPOSE_URL_LIST[0]}" "https://vanblog.mereith.com/docker-compose-template.yml" "compose primary is docs host"
 assert_eq "${COMPOSE_URL_LIST[1]}" "https://raw.githubusercontent.com/Mereithhh/vanblog/master/docker-compose/docker-compose-template.yml" "compose second is GitHub raw docker-compose path"

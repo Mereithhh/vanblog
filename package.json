@@ -18,6 +18,7 @@
     "test:server": "pnpm --filter @vanblog/server test",
     "test:website": "pnpm --filter @vanblog/theme-default exec vitest run",
     "test:admin:unit": "pnpm --filter @vanblog/admin test",
+    "preview:themes": "node scripts/theme-previews.mjs",
     "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
     "kill": "sudo bash scripts/kill-all.sh",
     "release:local": "act -j local-build --secret-file=.env",

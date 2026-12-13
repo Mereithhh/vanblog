@@ -172,7 +172,7 @@ export function SlashMenu({
   return (
     <div
       data-testid="slash-menu"
-      className="absolute left-4 top-14 z-40 w-80 max-h-80 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-2xl"
+      className="absolute left-4 top-14 z-40 w-80 max-w-[calc(100%-2rem)] max-h-[min(20rem,calc(100%-4rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-1.5 shadow-2xl"
     >
       <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-muted-foreground">
         <span>Slash Commands {q ? `("${q}")` : ''}</span>

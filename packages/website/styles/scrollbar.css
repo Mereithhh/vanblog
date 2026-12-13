@@ -1,17 +1,23 @@
-/* 滚动槽 */
-::-webkit-scrollbar {
-  width: 12px;
+html {
+  --scroll-thumb: #90949d;
+  scrollbar-gutter: stable;
+  color-scheme: light;
 }
-#toc-container::-webkit-scrollbar{
-  width: 10px;
+html.dark {
+  --scroll-thumb: #717885;
+  color-scheme: dark;
 }
-.dark #toc-container::-webkit-scrollbar-thumb {
-  background: #797979;
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: #9f9f9f;
-}
-/* 滚动条滑块 */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #cfcfcf;
+  background-color: var(--scroll-thumb);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: #777e89; }
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
 }

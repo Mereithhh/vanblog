@@ -24,7 +24,9 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { api, setToken } from '@/lib/api';
@@ -46,6 +48,10 @@ export function AppShell({ meta, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
 
+  const desktop = useMediaQuery('(min-width: 64rem)');
+  useEffect(() => {
+    if (desktop || cmdOpen) setMobileOpen(false);
+  }, [desktop, cmdOpen]);
   const isCollaborator = meta?.user?.type === 'collaborator';
   const version = meta?.version || 'v2.0.0';
 
@@ -132,6 +138,7 @@ export function AppShell({ meta, children }: AppShellProps) {
           </Link>
           <button
             type="button"
+            aria-label={t('closeMenu')}
             className="lg:hidden rounded-md p-1 text-muted-foreground hover:bg-muted"
             onClick={() => setMobileOpen(false)}
           >
@@ -170,7 +177,7 @@ export function AppShell({ meta, children }: AppShellProps) {
                       to={item.to}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-1 text-[13px] transition-colors',
+                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 lg:py-1 text-[13px] transition-colors',
                         active
                           ? 'bg-primary text-primary-foreground font-medium'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -249,21 +256,22 @@ export function AppShell({ meta, children }: AppShellProps) {
   const isEditorRoute = location.pathname.startsWith('/editor') || location.pathname.startsWith('/code');
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-dvh bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 border-r border-border sticky top-0 h-screen">
+      <aside className="hidden lg:block w-60 shrink-0 border-r border-border sticky top-0 h-dvh">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 max-w-[82vw] h-full border-r border-border shadow-2xl">
+      <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 max-w-[88vw] border-r border-border shadow-2xl">
+            <Dialog.Title className="sr-only">VanBlog Studio</Dialog.Title>
             {sidebarContent}
-          </div>
-          <div className="flex-1 bg-black/50" onClick={() => setMobileOpen(false)} />
-        </div>
-      )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Main Content */}
       <div
@@ -273,12 +281,12 @@ export function AppShell({ meta, children }: AppShellProps) {
         )}
       >
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-card/90 backdrop-blur px-3">
+        <header className="lg:hidden sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-border bg-card/90 backdrop-blur px-3">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
-            aria-label="Menu"
+            aria-label="Menu" aria-expanded={mobileOpen}
           >
             <Menu className="h-5 w-5" />
           </button>

@@ -29,7 +29,7 @@ export function GeoAuditPanel({
   return (
     <div
       data-testid="geo-audit-panel"
-      className="flex h-full flex-col border-l border-border bg-card p-4 overflow-y-auto w-full lg:w-80 shrink-0"
+      className="flex flex-col bg-card w-full shrink-0 xl:h-full xl:border-l xl:border-border xl:p-4 xl:overflow-y-auto xl:overscroll-contain xl:w-80"
     >
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>

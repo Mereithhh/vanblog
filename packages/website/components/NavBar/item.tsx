@@ -24,7 +24,7 @@ function LinkItemAtom(props: {
     state.current,
     props.variant
   );
-  const clsA = `h-full flex items-center px-2 md:px-4 `;
+  const clsA = `h-full flex items-center px-2 xl:px-4 `;
   if (item.value.includes("http")) {
     return (
       <li
@@ -117,7 +117,7 @@ function LinkItemWithChildren(props: {
                 state={childState}
                 variant="fill"
                 key={c.id}
-                clsA={"h-full flex items-center px-2 md:px-4 py-2 "}
+                clsA={"h-full flex items-center px-2 xl:px-4 py-2 "}
                 cls={
                   "transition-all cursor-pointer flex items-center h-full hover:bg-gray-300 transition-all dark:hover:bg-dark-2  dark:text-dark dark:hover:text-dark-hover"
                 }

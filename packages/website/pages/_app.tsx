@@ -10,6 +10,8 @@ import "../styles/custom-container.css";
 import "../styles/code-light.css";
 import "../styles/code-dark.css";
 import "../styles/zoom.css";
+import "../styles/reader.css";
+import "../styles/journal.css";
 import type { AppProps } from "next/app";
 import { GlobalContext, GlobalState } from "../utils/globalContext";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -62,7 +64,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <Head>
         <meta
           name="viewport"
-          content="width=device-width, initial-scale=1, user-scalable=no"
+          content="width=device-width, initial-scale=1"
         />
       </Head>
       <LocaleProvider defaultLocale={(pageProps as any)?.layoutProps?.siteLanguage}>

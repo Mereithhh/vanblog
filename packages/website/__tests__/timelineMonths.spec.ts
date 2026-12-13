@@ -32,7 +32,7 @@ const articleOf = (
 ) => ({
   id,
   title,
-  createdAt: new Date(year, month - 1, day, 12, 0, 0),
+  createdAt: new Date(year, month - 1, day, 12, 0, 0).toISOString(),
 });
 
 const multiMonthArticles = {

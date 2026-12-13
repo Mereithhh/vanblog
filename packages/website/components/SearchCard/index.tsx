@@ -1,3 +1,4 @@
+import { usePageScrollLock } from "../../utils/pageScrollLock";
 import {
   forwardRef,
   useEffect,
@@ -54,8 +55,8 @@ const SearchCard = forwardRef<
   visibleRef.current = props.visible;
   setVisibleRef.current = props.setVisible;
 
+  usePageScrollLock(props.visible);
   const closeSearch = () => {
-    document.body.style.overflow = "auto";
     setVisibleRef.current(false);
   };
 
@@ -65,9 +66,6 @@ const SearchCard = forwardRef<
       dialog: innerRef.current,
       input: inputRef.current,
       setVisible: (v) => setVisibleRef.current(v),
-      setBodyOverflow: (overflow) => {
-        document.body.style.overflow = overflow;
-      },
     });
 
   useImperativeHandle(ref, () => ({

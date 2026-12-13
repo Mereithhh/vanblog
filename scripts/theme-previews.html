@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VanBlog · 主题预览</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #dadde3; height: 100vh; height: 100dvh; display: flex; flex-direction: column; font: 14px system-ui, sans-serif }
+  header, label { display:flex; align-items:center; flex-wrap:wrap; gap: 8px }
+  header { padding: 12px 18px; background: #141923; color: #e4e7ed; gap: 10px 16px }
+  b { letter-spacing: -.03em; font-size: 18px; margin-right: 6px; color: #fff }
+  select { font: inherit; font-weight: 500; color: #fff; color-scheme: dark; border: 1px solid #485162; border-radius: 7px; background: #252c3a; min-height: 38px; padding: 0 8px; max-width: 100% }
+  select:focus-visible { outline: 2px solid #8fbfff }
+  small { color: #bdc6d6; margin-left: auto; font-size: 12px }
+  main { flex: 1; min-height: 0; overflow: auto }
+  iframe { display: block; width: 100%; height: 100%; border: 0; margin: 0 auto; box-shadow: 0 0 30px #0002 }
+  @media (max-width: 640px) {
+    header { padding: 8px; gap: 6px; font-size: 13px }
+    label { gap: 4px }
+    #theme { max-width: 62vw }
+    small { width: 100% }
+  }
+</style>
+<header>
+  <b>VanBlog</b>
+  <select id="theme" aria-label="主题"></select>
+  <select id="kind" aria-label="页面"><option value="home">首页</option><option value="reader">文章页</option></select>
+  <select id="mode" aria-label="外观"><option value="light">浅色</option><option value="dark">深色</option></select>
+  <label>宽度<select id="width">
+    <option value="100%">自适应</option><option value="360px">360</option><option value="820px">820</option>
+    <option value="1024px">1024</option><option value="1440px">1440</option>
+  </select></label>
+  <small>静态示例 · 可滚动，站内链接和按钮已停用</small>
+</header>
+<main><iframe title="博客静态预览" sandbox=""></iframe></main>
+<script>
+  /* render */
+  const { entries, styles } = /* data */;
+  const [theme, kind, mode, width] = document.querySelectorAll('select');
+  const frame = document.querySelector('iframe');
+  for (const { id, name } of entries) theme.add(new Option(name, id));
+  theme.value = 'vanblog-v2';
+  function show() {
+    const entry = entries.find(e => e.id === theme.value);
+    frame.srcdoc = preview(entry, kind.value, mode.value, styles);
+  }
+  for (const menu of [theme, kind, mode]) menu.onchange = show;
+  width.onchange = () => { frame.style.width = width.value };
+  show();
+</script>
+</html>

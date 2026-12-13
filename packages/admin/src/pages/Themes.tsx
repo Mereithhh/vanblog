@@ -220,7 +220,7 @@ export default function ThemesPage() {
       <Card key={theme.themeId} className="overflow-hidden flex flex-col">
         {/* Visual Palette Preview Strip */}
         <div
-          className="h-20 px-4 py-3 flex items-center justify-between border-b border-border"
+          className="h-20 px-4 py-3 flex flex-wrap items-center justify-between border-b border-border"
           style={{ background: bg }}
         >
           <div
@@ -268,7 +268,7 @@ export default function ThemesPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
             {isMarket && !installed ? (
               <Button size="sm" onClick={() => handleInstallMarket(theme)}>
                 {t('install')}
@@ -289,7 +289,7 @@ export default function ThemesPage() {
               </Button>
             )}
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {!isMarket && (
                 <Button
                   size="sm"
@@ -338,7 +338,7 @@ export default function ThemesPage() {
             11 套原创多语言内置主题（含 Studio 2.0 旗舰主题 &amp; 经典默认主题）与官方主题市场
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href={officialUrl}
             target="_blank"
@@ -394,13 +394,13 @@ export default function ThemesPage() {
         </div>
 
         <TabsContent value="installed">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredInstalled.map((th) => renderCard(th, false))}
           </div>
         </TabsContent>
 
         <TabsContent value="marketplace">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {marketList.map((th) => renderCard(th, true))}
           </div>
         </TabsContent>

@@ -126,12 +126,12 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
           </h1>
           <p className="text-[14px] text-muted-foreground max-w-[64ch]">
             {isEn
-              ? 'Powered by Theme Engine v2 with 6 structurally distinct layout shells (classic, studio, fluid, next-rail, cactus, bento). Every thumbnail is a live Light/Dark capture; export or import .vbtheme.json packages in Admin.'
-              : '由 Theme Engine v2 驱动，内置 6 套真正差异化的独立布局骨架（classic / studio / fluid / next-rail / cactus / bento），共 22 张真机明暗实拍，并支持后台一键导入导出 .vbtheme.json 主题包。'}
+              ? 'Compare light and dark previews. You can switch themes in the admin or export a .vbtheme.json file to use on another blog.'
+              : '点开任一主题，对比亮色和暗色。到后台「主题管理」切换外观，或导出 .vbtheme.json 文件带到另一个站点。'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div
             data-testid="theme-preview-mode-toggle"
             className="inline-flex border border-border bg-card p-0.5 text-xs"
@@ -261,7 +261,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                         <span>{loc.name}</span>
                         {isFlagship && (
                           <span className="border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] text-accent">
-                            2.0 DEFAULT
+                            {isEn ? 'Default' : '新站默认'}
                           </span>
                         )}
                       </h3>
@@ -274,7 +274,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
+                  <div className="flex flex-wrap items-center gap-2 justify-between pt-3 border-t border-border text-xs">
                     <span className="text-muted-foreground font-mono text-[11px]">
                       by <strong className="text-foreground font-semibold">{th.author}</strong>
                     </span>
@@ -315,7 +315,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
         >
           <div
             data-testid="theme-preview-modal"
-            className="w-full max-w-5xl max-h-[92vh] overflow-y-auto border border-border bg-card shadow-2xl"
+            className="w-full max-w-5xl max-h-[92dvh] overflow-y-auto overscroll-contain border border-border bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -475,7 +475,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                     ? 'Activate in one click from VanBlog Admin → Themes, or invoke WebMCP switch_theme.'
                     : '在 VanBlog 后台「主题管理」一键启用，或让 AI 通过 WebMCP 工具 switch_theme 切换。'}
                 </p>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => copyText(`id-${selected.themeId}`, selected.themeId)}

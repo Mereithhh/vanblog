@@ -91,7 +91,7 @@ export default function DataManagePage() {
 
           <Card className="divide-y divide-border">
             {categories.map((cat, idx) => (
-              <div key={cat.name} className="px-4 py-3 flex items-center justify-between gap-2 text-sm">
+              <div key={cat.name} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{cat.name}</span>
                   {cat.private && <Badge variant="warning">加密</Badge>}
@@ -186,7 +186,7 @@ export default function DataManagePage() {
           </Card>
           <Card className="divide-y divide-border">
             {links.map((l) => (
-              <div key={l.name} className="px-4 py-3 flex items-center justify-between text-xs">
+              <div key={l.name} className="px-4 py-3 flex flex-wrap items-center justify-between text-xs">
                 <div>
                   <div className="font-medium text-sm">{l.name}</div>
                   <div className="text-muted-foreground">{l.url} · {l.desc}</div>
@@ -212,7 +212,7 @@ export default function DataManagePage() {
               <div className="py-8 text-center text-xs text-muted-foreground">暂无社交媒体链接</div>
             ) : (
               socials.map((s) => (
-                <div key={s.type} className="px-4 py-3 flex items-center justify-between text-xs">
+                <div key={s.type} className="px-4 py-3 flex flex-wrap items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold">{s.label || s.type}</span> ·{' '}
                     <span className="text-muted-foreground">{s.value}</span>

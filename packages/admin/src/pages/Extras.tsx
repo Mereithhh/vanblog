@@ -31,7 +31,7 @@ export function CustomPagesPage() {
           <div className="py-10 text-center text-xs text-muted-foreground">暂无自定义页面</div>
         ) : (
           pages.map((p) => (
-            <div key={p.path} className="px-4 py-3 flex items-center justify-between text-xs">
+            <div key={p.path} className="px-4 py-3 flex flex-wrap items-center justify-between text-xs">
               <div>
                 <div className="font-semibold text-sm">{p.name}</div>
                 <div className="text-muted-foreground">/c{p.path} · {p.type}</div>
@@ -109,7 +109,7 @@ export function PipelinesPage() {
           <div className="py-10 text-center text-xs text-muted-foreground">暂无流水线</div>
         ) : (
           items.map((p) => (
-            <div key={p.id} className="px-4 py-3 flex items-center justify-between text-xs">
+            <div key={p.id} className="px-4 py-3 flex flex-wrap items-center justify-between text-xs">
               <div>
                 <div className="font-semibold text-sm">{p.name}</div>
                 <div className="text-muted-foreground">触发事件：{p.eventName}</div>

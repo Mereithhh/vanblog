@@ -423,7 +423,7 @@ export default function ArticlesPage() {
           </table>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {articles.map((art) => (
             <Card key={art.id} className="overflow-hidden flex flex-col">
               {art.cover && (
@@ -442,7 +442,7 @@ export default function ArticlesPage() {
                     {art.title}
                   </Link>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-border">
+                <div className="flex flex-wrap gap-2 items-center justify-between pt-2 border-t border-border">
                   <span className="text-xs text-muted-foreground">{art.viewer || 0} 阅读</span>
                   <div className="flex gap-1">
                     <Button size="sm" variant="outline" onClick={() => navigate(`/editor?type=article&id=${art.id}`)}>

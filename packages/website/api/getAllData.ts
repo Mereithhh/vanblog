@@ -141,6 +141,7 @@ export interface MetaProps {
   siteInfo: SiteInfo;
 }
 export interface PublicMetaProp {
+  demo?: boolean;
   version: string;
   tags: string[];
   totalArticles: number;

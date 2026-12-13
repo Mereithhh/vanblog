@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -33,7 +34,6 @@
 }
 
 html {
-  scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 
@@ -42,38 +42,30 @@ body {
   background-color: var(--vb-bg);
   color: var(--vb-fg);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  overflow-x: clip;
 }
 
-/* Slim, subtle, dark-mode-aware scrollbars across WebKit & Firefox */
+html {
+  --scroll-thumb: #90949d;
+  scrollbar-gutter: stable;
+  color-scheme: light;
+}
+html.dark {
+  --scroll-thumb: #717885;
+  color-scheme: dark;
+}
 * {
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
-*:hover,
-*:focus-within {
-  scrollbar-color: var(--vb-border) transparent;
-}
-html {
-  scrollbar-color: var(--vb-border) transparent;
-}
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 9999px;
+  background-color: var(--scroll-thumb);
+  border-radius: 999px;
 }
-*:hover::-webkit-scrollbar-thumb,
-html::-webkit-scrollbar-thumb {
-  background: var(--vb-border);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--vb-muted-fg);
+::-webkit-scrollbar-thumb:hover { background-color: #777e89; }
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
 }
 
 .tabular-nums {
@@ -199,3 +191,7 @@ html::-webkit-scrollbar-thumb {
 .hljs-title, .hljs-section { color: #d2a8ff; }
 .hljs-comment { color: #8b949e; }
 .hljs-number, .hljs-literal { color: #79c0ff; }
+main { overflow-wrap: anywhere; }
+.vb-doc-prose table { display: block; max-width: 100%; overflow-x: auto; }
+.vb-doc-prose pre, .vb-doc-prose table { overscroll-behavior-x: contain; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

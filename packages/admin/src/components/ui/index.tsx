@@ -51,7 +51,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('rounded-xl border border-border bg-card text-card-foreground', className)}
+      className={cn('min-w-0 rounded-xl border border-border bg-card text-card-foreground', className)}
       {...props}
     />
   ),
@@ -63,7 +63,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50',
+        'flex min-w-0 h-9 w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -94,7 +94,7 @@ export const NativeSelect = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'flex h-9 w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
+      'flex min-w-0 h-9 w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
       className,
     )}
     {...props}
@@ -192,7 +192,7 @@ export function Modal({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-5 shadow-2xl max-h-[88vh] flex flex-col',
+            'fixed left-1/2 top-1/2 z-50 w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-5 shadow-2xl max-h-[88dvh] flex flex-col',
             maxWidth,
           )}
         >
@@ -217,9 +217,9 @@ export function Modal({
               </button>
             </DialogPrimitive.Close>
           </div>
-          <div className="overflow-y-auto py-4 flex-1">{children}</div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain py-4 flex-1">{children}</div>
           {footer && (
-            <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-end gap-2">
               {footer}
             </div>
           )}
@@ -266,7 +266,7 @@ export function Drawer({
               </button>
             </DialogPrimitive.Close>
           </div>
-          <div className="flex-1 overflow-y-auto p-5">{children}</div>
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5">{children}</div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

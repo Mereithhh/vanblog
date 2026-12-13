@@ -55,7 +55,7 @@ jobs:
 
       - name: Run admin unit tests
         working-directory: packages/admin
-        run: node --test tests/unit/*.test.js
+        run: pnpm test
 
   fullstack-e2e:
     runs-on: ubuntu-22.04
@@ -85,9 +85,29 @@ jobs:
           pnpm build:server
           pnpm build:website
           pnpm build:admin
+          pnpm --filter @vanblog/theme-default exec tsc --noEmit
+          pnpm --filter @vanblog/admin typecheck
+          pnpm --filter docs typecheck
+          pnpm docs:build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Render sample theme previews for the gallery
+        run: |
+          pnpm preview:themes --screenshots
+          cp dist/themes/*.webp docs/dist/assets/themes/
+
       - name: Run full-stack headless browser E2E tests
         run: pnpm test:e2e
+
+      - name: Save Playwright report and theme previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanblog-playwright
+          path: |
+            playwright-report/
+            dist/vanblog-preview.html
+            dist/themes/
+          retention-days: 7

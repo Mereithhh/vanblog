@@ -43,6 +43,34 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
     conn.sqlite.close();
   });
 
+  it('updates the shipped CSS once without replacing local styles or switching themes', async () => {
+    const conn = createSqliteConnection(':memory:');
+    const model = createSqliteModel(conn.db, SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Theme')!);
+    const themes = new ThemeProvider(model, { activeAll: () => {} } as any);
+    try {
+      await themes.activateTheme('minimal-mono');
+      const original = String.raw`body:not(.dark) { background-color: #ffffff; }
+.card-shadow, .dark\:card-shadow-dark { box-shadow: none !important; border: 1px solid rgba(128, 128, 128, 0.16); border-radius: 4px; }
+header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 128, 0.16); }
+.markdown-body { line-height: 1.85; }`;
+      await model.updateOne({ themeId: 'minimal-mono' }, {
+        version: '1.1.0', customCss: original, config: { fontFamily: 'Georgia' },
+      });
+      await model.updateOne({ themeId: 'vanblog-v2' }, {
+        version: '2.0.0', customCss: 'body { color: #123456 }',
+      });
+      await themes.ensureBuiltinThemes();
+      await themes.ensureBuiltinThemes();
+      const active = await themes.getPublicActiveThemePayload();
+      expect(active.themeId).toBe('minimal-mono');
+      expect(active.compiledCss).toContain('html:not(.dark) body');
+      expect(active.compiledCss).toContain('Georgia');
+      expect((await themes.exportThemePackage('vanblog-v2')).customCss).toBe('body { color: #123456 }');
+    } finally {
+      conn.sqlite.close();
+    }
+  });
+
   it('seeds builtin plugins, installs custom sandboxed hook plugin, and runs hooks', async () => {
     const conn = createSqliteConnection(':memory:');
     const PluginModel = createSqliteModel(

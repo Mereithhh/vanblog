@@ -50,7 +50,7 @@ export function SearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 backdrop-blur-xs pt-[12vh] px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 backdrop-blur-xs pt-[10dvh] px-4"
       onClick={() => onOpenChange(false)}
     >
       <div
@@ -64,13 +64,13 @@ export function SearchModal({
             <Command.Input
               autoFocus
               placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、11 款官方主题、12 款官方插件…'}
-              className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="h-12 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
               ESC
             </kbd>
           </div>
-          <Command.List className="max-h-[60vh] overflow-y-auto p-2 text-sm">
+          <Command.List className="max-h-[60dvh] overflow-y-auto overscroll-contain p-2 text-sm">
             <Command.Empty className="py-10 text-center text-xs text-muted-foreground">
               {isEn ? 'No matching results' : '未找到匹配内容'}
             </Command.Empty>

@@ -7,9 +7,17 @@ export type HeadingLookup = (
 ) => HTMLElement | undefined;
 
 export function headingScrollTop(el: HTMLElement, headingOffset: number) {
-  let to = el.offsetTop - headingOffset;
+  // offsetTop is relative to the positioned post card, not the viewport.
+  const top = el.getBoundingClientRect
+    ? el.getBoundingClientRect().top + currentScrollY()
+    : el.offsetTop;
+  let to = top - headingOffset;
   if (to <= 100) {
     to = 0;
+  }
+  if (typeof document !== "undefined") {
+    const root = document.scrollingElement;
+    if (root) return Math.min(to, root.scrollHeight - root.clientHeight);
   }
   return to;
 }

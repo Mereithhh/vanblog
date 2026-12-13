@@ -71,7 +71,7 @@ const createFakeLoadEnv = (
       return id as unknown as ReturnType<typeof setTimeout>;
     },
     clearTimeout: (id) => {
-      const index = timeouts.findIndex((task) => task.id === (id as number));
+      const index = timeouts.findIndex((task) => task.id === Number(id));
       if (index >= 0) {
         timeouts.splice(index, 1);
       }

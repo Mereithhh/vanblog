@@ -141,7 +141,7 @@ export const RenderItemList = (props: { items: PageItem[]; jump?: PageNavProps }
       <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <ul
           role="list"
-          className="inline-flex list-none justify-center space-x-2 p-0 m-0 text-center"
+          className="inline-flex flex-wrap gap-1 sm:gap-2 list-none justify-center p-0 m-0 text-center"
         >
           {nodes.map((node, index) => (
             <li

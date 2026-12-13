@@ -243,7 +243,7 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-xl max-h-[85vh] overflow-y-auto border border-border bg-card p-6 shadow-2xl space-y-4"
+            className="w-full max-w-xl max-h-[85dvh] overflow-y-auto overscroll-contain border border-border bg-card p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

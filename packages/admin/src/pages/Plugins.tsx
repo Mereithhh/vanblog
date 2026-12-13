@@ -173,7 +173,7 @@ export default function PluginsPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-border">
+        <div className="flex flex-wrap gap-2 items-center justify-between pt-2 border-t border-border">
           {isMarket ? (
             installed ? (
               <Badge variant={localMatch?.enabled ? 'success' : 'secondary'}>
@@ -279,13 +279,13 @@ export default function PluginsPage() {
         </div>
 
         <TabsContent value="installed">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredInstalled.map((p) => renderCard(p, false))}
           </div>
         </TabsContent>
 
         <TabsContent value="marketplace">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {marketList.map((p) => renderCard(p, true))}
           </div>
         </TabsContent>

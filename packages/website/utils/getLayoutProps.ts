@@ -1,7 +1,6 @@
 import { defaultMenu, MenuItem, PublicMetaProp } from "../api/getAllData";
 import dayjs from "dayjs";
 import { AuthorCardProps } from "../components/AuthorCard";
-import { checkLogin } from "./auth";
 import { sanitizeArticlesPerPage } from "./articlesPerPage";
 import { isDefaultExpandAllCategories } from "./categoryExpand";
 import { normalizeGaAnalysisId } from "../components/gaAnalysis/load";
@@ -77,6 +76,7 @@ export interface LayoutProps {
   siteLanguage?: string;
   expirationDays?: number;
   showViewCount?: "true" | "false";
+  demo?: boolean;
   baseUrl?: string;
   author?: string;
   socials?: Array<{ type?: string; value?: string }>;
@@ -212,6 +212,7 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
     siteLanguage: (siteInfo as any).siteLanguage || "zh-CN",
     expirationDays: Number((siteInfo as any).expirationDays) || 30,
     showViewCount: (siteInfo as any).showViewCount === "false" ? "false" : "true",
+    demo: Boolean(data.demo),
     baseUrl: (siteInfo as any).baseUrl || "",
     author: siteInfo.author || "",
     socials: Array.isArray(data?.meta?.socials) ? data.meta.socials : [],

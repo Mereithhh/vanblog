@@ -4,7 +4,7 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SCRIPT="${ROOT}/scripts/vanblog.sh"
-PUBLIC_SCRIPT="${ROOT}/docs/.vuepress/public/vanblog.sh"
+PUBLIC_SCRIPT="${ROOT}/docs/public/vanblog.sh"
 
 PASS=0
 FAIL=0

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import throttle from "lodash/throttle";
-import { getEl, NavItem } from "./tools";
+import { NavItem } from "./tools";
 import { scrollTo } from "../../utils/scroll";
 import { scrollElUntilSettled, scrollToNavHeading } from "./scrollToHeading";
 import { renderTocLabelHtml, tocLabelNeedsMath } from "./tocMath";
@@ -45,74 +45,51 @@ export default function (props: {
     if (decodeHeadingHash(window.location.hash) === decodeHeadingHash(next)) {
       return;
     }
-    window.history.replaceState(null, "", next);
-  }
-  const handleScroll = throttle((ev: Event) => {
-    ev.stopPropagation();
-    ev.preventDefault();
-
-    let top: any = null;
-    let topEl: any = null;
-    let lastMin = 9999999999;
-    for (const each of items) {
-      const el: any = getEl(each, items);
-
-      if (!topEl) {
-        top = each;
-        topEl = el;
-      }
-      if (el) {
-        const scrollTop =
-          window.pageYOffset ||
-          document.documentElement.scrollTop ||
-          document.body.scrollTop ||
-          0;
-        const v = Math.abs(scrollTop + props.headingOffset - el.offsetTop);
-        if (v <= lastMin) {
-          lastMin = v;
-          top = each;
-          topEl = el;
-        }
-      }
-    }
-    setCurrIndex(top.index);
-    updateHash(top.text);
-  }, 100);
-
-  
-  useEffect(() => {
-    updateTocScrollbar();
-  }, [currIndex, props.headingOffset]);
-
-  const updateTocScrollbar = () => {
-    const el = document.querySelector(
-      "#toc-container > div > div.markdown-navigation > .title-anchor.active"
-    ) as HTMLElement;
-
-    const container = document.querySelector("#toc-container");
-    if (el && container) {
-      let to = (el as any)?.offsetTop;
-      if (to <= props.headingOffset) {
-        to = 0;
-      } else {
-        to = to - 100;
-      }
-      scrollTo(container, {
-        top: to,
-        behavior: "smooth",
-      });
-    }
-    // console.log(el?.offsetTop);
+    window.history.replaceState(window.history.state, "", next);
   };
-
+  // The sticky rail stays mounted on small screens. Let it track the document
+  // once, even while its mobile counterpart is open.
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
+    if (props.mobile) return;
+    // Build one ordered heading list per rendered article. Querying all
+    // matching elements again for each item on every scroll is quadratic.
+    const selector = ".post-content :is(h1,h2,h3,h4,h5,h6)[data-id]";
+    let headings = Array.from(document.querySelectorAll<HTMLElement>(selector));
+    const handleScroll = throttle(() => {
+      if (!headings.length || !headings[0].isConnected) {
+        headings = Array.from(document.querySelectorAll<HTMLElement>(selector));
+      }
+      let active = items[0];
+      for (const item of items) {
+        const heading = headings[item.index];
+        if (!heading) continue;
+        if (heading.getBoundingClientRect().top > props.headingOffset + 8) break;
+        active = item;
+      }
+      if (active) setCurrIndex(active.index);
+    }, 100);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
+      handleScroll.cancel();
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [items, props.mobile, props.headingOffset]);
 
   useEffect(() => {
+    if (props.mobile) return;
+    const container = document.getElementById("toc-container");
+    const link = container?.querySelector(".title-anchor.active");
+    if (!container || !link) return;
+    const row = link.getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    if (row.top < box.top || row.bottom > box.bottom) {
+      container.scrollTop += row.top - box.top - (box.height - row.height) / 2;
+    }
+  }, [currIndex, props.mobile]);
+
+  useEffect(() => {
+    if (props.mobile) return;
     const jumpHash = () => {
       const raw = window.location.hash.replace(/^#/, "");
       if (!raw) return;
@@ -131,7 +108,7 @@ export default function (props: {
     return () => {
       window.removeEventListener("hashchange", jumpHash);
     };
-  }, [items, props.headingOffset]);
+  }, [items, props.headingOffset, props.mobile]);
   const labelHtml = useMemo(
     () =>
       items.map((each) =>
@@ -192,8 +169,9 @@ export default function (props: {
             </h2>
           </>
         ) : (
-          <div
-            className="text-center text-lg font-medium mt-4 text-gray-700 dark:text-dark cursor-pointer"
+          <button
+            type="button"
+            className="block w-full text-center text-lg font-medium mt-4 text-gray-700 dark:text-dark cursor-pointer"
             onClick={() => {
               scrollTo(window, {
                 top: 0,
@@ -203,7 +181,7 @@ export default function (props: {
             }}
           >
             {t("toc")}
-          </div>
+          </button>
         )}
 
         <div className="markdown-navigation" style={{ position: "relative" }}>

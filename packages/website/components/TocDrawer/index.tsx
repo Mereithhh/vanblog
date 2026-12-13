@@ -1,3 +1,4 @@
+import { usePageScrollLock } from "../../utils/pageScrollLock";
 import { useEffect, useState } from "react";
 import MarkdownTocBar from "../MarkdownTocBar";
 import {
@@ -17,16 +18,33 @@ export default function TocDrawer(props: {
   headingOffset?: number;
 }) {
   const [open, setOpen] = useState(false);
+  usePageScrollLock(open);
 
   useEffect(() => {
     if (!open) return undefined;
+    const trigger = document.querySelector<HTMLElement>("[data-toc-fab]");
+    const panel = document.getElementById(TOC_DRAWER_PANEL_ID);
+    panel?.querySelector("button")?.focus({ preventScroll: true });
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", onResize);
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && panel) {
+        const links = panel.querySelectorAll<HTMLElement>("button, a[href]");
+        const first = links[0], last = links[links.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
       if (event.key === "Escape") {
         setOpen((current) => reduceTocDrawerOpen(current, "escape"));
       }
     };
     document.addEventListener("keydown", onKey);
     return () => {
+      desktop.removeEventListener("change", onResize);
+      trigger?.focus({ preventScroll: true });
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);

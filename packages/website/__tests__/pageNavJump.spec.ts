@@ -336,7 +336,7 @@ describe("PageNav jump does not break #542 a11y", () => {
         throw new Error("jump input must not move page-link focus");
       },
     }));
-    const jumpInput = { id: "jump" };
+    const jumpInput = Object.assign(new EventTarget(), { id: "jump" });
     expect(
       handlePageNavKeyDown({
         key: "ArrowRight",

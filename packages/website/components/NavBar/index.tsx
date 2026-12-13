@@ -95,7 +95,7 @@ export default function (props: {
           <div className="nav-bar-leading mx-4 flex items-center">
             <button
               type="button"
-              className={`${ICON_ACTION_BUTTON_CLASS} cursor-pointer block md:hidden`}
+              className={`${ICON_ACTION_BUTTON_CLASS} cursor-pointer block lg:hidden`}
               aria-label={HEADER_ACTION_LABELS.menu}
               aria-expanded={props.isOpen}
               aria-controls="nav-mobile"
@@ -148,8 +148,8 @@ export default function (props: {
             </Link>
           )}
           {/* 第二个flex */}
-          <div className="flex justify-between h-full flex-grow nav-content">
-            <ul className=" md:flex h-full items-center  text-sm text-gray-600 dark:text-dark hidden">
+          <div className="flex justify-between h-full flex-grow min-w-0 nav-content">
+            <ul className=" lg:flex h-full items-center  text-sm text-gray-600 dark:text-dark hidden">
               {props.menus.map((m) => {
                 return <Item key={m.id} item={m} currentPath={asPath} />;
               })}
@@ -203,12 +203,12 @@ export default function (props: {
           </div>
         </div>
         {Boolean(props.categories.length) && props.showSubMenu == "true" && (
-          <div className="h-10 items-center hidden md:flex border-b border-gray-200 dark:border-nav-dark overflow-hidden">
+          <div className="h-10 items-center hidden md:flex border-b border-gray-200 dark:border-nav-dark overflow-x-auto overscroll-x-contain">
             <div
               className="mx-5"
               style={{ width: 52 + props.subMenuOffset }}
             ></div>
-            <ul className="flex h-full items-center text-sm text-gray-600 dark:text-dark ">
+            <ul className="flex h-full items-center whitespace-nowrap text-sm text-gray-600 dark:text-dark ">
               {props.categories.map((catelog) => {
                 const href = `/category/${encodeQuerystring(catelog)}`;
                 const state = describeNavLink(href, asPath);

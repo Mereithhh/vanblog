@@ -49,6 +49,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner';
 import { Button } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useAdminLocale } from '@/lib/i18n';
 import {
   markdownToTiptapHtml,
@@ -76,6 +77,8 @@ export function DualModeEditor({
 }) {
   const { t } = useAdminLocale();
   const [mode, setMode] = useState<EditorMode>('source');
+  const narrow = useMediaQuery('(max-width: 47.999rem)');
+  const [reading, setReading] = useState(false);
   const [sourceLayout, setSourceLayout] = useState<SourceLayout>('split');
   const [softBreak, setSoftBreak] = useState<boolean>(() => {
     try {
@@ -90,6 +93,11 @@ export function DualModeEditor({
   const [uploading, setUploading] = useState(false);
   const [transferring, setTransferring] = useState(false);
 
+  const previewOnly = narrow && reading;
+  const showPreview = narrow ? reading : sourceLayout === 'split';
+  useEffect(() => {
+    if (!narrow || mode !== 'source') setReading(false);
+  }, [narrow, mode]);
   const cmHostRef = useRef<HTMLDivElement | null>(null);
   const cmViewRef = useRef<EditorView | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -329,8 +337,8 @@ export function DualModeEditor({
 
   // Live Preview HTML & Mermaid SVG rendering
   const previewHtml = useMemo(
-    () => (mode === 'source' && sourceLayout === 'split' ? renderMarkdownPreview(value) : ''),
-    [mode, sourceLayout, value],
+    () => (mode === 'source' && showPreview ? renderMarkdownPreview(value) : ''),
+    [mode, showPreview, value],
   );
 
   useEffect(() => {
@@ -445,7 +453,7 @@ export function DualModeEditor({
     <div
       data-testid="dual-mode-editor"
       data-editor-mode={mode}
-      className="relative flex flex-1 flex-col min-h-0 bg-card"
+      className="relative flex flex-1 flex-col min-h-0 min-w-0 bg-card"
     >
       {/* Formatting & Mode Toolbar (Sticky, Mobile-Friendly) */}
       <div
@@ -457,7 +465,7 @@ export function DualModeEditor({
           <button
             type="button"
             data-testid="mode-source-btn"
-            onClick={() => setMode('source')}
+            onClick={() => { setMode('source'); setReading(false); }}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer',
               mode === 'source'
@@ -485,7 +493,7 @@ export function DualModeEditor({
         </div>
 
         {/* Middle: Quick Formatting & Slash / Image / SoftBreak */}
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="vb-format-tools flex items-center gap-1">
           <Button
             size="icon"
             variant="ghost"
@@ -604,7 +612,14 @@ export function DualModeEditor({
         </div>
 
         {/* Right: Source View Layout Switcher */}
-        {mode === 'source' && (
+        {mode === 'source' && narrow && (
+          <Button size="sm" data-testid="mobile-preview" aria-pressed={reading}
+            variant={reading ? 'secondary' : 'outline'} onClick={() => setReading(!reading)}>
+            <Eye className="h-3.5 w-3.5" />
+            {t(reading ? 'resumeWriting' : 'editorPreview')}
+          </Button>
+        )}
+        {mode === 'source' && !narrow && (
           <div className="flex items-center gap-1">
             <Button
               size="sm"
@@ -682,24 +697,25 @@ export function DualModeEditor({
       {mode === 'source' ? (
         <div
           className={cn(
-            'flex-1 grid min-h-0 overflow-hidden',
+            'flex-1 grid min-h-0 min-w-0 grid-rows-1 overflow-hidden',
             sourceLayout === 'split' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
           )}
         >
           <div
             className={cn(
-              'h-full min-h-0 overflow-hidden p-3',
+              'h-full min-h-0 min-w-0 overflow-hidden p-3',
+              previewOnly && 'hidden',
               sourceLayout === 'split' && 'md:border-r border-border',
               sourceLayout === 'focus' && 'max-w-3xl mx-auto w-full',
             )}
           >
             <div ref={cmHostRef} data-testid="codemirror-editor" className="h-full min-h-0" />
           </div>
-          {sourceLayout === 'split' && (
+          {showPreview && (
             <div
               ref={previewRef}
               data-testid="markdown-preview"
-              className="vb-preview h-full min-h-0 overflow-y-auto overscroll-contain p-6 bg-background/40"
+              className="vb-preview h-full min-h-0 min-w-0 overflow-y-auto overscroll-contain p-4 md:p-6 bg-background/40"
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           )}

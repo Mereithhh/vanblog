@@ -17,8 +17,9 @@ import { GeoAuditPanel } from '@/components/Editor/GeoAuditPanel';
 import { InlineAiDrawer } from '@/components/Editor/InlineAiBar';
 import { ArticleMetaValues, MetaDialog } from '@/components/Editor/MetaDialog';
 import { RevisionSheet } from '@/components/Editor/RevisionSheet';
-import { Badge, Button, Input, Modal } from '@/components/ui';
+import { Badge, Button, Input, Modal, Drawer } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useAdminLocale } from '@/lib/i18n';
 import { countMarkdownWords, isSaveShortcut } from '@/lib/utils';
 
@@ -48,6 +49,7 @@ export default function EditorPage() {
   const [categories, setCategories] = useState<string[]>([]);
   const [templates, setTemplates] = useState<any[]>([]);
 
+  const compact = useMediaQuery('(max-width: 79.999rem)');
   const [geoOpen, setGeoOpen] = useState(false);
   const [revOpen, setRevOpen] = useState(false);
   const [metaOpen, setMetaOpen] = useState(false);
@@ -238,12 +240,28 @@ export default function EditorPage() {
     toast.success('已应用 AI 内容（已自动保存历史快照）');
   };
 
+  const auditPanel = (
+    <GeoAuditPanel
+      title={title}
+      content={content}
+      tags={meta.tags}
+      cover={meta.cover}
+      pathname={meta.pathname}
+      onTriggerAi={(action, instruction) => {
+        setAiSelectedText('');
+        setAiPresetAction(action);
+        setAiPresetInstruction(instruction || '');
+        setAiOpen(true);
+      }}
+    />
+  );
+
   const wordCount = countMarkdownWords(content);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       {/* Minimal Studio Top Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
+      <header className="vb-editor-header flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Button
             size="sm"
@@ -263,14 +281,14 @@ export default function EditorPage() {
               setMeta((m) => ({ ...m, title: e.target.value }));
             }}
             placeholder="输入文章标题…"
-            className="max-w-md border-transparent bg-transparent font-semibold text-sm hover:border-border focus-visible:border-border h-8"
+            className="min-w-0 max-w-md border-transparent bg-transparent font-semibold text-sm hover:border-border focus-visible:border-border h-8"
           />
           <span className="hidden xl:inline text-xs text-muted-foreground tabular-nums">
             {wordCount} 字
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="vb-editor-actions flex flex-wrap items-center gap-1.5">
           {type !== 'about' && (
             <>
               <Button
@@ -290,6 +308,7 @@ export default function EditorPage() {
               <Button
                 size="sm"
                 variant={geoOpen ? 'secondary' : 'outline'}
+                aria-label={t('editorGeoAudit')}
                 data-testid="editor-geo-btn"
                 onClick={() => setGeoOpen((v) => !v)}
               >
@@ -299,6 +318,7 @@ export default function EditorPage() {
               <Button
                 size="sm"
                 variant="outline"
+                aria-label={t('editorRevisions')}
                 data-testid="editor-revision-btn"
                 onClick={() => setRevOpen(true)}
               >
@@ -308,6 +328,7 @@ export default function EditorPage() {
               <Button
                 size="sm"
                 variant="outline"
+                aria-label={t('editorMeta')}
                 data-testid="editor-meta-btn"
                 onClick={() => setMetaOpen(true)}
               >
@@ -347,7 +368,7 @@ export default function EditorPage() {
             onClick={handleSave}
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? '保存中…' : `${t('save')} ⌘S`}
+            {saving ? '…' : t('save')}<span className="hidden xl:inline">⌘S</span>
           </Button>
         </div>
       </header>
@@ -377,21 +398,11 @@ export default function EditorPage() {
           />
         )}
 
-        {geoOpen && type !== 'about' && (
-          <GeoAuditPanel
-            title={title}
-            content={content}
-            tags={meta.tags}
-            cover={meta.cover}
-            pathname={meta.pathname}
-            onTriggerAi={(action, instruction) => {
-              setAiSelectedText('');
-              setAiPresetAction(action);
-              setAiPresetInstruction(instruction || '');
-              setAiOpen(true);
-            }}
-          />
-        )}
+        {geoOpen && type !== 'about' && (compact ? (
+          <Drawer open onOpenChange={setGeoOpen} title={t('editorGeoAudit')} width="max-w-md">
+            {auditPanel}
+          </Drawer>
+        ) : auditPanel)}
       </div>
 
       {/* Drawers & Modals */}

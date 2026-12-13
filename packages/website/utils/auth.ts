@@ -1,5 +1,8 @@
+// The edit link is a convenience only. The admin API verifies the session.
 export const checkLogin = () => {
-  return true;
-  if (typeof window === "undefined") return false;
-  return !!localStorage?.getItem("token");
+  try {
+    return typeof window !== "undefined" && Boolean(window.localStorage.getItem("token"));
+  } catch {
+    return false;
+  }
 };

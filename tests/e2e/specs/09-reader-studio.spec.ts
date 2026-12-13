@@ -1,0 +1,175 @@
+import { expect, test, type Page, type APIRequestContext } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { getAdminToken } from './auth-helper';
+
+const themes = JSON.parse(
+  readFileSync(path.resolve(__dirname, '../../../docs/public/marketplace/themes.json'), 'utf8'),
+).themes as { themeId: string }[];
+const sizes = [
+  { width: 360, height: 800 },
+  { width: 820, height: 1180 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+];
+const slug = 'reader-layout-check';
+const postUrl = '/post/' + slug;
+
+async function checkWidth(page: Page) {
+  const overflow = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(overflow, page.url() + ' at ' + page.viewportSize()?.width).toBeLessThanOrEqual(1);
+}
+
+async function activate(request: APIRequestContext, token: string, id: string) {
+  const res = await request.post('/api/admin/theme/' + id + '/activate', { headers: { token } });
+  expect(res.ok()).toBeTruthy();
+  for (const route of ['/', postUrl]) {
+    const refresh = await request.get('/api/revalidate', { params: { path: route } });
+    expect(refresh.ok(), 'Revalidate ' + route).toBeTruthy();
+  }
+}
+
+test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () => {
+  test.beforeAll(async ({ request }) => {
+    const token = await getAdminToken(request);
+    const res = await request.post('/api/admin/article', {
+      headers: { token },
+      data: {
+        title: '在一篇长文章里验证目录、代码换行和横向滚动 · ' + 'long-title-'.repeat(7),
+        category: '技术分享',
+        tags: ['VanBlog', 'Mobile'],
+        pathname: slug,
+        content: [
+          ':::info{title="说明"}\n访问 https://blog-demo.mereith.com<br/>\n:::',
+          '<!-- more -->',
+          '## 开始',
+          '```ts\nconst text = "' + 'x'.repeat(260) + '";\n```',
+          '| Name | URL |\n| --- | --- |\n| VanBlog | https://blog-demo.mereith.com |',
+          ...Array.from({ length: 30 }, (_, i) => '## 第 ' + (i + 1) + ' 章\n\n' + '这是正文。'.repeat(50)),
+        ].join('\n\n'),
+      },
+    });
+    expect((await res.json()).data?.id).toBeTruthy();
+  });
+
+  test.afterAll(async ({ request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+  });
+
+  for (const { themeId } of themes) {
+    test(themeId + ' home and post, light and dark', async ({ page, request }, info) => {
+      test.setTimeout(120000);
+      const errors: string[] = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await activate(request, await getAdminToken(request), themeId);
+      for (const mode of ['light', 'dark']) {
+        await page.goto('/');
+        await page.evaluate(value => localStorage.setItem('theme', value), mode);
+        for (const url of ['/', postUrl]) {
+          await page.goto(url);
+          await expect(page.locator('html')).toHaveClass(new RegExp('\\b' + mode + '\\b'));
+          await expect(page.locator('main[data-vanblog-theme]')).toHaveAttribute('data-vanblog-theme', themeId);
+          for (const size of sizes) {
+            await page.setViewportSize(size);
+            await checkWidth(page);
+            if (url === '/') {
+              if (themeId !== 'default') {
+                await expect(page.locator('.journal-entry').first()).toBeVisible();
+                await expect(page.locator('.journal')).not.toContainText(/:::info|<br\//);
+              }
+              if (size.width === 1440) {
+                await info.attach(themeId + '-' + mode + '.png', {
+                  body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png',
+                });
+              }
+              continue;
+            }
+
+            await expect(page.locator('.reader-title')).toContainText('long-title-');
+            const box = await page.locator('[data-post-type="article"] > .post-card').evaluate(card => {
+              const outer = card.getBoundingClientRect();
+              const body = card.querySelector<HTMLElement>('.post-content .markdown-body')!;
+              const inner = body.getBoundingClientRect();
+              return {
+                left: inner.left - outer.left, right: outer.right - inner.right,
+                background: getComputedStyle(body).backgroundColor,
+                clipped: body.scrollWidth - body.clientWidth,
+              };
+            });
+            expect(box.left).toBeGreaterThanOrEqual(16);
+            expect(Math.abs(box.left - box.right)).toBeLessThan(2);
+            expect(box.background).toEqual('rgba(0, 0, 0, 0)');
+            expect(box.clipped).toBeLessThanOrEqual(1);
+            const toc = page.locator('#toc-container');
+            if (size.width >= 1024) {
+              await expect(toc).toBeVisible();
+              expect(await toc.evaluate(el => el.getBoundingClientRect().right <=
+                el.closest('.vanblog-sider')!.getBoundingClientRect().right + 1)).toBe(true);
+            } else {
+              await expect(toc).toBeHidden();
+              const overflow = await page.locator('html').evaluate(el => el.style.overflow);
+              await page.locator('[data-toc-fab]').click();
+              await expect(page.locator('[data-toc-drawer]')).toBeVisible();
+              await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+              await page.keyboard.press('Escape');
+              await expect.poll(() => page.locator('html').evaluate(el => el.style.overflow)).toBe(overflow);
+              await expect(page.locator('[data-toc-drawer]')).toHaveCount(0);
+              await expect(page.locator('[data-toc-fab]')).toBeFocused();
+            }
+          }
+          if (url === postUrl && themeId === 'vanblog-v2') {
+            await page.locator('#toc-container .title-anchor').nth(8).click();
+            await expect.poll(() => page.locator('.post-content h2').nth(8).evaluate(el =>
+              Math.abs(el.getBoundingClientRect().top - 56))).toBeLessThan(10);
+          }
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const size of sizes) {
+    test('admin navigation and editor at ' + size.width, async ({ page, request }) => {
+      test.setTimeout(120000);
+      const errors: string[] = [];
+      page.on('pageerror', err => errors.push(err.message));
+      await page.setViewportSize(size);
+      await page.addInitScript(token => localStorage.setItem('token', token), await getAdminToken(request));
+      const routes = ['welcome', 'article', 'draft', 'static/img', 'site/comment', 'site/theme',
+        'site/plugin', 'site/setting', 'site/data', 'site/template', 'site/customPage', 'site/pipeline',
+        'site/log', 'about', 'editor'];
+      for (const route of routes) {
+        await page.goto('/admin/' + route);
+        await expect(page.locator('main')).toBeVisible();
+        await expect(page).toHaveURL(new RegExp('/admin/' + route + '(?:[?#]|$)'));
+        await checkWidth(page);
+      }
+      const editor = page.getByTestId('codemirror-editor');
+      await expect(editor).toBeVisible();
+      await expect(page.getByTestId('editor-save-btn')).toBeInViewport();
+      if (size.width < 768) {
+        await editor.locator('.cm-content').click();
+        await page.keyboard.insertText('Preview on a phone');
+        await page.getByTestId('mobile-preview').click();
+        await expect(page.getByTestId('markdown-preview')).toContainText('Preview on a phone');
+        await expect(editor).toBeHidden();
+        await page.getByTestId('mobile-preview').click();
+        await expect(editor).toContainText('Preview on a phone');
+      } else {
+        await expect(page.getByTestId('markdown-preview')).toBeVisible();
+      }
+      await page.getByTestId('editor-geo-btn').click();
+      await expect(page.getByTestId('geo-audit-panel')).toBeInViewport();
+      await checkWidth(page);
+      if (size.width < 1280) {
+        await page.keyboard.press('Escape');
+        await expect(page.getByTestId('geo-audit-panel')).toHaveCount(0);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});

@@ -37,18 +37,18 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-2 px-3 sm:px-8">
+        <div className="flex items-center gap-4 xl:gap-8">
           <Link to={isEn ? '/en/' : '/'} className="flex items-center gap-2.5">
             <img src="/logo.svg" alt="VanBlog" className="h-5 w-5" />
             <span className="text-[15px] font-semibold tracking-tight">VanBlog</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              2.0.0
+              2.1.0
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 text-[13px]">
+          <nav className="hidden lg:flex items-center gap-1 text-[13px]">
             {navItems.map((item) => {
               const active = location.pathname.startsWith(item.to.replace(/\/$/, ''));
               return (
@@ -71,7 +71,7 @@ export function Navbar({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            data-testid="docs-search-btn"
+            data-testid="docs-search-btn" aria-label={isEn ? "Search" : "搜索"}
             onClick={onOpenSearch}
             className="flex h-8 items-center gap-2.5 border border-border bg-card px-2.5 text-xs text-muted-foreground hover:border-foreground/30 hover:text-foreground transition cursor-pointer"
           >
@@ -115,7 +115,7 @@ export function Navbar({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="inline-flex h-8 w-8 items-center justify-center border border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground transition"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center border border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground transition"
           >
             <Github className="h-3.5 w-3.5" />
           </a>
@@ -123,8 +123,8 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Menu"
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center border border-border bg-card"
+            aria-label="Menu" aria-expanded={mobileOpen}
+            className="lg:hidden inline-flex h-8 w-8 items-center justify-center border border-border bg-card"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -132,7 +132,7 @@ export function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-border bg-card px-4 py-3 space-y-1">
+        <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-card px-4 py-3 space-y-1">
           {navItems.map((item) => (
             <Link
               key={item.to}

@@ -28,7 +28,8 @@
   "include": [
     "next-env.d.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    "../admin/src/lib/utils.ts"
   ],
   "exclude": [
     "node_modules"

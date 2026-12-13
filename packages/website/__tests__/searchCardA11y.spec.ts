@@ -312,7 +312,7 @@ describe("search dialog Tab cycle", () => {
         shiftKey,
         visible: true,
         currentTarget,
-        target: active,
+        target: active as EventTarget,
         preventDefault: () => {
           prevented = true;
         },
@@ -392,7 +392,7 @@ describe("search result arrows and Enter", () => {
         key,
         visible: true,
         currentTarget,
-        target: active,
+        target: active as EventTarget,
         preventDefault: () => undefined,
       });
 

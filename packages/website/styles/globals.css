@@ -7,33 +7,9 @@
 @layer base {
   html {
     @apply bg-slate-100;
-    scrollbar-gutter: stable;
   }
   html.dark {
     background-color: #1d2025;
-  }
-  * {
-    scrollbar-width: thin;
-  }
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(128, 128, 128, 0.28);
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(128, 128, 128, 0.5);
-  }
-  html.dark ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.16);
-  }
-  html.dark ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.32);
   }
   pre,
   code {

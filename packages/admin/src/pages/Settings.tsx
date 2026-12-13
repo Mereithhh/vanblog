@@ -154,7 +154,7 @@ export default function SettingsPage() {
 
       <div className="flex gap-5 items-start">
         {/* Desktop Grouped Sidebar */}
-        <Card className="hidden lg:block w-56 shrink-0 p-2 space-y-3 sticky top-6">
+        <Card className="hidden lg:block w-56 shrink-0 p-2 space-y-3 sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain">
           {SETTING_GROUPS.map((g) => (
             <div key={g.key}>
               <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">

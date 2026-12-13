@@ -1100,14 +1100,6 @@ body .markdown-body pre {
   background-color: inherit;
 }
 
-
-body .markdown-body .code-block-wrapper::-webkit-scrollbar {
-  height: 8px;
-}
-body .markdown-body .code-block-wrapper::-webkit-scrollbar-thumb {
-  border-radius: 6px;
-}
-
 .markdown-body .header-right {
   position: absolute;
   top: 2px;

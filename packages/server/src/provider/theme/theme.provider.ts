@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -148,10 +149,9 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
   {
     themeId: 'vanblog-v2',
     name: 'VanBlog Studio 2.0 (旗舰新默认)',
-    version: '2.0.0',
+    version: '2.0.1',
     author: 'Mereith',
-    description:
-      'VanBlog v2.0 全新旗舰美学：极简现代排版、细腻微边框卡片、毛玻璃导航与高对比暗黑模式，新安装站点默认启用，老站点可一键体验。',
+    description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
     active: false,
     builtin: true,
     manifest: {
@@ -165,18 +165,15 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
       i18n: {
         'zh-CN': {
           name: 'VanBlog Studio 2.0 (旗舰新默认)',
-          description:
-            'VanBlog v2.0 全新旗舰美学：极简现代排版、细腻微边框卡片、毛玻璃导航与高对比暗黑模式，新安装站点默认启用。',
+          description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
         },
         en: {
           name: 'VanBlog Studio 2.0 (Flagship)',
-          description:
-            'The flagship VanBlog 2.0 aesthetic: refined typography, crisp 1px hairline cards, frosted sticky header, and deep zinc dark mode.',
+          description: 'Feature your latest story above a two-column digest. Posts without a cover get an illustration.',
         },
         'zh-TW': {
           name: 'VanBlog Studio 2.0 (旗艦新預設)',
-          description:
-            'VanBlog v2.0 全新旗艦美學：極簡現代排版、細膩微邊框卡片、毛玻璃導覽與高對比暗黑模式。',
+          description: '首頁突出第一篇文章，其餘文章分兩欄展示。沒有封面時自動產生插圖。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -188,16 +185,16 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
         '-apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", sans-serif',
       accentColor: '#2563eb',
     },
-    customCss: `body:not(.dark) { background-color: #fafafa; color: #09090b; }
-body:not(.dark) header { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e4e4e7 !important; box-shadow: none !important; }
-body:not(.dark) .post-card, body:not(.dark) .card-shadow { background-color: #ffffff !important; border: 1px solid #e4e4e7 !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
-body:not(.dark) .post-card:hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }
+    customCss: `html:not(.dark) body { background-color: #fafafa; color: #09090b; }
+html:not(.dark) #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e4e4e7 !important; box-shadow: none !important; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #ffffff !important; border: 1px solid #e4e4e7 !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+html:not(.dark) body .post-card:not([data-post-type="article"] > .post-card):hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }
 html.dark body { background-color: #09090b; color: #fafafa; }
-html.dark header { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #27272a !important; box-shadow: none !important; }
-html.dark .post-card, html.dark .card-shadow, html.dark .dark\\:bg-dark { background-color: #111113 !important; border: 1px solid #27272a !important; border-radius: 12px !important; box-shadow: none !important; }
-html.dark .post-card:hover { border-color: #3f3f46 !important; }
+html.dark #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #27272a !important; box-shadow: none !important; }
+html.dark .post-card, html.dark .card-shadow { background-color: #111113 !important; border: 1px solid #27272a !important; border-radius: 12px !important; box-shadow: none !important; }
+html.dark .post-card:not([data-post-type="article"] > .post-card):hover { border-color: #3f3f46 !important; }
 .post-card h1, .post-card h2 { letter-spacing: -0.025em; font-weight: 700; }
-.markdown-body { line-height: 1.85; font-size: 15.5px; }
+.markdown-body { line-height: 1.85; font-size: 1rem; }
 .markdown-body pre { border-radius: 10px !important; border: 1px solid rgba(148, 163, 184, 0.2); }
 .markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #2563eb); border-radius: 0 8px 8px 0; background: rgba(37, 99, 235, 0.04); padding: 0.65rem 1rem; }`,
     customHead: '',
@@ -206,9 +203,9 @@ html.dark .post-card:hover { border-color: #3f3f46 !important; }
   {
     themeId: 'editorial-serif',
     name: '书卷阅读 (Editorial)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '温和纸感背景与衬线排版，灵感源自杂志专栏与 Claude 暖纸阅读美学，适合长文写作。',
+    description: '暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。',
     active: false,
     builtin: true,
     manifest: {
@@ -222,16 +219,15 @@ html.dark .post-card:hover { border-color: #3f3f46 !important; }
       i18n: {
         'zh-CN': {
           name: '书卷阅读 (Editorial)',
-          description: '温和纸感背景与衬线排版，灵感源自杂志专栏与暖纸阅读美学，适合长文写作。',
+          description: '暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。',
         },
         en: {
           name: 'Editorial Serif',
-          description:
-            'Warm paper canvas with classic serif typography inspired by literary journals and open-design editorial craft.',
+          description: 'A warm page, serif type and longer excerpts for essays and long reads.',
         },
         'zh-TW': {
           name: '書卷閱讀 (Editorial)',
-          description: '溫和紙感背景與襯線排版，靈感源自雜誌專欄與暖紙閱讀美學，適合長文寫作。',
+          description: '暖色紙面、襯線標題和較長的摘要，適合隨筆與長文。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -242,10 +238,11 @@ html.dark .post-card:hover { border-color: #3f3f46 !important; }
       fontFamily: '"Noto Serif SC", Georgia, "Times New Roman", serif',
       accentColor: '#c96442',
     },
-    customCss: `body:not(.dark) { background-color: #faf7f2; color: #2b2623; }
-body:not(.dark) header { background-color: rgba(255, 253, 249, 0.92) !important; border-bottom: 1px solid #e7e0d3; }
-body:not(.dark) .post-card, body:not(.dark) .card-shadow { background-color: #fffdf9 !important; box-shadow: 0 1px 3px rgba(60, 42, 24, 0.06) !important; border: 1px solid #ece5d8; border-radius: 6px; }
+    customCss: `html:not(.dark) body { background-color: #faf7f2; color: #2b2623; }
+html:not(.dark) #nav { background-color: rgba(255, 253, 249, 0.92) !important; border-bottom: 1px solid #e7e0d3; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #fffdf9 !important; box-shadow: 0 1px 3px rgba(60, 42, 24, 0.06) !important; border: 1px solid #ece5d8; border-radius: 6px; }
 html.dark body { background-color: #191715; }
+html.dark .post-card, html.dark #toc-container { background-color: #24201d; }
 html.dark .post-card { border: 1px solid #2e2925; border-radius: 6px; }
 .markdown-body { font-family: "Noto Serif SC", Georgia, "Times New Roman", serif; line-height: 1.9; letter-spacing: 0.01em; }
 .markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #c96442); background: rgba(201, 100, 66, 0.05); padding: 0.6rem 1rem; border-radius: 0 4px 4px 0; }`,
@@ -255,9 +252,9 @@ html.dark .post-card { border: 1px solid #2e2925; border-radius: 6px; }
   {
     themeId: 'minimal-mono',
     name: '极简主义 (Minimal)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '去装饰化的黑白极简风格，灵感源自 open-design Minimal，克制留白、突出文字本身。',
+    description: '按日期浏览文章。单栏黑白排版，省去封面和侧栏。',
     active: false,
     builtin: true,
     manifest: {
@@ -271,16 +268,15 @@ html.dark .post-card { border: 1px solid #2e2925; border-radius: 6px; }
       i18n: {
         'zh-CN': {
           name: '极简主义 (Minimal)',
-          description: '去装饰化的黑白极简风格，克制留白、突出文字本身。',
+          description: '按日期浏览文章。单栏黑白排版，省去封面和侧栏。',
         },
         en: {
           name: 'Minimal Mono',
-          description:
-            'Distraction-free monochrome minimalism with generous whitespace and crisp hairline borders.',
+          description: 'Browse by date in a single monochrome column without covers or sidebars.',
         },
         'zh-TW': {
           name: '極簡主義 (Minimal)',
-          description: '去裝飾化的黑白極簡風格，克制留白、突出文字本身。',
+          description: '按日期瀏覽文章。單欄黑白排版，省去封面與側欄。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -291,9 +287,10 @@ html.dark .post-card { border: 1px solid #2e2925; border-radius: 6px; }
       fontFamily: '',
       accentColor: '#111827',
     },
-    customCss: `body:not(.dark) { background-color: #ffffff; }
+    customCss: `html:not(.dark) body { background-color: #ffffff; }
+html.dark body { background-color: #17181b; }
 .card-shadow, .dark\\:card-shadow-dark { box-shadow: none !important; border: 1px solid rgba(128, 128, 128, 0.16); border-radius: 4px; }
-header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 128, 0.16); }
+#nav { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 128, 0.16); }
 .markdown-body { line-height: 1.85; }`,
     customHead: '',
     customScript: '',
@@ -301,9 +298,9 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
   {
     themeId: 'midnight-ocean',
     name: '深海夜色 (Midnight Ocean)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '针对暗黑与夜间阅读深度调优的深蓝微光配色，护眼高对比。',
+    description: '月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。',
     active: false,
     builtin: true,
     manifest: {
@@ -317,16 +314,15 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
       i18n: {
         'zh-CN': {
           name: '深海夜色 (Midnight Ocean)',
-          description: '针对暗黑与夜间阅读深度调优的深蓝微光配色，护眼高对比。',
+          description: '月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。',
         },
         en: {
           name: 'Midnight Ocean',
-          description:
-            'Deep navy palette with luminous sky-blue highlights tuned for late-night reading and dark mode lovers.',
+          description: 'A moonlit seascape and blue markers with a deep navy night mode.',
         },
         'zh-TW': {
           name: '深海夜色 (Midnight Ocean)',
-          description: '針對暗黑與夜間閱讀深度調優的深藍微光配色，護眼高對比。',
+          description: '月光海面與藍色章節標記，夜間可切換至深藍底色。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -337,22 +333,22 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
       fontFamily: '',
       accentColor: '#38bdf8',
     },
-    customCss: `body:not(.dark) { background-color: #f0f6fc; }
-body:not(.dark) .post-card { border-top: 2px solid #0284c7; border-radius: 6px; }
+    customCss: `html:not(.dark) body { background-color: #f0f6fc; }
+html:not(.dark) body .post-card { border-top: 2px solid #0284c7; border-radius: 6px; }
 html.dark body { background-color: #0b1120; }
 html.dark .bg-dark, html.dark .dark\\:bg-dark { background-color: #0f172a !important; }
 html.dark .bg-dark-2, html.dark .dark\\:bg-dark-2 { background-color: #111827 !important; }
 html.dark .post-card { border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 8px; }
-html.dark a:hover { color: #38bdf8; }`,
+html.dark .markdown-body a:hover { color: #38bdf8; }`,
     customHead: '',
     customScript: '',
   },
   {
     themeId: 'swiss-brutalist',
     name: '瑞士粗野网格 (Swiss Brutalist)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '灵感源自 open-design Brutalism 与瑞士平面网格：硬朗 2px 墨黑描边、硬偏移阴影与朱红强调色。',
+    description: '用醒目编号、粗边框和大标题排列文章，适合系列作品。',
     active: false,
     builtin: true,
     manifest: {
@@ -366,16 +362,15 @@ html.dark a:hover { color: #38bdf8; }`,
       i18n: {
         'zh-CN': {
           name: '瑞士粗野网格 (Swiss Brutalist)',
-          description: '灵感源自 open-design Brutalism 与瑞士平面网格：硬朗 2px 墨黑描边、硬偏移阴影与朱红强调色。',
+          description: '用醒目编号、粗边框和大标题排列文章，适合系列作品。',
         },
         en: {
           name: 'Swiss Brutalist',
-          description:
-            'Inspired by open-design Brutalism & Swiss typography: crisp 2px ink borders, hard offset shadows, and vermilion accents.',
+          description: 'Bold numbers, heavy rules and large headlines for a collection of related posts.',
         },
         'zh-TW': {
           name: '瑞士粗野網格 (Swiss Brutalist)',
-          description: '靈感源自 open-design Brutalism 與瑞士平面網格：硬朗 2px 墨黑描邊、硬偏移陰影與朱紅強調色。',
+          description: '以醒目編號、粗邊框和大標題排列文章，適合系列作品。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -386,12 +381,12 @@ html.dark a:hover { color: #38bdf8; }`,
       fontFamily: '',
       accentColor: '#e11d48',
     },
-    customCss: `body:not(.dark) { background-color: #f4f4f0; background-image: radial-gradient(rgba(17,17,17,0.08) 1px, transparent 1px); background-size: 20px 20px; }
-body:not(.dark) header { border-bottom: 2px solid #111111 !important; box-shadow: none !important; background: #ffffff !important; }
-body:not(.dark) .post-card, body:not(.dark) .card-shadow { border: 2px solid #111111 !important; border-radius: 0 !important; box-shadow: 5px 5px 0 #111111 !important; transition: transform 150ms ease, box-shadow 150ms ease; }
-body:not(.dark) .post-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--vanblog-accent, #e11d48) !important; }
+    customCss: `html:not(.dark) body { background-color: #f4f4f0; background-image: radial-gradient(rgba(17,17,17,0.08) 1px, transparent 1px); background-size: 20px 20px; }
+html:not(.dark) #nav { border-bottom: 2px solid #111111 !important; box-shadow: none !important; background: #ffffff !important; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { border: 2px solid #111111 !important; border-radius: 0 !important; box-shadow: 5px 5px 0 #111111 !important; transition: transform 150ms ease, box-shadow 150ms ease; }
+html:not(.dark) body .post-card:not([data-post-type="article"] > .post-card):hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--vanblog-accent, #e11d48) !important; }
 html.dark body { background-color: #111111; }
-html.dark header { border-bottom: 2px solid #f4f4f5 !important; }
+html.dark #nav { border-bottom: 2px solid #f4f4f5 !important; }
 html.dark .post-card, html.dark .card-shadow { border: 2px solid #e4e4e7 !important; border-radius: 0 !important; box-shadow: 5px 5px 0 var(--vanblog-accent, #fb7185) !important; }
 .post-card h1, .post-card h2 { font-weight: 800; letter-spacing: -0.02em; }
 .markdown-body a { text-decoration-thickness: 2px; text-underline-offset: 3px; }`,
@@ -401,9 +396,9 @@ html.dark .post-card, html.dark .card-shadow { border: 2px solid #e4e4e7 !import
   {
     themeId: 'atelier-bento',
     name: '工坊便当盒 (Atelier Bento)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '灵感源自 open-design Atelier Zero 与 Bento 卡片美学：温润 16px 大圆角、细腻微阴影与柔和石灰色画布。',
+    description: '首篇文章占两列，封面拼成作品墙，适合摄影和设计作品集。',
     active: false,
     builtin: true,
     manifest: {
@@ -417,16 +412,15 @@ html.dark .post-card, html.dark .card-shadow { border: 2px solid #e4e4e7 !import
       i18n: {
         'zh-CN': {
           name: '工坊便当盒 (Atelier Bento)',
-          description: '灵感源自 open-design Atelier Zero 与 Bento 卡片美学：温润 16px 大圆角、细腻微阴影与柔和石灰色画布。',
+          description: '首篇文章占两列，封面拼成作品墙，适合摄影和设计作品集。',
         },
         en: {
           name: 'Atelier Bento',
-          description:
-            'Tactile 16px Bento cards on a warm stone canvas inspired by open-design Atelier Zero & modern product studios.',
+          description: 'A double-width feature and a grid of covers for photography and design portfolios.',
         },
         'zh-TW': {
           name: '工坊便當盒 (Atelier Bento)',
-          description: '靈感源自 open-design Atelier Zero 與 Bento 卡片美學：溫潤 16px 大圓角、細膩微陰影與柔和石灰色畫布。',
+          description: '首篇文章佔兩欄，封面拼成作品牆，適合攝影與設計作品集。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -437,11 +431,12 @@ html.dark .post-card, html.dark .card-shadow { border: 2px solid #e4e4e7 !import
       fontFamily: '',
       accentColor: '#6366f1',
     },
-    customCss: `body:not(.dark) { background-color: #f5f5f4; }
-header { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background-color: rgba(255, 255, 255, 0.84) !important; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
-html.dark header { background-color: rgba(24, 24, 27, 0.84) !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    customCss: `html:not(.dark) body { background-color: #f5f5f4; }
+html.dark body { background-color: #101012; }
+#nav { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background-color: rgba(255, 255, 255, 0.84) !important; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+html.dark #nav { background-color: rgba(24, 24, 27, 0.84) !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .post-card, .card-shadow { border-radius: 16px !important; border: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important; transition: transform 180ms ease, box-shadow 180ms ease; }
-.post-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(99, 102, 241, 0.09) !important; }
+.post-card:not([data-post-type="article"] > .post-card):hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(99, 102, 241, 0.09) !important; }
 html.dark .post-card, html.dark .card-shadow { border: 1px solid rgba(255, 255, 255, 0.08); background-color: #18181b !important; }`,
     customHead: '',
     customScript: '',
@@ -449,9 +444,9 @@ html.dark .post-card, html.dark .card-shadow { border: 1px solid rgba(255, 255, 
   {
     themeId: 'next-scholar',
     name: '学术经典 (NexT Scholar)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '致敬经典 Hexo NexT 主题：标志性顶部 3px 墨线、清爽学术卡片与优雅文章结构，技术博客首选。',
+    description: '作者资料和分类固定在左侧，右侧按篇阅读，适合整理学习笔记。',
     active: false,
     builtin: true,
     manifest: {
@@ -465,16 +460,15 @@ html.dark .post-card, html.dark .card-shadow { border: 1px solid rgba(255, 255, 
       i18n: {
         'zh-CN': {
           name: '学术经典 (NexT Scholar)',
-          description: '致敬经典 Hexo NexT 主题：标志性顶部 3px 墨线、清爽学术卡片与优雅文章结构，技术博客首选。',
+          description: '作者资料和分类固定在左侧，右侧按篇阅读，适合整理学习笔记。',
         },
         en: {
           name: 'NexT Scholar',
-          description:
-            'Paying homage to the iconic Hexo NexT aesthetic: signature 3px top bar, crisp academic cards, and timeless hierarchy.',
+          description: 'Keep your profile and topics in view alongside a stream of study notes.',
         },
         'zh-TW': {
           name: '學術經典 (NexT Scholar)',
-          description: '致敬經典 Hexo NexT 主題：標誌性頂部 3px 墨線、清爽學術卡片與優雅文章結構，技術部落格首選。',
+          description: '作者資料與分類固定在左側，右側按篇閱讀，適合整理學習筆記。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -487,7 +481,8 @@ html.dark .post-card, html.dark .card-shadow { border: 1px solid rgba(255, 255, 
     },
     customCss: `body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--vanblog-accent, #222222); z-index: 60; }
 html.dark body::before { background: #e5e7eb; }
-body:not(.dark) { background-color: #efefef; }
+html:not(.dark) body { background-color: #efefef; }
+html.dark body { background-color: #15161a; }
 .post-card, .card-shadow { border-radius: 2px !important; box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.08), 0 3px 1px -2px rgba(0, 0, 0, 0.06), 0 1px 5px 0 rgba(0, 0, 0, 0.08) !important; }
 .markdown-body h2 { border-bottom: 1px dotted #d1d5db; padding-bottom: 0.35rem; }`,
     customHead: '',
@@ -496,9 +491,9 @@ body:not(.dark) { background-color: #efefef; }
   {
     themeId: 'fluid-glass',
     name: '流光毛玻璃 (Fluid Glass)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '致敬 Hexo Fluid 视觉设计：通透毛玻璃导航栏、晴空渐变点缀与柔和景深卡片。',
+    description: '山景横幅下按左右交替排列图文，适合旅行和照片日记。',
     active: false,
     builtin: true,
     manifest: {
@@ -512,16 +507,15 @@ body:not(.dark) { background-color: #efefef; }
       i18n: {
         'zh-CN': {
           name: '流光毛玻璃 (Fluid Glass)',
-          description: '致敬 Hexo Fluid 视觉设计：通透毛玻璃导航栏、晴空渐变点缀与柔和景深卡片。',
+          description: '山景横幅下按左右交替排列图文，适合旅行和照片日记。',
         },
         en: {
           name: 'Fluid Glass',
-          description:
-            'Inspired by Hexo Fluid: frosted glass navigation, airy sky-indigo accents, and smooth layered depth.',
+          description: 'A mountain panorama above alternating photos and text for travel journals.',
         },
         'zh-TW': {
           name: '流光毛玻璃 (Fluid Glass)',
-          description: '致敬 Hexo Fluid 視覺設計：通透毛玻璃導覽列、晴空漸層點綴與柔和景深卡片。',
+          description: '山景橫幅下交錯排列圖文，適合旅行與照片日記。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -532,10 +526,10 @@ body:not(.dark) { background-color: #efefef; }
       fontFamily: '',
       accentColor: '#0ea5e9',
     },
-    customCss: `body:not(.dark) { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 280px, #f8fafc 100%); }
+    customCss: `html:not(.dark) body { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 280px, #f8fafc 100%); }
 html.dark body { background: linear-gradient(180deg, #0c192c 0%, #0f172a 280px, #0f172a 100%); }
-header { backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); background: rgba(255, 255, 255, 0.72) !important; border-bottom: 1px solid rgba(14, 165, 233, 0.14); }
-html.dark header { background: rgba(15, 23, 42, 0.72) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.16); }
+#nav { backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); background: rgba(255, 255, 255, 0.72) !important; border-bottom: 1px solid rgba(14, 165, 233, 0.14); }
+html.dark #nav { background: rgba(15, 23, 42, 0.92) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.16); }
 .post-card, .card-shadow { border-radius: 14px !important; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important; }
 html.dark .post-card, html.dark .card-shadow { background: rgba(30, 41, 59, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.15); }`,
     customHead: '',
@@ -544,9 +538,9 @@ html.dark .post-card, html.dark .card-shadow { background: rgba(30, 41, 59, 0.85
   {
     themeId: 'terminal-cyber',
     name: '终端极客 (Terminal Cyber)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '融合 open-design Hermes Cyber Terminal 与 Hexo Cactus：等宽代码标题、`>` 提示符与荧光翠绿点缀。',
+    description: '用终端提示符和等宽字体排出更新日志，方便快速浏览技术笔记。',
     active: false,
     builtin: true,
     manifest: {
@@ -560,16 +554,15 @@ html.dark .post-card, html.dark .card-shadow { background: rgba(30, 41, 59, 0.85
       i18n: {
         'zh-CN': {
           name: '终端极客 (Terminal Cyber)',
-          description: '融合 open-design Hermes Terminal 与 Hexo Cactus：等宽代码标题、`>` 提示符与荧光翠绿点缀。',
+          description: '用终端提示符和等宽字体排出更新日志，方便快速浏览技术笔记。',
         },
         en: {
           name: 'Terminal Cyber',
-          description:
-            'Merges open-design Hermes Cyber Terminal with Hexo Cactus: monospace headings, prompt markers, and phosphor emerald accents.',
+          description: 'A compact, monospaced log with shell prompts for technical notes.',
         },
         'zh-TW': {
           name: '終端極客 (Terminal Cyber)',
-          description: '融合 open-design Hermes Terminal 與 Hexo Cactus：等寬程式碼標題、`>` 提示符與螢光翠綠點綴。',
+          description: '用終端提示符與等寬字體排出更新日誌，方便瀏覽技術筆記。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -580,10 +573,10 @@ html.dark .post-card, html.dark .card-shadow { background: rgba(30, 41, 59, 0.85
       fontFamily: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
       accentColor: '#10b981',
     },
-    customCss: `body:not(.dark) { background-color: #f3f7f5; }
+    customCss: `html:not(.dark) body { background-color: #f3f7f5; }
 html.dark body { background-color: #090d0c; color: #d1fae5; }
 html.dark .post-card, html.dark .card-shadow { background-color: #101715 !important; border: 1px solid rgba(16, 185, 129, 0.28) !important; border-radius: 4px !important; box-shadow: none !important; }
-body:not(.dark) .post-card, body:not(.dark) .card-shadow { border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 4px !important; box-shadow: none !important; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 4px !important; box-shadow: none !important; }
 .post-card h1, .post-card h2, .markdown-body h1, .markdown-body h2, .markdown-body h3 { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 .markdown-body h2::before { content: "> "; color: var(--vanblog-accent, #10b981); }`,
     customHead: '',
@@ -592,9 +585,9 @@ body:not(.dark) .post-card, body:not(.dark) .card-shadow { border: 1px solid rgb
   {
     themeId: 'nordic-calm',
     name: '北欧霜雪 (Nordic Calm)',
-    version: '1.1.0',
+    version: '1.1.1',
     author: 'Mereith',
-    description: '基于经典 Nord 极光色板：日间雪原冷白配冰川蓝，夜间极夜灰蓝，久读不累。',
+    description: '雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。',
     active: false,
     builtin: true,
     manifest: {
@@ -608,16 +601,15 @@ body:not(.dark) .post-card, body:not(.dark) .card-shadow { border: 1px solid rgb
       i18n: {
         'zh-CN': {
           name: '北欧霜雪 (Nordic Calm)',
-          description: '基于经典 Nord 极光色板：日间雪原冷白配冰川蓝，夜间极夜灰蓝，久读不累。',
+          description: '雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。',
         },
         en: {
           name: 'Nordic Calm',
-          description:
-            'Crafted with the Nord arctic palette — Snow Storm & Frost by day, Polar Night by dark — built for effortless long reading.',
+          description: 'Snowy peaks and a spacious blue-grey column for a chronological journal.',
         },
         'zh-TW': {
           name: '北歐霜雪 (Nordic Calm)',
-          description: '基於經典 Nord 極光色板：日間雪原冷白配冰川藍，夜間極夜灰藍，久讀不累。',
+          description: '雪山插畫、灰藍底色和寬鬆單欄，適合按時間閱讀日記。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -628,16 +620,31 @@ body:not(.dark) .post-card, body:not(.dark) .card-shadow { border: 1px solid rgb
       fontFamily: '',
       accentColor: '#5e81ac',
     },
-    customCss: `body:not(.dark) { background-color: #eceff4; color: #2e3440; }
-body:not(.dark) .post-card, body:not(.dark) .card-shadow { background-color: #f8fafc !important; border: 1px solid #d8dee9; border-radius: 10px; box-shadow: 0 2px 10px rgba(46, 52, 64, 0.05) !important; }
+    customCss: `html:not(.dark) body { background-color: #eceff4; color: #2e3440; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #f8fafc !important; border: 1px solid #d8dee9; border-radius: 10px; box-shadow: 0 2px 10px rgba(46, 52, 64, 0.05) !important; }
 html.dark body { background-color: #242933; color: #e5e9f0; }
-html.dark header { background-color: #2e3440 !important; border-bottom: 1px solid #3b4252; }
+html.dark #nav { background-color: #2e3440 !important; border-bottom: 1px solid #3b4252; }
 html.dark .post-card, html.dark .card-shadow { background-color: #2e3440 !important; border: 1px solid #3b4252; border-radius: 10px; }
 .markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #5e81ac); }`,
     customHead: '',
     customScript: '',
   },
 ];
+
+// Fingerprints of the unmodified v2.1.0 catalog. Upgrades must never
+// overwrite CSS edited in the admin, even when the metadata version changes.
+const PREVIOUS_BUILTIN_CSS: Record<string, string> = {
+  'vanblog-v2': 'ec612447ce9116257fd457d588a0f353b569efc27ea9d4ae6bf1b31f9bd08c3d',
+  'editorial-serif': 'eaecb619edab5cb2f259884da2ab7a40b4060a53e73fdb5ab3a8150c75b76677',
+  'minimal-mono': '6eb89b0db804545799eb003e7e5b45e576bf4799545039e88ce2c472d4238ae4',
+  'midnight-ocean': 'e0a48800cfee8845dffe1b932a3d07449260f8e51c58f91ac0abbe30ed931fcd',
+  'swiss-brutalist': '2f1aff6df11bef52936eba00ae9b32ed6a353feaea3d522ba91d79337cdf4132',
+  'atelier-bento': '965a0d3456dcf16f2efc769c5f7aa45187b4d23d638911fa84a7b193f9c5c7ba',
+  'next-scholar': 'f6aa8c5de3cd6c41a346ac69ece9372a2c423409e5afecbc187b4f32f0339a97',
+  'fluid-glass': '0cac76e9a6a4b7250c7e70f69b27ab7db9eaa23543336327a4d903e6e17fde3e',
+  'terminal-cyber': 'a6cec65060f7eac3bb29befc0ed963b0caa3df98b882058538e037f40db9528b',
+  'nordic-calm': '95d935abec02c75f15b369f4e8589b283df109a86d7ed42a44d168cafb78662d',
+};
 
 @Injectable()
 export class ThemeProvider {
@@ -677,10 +684,13 @@ export class ThemeProvider {
           !(found.manifest as any)?.i18n ||
           !(found.manifest as any)?.layout ||
           (found.manifest as any)?.layout?.shell !== seed.manifest.layout.shell;
-        if (needsMetadataSync) {
+        if (needsMetadataSync && found.builtin) {
+          const upgradeCss = PREVIOUS_BUILTIN_CSS[seed.themeId] ===
+            createHash('sha256').update(found.customCss || '').digest('hex');
           await this.themeModel.updateOne(
             { themeId: seed.themeId },
             {
+              ...(upgradeCss ? { customCss: seed.customCss } : {}),
               author: seed.author,
               version: seed.version,
               manifest: {
@@ -732,7 +742,7 @@ export class ThemeProvider {
     }
     if (cfg.centeredLayout) {
       chunks.push(
-        `@media (min-width: 1024px) { .vanblog-main-grid { max-width: 820px; margin-left: auto; margin-right: auto; } }`,
+        `@media (min-width: 1024px) { .vanblog-main-grid:not(:has(#toc-card)) { max-width: 820px; margin-left: auto; margin-right: auto; } }`,
       );
     }
     if (cfg.codeTheme === 'tokyo-night') {
