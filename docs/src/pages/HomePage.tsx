@@ -117,7 +117,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
                 <span className="inline-flex items-center gap-1.5 text-accent font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  v2.2.1
+                  v2.2.2
                 </span>
                 <span>/</span>
                 <span className="tabular-nums">{isEn ? 'Self-hosted' : '自己搭建'}</span>

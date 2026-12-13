@@ -98,6 +98,29 @@ html body #nav.edition {
   [data-header="studio"] .edition-brand { padding-left: .45rem; }
 }
 
+/* Reserve the wordmark before fitting a site's custom links. */
+.edition[data-header="studio"] .edition-brand { font-size: clamp(1.1rem, 1.75vw, 1.3rem); }
+[data-header="studio"] .edition-links > ul { justify-content: center; color: var(--sub); }
+@media (min-width: 1024px) {
+  [data-header="studio"] .edition-identity { flex: none; max-width: 25%; }
+  [data-header="studio"] .edition-row { gap: clamp(.5rem, 1vw, 1rem); }
+  [data-header="studio"] .edition-links > ul:has(> :nth-child(8)) { column-gap: .1rem; }
+  [data-header="studio"] .edition-links > ul:has(> :nth-child(8)) > .nav-item > a.flex,
+  [data-header="studio"] .edition-links > ul:has(> :nth-child(8)) > .nav-item > a > div {
+    padding-inline: clamp(.3rem, calc(2.8vw - 1.5rem), .7rem);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1119px) {
+  [data-header="studio"] .edition-tools :is(button, a) { width: 2.2rem; }
+  [data-header="studio"] .edition-row { padding-inline: .6rem; }
+}
+@media (max-width: 600px) {
+  .edition[data-header="studio"] .edition-brand { font-size: clamp(.9rem, 4.1vw, 1.12rem); }
+}
+@media (max-width: 349px) {
+  [data-header="studio"]:not([data-home]) .edition-brand img { display: none; }
+}
+
 /* Folio — a newspaper nameplate between a fine rule and a double rule. */
 [data-header="folio"] { --measure: 66rem; font-family: Georgia, "Songti SC", serif; }
 .edition-imprint { display: flex; align-items: center; gap: 1rem; padding-top: .4rem; }

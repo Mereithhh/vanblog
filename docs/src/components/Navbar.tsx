@@ -44,7 +44,7 @@ export function Navbar({
             <span className="text-[15px] font-semibold tracking-tight">VanBlog</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              2.2.1
+              2.2.2
             </span>
           </Link>
 

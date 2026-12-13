@@ -6,6 +6,15 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.2.2](https://github.com/Mereithhh/vanblog/compare/v2.2.1...v2.2.2) (2026-12-14)
+
+### Studio 页头 · Studio navigation
+
+- Studio 页头优先为站名留出空间。菜单达到 8 项后，会根据窗口宽度收紧间距，减少单个链接落到第二行的情况。菜单过长时仍可换行，所有链接都可访问。
+- 调整小屏幕的站名字号和深色菜单对比度。
+
+Studio now reserves space for the site name and adapts the spacing of longer menus to the screen width. All links remain accessible when wrapping is needed.
+
 ## [2.2.1](https://github.com/Mereithhh/vanblog/compare/v2.2.0...v2.2.1) (2026-12-14)
 
 ### 阅读页与友链 · Reading and links

@@ -158,6 +158,48 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     });
   }
 
+  test('Studio fits a site name and ten mixed menu links on desktop without an orphan row', async ({ page, request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+    await page.goto(postUrl);
+    const header = page.locator('#nav[data-header="studio"]');
+    await expect(header).toBeVisible();
+    await header.evaluate(el => {
+      el.querySelector('.edition-brand span')!.textContent = "Example's Blog";
+      const list = el.querySelector('.edition-links > ul')!;
+      const template = list.querySelector('li.nav-item')!;
+      const names = ['首页', '标签', '分类', '时间线', '友链', '关于', '工具站', '知识库', 'VPS 折腾手册', 'AI 绘图'];
+      list.replaceChildren(...names.map((name, i) => {
+        const li = template.cloneNode(true) as HTMLLIElement;
+        const a = li.querySelector('a')!;
+        if (i < 6) {
+          a.querySelector('div')!.textContent = name;
+        } else {
+          a.className = 'h-full flex items-center px-2 xl:px-4';
+          a.textContent = name;
+        }
+        return li;
+      }));
+    });
+    for (const width of [1440, 1280, 1120, 1024, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await checkWidth(page);
+      const metrics = await header.evaluate(el => {
+        const items = [...el.querySelectorAll<HTMLElement>('.edition-links > ul > li')].filter(li => li.offsetWidth);
+        const name = el.querySelector<HTMLElement>('.edition-brand span')!;
+        return {
+          count: items.length,
+          rows: new Set(items.map(li => li.offsetTop)).size,
+          nameLines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)),
+        };
+      });
+      expect(metrics, 'Studio at ' + width).toEqual({
+        count: width >= 1024 ? 10 : 0,
+        rows: width >= 1024 ? 1 : 0,
+        nameLines: 1,
+      });
+    }
+  });
+
   test('fixed decorations from the customization guide stay clear of narrow pages', async ({ page }) => {
     await page.goto('/about');
     await page.evaluate(() => {
