@@ -22,15 +22,24 @@
   #gallery div { position:relative; aspect-ratio:16/10; overflow:hidden }
   #gallery span { display:block; padding:12px; border-top:1px solid #dde1e7 }
   #gallery iframe { position:absolute; top:0; left:0; transform-origin:0 0; pointer-events:none; box-shadow:none }
+  #kind, #mode { min-width: 5rem }
   @media (max-width: 640px) {
-    header { padding: 8px; gap: 6px; font-size: 13px }
-    label { gap: 4px }
-    b { margin-right:auto }
-    #theme { flex:1; min-width:0; max-width: 55vw }
-    #width { padding: 0 3px }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-areas: "theme theme compare" "kind mode width" "hint hint hint";
+      padding: 8px; gap: 6px; font-size: 13px;
+    }
+    b { display: none }
+    label { grid-area: width; justify-content: end; gap: 4px; flex-wrap: nowrap }
+    #compare { grid-area: compare }
+    #theme { grid-area: theme }
+    #kind { grid-area: kind }
+    #mode { grid-area: mode }
+    #theme, #kind, #mode { width:100%; min-width: 0; padding:0 4px }
+    #width { min-width: 4.5rem; padding: 0 3px }
     #gallery { padding: 12px }
-    #kind, #mode { flex:1; min-width:0 }
-    small { width: 100% }
+    small { grid-area: hint; width: 100% }
   }
 </style>
 <header>

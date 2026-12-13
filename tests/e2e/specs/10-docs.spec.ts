@@ -41,6 +41,8 @@ test('10 - bilingual docs, mobile navigation, search and theme gallery', async (
               const url = await link.getAttribute('href');
               await page.goto('https://docs.vanblog.test' + url);
               await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'en' : 'zh-CN');
+              const controls = page.locator('#theme, #kind, #mode');
+              expect(await controls.evaluateAll(nodes => nodes.every(node => node.clientWidth >= 74))).toBe(true);
               const sample = page.frameLocator('main > iframe');
               await expect(sample.locator('html.dark [data-header="academic"]')).toBeVisible();
               await page.selectOption('#kind', 'reader');
