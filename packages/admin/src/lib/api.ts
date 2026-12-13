@@ -225,8 +225,17 @@ export const api = {
   updateTheme: (themeId: string, body: any) =>
     apiFetch(`/api/admin/theme/${encodeURIComponent(themeId)}`, { method: 'PUT', body }),
   createTheme: (body: any) => apiFetch('/api/admin/theme', { method: 'POST', body }),
+  importThemePackage: (body: { url?: string; package?: any; overwrite?: boolean }) =>
+    apiFetch('/api/admin/theme/import', { method: 'POST', body }),
+  exportThemePackage: (themeId: string) =>
+    apiFetch(`/api/admin/theme/${encodeURIComponent(themeId)}/export`),
   deleteTheme: (themeId: string) =>
     apiFetch(`/api/admin/theme/${encodeURIComponent(themeId)}`, { method: 'DELETE' }),
+
+  // Headless CMS & Hexo Bridge
+  getCmsSetting: () => apiFetch('/api/admin/cms/setting'),
+  updateCmsSetting: (body: any) => apiFetch('/api/admin/cms/setting', { method: 'PUT', body }),
+  testCmsWebhook: () => apiFetch('/api/admin/cms/webhook/test', { method: 'POST' }),
 
   listPlugins: () => apiFetch('/api/admin/plugin'),
   updatePlugin: (pluginId: string, body: any) =>

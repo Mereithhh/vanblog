@@ -18,7 +18,7 @@ test.describe('05 - Full i18n, 10 Themes, 12 Plugins & Marketplaces', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('body')).toContainText('Home');
-    await expect(page.locator('body')).toContainText('Posts');
+    await expect(page.locator('body')).toContainText(/posts/i);
     await expect(page.locator('body')).toContainText('Categories');
 
     // Verify reading progress plugin is injected live on the storefront

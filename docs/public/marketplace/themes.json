@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/themes",
-  "updatedAt": "2026-12-13T11:18:39.850Z",
+  "updatedAt": "2026-12-13T13:24:58.052Z",
   "count": 11,
   "themes": [
     {
@@ -15,6 +15,7 @@
       "category": "classic",
       "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp",
+      "shell": "classic",
       "manifest": {
         "category": "classic",
         "inspiration": "VanBlog Classic",
@@ -88,7 +89,11 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "classic",
+          "cardColumns": 1
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -111,6 +116,7 @@
       "category": "modern",
       "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp",
+      "shell": "studio",
       "manifest": {
         "category": "modern",
         "inspiration": "VanBlog 2.0 · Linear & Vercel Studio",
@@ -177,7 +183,11 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "studio",
+          "cardColumns": 2
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -199,6 +209,7 @@
       "category": "editorial",
       "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp",
+      "shell": "next-rail",
       "manifest": {
         "category": "editorial",
         "inspiration": "open-design Editorial / Claude",
@@ -264,7 +275,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "next-rail",
+          "railBg": "#2b241f",
+          "cardColumns": 1
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -286,6 +302,7 @@
       "category": "minimal",
       "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp",
+      "shell": "cactus",
       "manifest": {
         "category": "minimal",
         "inspiration": "open-design Minimal",
@@ -351,7 +368,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "cactus",
+          "terminalPrompt": false,
+          "cardColumns": 1
+        }
       },
       "config": {
         "centeredLayout": true,
@@ -373,6 +395,7 @@
       "category": "modern",
       "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp",
+      "shell": "fluid",
       "manifest": {
         "category": "modern",
         "inspiration": "Midnight Ocean",
@@ -438,7 +461,13 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "fluid",
+          "heroGradient": "linear-gradient(135deg, #061428 0%, #0d2b52 55%, #164e63 100%)",
+          "heroDarkGradient": "linear-gradient(135deg, #030a14 0%, #091d38 55%, #0e3447 100%)",
+          "cardColumns": 2
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -460,6 +489,7 @@
       "category": "modern",
       "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp",
+      "shell": "bento",
       "manifest": {
         "category": "modern",
         "inspiration": "open-design Brutalism & Swiss Grid",
@@ -525,7 +555,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "bento",
+          "brutalist": true,
+          "cardColumns": 3
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -547,6 +582,7 @@
       "category": "modern",
       "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp",
+      "shell": "bento",
       "manifest": {
         "category": "modern",
         "inspiration": "open-design Atelier Zero & Bento",
@@ -612,7 +648,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "bento",
+          "brutalist": false,
+          "cardColumns": 3
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -634,6 +675,7 @@
       "category": "classic",
       "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp",
+      "shell": "next-rail",
       "manifest": {
         "category": "classic",
         "inspiration": "Hexo NexT",
@@ -699,7 +741,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "next-rail",
+          "railBg": "#18181b",
+          "cardColumns": 1
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -721,6 +768,7 @@
       "category": "modern",
       "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp",
+      "shell": "fluid",
       "manifest": {
         "category": "modern",
         "inspiration": "Hexo Fluid",
@@ -786,7 +834,13 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "fluid",
+          "heroGradient": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%)",
+          "heroDarkGradient": "linear-gradient(135deg, #090d16 0%, #172554 50%, #0c4a6e 100%)",
+          "cardColumns": 2
+        }
       },
       "config": {
         "centeredLayout": false,
@@ -808,6 +862,7 @@
       "category": "developer",
       "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp",
+      "shell": "cactus",
       "manifest": {
         "category": "developer",
         "inspiration": "open-design Hermes Terminal & Hexo Cactus",
@@ -873,7 +928,12 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "cactus",
+          "terminalPrompt": true,
+          "cardColumns": 1
+        }
       },
       "config": {
         "centeredLayout": true,
@@ -895,6 +955,7 @@
       "category": "minimal",
       "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp",
       "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp",
+      "shell": "studio",
       "manifest": {
         "category": "minimal",
         "inspiration": "Nord Palette",
@@ -960,7 +1021,11 @@
             "type": "string",
             "default": ""
           }
-        ]
+        ],
+        "layout": {
+          "shell": "studio",
+          "cardColumns": 2
+        }
       },
       "config": {
         "centeredLayout": false,

@@ -219,6 +219,7 @@ export class PublicController {
     const pluginSlots = this.pluginProvider
       ? await this.pluginProvider.getPublicFrontendSlots().catch(() => null)
       : null;
+    const cms = await (this.settingProvider as any)?.getCmsSetting?.().catch(() => null);
     const data = {
       version: version,
       tags,
@@ -233,6 +234,14 @@ export class PublicController {
       ...(LayoutSetting ? { layout: LayoutRes } : {}),
       ...(activeTheme ? { activeTheme } : {}),
       ...(pluginSlots ? { pluginSlots } : {}),
+      ...(cms
+        ? {
+            cmsMode: {
+              headlessCmsMode: Boolean(cms.headlessCmsMode),
+              externalFrontendUrl: cms.externalFrontendUrl || '',
+            },
+          }
+        : {}),
     };
     return {
       statusCode: 200,

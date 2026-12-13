@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Plus, Sliders, Trash2 } from 'lucide-react';
+import { Check, Download, ExternalLink, Plus, Sliders, Trash2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -28,6 +28,11 @@ export default function ThemesPage() {
   const [category, setCategory] = useState('all');
   const [editing, setEditing] = useState<any>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importUrl, setImportUrl] = useState('');
+  const [importJson, setImportJson] = useState('');
+  const [importOverwrite, setImportOverwrite] = useState(true);
+  const [importing, setImporting] = useState(false);
 
   const [editForm, setEditForm] = useState<any>({});
   const [createForm, setCreateForm] = useState({
@@ -136,6 +141,49 @@ export default function ThemesPage() {
     }
   };
 
+  const handleImportPkg = async () => {
+    setImporting(true);
+    try {
+      let body: any = { overwrite: importOverwrite };
+      if (importJson.trim()) {
+        body.package = JSON.parse(importJson);
+      } else if (importUrl.trim()) {
+        body.url = importUrl.trim();
+      } else {
+        toast.error('请粘贴 .vbtheme.json 内容或填写远程 URL');
+        return;
+      }
+      const res = await api.importThemePackage(body);
+      if (res?.statusCode === 200) {
+        toast.success(`主题包 "${res.data?.name || res.data?.themeId}" 导入成功`);
+        setImportOpen(false);
+        setImportUrl('');
+        setImportJson('');
+        loadThemes();
+      } else {
+        toast.error(res?.message || '导入失败');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'JSON 解析或请求失败');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleExportPkg = async (themeId: string) => {
+    const res = await api.exportThemePackage(themeId);
+    if (res?.statusCode === 200 && res?.data) {
+      const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${themeId}.vbtheme.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`已导出 ${themeId}.vbtheme.json`);
+    }
+  };
+
   const handleInstallMarket = async (item: any) => {
     const res = await api.createTheme({
       themeId: item.themeId,
@@ -208,8 +256,15 @@ export default function ThemesPage() {
             <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 min-h-[2.5rem]">
               {loc.description}
             </p>
-            <div className="mt-2 text-[11px] font-mono text-muted-foreground">
-              {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v{theme.version || '2.0.0'}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+              <span>
+                {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v{theme.version || '2.0.0'}
+              </span>
+              {theme.manifest?.layout?.shell && (
+                <Badge variant="secondary" className="text-[10px] font-mono">
+                  shell:{theme.manifest.layout.shell}
+                </Badge>
+              )}
             </div>
           </div>
 
@@ -235,6 +290,16 @@ export default function ThemesPage() {
             )}
 
             <div className="flex items-center gap-1">
+              {!isMarket && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title="导出 .vbtheme.json"
+                  onClick={() => handleExportPkg(theme.themeId)}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </Button>
+              )}
               {!isMarket && (
                 <Button size="sm" variant="ghost" onClick={() => openEdit(theme)}>
                   <Sliders className="h-3.5 w-3.5" />
@@ -283,6 +348,15 @@ export default function ThemesPage() {
             <ExternalLink className="h-3.5 w-3.5" />
             {t('openOfficialMarketplace')}
           </a>
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid="import-theme-pkg-btn"
+            onClick={() => setImportOpen(true)}
+          >
+            <Upload className="h-3.5 w-3.5" />
+            导入主题包
+          </Button>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
             {t('newCustomTheme')}
@@ -458,6 +532,48 @@ export default function ThemesPage() {
               value={createForm.customCss}
               onChange={(e) => setCreateForm({ ...createForm, customCss: e.target.value })}
             />
+          </div>
+        </div>
+      </Modal>
+      <Modal
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="导入 VanBlog 主题包 (.vbtheme.json)"
+        description="支持粘贴 JSON 或输入远程 URL，可直接导入由 skills/vanblog-theme-dev 移植的 Hexo/自定义主题"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setImportOpen(false)}>
+              取消
+            </Button>
+            <Button data-testid="confirm-import-theme-btn" disabled={importing} onClick={handleImportPkg}>
+              {importing ? '导入中…' : '确认导入'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <Label>远程主题包 URL（可选）</Label>
+            <Input
+              placeholder="https://example.com/my-theme.vbtheme.json"
+              value={importUrl}
+              onChange={(e) => setImportUrl(e.target.value)}
+            />
+          </div>
+          <div>
+            <Label>或直接粘贴 .vbtheme.json 内容</Label>
+            <Textarea
+              data-testid="import-theme-json-input"
+              rows={8}
+              className="font-mono text-xs"
+              placeholder='{"themeId":"my-fluid","name":"My Fluid","manifest":{"layout":{"shell":"fluid"}},"customCss":"..."}'
+              value={importJson}
+              onChange={(e) => setImportJson(e.target.value)}
+            />
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-border p-2.5">
+            <span className="text-xs">若 themeId 已存在（非内置）则覆盖更新</span>
+            <Switch checked={importOverwrite} onCheckedChange={setImportOverwrite} />
           </div>
         </div>
       </Modal>

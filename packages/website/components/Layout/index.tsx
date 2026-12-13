@@ -216,8 +216,20 @@ export default function (props: {
           menus={props.option.menus}
         />
 
-        <main className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 vanblog-main-grid">
-          <LayoutBody children={props.children} sideBar={props.sideBar} />
+        <main
+          data-vanblog-theme={props.option.activeThemeId || "default"}
+          data-vanblog-shell={props.option.activeThemeLayout?.shell || "classic"}
+          className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 vanblog-main-grid"
+        >
+          <LayoutBody
+            children={props.children}
+            sideBar={props.sideBar}
+            fullWidth={
+              Boolean(props.option.activeThemeLayout?.shell) &&
+              props.option.activeThemeLayout?.shell !== "classic" &&
+              !props.sideBar
+            }
+          />
           <Footer
             ipcHref={props.option.ipcHref}
             ipcNumber={props.option.ipcNumber}

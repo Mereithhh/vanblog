@@ -4,6 +4,41 @@ import { Model } from 'mongoose';
 import { ThemeDocument } from 'src/scheme/theme.schema';
 import { ISRProvider } from '../isr/isr.provider';
 
+export interface ThemeLayoutBlueprint {
+  shell: 'classic' | 'studio' | 'fluid' | 'next-rail' | 'cactus' | 'bento';
+  heroGradient?: string;
+  heroDarkGradient?: string;
+  heroTagline?: string;
+  cardColumns?: 1 | 2 | 3;
+  railBg?: string;
+  terminalPrompt?: boolean;
+  brutalist?: boolean;
+}
+
+export const THEME_LAYOUT_BLUEPRINTS: Record<string, ThemeLayoutBlueprint> = {
+  default: { shell: 'classic', cardColumns: 1 },
+  'vanblog-v2': { shell: 'studio', cardColumns: 2 },
+  'editorial-serif': { shell: 'next-rail', railBg: '#2b241f', cardColumns: 1 },
+  'minimal-mono': { shell: 'cactus', terminalPrompt: false, cardColumns: 1 },
+  'midnight-ocean': {
+    shell: 'fluid',
+    heroGradient: 'linear-gradient(135deg, #061428 0%, #0d2b52 55%, #164e63 100%)',
+    heroDarkGradient: 'linear-gradient(135deg, #030a14 0%, #091d38 55%, #0e3447 100%)',
+    cardColumns: 2,
+  },
+  'swiss-brutalist': { shell: 'bento', brutalist: true, cardColumns: 3 },
+  'atelier-bento': { shell: 'bento', brutalist: false, cardColumns: 3 },
+  'next-scholar': { shell: 'next-rail', railBg: '#18181b', cardColumns: 1 },
+  'fluid-glass': {
+    shell: 'fluid',
+    heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%)',
+    heroDarkGradient: 'linear-gradient(135deg, #090d16 0%, #172554 50%, #0c4a6e 100%)',
+    cardColumns: 2,
+  },
+  'terminal-cyber': { shell: 'cactus', terminalPrompt: true, cardColumns: 1 },
+  'nordic-calm': { shell: 'studio', cardColumns: 2 },
+};
+
 export interface BuiltinThemeSeed {
   themeId: string;
   name: string;
@@ -616,7 +651,17 @@ export class ThemeProvider {
   async ensureBuiltinThemes() {
     const existing = await this.themeModel.find({}).exec();
     const hasAnyActive = existing.some((t) => t.active);
-    for (const seed of BUILTIN_THEMES) {
+    for (const rawSeed of BUILTIN_THEMES) {
+      const seed = {
+        ...rawSeed,
+        manifest: {
+          ...(rawSeed.manifest || {}),
+          layout:
+            (rawSeed.manifest as any)?.layout ||
+            THEME_LAYOUT_BLUEPRINTS[rawSeed.themeId] ||
+            { shell: 'classic' },
+        },
+      };
       const found = existing.find((t) => t.themeId === seed.themeId);
       if (!found) {
         await this.themeModel.create({
@@ -629,7 +674,9 @@ export class ThemeProvider {
         const needsMetadataSync =
           found.author === 'VanBlog Team' ||
           found.version !== seed.version ||
-          !(found.manifest as any)?.i18n;
+          !(found.manifest as any)?.i18n ||
+          !(found.manifest as any)?.layout ||
+          (found.manifest as any)?.layout?.shell !== seed.manifest.layout.shell;
         if (needsMetadataSync) {
           await this.themeModel.updateOne(
             { themeId: seed.themeId },
@@ -710,16 +757,22 @@ export class ThemeProvider {
         themeId: 'default',
         name: 'VanBlog 默认主题',
         config: {},
+        layout: THEME_LAYOUT_BLUEPRINTS.default,
         compiledCss: '',
         customHead: '',
         customScript: '',
       };
     }
+    const layout =
+      (theme.manifest as any)?.layout ||
+      THEME_LAYOUT_BLUEPRINTS[theme.themeId] ||
+      { shell: 'classic' };
     return {
       themeId: theme.themeId,
       name: theme.name,
       version: theme.version,
       config: theme.config || {},
+      layout,
       compiledCss: this.compileThemeCss(theme),
       customHead: theme.customHead || '',
       customScript: theme.customScript || '',
@@ -807,6 +860,103 @@ export class ThemeProvider {
       customScript: dto.customScript || '',
       createdAt: new Date(),
       updatedAt: new Date(),
+    });
+  }
+
+  async exportThemePackage(themeId: string) {
+    await this.ensureBuiltinThemes();
+    const theme = await this.themeModel.findOne({ themeId }).exec();
+    if (!theme) {
+      throw new NotFoundException(`主题 ${themeId} 不存在`);
+    }
+    return {
+      schemaVersion: 2,
+      kind: 'vanblog-theme-package',
+      themeId: theme.themeId,
+      name: theme.name,
+      version: theme.version,
+      author: theme.author,
+      description: theme.description,
+      manifest: {
+        ...(theme.manifest || {}),
+        layout:
+          (theme.manifest as any)?.layout ||
+          THEME_LAYOUT_BLUEPRINTS[theme.themeId] ||
+          { shell: 'classic' },
+      },
+      config: theme.config || {},
+      customCss: theme.customCss || '',
+      customHead: theme.customHead || '',
+      customScript: theme.customScript || '',
+    };
+  }
+
+  async importThemePackage(input: {
+    url?: string;
+    package?: Record<string, any>;
+    overwrite?: boolean;
+  }) {
+    let pkg: Record<string, any> | null = input?.package || null;
+    if (!pkg && input?.url) {
+      const rawUrl = String(input.url).trim();
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        throw new BadRequestException('主题包 URL 必须以 http:// 或 https:// 开头');
+      }
+      const res = await fetch(rawUrl, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) {
+        throw new BadRequestException(`拉取远程主题包失败: HTTP ${res.status}`);
+      }
+      pkg = (await res.json()) as Record<string, any>;
+    }
+    if (!pkg || typeof pkg !== 'object') {
+      throw new BadRequestException('请提供合法的 .vbtheme.json 主题包内容或远程 URL');
+    }
+    const themeId = String(pkg.themeId || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, '');
+    if (!themeId) {
+      throw new BadRequestException('主题包缺少有效的 themeId');
+    }
+    const existing = await this.themeModel.findOne({ themeId }).exec();
+    if (existing) {
+      if (existing.builtin) {
+        throw new BadRequestException(`内置主题 "${themeId}" 不可覆盖，请修改 themeId 后导入`);
+      }
+      if (!input.overwrite) {
+        throw new BadRequestException(`主题 "${themeId}" 已存在（勾选覆盖可更新）`);
+      }
+      await this.themeModel.updateOne(
+        { themeId },
+        {
+          name: pkg.name || existing.name,
+          version: pkg.version || existing.version,
+          author: pkg.author || existing.author,
+          description: pkg.description ?? existing.description,
+          manifest: pkg.manifest || existing.manifest || {},
+          config: pkg.config || existing.config || {},
+          customCss: pkg.customCss ?? existing.customCss ?? '',
+          customHead: pkg.customHead ?? existing.customHead ?? '',
+          customScript: pkg.customScript ?? existing.customScript ?? '',
+          updatedAt: new Date(),
+        },
+      );
+      if (existing.active) {
+        this.isrProvider.activeAll(`更新导入主题 ${themeId} 触发增量渲染`);
+      }
+      return this.themeModel.findOne({ themeId }).exec();
+    }
+    return this.createCustomTheme({
+      themeId,
+      name: pkg.name || themeId,
+      version: pkg.version || '1.0.0',
+      author: pkg.author || 'Community',
+      description: pkg.description || '',
+      manifest: pkg.manifest || { layout: { shell: 'studio' } },
+      config: pkg.config || {},
+      customCss: pkg.customCss || '',
+      customHead: pkg.customHead || '',
+      customScript: pkg.customScript || '',
     });
   }
 

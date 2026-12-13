@@ -62,10 +62,45 @@ export class ISRProvider {
     await this.activePath('tag');
     this.logger.log('触发全量渲染完成！');
   }
+  async triggerCmsWebhook(reason?: string) {
+    try {
+      const cms = await (this.settingProvider as any)?.getCmsSetting?.();
+      const url = cms?.webhookUrl ? String(cms.webhookUrl).trim() : '';
+      if (!url || !/^https?:\/\//i.test(url)) return { skipped: true };
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'User-Agent': 'VanBlog-CMS-Webhook/2.1',
+      };
+      if (cms.webhookSecret) {
+        headers['X-VanBlog-Secret'] = cms.webhookSecret;
+        headers['Authorization'] = `Bearer ${cms.webhookSecret}`;
+      }
+      await axios.post(
+        url,
+        {
+          event: 'content.changed',
+          reason: reason || 'vanblog content updated',
+          timestamp: new Date().toISOString(),
+        },
+        { headers, timeout: 10000 },
+      );
+      this.logger.log(`Headless CMS Webhook triggered -> ${url}`);
+      return { ok: true, url };
+    } catch (err: any) {
+      this.logger.warn(`Headless CMS Webhook failed: ${err?.message || err}`);
+      return { ok: false, error: err?.message || String(err) };
+    }
+  }
+
   async activeAll(info?: string, delay?: number, activeConfig?: ActiveConfig) {
+    const cms = await (this.settingProvider as any)?.getCmsSetting?.().catch(() => null);
+    if (cms?.webhookUrl) {
+      this.triggerCmsWebhook(info).catch(() => {});
+    }
     if (
-      process.env['VANBLOG_DISABLE_WEBSITE'] === 'true' &&
-      process.env['VANBLOG_ENABLE_ISR'] !== 'true'
+      process.env['VAN_BLOG_CMS_ONLY'] === 'true' ||
+      (process.env['VANBLOG_DISABLE_WEBSITE'] === 'true' &&
+        process.env['VANBLOG_ENABLE_ISR'] !== 'true')
     ) {
       return;
     }

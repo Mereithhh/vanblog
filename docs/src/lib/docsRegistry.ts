@@ -161,6 +161,7 @@ export const SIDEBAR_ZH: SidebarGroup[] = [
     items: [
       { title: '项目介绍', slug: 'intro' },
       { title: 'v2.0 新架构、WebMCP 与 GEO', slug: 'features/webmcp-geo' },
+      { title: 'Theme Engine v2、Headless CMS 与 Hexo 桥接', slug: 'features/headless-cms-hexo' },
       { title: '快速上手与部署', slug: 'guide/get-started' },
       { title: '初始化配置', slug: 'guide/init' },
       { title: '版本升级指南', slug: 'guide/update' },
@@ -218,6 +219,7 @@ export const SIDEBAR_EN: SidebarGroup[] = [
     items: [
       { title: 'Quick Start & Docker Deploy', slug: 'en/guide/get-started' },
       { title: 'v2.0 Studio, WebMCP & GEO', slug: 'en/features/webmcp-geo' },
+      { title: 'Theme Engine v2, Headless CMS & Hexo Bridge', slug: 'en/features/headless-cms-hexo' },
       { title: 'AI Polish & MCP Server', slug: 'en/features/ai-mcp' },
       { title: 'Official Agent Skill', slug: 'en/features/agent-skill' },
       { title: 'Internationalization (i18n)', slug: 'en/features/i18n' },

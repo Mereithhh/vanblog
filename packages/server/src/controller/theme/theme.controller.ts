@@ -39,6 +39,21 @@ export class AdminThemeController {
     return { statusCode: 200, data };
   }
 
+  @Post('import')
+  async importPkg(@Body() body: any) {
+    if (config.demo && config.demo == 'true') {
+      return { statusCode: 401, message: '演示站禁止修改此项！' };
+    }
+    const data = await this.themeProvider.importThemePackage(body);
+    return { statusCode: 200, data };
+  }
+
+  @Get(':themeId/export')
+  async exportPkg(@Param('themeId') themeId: string) {
+    const data = await this.themeProvider.exportThemePackage(themeId);
+    return { statusCode: 200, data };
+  }
+
   @Post(':themeId/activate')
   async activate(@Param('themeId') themeId: string) {
     if (config.demo && config.demo == 'true') {

@@ -172,6 +172,56 @@ export class SettingProvider {
     }
     return null;
   }
+
+  async getCmsSetting(): Promise<{
+    headlessCmsMode: boolean;
+    externalFrontendUrl: string;
+    corsOrigins: string;
+    webhookUrl: string;
+    webhookSecret: string;
+  }> {
+    const res = await this.settingModel.findOne({ type: 'cms' }).exec();
+    const val = (res?.value as any) || {};
+    return {
+      headlessCmsMode:
+        process.env.VAN_BLOG_CMS_ONLY === 'true' || Boolean(val.headlessCmsMode),
+      externalFrontendUrl: String(val.externalFrontendUrl || ''),
+      corsOrigins: String(val.corsOrigins || '*'),
+      webhookUrl: String(val.webhookUrl || ''),
+      webhookSecret: String(val.webhookSecret || ''),
+    };
+  }
+
+  async updateCmsSetting(dto: {
+    headlessCmsMode?: boolean;
+    externalFrontendUrl?: string;
+    corsOrigins?: string;
+    webhookUrl?: string;
+    webhookSecret?: string;
+  }) {
+    const prev = await this.getCmsSetting();
+    const next = {
+      headlessCmsMode:
+        dto.headlessCmsMode !== undefined ? Boolean(dto.headlessCmsMode) : prev.headlessCmsMode,
+      externalFrontendUrl:
+        dto.externalFrontendUrl !== undefined
+          ? String(dto.externalFrontendUrl).trim()
+          : prev.externalFrontendUrl,
+      corsOrigins:
+        dto.corsOrigins !== undefined ? String(dto.corsOrigins).trim() || '*' : prev.corsOrigins,
+      webhookUrl:
+        dto.webhookUrl !== undefined ? String(dto.webhookUrl).trim() : prev.webhookUrl,
+      webhookSecret:
+        dto.webhookSecret !== undefined ? String(dto.webhookSecret).trim() : prev.webhookSecret,
+    };
+    const existing = await this.settingModel.findOne({ type: 'cms' }).exec();
+    if (!existing) {
+      await this.settingModel.create({ type: 'cms', value: next });
+    } else {
+      await this.settingModel.updateOne({ type: 'cms' }, { value: next });
+    }
+    return next;
+  }
   async updateLoginSetting(dto: LoginSetting) {
     const oldValue = await this.getLoginSetting();
     const newValue = { ...oldValue, ...dto };

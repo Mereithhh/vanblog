@@ -6,10 +6,10 @@ const INSTALL_CMD =
   'curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh';
 
 const FEATURED_THEMES = [
-  { id: 'vanblog-v2', zh: 'Studio 2.0（新站默认）', en: 'Studio 2.0 (Default)', tag: 'flagship' },
-  { id: 'swiss-brutalist', zh: '瑞士粗野网格', en: 'Swiss Brutalist', tag: 'swiss' },
-  { id: 'editorial-serif', zh: '书卷阅读', en: 'Editorial Serif', tag: 'editorial' },
-  { id: 'terminal-cyber', zh: '终端极客', en: 'Terminal Cyber', tag: 'hacker' },
+  { id: 'vanblog-v2', zh: 'Studio 2.0（studio 骨架 · 新站默认）', en: 'Studio 2.0 (studio shell · Default)', tag: 'studio' },
+  { id: 'fluid-glass', zh: '流光大图（fluid 骨架 · Hexo Fluid 风格）', en: 'Fluid Glass (fluid shell · Hexo Fluid)', tag: 'fluid' },
+  { id: 'next-scholar', zh: '学术经典（next-rail 骨架 · Hexo NexT 风格）', en: 'NexT Scholar (next-rail shell · Hexo NexT)', tag: 'next-rail' },
+  { id: 'terminal-cyber', zh: '终端极客（cactus 骨架 · Hexo Cactus 风格）', en: 'Terminal Cyber (cactus shell · Hexo Cactus)', tag: 'cactus' },
 ];
 
 export function HomePage({ isEn }: { isEn: boolean }) {
@@ -117,12 +117,12 @@ export function HomePage({ isEn }: { isEn: boolean }) {
     },
     {
       num: '06',
-      tag: 'AGENT SKILL',
-      title: isEn ? 'Official VanBlog ops skill for coding agents' : '官方 VanBlog Agent Skill 运维包',
+      tag: 'THEME ENGINE V2 · HEADLESS CMS',
+      title: isEn ? '6 Layout Shells, Headless CMS & Hexo Bridge' : '6 大独立主题骨架 + Headless CMS & Hexo 桥接',
       body: isEn
-        ? 'Install via npx skills add Mereithhh/vanblog. Gives Claude Code, Codex, and Antigravity turnkey runbooks for single-container deployment, MongoDB/Waline migration, reverse-proxy cache debugging, and MCP publishing.'
-        : '执行 npx skills add Mereithhh/vanblog 一键安装，让 Claude Code、Codex、Antigravity 直接掌握部署、迁移、反代/HTTPS 排障与 MCP 发文全流程。',
-      to: `${prefix}/features/agent-skill`,
+        ? 'Real structural layout switching (studio, fluid, next-rail, cactus, bento, classic) + .vbtheme.json import/export. Or run VanBlog purely as a Headless CMS with /api/public/cms/export, webhooks, @vanblog/hexo-bridge, and official Agent Skills.'
+        : '告别同骨架换皮：内置 6 套独立 DOM 骨架与 .vbtheme.json 导入导出；也可开启纯 Headless CMS 模式，搭配 @vanblog/hexo-bridge 驱动任意 Hexo 主题，并提供官方运维与主题开发 Skills。',
+      to: `${prefix}/features/headless-cms-hexo`,
     },
   ];
 
@@ -137,12 +137,12 @@ export function HomePage({ isEn }: { isEn: boolean }) {
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
                 <span className="inline-flex items-center gap-1.5 text-accent font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  v2.0.0
+                  v2.1.0
                 </span>
                 <span>/</span>
-                <span className="tabular-nums">165 MiB</span>
+                <span className="tabular-nums">6 Shells</span>
                 <span>/</span>
-                <span>SQLite + MongoDB</span>
+                <span>Headless CMS + Hexo</span>
               </div>
 
               <h1
@@ -286,9 +286,9 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                 meta: 'linux/amd64 · linux/arm64',
               },
               {
-                val: '11',
-                label: isEn ? 'Official i18n themes' : '官方原创多语言主题',
-                meta: isEn ? 'Real Light & Dark renders' : '含 22 张真机明暗实拍',
+                val: '11 / 6',
+                label: isEn ? 'Official themes · Layout shells' : '官方主题 · 独立布局骨架',
+                meta: isEn ? 'studio · fluid · next · cactus · bento' : '含 22 张真机明暗实拍与导入导出',
               },
               {
                 val: '12',
@@ -322,12 +322,12 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                 {isEn ? 'THEME SPECIMENS · REAL RENDERS' : '官方主题实拍 · 明暗实时切换'}
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-                {isEn ? 'Eleven original themes, zero guesswork.' : '11 套原创主题，所见即所得。'}
+                {isEn ? 'Six structural shells, eleven original themes.' : '6 套独立布局骨架，11 套原创主题，真正各有风貌。'}
               </h2>
               <p className="text-[14px] text-muted-foreground max-w-[58ch]">
                 {isEn
-                  ? 'Every preview below is rendered directly from a live VanBlog 2.0 storefront. Fresh installations default to Studio 2.0; upgraded sites preserve their existing theme untouched.'
-                  : '每一张预览均由真实 VanBlog 2.0 前台逐套渲染生成。全新站点默认启用 Studio 2.0，老站升级 100% 保持原主题不变。'}
+                  ? 'Not a CSS skin swap: Studio, Hexo Fluid, Hexo NexT, Hexo Cactus, Bento Magazine, and Classic each render their own layout architecture. Fresh installs default to Studio 2.0; classic default sites stay 100% unchanged.'
+                  : '不再是千篇一律的换色皮肤：Studio 编排、Fluid 大图、NexT 左侧栏、Cactus 极简终端、Bento 杂志网格与 Classic 经典各自拥有独立 DOM 骨架；也支持纯 Headless CMS 对接任意 Hexo 主题。'}
               </p>
             </div>
 

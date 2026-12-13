@@ -11,6 +11,17 @@ import {
   DEFAULT_FRIEND_LINK_INTRO,
   resolvePageCopy,
 } from "./pageCopy";
+export interface ThemeLayoutBlueprint {
+  shell: "classic" | "studio" | "fluid" | "next-rail" | "cactus" | "bento";
+  heroGradient?: string;
+  heroDarkGradient?: string;
+  heroTagline?: string;
+  cardColumns?: 1 | 2 | 3;
+  railBg?: string;
+  terminalPrompt?: boolean;
+  brutalist?: boolean;
+}
+
 export interface LayoutProps {
   description: string;
   ipcNumber: string;
@@ -54,9 +65,13 @@ export interface LayoutProps {
   customScript?: string;
   customHtml?: string;
   customHead?: HeadTag[];
+  activeThemeId?: string;
+  activeThemeLayout?: ThemeLayoutBlueprint;
   activeThemeCss?: string;
   activeThemeHead?: string;
   activeThemeScript?: string;
+  headlessCmsMode?: boolean;
+  externalFrontendUrl?: string;
   pluginHeadHtml?: string[];
   pluginBodyEndHtml?: string[];
   siteLanguage?: string;
@@ -185,9 +200,13 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
       DEFAULT_FRIEND_LINK_APPLY_CONTENT
     ),
     aboutTitle: resolvePageCopy(siteInfo.aboutTitle, DEFAULT_ABOUT_TITLE),
+    activeThemeId: (data as any)?.activeTheme?.themeId || "default",
+    activeThemeLayout: (data as any)?.activeTheme?.layout || { shell: "classic" },
     activeThemeCss: (data as any)?.activeTheme?.compiledCss || "",
     activeThemeHead: (data as any)?.activeTheme?.customHead || "",
     activeThemeScript: (data as any)?.activeTheme?.customScript || "",
+    headlessCmsMode: Boolean((data as any)?.cmsMode?.headlessCmsMode),
+    externalFrontendUrl: (data as any)?.cmsMode?.externalFrontendUrl || "",
     pluginHeadHtml: (data as any)?.pluginSlots?.head || [],
     pluginBodyEndHtml: (data as any)?.pluginSlots?.bodyEnd || [],
     siteLanguage: (siteInfo as any).siteLanguage || "zh-CN",

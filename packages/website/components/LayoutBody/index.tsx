@@ -1,7 +1,11 @@
 export default function (props: {
   children: any;
   sideBar: any;
+  fullWidth?: boolean;
 }) {
+  if (props.fullWidth) {
+    return <div className="w-full vanblog-main">{props.children}</div>;
+  }
   return (
     <>
       <div className="flex mx-auto justify-center">

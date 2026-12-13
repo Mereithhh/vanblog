@@ -2,7 +2,7 @@
 # Supports embedded SQLite (zero external DB) and MongoDB seamlessly.
 # Native built-in comments, MCP Server, AI Polish, Theme & Plugin systems included.
 
-FROM node:22-alpine AS ADMIN_BUILDER
+FROM --platform=$BUILDPLATFORM node:22-alpine AS ADMIN_BUILDER
 ENV NODE_OPTIONS='--max_old_space_size=4096'
 WORKDIR /app
 COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./

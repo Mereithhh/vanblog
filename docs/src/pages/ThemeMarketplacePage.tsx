@@ -9,10 +9,17 @@ interface ThemeItem {
   author: string;
   description: string;
   category?: string;
+  shell?: string;
   previewLight?: string;
   previewDark?: string;
   manifest?: {
     category?: string;
+    layout?: {
+      shell?: string;
+      heroStyle?: string;
+      cardStyle?: string;
+      sidebarPosition?: string;
+    };
     i18n?: Record<string, { name?: string; description?: string }>;
     tags?: string[];
   };
@@ -119,8 +126,8 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
           </h1>
           <p className="text-[14px] text-muted-foreground max-w-[64ch]">
             {isEn
-              ? 'Every thumbnail below is a real VanBlog 2.0 storefront capture in both Light and Dark modes. Click any theme to launch the interactive Light/Dark split comparator and inspect its CSS.'
-              : '每张预览均取自真实 VanBlog 2.0 前台渲染（共 22 张亮/暗实拍）。点击任意主题可打开交互式「亮/暗拖拽对比器」与完整 CSS 源码。'}
+              ? 'Powered by Theme Engine v2 with 6 structurally distinct layout shells (classic, studio, fluid, next-rail, cactus, bento). Every thumbnail is a live Light/Dark capture; export or import .vbtheme.json packages in Admin.'
+              : '由 Theme Engine v2 驱动，内置 6 套真正差异化的独立布局骨架（classic / studio / fluid / next-rail / cactus / bento），共 22 张真机明暗实拍，并支持后台一键导入导出 .vbtheme.json 主题包。'}
           </p>
         </div>
 
@@ -206,6 +213,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
           {filtered.map((th) => {
             const loc = getLocalized(th);
             const isFlagship = th.themeId === 'vanblog-v2';
+            const shell = th.shell || th.manifest?.layout?.shell || 'classic';
             const mode = previewDark ? 'dark' : 'light';
 
             return (
@@ -227,7 +235,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                       <span className="h-2 w-2 rounded-full border border-border" />
                     </div>
                     <span className="truncate">{th.themeId}</span>
-                    <span className="uppercase text-[10px]">{mode}</span>
+                    <span className="uppercase text-[10px] text-accent">shell:{shell}</span>
                   </div>
                   <div className="relative overflow-hidden bg-muted">
                     <img
@@ -258,7 +266,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                         )}
                       </h3>
                       <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                        v{th.version}
+                        {shell} · v{th.version}
                       </span>
                     </div>
                     <p className="text-[12.5px] text-muted-foreground leading-relaxed line-clamp-2">
@@ -313,8 +321,10 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div>
-                <div className="flex items-center gap-2 font-mono text-[11px] text-accent">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-accent">
                   <span>{selected.themeId}</span>
+                  <span>·</span>
+                  <span>shell:{selected.shell || selected.manifest?.layout?.shell || 'classic'}</span>
                   <span>·</span>
                   <span>v{selected.version}</span>
                   <span>·</span>

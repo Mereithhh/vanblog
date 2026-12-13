@@ -1,16 +1,35 @@
 # Changelog
 
-## [2.0.1](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.0.1) (2026-12-13)
+## [2.1.0](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.1.0) (2026-12-13)
 
-### 🐛 Bug Fixes & UX Polish | 缓存自愈与滚动条细节打磨
+### 🎨 Theme Engine v2 (6 Distinct Structural Layout Shells) & `.vbtheme.json` | 6 大独立主题骨架引擎
 
-- **彻底解决升级后页面需硬刷新才能加载的问题**：
-  - `caddyTemplate.json` 将 `/admin/assets/*` 与 SPA 回退分离，缺失旧版本哈希资源直接返回真实 `404`（不再误返 `index.html` 导致白屏）；前台 HTML 响应增加 `Cache-Control: public, max-age=0, must-revalidate` 配合 ETag 实时重验，切换主题/发文章/升级版本后无需硬刷新。
+- **告别单一 DOM 骨架换色**：升级主题渲染架构，每个主题通过 `manifest.layout.shell` 选择 **6 套真正独立的前台布局骨架**，同时 100% 自动继承原生评论、文章加密、WebMCP、GEO（`/llms.txt`/`.md`/JSON-LD）、多语言与插件插槽：
+  - `classic`（`default`）：老站 100% 像素级零改动；
+  - `studio`（`vanblog-v2` 新站默认、`nordic-calm`）：现代杂志顶栏 + 精选暗色封面对半卡 + 2 列工程网格；
+  - `fluid`（`fluid-glass`、`midnight-ocean`）：致敬 Hexo Fluid 的全宽渐变 Hero + 悬浮纸面 + 交替封面卡片；
+  - `next-rail`（`next-scholar`、`editorial-serif`）：致敬 Hexo NexT (Pisces/Gemini) 的左侧暗色品牌块 + 固定作者栏 + 居中阅读列；
+  - `cactus`（`terminal-cyber`、`minimal-mono`）：致敬 Hexo Cactus 的极客终端时间线流；
+  - `bento`（`atelier-bento`、`swiss-brutalist`）：不对称 Bento 杂志网格（焦点卡 + 侧边信息卡 + 3 列色条网格）。
+- **`.vbtheme.json` 主题包导入与导出**：后端新增 `POST /api/admin/theme/import`（支持 JSON 或远程 URL）与 `GET /api/admin/theme/:themeId/export`，管理后台「主题管理」页新增 `shell` 标识、一键导出与导入弹窗。
+- **官方主题开发与 Hexo 迁移 Agent Skill (`skills/vanblog-theme-dev`)**：随 `npx skills add Mereithhh/vanblog` 一并分发，含 Theme Spec v2 规范、Hexo 主题迁移 SOP 与离线校验脚本 `scripts/validate-theme.mjs`。
+
+### 🧩 Pure Headless CMS Mode & `@vanblog/hexo-bridge` | 纯 CMS 模式与 Hexo 生态桥接
+
+- **纯 Headless CMS 模式（只把 VanBlog 当作 CMS 用）**：支持在后台「系统设置 → Headless CMS & Hexo」（`/admin/site/setting?tab=cms`）一键开关，或通过环境变量 `VAN_BLOG_CMS_ONLY=true` 启动；开启后前台首页渲染干净的 Headless CMS 状态页并可跳过内置 Next.js ISR。
+- **公开 CORS Headless Content API**：新增 `GET /api/public/cms/manifest` 与 `GET /api/public/cms/export`（严格过滤加密与隐藏文章），并支持在文章更新/发布时自动触发 **Rebuild Webhook**（携带 `X-VanBlog-Event` 与可选 `X-VanBlog-Secret` / `Authorization: Bearer`）与后台一键测试。
+- **零依赖官方 Hexo 桥接器（`packages/hexo-bridge`）**：提供 `pull` / `build` / `serve` 三个 CLI 命令，自动将 VanBlog 公开内容导出为兼容 Hexo Fluid/NexT/Butterfly/Cactus 的标准 `source/_posts/vb-*.md` Front Matter Markdown，支持监听 `/webhook` 自动触发 `hexo generate` 并托管静态产物。
+
+### 🐛 Self-Healing Zero-Hard-Refresh Cache & Scrollbar Polish | 缓存自愈与滚动条细节打磨
+
+- **彻底解决升级/切换主题后需硬刷新才能加载的问题**：
+  - `caddyTemplate.json` 将 `/admin/assets/*` 与 SPA 回退分离，缺失旧版本哈希资源直接返回真实 `404`（不再误返 `index.html` 导致白屏）；前台 HTML 响应增加 `Cache-Control: public, max-age=0, must-revalidate` 配合 ETag 实时重验。
   - 管理后台 `index.html` 与官网 `docs/index.html` 在 `<head>` 内置零依赖自愈脚本：自动注销遗留 Service Worker、清理旧 CacheStorage，并监听 `<script>`/`<link>` 加载失败与 `vite:preloadError` 一次性自动重载；切换回后台标签页（`visibilitychange`）时主动比对版本指纹无感刷新。
   - 优化后台路由元数据加载逻辑，消除侧边栏切换页面时的冗余 `/api/admin/meta` 请求与登录页多余 `401`。
-- **全站滚动条细节修复**：
-  - 官网、后台与前台统一启用 `scrollbar-gutter: stable`、暗色适配 6px 细滚动条与侧边栏/抽屉 `overscroll-behavior: contain`。
-  - 修复后台编辑器页面（桌面与移动端 `h-dvh` + CodeMirror 6 容器）嵌套双滚动条问题，以及官网首页安装命令栏横向溢出滚动条。
+- **全站滚动条与官网视觉重构**：
+  - 官网、后台与前台统一启用 `scrollbar-gutter: stable`、暗色适配 6px 细滚动条与 `overscroll-behavior: contain`；修复后台编辑器嵌套双滚动条与官网首页命令栏横向溢出。
+  - 官网采用 Web-Craft 建筑规格书视觉，主题市场展示全部 11 套主题 × 亮/暗共 22 张最新真机实拍（涵盖全部 6 套独立布局骨架）与交互式左右拖拽明暗对比器。
+- **多架构构建加速**：`Dockerfile` 将 `ADMIN_BUILDER` 设为 `--platform=$BUILDPLATFORM`，彻底消除 QEMU `arm64` 下 Vite/esbuild 仿真卡死。
 
 ## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
 

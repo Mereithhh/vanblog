@@ -6,13 +6,23 @@ redirectFrom: /ref/changelog.html
 ---
 
 
-## [2.0.1](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.0.1) (2026-12-13)
+## [2.1.0](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.1.0) (2026-12-13)
 
-### 🐛 缓存自愈与滚动条打磨
+### 🎨 Theme Engine v2（6 大独立主题骨架）+ `.vbtheme.json` 导入导出
+
+- **6 套真正差异化的前台独立骨架**（`classic` / `studio` / `fluid` / `next-rail` / `cactus` / `bento`）：告别单一骨架换色，官方 11 套主题分别呈现 Studio 编排、Hexo Fluid 大图、Hexo NexT 左侧栏、Hexo Cactus 终端、Bento 杂志与 Classic 经典结构（老站 `default` 100% 像素级零改动）。
+- **`.vbtheme.json` 主题包导入与导出**：后台「主题管理」新增骨架标识、一键导出与 JSON/URL 导入弹窗，附带官方主题开发与 Hexo 迁移 Agent Skill（`skills/vanblog-theme-dev` + 离线校验脚本）。
+
+### 🧩 纯 Headless CMS 模式 & `@vanblog/hexo-bridge`
+
+- **只当 CMS 用**：在后台「系统设置 → Headless CMS & Hexo」一键开启或配置 `VAN_BLOG_CMS_ONLY=true`，开放 CORS 公开内容接口（`/api/public/cms/manifest` & `/api/public/cms/export`，严格过滤加密/隐藏文章）与自动 Rebuild Webhook。
+- **官方 Hexo 桥接 CLI（`packages/hexo-bridge`）**：支持 `pull` / `build` / `serve` 自动将 VanBlog 内容同步为兼容 Hexo Fluid/NexT/Butterfly/Cactus 的标准 Markdown 并监听 Webhook 自动重建。
+
+### 🐛 缓存自愈、滚动条打磨与官网视觉重构
 
 - **彻底消除升级/切换主题后需硬刷新的问题**：Caddy 分离 `/admin/assets/*`（缺失旧 chunk 返回真实 `404` 不再误返 HTML）并为前台 HTML 增加 `max-age=0, must-revalidate`；后台与官网 `<head>` 内置遗留 Service Worker 清理 + chunk 加载异常自愈重载 + `visibilitychange` 版本巡检。
 - **全站滚动条细节修复**：统一 `scrollbar-gutter: stable` 与 6px 暗色细滚动条，修复编辑器嵌套双滚动条、侧边栏滚动穿透与官网首页命令条横向滚动条。
-- **官网视觉重构与真实主题预览**：官网改用 Web-Craft 建筑网格规格书美学，主题市场内置 11 套主题 × 亮/暗共 22 张真实前台渲染实拍与交互式左右拖拽明暗对比器。
+- **官网视觉重构与真实主题预览**：官网改用 Web-Craft 建筑网格规格书美学，主题市场内置 11 套主题 × 亮/暗共 22 张最新真机渲染实拍与交互式左右拖拽明暗对比器。
 
 ## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
 

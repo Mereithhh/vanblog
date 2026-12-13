@@ -28,6 +28,7 @@ const SETTING_GROUPS = [
     key: 'grpCore',
     items: [
       { key: 'ai', labelKey: 'tabAi' },
+      { key: 'cms', labelKey: 'tabCms' },
       { key: 'waline', labelKey: 'tabWaline' },
       { key: 'img', labelKey: 'tabImg' },
     ],
@@ -65,6 +66,14 @@ export default function SettingsPage() {
   const [httpsRedirect, setHttpsRedirect] = useState(false);
   const [isrMode, setIsrMode] = useState('onDemand');
   const [testingAi, setTestingAi] = useState(false);
+  const [cmsCfg, setCmsCfg] = useState<any>({
+    headlessCmsMode: false,
+    externalFrontendUrl: '',
+    corsOrigins: '*',
+    webhookUrl: '',
+    webhookSecret: '',
+  });
+  const [testingWebhook, setTestingWebhook] = useState(false);
 
   const webmcpSupported = Boolean(getBrowserModelContext());
   const webmcpTools = buildAdminWebMcpTools();
@@ -80,6 +89,11 @@ export default function SettingsPage() {
     }
     if (tab === 'ai') {
       api.getAiSetting().then((r) => setAiCfg(r?.data || {}));
+    }
+    if (tab === 'cms') {
+      api.getCmsSetting().then((r) => {
+        if (r?.data) setCmsCfg(r.data);
+      });
     }
     if (tab === 'waline') {
       api.getWalineConfig().then((r) => setWalineCfg(r?.data || {}));
@@ -810,6 +824,117 @@ export default function SettingsPage() {
                     立即全站渲染
                   </Button>
                 </div>
+              </Card>
+            </div>
+          )}
+
+          {tab === 'cms' && (
+            <div data-testid="headless-cms-settings" className="space-y-4">
+              <Card className="p-5 space-y-4">
+                <div>
+                  <h2 className="text-sm font-semibold">Headless CMS 模式与外部前端桥接</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    可将 VanBlog 纯粹作为写作、AI 润色、图床、MCP 与内容管理 CMS，驱动 Hexo / Astro / Next.js 外部前台
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between rounded-lg border border-border p-3">
+                  <div>
+                    <div className="text-xs font-medium">启用纯 Headless CMS 模式</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      开启后（或设置环境变量 VAN_BLOG_CMS_ONLY=true），首页展示 CMS 状态引导页，内容通过 /api/public/cms/export 对外提供
+                    </div>
+                  </div>
+                  <Switch
+                    data-testid="cms-mode-switch"
+                    checked={Boolean(cmsCfg.headlessCmsMode)}
+                    onCheckedChange={(v) => setCmsCfg({ ...cmsCfg, headlessCmsMode: v })}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label>外部前台站点 URL（可选）</Label>
+                    <Input
+                      placeholder="https://blog.example.com"
+                      value={cmsCfg.externalFrontendUrl || ''}
+                      onChange={(e) => setCmsCfg({ ...cmsCfg, externalFrontendUrl: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>Headless API CORS 白名单</Label>
+                    <Input
+                      placeholder="* 或 https://blog.example.com"
+                      value={cmsCfg.corsOrigins || '*'}
+                      onChange={(e) => setCmsCfg({ ...cmsCfg, corsOrigins: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>内容变更重建 Webhook URL（Vercel / Hexo Bridge / GitHub Actions）</Label>
+                    <Input
+                      data-testid="cms-webhook-input"
+                      placeholder="http://127.0.0.1:4321/webhook"
+                      value={cmsCfg.webhookUrl || ''}
+                      onChange={(e) => setCmsCfg({ ...cmsCfg, webhookUrl: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>Webhook Secret（可选，写入 X-VanBlog-Secret 请求头）</Label>
+                    <Input
+                      type="password"
+                      placeholder="可选密钥"
+                      value={cmsCfg.webhookSecret || ''}
+                      onChange={(e) => setCmsCfg({ ...cmsCfg, webhookSecret: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={testingWebhook || !cmsCfg.webhookUrl}
+                    onClick={async () => {
+                      setTestingWebhook(true);
+                      try {
+                        const r = await api.testCmsWebhook();
+                        if (r?.data?.ok) toast.success('Webhook 触发成功');
+                        else toast.error(r?.data?.error || '触发失败或未配置');
+                      } finally {
+                        setTestingWebhook(false);
+                      }
+                    }}
+                  >
+                    测试触发 Webhook
+                  </Button>
+                  <Button
+                    data-testid="save-cms-btn"
+                    onClick={async () => {
+                      const r = await api.updateCmsSetting(cmsCfg);
+                      if (r?.statusCode === 200) toast.success('Headless CMS 配置已保存');
+                      else toast.error(r?.message || '保存失败');
+                    }}
+                  >
+                    保存 CMS 配置
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-3">
+                <h3 className="text-sm font-semibold">Hexo 桥接一键同步（packages/hexo-bridge）</h3>
+                <p className="text-xs text-muted-foreground">
+                  用 VanBlog 写作与管理内容，自动同步为标准 Hexo Front Matter Markdown 并驱动任意 Hexo 主题（Fluid / NexT / Butterfly / Cactus）：
+                </p>
+                <pre className="rounded-lg bg-zinc-950 p-3.5 text-[11px] font-mono text-zinc-200 overflow-x-auto">
+{`# 1. 拉取全部公开文章到 Hexo source/_posts
+node packages/hexo-bridge/bin/vanblog-hexo-bridge.mjs pull \\
+  --url ${typeof window !== 'undefined' ? window.location.origin : 'https://your-blog.com'} \\
+  --out ./my-hexo-blog
+
+# 2. 启动 Webhook 监听 + 自动 hexo generate + 静态托管
+node packages/hexo-bridge/bin/vanblog-hexo-bridge.mjs serve \\
+  --url ${typeof window !== 'undefined' ? window.location.origin : 'https://your-blog.com'} \\
+  --out ./my-hexo-blog --port 4321 --secret YOUR_WEBHOOK_SECRET`}
+                </pre>
               </Card>
             </div>
           )}

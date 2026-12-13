@@ -1,0 +1,17 @@
+{
+  "name": "@vanblog/hexo-bridge",
+  "version": "2.1.0",
+  "description": "Use VanBlog as a Headless CMS to drive any Hexo theme (Fluid, NexT, Butterfly, Cactus) via pull, generate, and webhook auto-rebuild.",
+  "type": "module",
+  "bin": {
+    "vanblog-hexo-bridge": "./bin/vanblog-hexo-bridge.mjs"
+  },
+  "exports": {
+    ".": "./src/bridge.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/bridge.spec.mjs"
+  },
+  "author": "Mereith",
+  "license": "GPL-3.0"
+}

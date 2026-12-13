@@ -6,11 +6,11 @@
   <img src="/img/logo.svg" alt="VanBlog" style="width: 180px" />
 </p>
 
-<h1 align="center">VanBlog v2.0</h1>
+<h1 align="center">VanBlog v2.1</h1>
 
 <p align="center">
-  <strong>面向 AI 时代的轻量、全栈、零依赖个人博客引擎</strong><br/>
-  Vite 6 + React 19 新后台 · 双模式 AI 编辑器（CodeMirror 6 ↔ TipTap）· 浏览器 WebMCP + 服务端 MCP · 全栈 SEO &amp; GEO · 11 套官方主题 · 12 款插件 · 单容器 SQLite
+  <strong>面向 AI 时代的轻量、全栈、零依赖个人博客引擎与 Headless CMS</strong><br/>
+  Vite 6 + React 19 新后台 · 双模式 AI 编辑器 · 6 套独立主题骨架 · 纯 Headless CMS + Hexo 桥接 · 浏览器 WebMCP + 服务端 MCP · 全栈 GEO · 单容器 SQLite
 </p>
 
 <p align="center">
@@ -32,13 +32,12 @@
 </p>
 
 > [!IMPORTANT]
-> **🚀 VanBlog `v2.0.0` 正式发布：彻底告别 Ant Design Pro & VuePress 2，全面拥抱 AI-Native 时代！**
+> **🚀 VanBlog `v2.1.0` 正式发布：6 大独立主题骨架引擎 · 纯 Headless CMS & Hexo 桥接 · 彻底告别硬刷新！**
 >
-> - **全新 Vite 6 + React 19 现代管理后台**：彻底移除 Umi 3 / React 17 / AntD 4 / Monaco，采用 Linear 极简工程风 + Bento 生态状态卡、`⌘K` 全局命令面板、Recharts、亮暗模式、三语（`zh-CN / en / zh-TW`）与防缓存自动刷新，100% 保留全部既有 `/api/admin/*` 能力。
-> - **AI-Native 双模式编辑器 + 100% E2E 覆盖**：**源码模式（CodeMirror 6）↔ 富文本块级模式（TipTap）** 一键无损互切；内置 `/` Slash 命令、划词浮动 Inline AI + 逐行 Diff 对比回滚、右侧实时 SEO & GEO 体检面板、KaTeX / Mermaid / 汇编高亮与软换行。
-> - **浏览器原生 WebMCP + 服务端 MCP Server**：兼容 W3C/Chrome WebMCP（`document.modelContext` + 评论表单 `<form toolname="post_comment">`），前后台共暴露 12 个原生浏览器工具；叠加 23 个服务端 `/api/mcp` 工具与官方 Agent Skill（`npx skills add Mereithhh/vanblog`）。
-> - **全栈 SEO & GEO**：自动输出 `/llms.txt` 与 `/llms-full.txt`、支持 `/post/:slug.md` 与 `Accept: text/markdown` 内容协商、首屏 SSR 完整 JSON-LD（含 `FAQPage`）、`/feed.json` 与后台 AI 爬虫 `robots.txt` 分组策略预设。
-> - **前台新美学（老站零破坏）**：全新安装默认启用官方旗舰主题 `vanblog-v2`（共 11 套原创多语言主题，作者均为 `Mereith`），已有老站升级后 **100% 保持原激活主题（默认 `default` 经典样式）像素级不变**。
+> - **Theme Engine v2（6 套独立前台骨架 + `.vbtheme.json` 导入导出）**：告别单一骨架换色，11 套官方多语言主题分别运行于 `studio`、`fluid`（Hexo Fluid 风格）、`next-rail`（Hexo NexT 风格）、`cactus`（Hexo Cactus 风格）、`bento` 与 `classic` 6 大结构骨架；老站 `default` 100% 像素级零改动，全新站点默认启用 `vanblog-v2`。
+> - **纯 Headless CMS 模式 & 官方 Hexo 桥接（`@vanblog/hexo-bridge`）**：支持只把 VanBlog 当作写作/图床/MCP 后端使用（后台一键开关或 `VAN_BLOG_CMS_ONLY=true`），开放 CORS `/api/public/cms/manifest` 与 `/api/public/cms/export`、自动 Rebuild Webhook 与零依赖 Hexo 桥接 CLI（`pull` / `build` / `serve`）。
+> - **现代 Vite 6 + React 19 后台 & AI-Native 双模式编辑器**：彻底移除 Ant Design Pro & VuePress 2，支持 CodeMirror 6 ↔ TipTap 无损互切、`/` Slash 命令、划词 Inline AI + Diff 回滚、实时 GEO 体检与升级免硬刷新自愈缓存。
+> - **浏览器 WebMCP + 服务端 MCP + 官方双 Agent Skill**：前后台 12 个原生 WebMCP 工具 + 23 个 `/api/mcp` 工具 + `/llms.txt` / `.md` / JSON-LD + `npx skills add Mereithhh/vanblog`（含运维排障 `vanblog-ops` 与主题开发/Hexo 迁移 `vanblog-theme-dev`）。
 
 ## 预览图
 
@@ -92,24 +91,24 @@ VanBlog 内置标准 **Model Context Protocol（Streamable HTTP JSON-RPC 2.0）*
 
 开箱暴露 **23 个 MCP 工具**、站点资源与写作提示词：文章增删改查、草稿创建与发布、分类/标签管理、评论审核与博主回复、图床查询、历史版本查看与恢复、AI 润色调用、流量统计与手动触发 ISR。详见 [AI 润色与 MCP Server 文档](https://vanblog.mereith.com/features/ai-mcp.html)。
 
-### 3. 官方 VanBlog Agent Skill（部署 · 迁移 · 运维排障全托管）
-仓库原生内置标准 **Agent Skill（[`skills/vanblog-ops`](skills/vanblog-ops/SKILL.md)）**，让 Claude Code / Codex / Antigravity / Cursor / OpenClaw 一键掌握 VanBlog 的单容器 SQLite 部署、MongoDB + Waline 无损迁移、Nginx/宝塔/Cloudflare 缓存排障、Caddy HTTPS 恢复、忘记密码找回与 MCP 写作闭环：
+### 3. 官方双 Agent Skill（运维排障 + 主题开发与 Hexo 迁移）
+仓库原生内置两套标准 Agent Skill——[`skills/vanblog-ops`](skills/vanblog-ops/SKILL.md)（部署/迁移/排障/MCP）与 [`skills/vanblog-theme-dev`](skills/vanblog-theme-dev/SKILL.md)（Theme Engine v2 主题开发、Hexo 主题移植与离线校验），一行命令全部安装：
 
 ```bash
 npx skills add Mereithhh/vanblog
 ```
 
-详见 [VanBlog Agent Skill 使用指南](https://vanblog.mereith.com/features/agent-skill.html)。
+详见 [Agent Skill 指南](https://vanblog.mereith.com/features/agent-skill) 与 [Theme Engine v2 / Headless CMS / Hexo 桥接指南](https://vanblog.mereith.com/features/headless-cms-hexo)。
 
-## 🎨 主题系统 & 🔌 插件系统
+## 🎨 Theme Engine v2、🧩 Headless CMS & 🔌 插件系统
 
 - **主题管理（`/admin/site/theme`）**：
-  - 默认启用 `default` 经典主题，升级后原有站点观感零变化；
-  - 内置 **默认经典 / 书卷阅读 / 极简主义 / 深海夜色** 4 套主题，可在线编辑主题 CSS、Head、Script 与代码高亮配色，或新建/导入自定义主题、配置外部前端渲染器。
-  - 欢迎在 [Discussions / PR](https://github.com/Mereithhh/vanblog/issues/new/choose) 分享你的主题方案！详见 [主题系统文档](https://vanblog.mereith.com/features/theme.html)。
+  - 内置 **11 套官方多语言主题 × 6 大独立布局骨架**（`studio` / `fluid` / `next-rail` / `cactus` / `bento` / `classic`），老站 `default` 升级后像素级零变化，全新站点默认启用 `vanblog-v2`；
+  - 支持在线编辑 CSS/Head/Script、一键导出/导入 `.vbtheme.json` 主题包，官网主题市场提供全部 22 张亮/暗真机实拍与交互对比器。
+- **纯 Headless CMS & Hexo 桥接（`/admin/site/setting?tab=cms`）**：
+  - 支持把 VanBlog 纯粹当作 CMS 后端（后台一键开启或 `VAN_BLOG_CMS_ONLY=true`），提供 CORS 公开接口 `/api/public/cms/manifest` & `/api/public/cms/export`、自动 Rebuild Webhook 与零依赖 CLI `packages/hexo-bridge`（`pull` / `build` / `serve`），无缝对接任意 Hexo 主题（Fluid / NexT / Butterfly / Cactus）。
 - **插件管理（`/admin/site/plugin`）**：
-  - 内置 5 个开箱即用的官方插件：**SEO 结构化数据（JSON-LD）**、**文章阅读时长估算**、**定时自动备份**、**多渠道 Webhook 通知**、**外链安全增强**；
-  - 支持在后台安装自定义插件，通过隔离 `vm` 沙箱监听文章发布/更新/评论/备份等生命周期事件，并支持前台 HTML/CSS/JS 插槽注入。详见 [插件系统文档](https://vanblog.mereith.com/features/plugin.html)。
+  - 内置 **12 款开箱即用的官方插件**（阅读进度条、图片灯箱、阅读时长、智能导读、双语公告栏、复制带版权、RSS 订阅卡片、SEO JSON-LD、IndexNow、定时备份、Webhook、外链增强），并支持隔离 `vm` 沙箱自定义插件与前台插槽注入。
 
 ## ⚡ 30 秒极速部署
 

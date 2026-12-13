@@ -6,11 +6,11 @@
   <img src="img/logo.svg" alt="VanBlog" width="180" />
 </p>
 
-<h1 align="center">VanBlog v2.0</h1>
+<h1 align="center">VanBlog v2.1</h1>
 
 <p align="center">
-  <strong>An AI-native, minimalist, all-in-one self-hosted personal blogging engine built for modern creators &amp; AI agents.</strong><br/>
-  Vite 6 + React 19 Studio · Dual-Mode AI Editor (CodeMirror 6 ↔ TipTap) · Browser WebMCP + Server MCP · Full-Stack GEO (/llms.txt, .md, JSON-LD) · 11 i18n Themes · 12 Plugins · Single-Container SQLite
+  <strong>An AI-native, minimalist, all-in-one self-hosted personal blogging engine &amp; Headless CMS.</strong><br/>
+  Vite 6 + React 19 Studio · Dual-Mode AI Editor · Theme Engine v2 (6 Layout Shells) · Headless CMS + Hexo Bridge · Browser WebMCP + Server MCP · Full-Stack GEO · Single-Container SQLite
 </p>
 
 <p align="center">
@@ -32,13 +32,12 @@
 </p>
 
 > [!IMPORTANT]
-> **🚀 VanBlog `v2.0.0` — Rebuilt for the AI Era (Zero Ant Design Pro · Zero VuePress 2 · Zero Breaking Changes)!**
+> **🚀 VanBlog `v2.1.0` — Theme Engine v2 (6 Structural Shells) · Pure Headless CMS + Hexo Bridge · Zero-Hard-Refresh Cache!**
 >
-> - **Modern Vite 6 + React 19 Admin Studio**: Completely removed Umi 3 / React 17 / AntD 4 / Monaco. Linear-inspired minimalist engineering UI with Tailwind CSS v4, Radix UI, `⌘K` Command Palette, Recharts, Bento ecosystem status cards, light/dark modes, full `zh-CN / en / zh-TW` i18n, and zero-cache auto-reload.
-> - **AI-Native Dual-Mode Editor**: Lossless bidirectional switching between **Source Mode (CodeMirror 6)** and **Rich Block Mode (TipTap WYSIWYG)** with Slash Commands (`/`), Selection Floating Inline AI + Line-by-Line Diff (auto-saves revision before replacing), Live SEO & GEO Audit Panel, KaTeX, Mermaid, and 100% Playwright E2E coverage.
-> - **Browser WebMCP + Server MCP**: Native W3C/Chrome WebMCP (`document.modelContext` + declarative `<form toolname="post_comment">`) exposing 12 storefront & admin browser tools, alongside the 23-tool `/api/mcp` JSON-RPC 2.0 Server.
-> - **Full-Stack SEO & GEO**: Dynamic `/llms.txt` & `/llms-full.txt`, `/post/:slug.md` & `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `Person`, `BlogPosting`, `BreadcrumbList`, auto `FAQPage`), `/feed.json`, and AI crawler `robots.txt` presets.
-> - **Flagship `vanblog-v2` Theme (Zero Regression for Existing Sites)**: Fresh installs ship with the new `vanblog-v2` Studio theme (11 official i18n themes total, crafted by `Mereith`), while upgraded sites keep their existing theme 100% untouched.
+> - **Theme Engine v2 (6 Distinct Layout Shells + `.vbtheme.json`)**: No longer CSS-only skin swaps—built-in themes render 6 distinct structural architectures (`studio`, `fluid`, `next-rail`, `cactus`, `bento`, `classic`) with one-click `.vbtheme.json` import/export in Admin, while `default` (`classic`) stays 100% pixel-identical for legacy sites.
+> - **Pure Headless CMS Mode & Official Hexo Bridge (`@vanblog/hexo-bridge`)**: Use VanBlog strictly as an AI-native CMS (`VAN_BLOG_CMS_ONLY=true` or Admin toggle) with CORS `/api/public/cms/manifest` & `/api/public/cms/export`, automatic Rebuild Webhooks, and a zero-dependency Hexo bridge (`pull` / `build` / `serve`) compatible with Fluid, NexT, Butterfly & Cactus.
+> - **Modern Vite 6 + React 19 Admin Studio & Dual-Mode AI Editor**: Zero Ant Design Pro / VuePress 2. Lossless CodeMirror 6 ↔ TipTap switching, `/` Slash commands, Inline AI + Line-by-Line Diff, live SEO/GEO audit, self-healing zero-hard-refresh caching, and 100% Playwright E2E coverage.
+> - **Browser WebMCP + Server MCP + Full-Stack GEO + 2 Official Agent Skills**: W3C WebMCP (12 browser tools) + `/api/mcp` (23 server tools) + `/llms.txt`, `/post/:slug.md`, SSR JSON-LD + `npx skills add Mereithhh/vanblog` (`vanblog-ops` & `vanblog-theme-dev`).
 
 ## Preview
 
@@ -86,19 +85,20 @@ Connect **Claude Code**, **Cursor**, **Antigravity**, or any MCP-compatible AI a
 
 Includes **23 MCP tools**, resources, and prompts: create/update/search/delete posts, manage & publish drafts, organize categories/tags, moderate & reply to comments, inspect/restore revision history, invoke AI polish, view analytics, and trigger ISR.
 
-### Official VanBlog Agent Skill (`skills/vanblog-ops`)
-Install the official VanBlog operations & troubleshooting Agent Skill into Claude Code, Codex, Antigravity, Cursor, or OpenClaw so your AI agent can deploy, migrate (MongoDB/Waline -> SQLite), troubleshoot reverse-proxy/HTTPS/cache issues, and publish via MCP end-to-end:
+### Official VanBlog Agent Skills (`skills/vanblog-ops` & `skills/vanblog-theme-dev`)
+Install both official VanBlog Agent Skills into Claude Code, Codex, Antigravity, Cursor, or OpenClaw so your AI agent can deploy, migrate, troubleshoot, **and author or port Hexo themes into `.vbtheme.json` packages**:
 
 ```bash
 npx skills add Mereithhh/vanblog
 ```
 
-See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md) and the [Agent Skill Guide](https://vanblog.mereith.com/features/agent-skill.html).
+See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-theme-dev/SKILL.md](skills/vanblog-theme-dev/SKILL.md), and the [Headless CMS & Hexo Bridge Guide](https://vanblog.mereith.com/en/features/headless-cms-hexo).
 
-## 🎨 Theme System & 🔌 Plugin System
+## 🎨 Theme Engine v2, 🧩 Headless CMS & 🔌 Plugins
 
-- **Themes (`/admin/site/theme`)**: Switch between 4 built-in themes (`default`, Editorial, Minimal, Midnight Ocean), edit CSS/Head/Script live, create custom themes, or attach a custom external renderer.
-- **Plugins (`/admin/site/plugin`)**: Enable built-in plugins (SEO JSON-LD, Reading Time, Scheduled Auto-Backup, Multi-Channel Webhooks, External Links) or install sandboxed custom JavaScript hook plugins with frontend slots.
+- **Theme Engine v2 (`/admin/site/theme`)**: 11 original i18n themes across **6 structural layout shells** (`studio`, `fluid`, `next-rail`, `cactus`, `bento`, `classic`), live Light/Dark real-render gallery, CSS/Head/Script editor, and one-click `.vbtheme.json` import/export.
+- **Headless CMS & Hexo Bridge (`/admin/site/setting?tab=cms`)**: Run VanBlog purely as a CMS backend (`VAN_BLOG_CMS_ONLY=true`) with CORS `/api/public/cms/manifest` & `/api/public/cms/export`, automatic Rebuild Webhooks, and `packages/hexo-bridge` (`pull` / `build` / `serve`) for any Hexo theme.
+- **Plugins (`/admin/site/plugin`)**: 12 built-in production plugins + sandboxed custom JavaScript hook plugins with frontend slots.
 
 ## ⚡ 30-Second Quick Start
 

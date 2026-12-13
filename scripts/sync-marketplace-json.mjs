@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-const { BUILTIN_THEMES } = require(
+const { BUILTIN_THEMES, THEME_LAYOUT_BLUEPRINTS } = require(
   path.join(root, 'packages/server/dist/provider/theme/theme.provider.js'),
 );
 const { BUILTIN_PLUGINS } = require(
@@ -38,7 +38,11 @@ const themesPayload = {
     category: t.manifest?.category || 'classic',
     previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp`,
     previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp`,
-    manifest: t.manifest,
+    shell: (t.manifest?.layout || THEME_LAYOUT_BLUEPRINTS[t.themeId] || { shell: 'classic' }).shell,
+    manifest: {
+      ...(t.manifest || {}),
+      layout: t.manifest?.layout || THEME_LAYOUT_BLUEPRINTS[t.themeId] || { shell: 'classic' },
+    },
     config: t.config,
     customCss: t.customCss,
     customHead: t.customHead,

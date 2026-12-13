@@ -78,6 +78,7 @@ import { PublicCommentController } from './controller/comment/public.comment.con
 import { AdminCommentController } from './controller/comment/admin.comment.controller';
 import { ThemeProvider } from './provider/theme/theme.provider';
 import { AdminThemeController, PublicThemeController } from './controller/theme/theme.controller';
+import { AdminCmsController, PublicCmsController } from './controller/cms/cms.controller';
 import { PluginProvider } from './provider/plugin/plugin.provider';
 import { AdminPluginController, PublicPluginController } from './controller/plugin/plugin.controller';
 import { AiProvider } from './provider/ai/ai.provider';
@@ -114,6 +115,8 @@ import { initJwt } from './utils/initJwt';
     AdminCommentController,
     PublicThemeController,
     AdminThemeController,
+    PublicCmsController,
+    AdminCmsController,
     PublicPluginController,
     AdminPluginController,
     AiController,
@@ -212,6 +215,8 @@ export class AppModule implements NestModule {
         { path: '/feed.json', method: RequestMethod.GET },
         { path: '/post/:slug', method: RequestMethod.GET },
         { path: '/api/public/article-md/:slug', method: RequestMethod.GET },
+        { path: '/api/public/cms/manifest', method: RequestMethod.GET },
+        { path: '/api/public/cms/export', method: RequestMethod.GET },
         { path: '/api/mcp', method: RequestMethod.GET },
       )
       .forRoutes({
