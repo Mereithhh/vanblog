@@ -10,6 +10,8 @@ VanBlog `v1.0.0` 引入原生 **插件系统（Plugin System）**，支持声明
 
 ## 官方内置插件
 
+![插件管理界面](../assets/v1/v1-admin-plugin.png)
+
 进入后台 **站点管理 → 插件管理（`/admin/site/plugin`）** 即可一键启停与可视化配置：
 
 | 插件 ID | 名称 | 核心能力 |

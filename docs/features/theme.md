@@ -10,6 +10,8 @@ VanBlog `v1.0.0` 正式推出完整的 **主题系统（Theme System）**。默�
 
 ## 内置主题一览
 
+![主题管理界面](../assets/v1/v1-admin-theme.png)
+
 进入后台 **站点管理 → 主题管理（`/admin/site/theme`）**，可直接一键切换：
 
 | 主题 ID | 名称 | 特点 |

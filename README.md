@@ -42,6 +42,20 @@
 
 ![VanBlog public blog and admin dashboard](img/合并.png)
 
+### New in v1.0.0
+
+| Theme Management (4 Built-in + Custom) | Plugin System (5 Official + Sandboxed Hooks) |
+| --- | --- |
+| ![Theme Management](img/v1/v1-admin-theme.png) | ![Plugin Management](img/v1/v1-admin-plugin.png) |
+
+| AI Polish & Built-in MCP Server | In-Editor AI Agent Polish Drawer |
+| --- | --- |
+| ![AI & MCP Settings](img/v1/v1-admin-ai-mcp.png) | ![AI Polish Drawer](img/v1/v1-admin-editor-ai.png) |
+
+| Quick Share, Reactions & Native Comments | Native Admin Comment Table (Zero iframe) |
+| --- | --- |
+| ![Native Comments & Reactions](img/v1/v1-comments.png) | ![Admin Comment Management](img/v1/v1-admin-comment.png) |
+
 ## ✨ Highlights in v1.0.0
 
 | Pillar | What's Inside |

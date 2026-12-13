@@ -13,6 +13,10 @@ order: 5
 
 :::
 
+![前台快捷分享、表情反应与原生内置评论](../assets/v1/v1-comments.png)
+
+![后台原生评论管理表格](../assets/v1/v1-admin-comment.png)
+
 以下保留兼容配置与 SMTP 邮箱通知说明（原配置字段在 `v1.0.0` 中均完全兼容）：
 
 VanBlog 原先内嵌了 [Waline 评论系统](https://waline.js.org/)，现由原生内置评论引擎接管，你不需要任何额外的配置或额外部署，开箱即用。

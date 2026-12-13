@@ -42,6 +42,20 @@
 
 ![前台与后台预览](/img/合并.png)
 
+### v1.0.0 新功能实拍
+
+| 主题管理（4 套内置 + 自定义） | 插件管理（5 个官方 + 沙箱插件） |
+| --- | --- |
+| ![主题管理](/img/v1/v1-admin-theme.png) | ![插件管理](/img/v1/v1-admin-plugin.png) |
+
+| AI 润色配置 & MCP Server 接入 | 编辑器 AI Agent 润色抽屉 |
+| --- | --- |
+| ![AI 与 MCP 配置](/img/v1/v1-admin-ai-mcp.png) | ![AI 文章润色](/img/v1/v1-admin-editor-ai.png) |
+
+| 前台快捷分享 + 表情反应 + 原生评论 | 后台原生评论管理（0 iframe） |
+| --- | --- |
+| ![原生评论与表情反应](/img/v1/v1-comments.png) | ![原生评论管理](/img/v1/v1-admin-comment.png) |
+
 ## ✨ 为什么选择 VanBlog v1.0？
 
 | 模块 | 核心亮点 |

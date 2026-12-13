@@ -183,6 +183,22 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 
 ## 预览图
 
+### v1.0.0 新特性界面
+
+![主题管理](./assets/v1/v1-admin-theme.png)
+
+![插件管理](./assets/v1/v1-admin-plugin.png)
+
+![AI 润色与 MCP Server](./assets/v1/v1-admin-ai-mcp.png)
+
+![编辑器 AI Agent 润色](./assets/v1/v1-admin-editor-ai.png)
+
+![前台快捷分享、表情反应与原生评论](./assets/v1/v1-comments.png)
+
+![后台原生评论管理](./assets/v1/v1-admin-comment.png)
+
+### 经典前后台界面
+
 ![前台-白色](./assets/前台-白色.png)
 
 ![前台-黑色](./assets/前台-黑色.png)
