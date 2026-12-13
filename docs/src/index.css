@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-background: var(--vb-bg);
   --color-foreground: var(--vb-fg);
@@ -13,56 +13,62 @@
 }
 
 :root {
-  --vb-bg: #fafafa;
-  --vb-fg: #09090b;
+  --vb-bg: #f8f8f6;
+  --vb-fg: #111110;
   --vb-card: #ffffff;
-  --vb-muted: #f4f4f5;
-  --vb-muted-fg: #71717a;
-  --vb-border: #e4e4e7;
-  --vb-accent: #4f46e5;
+  --vb-muted: #f0f0ec;
+  --vb-muted-fg: #575753;
+  --vb-border: #e2e2dc;
+  --vb-accent: #d94e1f;
 }
 
 .dark {
-  --vb-bg: #09090b;
-  --vb-fg: #fafafa;
-  --vb-card: #111113;
+  --vb-bg: #0b0b0c;
+  --vb-fg: #f3f3f0;
+  --vb-card: #121214;
   --vb-muted: #18181b;
-  --vb-muted-fg: #a1a1aa;
-  --vb-border: #27272a;
-  --vb-accent: #818cf8;
+  --vb-muted-fg: #989892;
+  --vb-border: #232327;
+  --vb-accent: #f06535;
 }
 
 body {
   font-family: var(--font-sans);
   background-color: var(--vb-bg);
   color: var(--vb-fg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Crisp Editorial Prose for Documentation Pages */
 .vb-doc-prose {
   font-size: 15px;
-  line-height: 1.8;
+  line-height: 1.75;
   color: var(--vb-fg);
+  max-width: 68ch;
 }
 .vb-doc-prose h1 {
   font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   margin-bottom: 1rem;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .vb-doc-prose h2 {
-  font-size: 1.375rem;
-  font-weight: 650;
+  font-size: 1.35rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
-  padding-bottom: 0.4rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--vb-border);
   scroll-margin-top: 5rem;
 }
 .vb-doc-prose h3 {
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 600;
   margin-top: 1.6rem;
   margin-bottom: 0.5rem;
@@ -84,32 +90,31 @@ body {
 .vb-doc-prose ol { list-style: decimal; }
 .vb-doc-prose li { margin: 0.35rem 0; }
 .vb-doc-prose blockquote {
-  border-left: 3px solid var(--vb-accent);
+  border-left: 2px solid var(--vb-accent);
   background: var(--vb-muted);
-  padding: 0.6rem 1rem;
-  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.65rem 1rem;
   color: var(--vb-muted-fg);
   margin: 1rem 0;
 }
 .vb-doc-prose code:not(pre code) {
   background: var(--vb-muted);
   border: 1px solid var(--vb-border);
-  padding: 0.12rem 0.38rem;
-  border-radius: 0.35rem;
+  padding: 0.1rem 0.36rem;
+  border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 0.85em;
 }
 .vb-doc-prose pre {
-  background: #0d1117;
-  color: #e6edf3;
+  background: #111113;
+  color: #e6e6e3;
   padding: 1rem 1.15rem;
-  border-radius: 0.75rem;
+  border-radius: 8px;
   border: 1px solid var(--vb-border);
   overflow-x: auto;
   margin: 1.15rem 0;
   font-family: var(--font-mono);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 .vb-doc-prose table {
   width: 100%;
@@ -127,30 +132,30 @@ body {
   font-weight: 600;
 }
 .vb-doc-prose img {
-  border-radius: 0.75rem;
+  border-radius: 8px;
   border: 1px solid var(--vb-border);
   max-width: 100%;
   height: auto;
   margin: 1.25rem 0;
 }
 .vb-callout {
-  border-radius: 0.75rem;
-  border: 1px solid var(--vb-border);
+  border-left: 2px solid var(--vb-border);
   background: var(--vb-muted);
   padding: 0.85rem 1rem;
   margin: 1rem 0;
   font-size: 14px;
 }
 .vb-callout-title {
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 0.25rem;
-  font-size: 13px;
+  font-size: 12px;
+  font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.vb-callout-warning { border-color: #f59e0b66; background: #f59e0b12; }
-.vb-callout-danger { border-color: #ef444466; background: #ef444412; }
-.vb-callout-tip { border-color: #10b98166; background: #10b98112; }
+.vb-callout-warning { border-left-color: #d97706; }
+.vb-callout-danger { border-left-color: #dc2626; }
+.vb-callout-tip { border-left-color: var(--vb-accent); }
 
 .hljs-keyword, .hljs-selector-tag { color: #ff7b72; }
 .hljs-string, .hljs-doctag { color: #a5d6ff; }

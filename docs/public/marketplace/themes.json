@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/themes",
-  "updatedAt": "2026-12-13T09:23:47.615Z",
+  "updatedAt": "2026-12-13T11:18:39.850Z",
   "count": 11,
   "themes": [
     {
@@ -13,6 +13,8 @@
       "description": "VanBlog 经典默认主题，极致简洁与快速加载，老站点升级 100% 保持原版视觉体验。",
       "builtin": true,
       "category": "classic",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp",
       "manifest": {
         "category": "classic",
         "inspiration": "VanBlog Classic",
@@ -107,6 +109,8 @@
       "description": "VanBlog v2.0 全新旗舰美学：极简现代排版、细腻微边框卡片、毛玻璃导航与高对比暗黑模式，新安装站点默认启用，老站点可一键体验。",
       "builtin": true,
       "category": "modern",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp",
       "manifest": {
         "category": "modern",
         "inspiration": "VanBlog 2.0 · Linear & Vercel Studio",
@@ -193,6 +197,8 @@
       "description": "温和纸感背景与衬线排版，灵感源自杂志专栏与 Claude 暖纸阅读美学，适合长文写作。",
       "builtin": true,
       "category": "editorial",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp",
       "manifest": {
         "category": "editorial",
         "inspiration": "open-design Editorial / Claude",
@@ -278,6 +284,8 @@
       "description": "去装饰化的黑白极简风格，灵感源自 open-design Minimal，克制留白、突出文字本身。",
       "builtin": true,
       "category": "minimal",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp",
       "manifest": {
         "category": "minimal",
         "inspiration": "open-design Minimal",
@@ -363,6 +371,8 @@
       "description": "针对暗黑与夜间阅读深度调优的深蓝微光配色，护眼高对比。",
       "builtin": true,
       "category": "modern",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp",
       "manifest": {
         "category": "modern",
         "inspiration": "Midnight Ocean",
@@ -448,6 +458,8 @@
       "description": "灵感源自 open-design Brutalism 与瑞士平面网格：硬朗 2px 墨黑描边、硬偏移阴影与朱红强调色。",
       "builtin": true,
       "category": "modern",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp",
       "manifest": {
         "category": "modern",
         "inspiration": "open-design Brutalism & Swiss Grid",
@@ -533,6 +545,8 @@
       "description": "灵感源自 open-design Atelier Zero 与 Bento 卡片美学：温润 16px 大圆角、细腻微阴影与柔和石灰色画布。",
       "builtin": true,
       "category": "modern",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp",
       "manifest": {
         "category": "modern",
         "inspiration": "open-design Atelier Zero & Bento",
@@ -618,6 +632,8 @@
       "description": "致敬经典 Hexo NexT 主题：标志性顶部 3px 墨线、清爽学术卡片与优雅文章结构，技术博客首选。",
       "builtin": true,
       "category": "classic",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp",
       "manifest": {
         "category": "classic",
         "inspiration": "Hexo NexT",
@@ -703,6 +719,8 @@
       "description": "致敬 Hexo Fluid 视觉设计：通透毛玻璃导航栏、晴空渐变点缀与柔和景深卡片。",
       "builtin": true,
       "category": "modern",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp",
       "manifest": {
         "category": "modern",
         "inspiration": "Hexo Fluid",
@@ -788,6 +806,8 @@
       "description": "融合 open-design Hermes Cyber Terminal 与 Hexo Cactus：等宽代码标题、`>` 提示符与荧光翠绿点缀。",
       "builtin": true,
       "category": "developer",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp",
       "manifest": {
         "category": "developer",
         "inspiration": "open-design Hermes Terminal & Hexo Cactus",
@@ -873,6 +893,8 @@
       "description": "基于经典 Nord 极光色板：日间雪原冷白配冰川蓝，夜间极夜灰蓝，久读不累。",
       "builtin": true,
       "category": "minimal",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp",
       "manifest": {
         "category": "minimal",
         "inspiration": "Nord Palette",

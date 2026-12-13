@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Plug, Search, Sliders, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Search, Sliders, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 interface PluginItem {
@@ -74,20 +74,22 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
   };
 
   return (
-    <div data-testid="official-plugin-marketplace" className="mx-auto max-w-7xl px-4 sm:px-6 py-12 space-y-8">
+    <div
+      data-testid="official-plugin-marketplace"
+      className="mx-auto max-w-[1280px] px-4 sm:px-8 py-12 space-y-8"
+    >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-500">
-            <Plug className="h-3.5 w-3.5" />
-            <span>{isEn ? 'Official Plugin Registry' : 'VanBlog 官方插件市场'}</span>
+        <div className="space-y-1.5">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+            {isEn ? 'OFFICIAL PLUGIN REGISTRY' : 'VANBLOG 官方插件市场'}
           </div>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
             {isEn ? `${plugins.length} Built-in Production Plugins` : `${plugins.length} 款开箱即用官方插件`}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
+          <p className="text-[14px] text-muted-foreground max-w-[64ch]">
             {isEn
-              ? 'Lifecycle hooks, storefront UI slots, SEO structured data, reading enhancements, webhooks, and scheduled backups — synced via /marketplace/plugins.json.'
-              : '覆盖阅读增强、SEO/GEO、图床与灯箱、Webhook 通知、定时备份与代码增强，全部支持后台可视化配置表单，同步自 /marketplace/plugins.json。'}
+              ? 'Sandboxed lifecycle hooks, storefront UI slots, reading enhancements, SEO structured data, webhooks, and scheduled backups — synced live via /marketplace/plugins.json.'
+              : '覆盖阅读增强、图片灯箱、SEO/GEO、Webhook 通知与定时备份；全部提供可视化配置表单，并通过 /marketplace/plugins.json 与后台同步。'}
           </p>
         </div>
 
@@ -95,10 +97,10 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
           href="/marketplace/plugins.json"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-mono text-muted-foreground hover:text-foreground transition shrink-0"
+          className="inline-flex h-9 items-center gap-1 border border-border bg-card px-3 font-mono text-[11px] text-muted-foreground hover:text-foreground transition shrink-0"
         >
           <span>plugins.json</span>
-          <ExternalLink className="h-3 w-3" />
+          <ArrowUpRight className="h-3 w-3" />
         </a>
       </div>
 
@@ -110,13 +112,13 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-mono transition cursor-pointer ${
                 category === cat
-                  ? 'bg-foreground text-background'
+                  ? 'bg-foreground text-background font-semibold'
                   : 'border border-border bg-card text-muted-foreground hover:text-foreground'
               }`}
             >
-              {cat === 'all' ? (isEn ? 'All' : '全部') : cat}
+              {cat === 'all' ? (isEn ? 'ALL' : '全部') : cat}
             </button>
           ))}
         </div>
@@ -127,16 +129,18 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isEn ? 'Filter plugins...' : '搜索插件名称或 ID…'}
-            className="w-full rounded-lg border border-border bg-card pl-8 pr-3 py-1.5 text-xs outline-none focus:border-emerald-500"
+            className="w-full border border-border bg-card pl-8 pr-3 py-1.5 text-xs outline-none focus:border-foreground"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-sm text-muted-foreground">Loading registry…</div>
+        <div className="py-16 text-center text-sm text-muted-foreground font-mono">
+          Loading plugins.json…
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((pl) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-border">
+          {filtered.map((pl, idx) => {
             const loc = getLocalized(pl);
             const hooks = pl.manifest?.hooks || [];
             const slots = pl.manifest?.slots || [];
@@ -145,39 +149,44 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
               <div
                 key={pl.pluginId}
                 data-plugin-card={pl.pluginId}
-                className="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between gap-4 transition hover:border-emerald-500/40 hover:shadow-md"
+                className="border-r border-b border-border bg-card p-5 flex flex-col justify-between gap-5 hover:bg-muted/30 transition"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-[11px] font-mono text-muted-foreground">{pl.pluginId}</div>
-                      <h3 className="text-base font-semibold tracking-tight mt-0.5">{loc.name}</h3>
+                      <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                        <span className="tabular-nums text-accent">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{pl.pluginId}</span>
+                      </div>
+                      <h3 className="text-[15px] font-semibold tracking-tight mt-1">{loc.name}</h3>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold shrink-0 ${
+                      className={`border px-1.5 py-0.5 font-mono text-[10px] shrink-0 ${
                         pl.defaultEnabled
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-muted text-muted-foreground'
+                          ? 'border-accent/40 bg-accent/10 text-accent'
+                          : 'border-border bg-muted text-muted-foreground'
                       }`}
                     >
                       {pl.defaultEnabled
                         ? isEn
-                          ? 'Default On'
+                          ? 'DEFAULT ON'
                           : '默认开启'
                         : isEn
-                          ? 'Optional'
+                          ? 'OPTIONAL'
                           : '按需开启'}
                     </span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed">{loc.description}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{loc.description}</p>
 
                   {(hooks.length > 0 || slots.length > 0) && (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {hooks.map((h) => (
                         <span
                           key={h}
-                          className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground"
+                          className="border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
                         >
                           hook:{h}
                         </span>
@@ -185,7 +194,7 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
                       {slots.map((s) => (
                         <span
                           key={s}
-                          className="rounded-md border border-indigo-500/20 bg-indigo-500/8 px-1.5 py-0.5 text-[10px] font-mono text-indigo-600 dark:text-indigo-400"
+                          className="border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground"
                         >
                           slot:{s}
                         </span>
@@ -195,17 +204,17 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
-                  <span className="text-muted-foreground">
-                    by <strong className="text-foreground font-medium">{pl.author}</strong> · v{pl.version}
+                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {pl.author} · v{pl.version}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => copyText(pl.pluginId, pl.pluginId)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] hover:bg-muted cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-border px-2 py-1 font-mono text-[11px] hover:bg-muted cursor-pointer"
                     >
                       {copiedId === pl.pluginId ? (
-                        <Check className="h-3 w-3 text-emerald-500" />
+                        <Check className="h-3 w-3 text-accent" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -214,10 +223,10 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
                     <button
                       type="button"
                       onClick={() => setSelected(pl)}
-                      className="inline-flex items-center gap-1 rounded-md bg-foreground px-2.5 py-1 text-[11px] font-medium text-background hover:opacity-90 cursor-pointer"
+                      className="inline-flex items-center gap-1 bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background hover:opacity-90 cursor-pointer"
                     >
                       <Sliders className="h-3 w-3" />
-                      <span>{isEn ? 'Config' : '配置项'}</span>
+                      <span>{isEn ? 'Schema' : '配置结构'}</span>
                     </button>
                   </div>
                 </div>
@@ -230,35 +239,35 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
       {/* Detail Modal */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4"
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4"
+            className="w-full max-w-xl max-h-[85vh] overflow-y-auto border border-border bg-card p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-mono text-emerald-500">
+                <div className="font-mono text-[11px] text-accent">
                   {selected.pluginId} · v{selected.version}
                 </div>
-                <h2 className="text-xl font-bold mt-0.5">{getLocalized(selected).name}</h2>
+                <h2 className="text-lg font-semibold mt-0.5">{getLocalized(selected).name}</h2>
                 <p className="text-sm text-muted-foreground mt-1">{getLocalized(selected).description}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted cursor-pointer"
+                className="p-1.5 border border-border text-muted-foreground hover:bg-muted cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div>
-              <div className="text-xs font-semibold mb-1.5">
-                {isEn ? 'Default Config Schema' : '默认配置结构 (JSON)'}
+              <div className="font-mono text-[11px] text-muted-foreground uppercase mb-1.5">
+                {isEn ? 'Default Config Schema (JSON)' : '默认配置结构 (JSON)'}
               </div>
-              <pre className="max-h-72 overflow-auto rounded-xl bg-[#0d1117] text-[#e6edf3] p-4 text-xs font-mono leading-relaxed">
+              <pre className="max-h-72 overflow-auto bg-[#111113] text-[#e6e6e3] p-4 text-xs font-mono leading-relaxed border border-border">
                 {JSON.stringify(selected.config || {}, null, 2)}
               </pre>
             </div>

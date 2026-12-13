@@ -55,7 +55,7 @@ export function SearchModal({
     >
       <div
         data-testid="docs-search-modal"
-        className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl border border-border bg-card shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="Search VanBlog Docs" className="w-full">
@@ -110,7 +110,7 @@ export function SearchModal({
                     className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-foreground aria-selected:bg-muted cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Palette className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                      <Palette className="h-3.5 w-3.5 text-accent shrink-0" />
                       <span className="truncate font-medium">
                         {isEn ? th.manifest?.i18n?.en?.name || th.name : th.name}
                       </span>
@@ -134,7 +134,7 @@ export function SearchModal({
                     className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-foreground aria-selected:bg-muted cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Plug className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                      <Plug className="h-3.5 w-3.5 text-accent shrink-0" />
                       <span className="truncate font-medium">
                         {isEn ? pl.manifest?.i18n?.en?.name || pl.name : pl.name}
                       </span>

@@ -36,10 +36,10 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
                   <Link
                     key={item.slug}
                     to={`/${item.slug}`}
-                    className={`block rounded-lg px-2.5 py-1.5 text-[13px] transition ${
+                    className={`block px-2.5 py-1.5 text-[13px] transition border-l-2 ${
                       active
-                        ? 'bg-muted font-semibold text-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
+                        ? 'border-accent bg-muted/70 font-semibold text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                     }`}
                   >
                     {item.title}
@@ -66,11 +66,11 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
                   {prevItem ? (
                     <Link
                       to={`/${prevItem.slug}`}
-                      className="rounded-xl border border-border bg-card p-4 hover:border-indigo-500/40 transition"
+                      className="border border-border bg-card p-4 hover:border-foreground/40 transition"
                     >
-                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <div className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
                         <ArrowLeft className="h-3 w-3" />
-                        <span>{isEn ? 'Previous' : '上一篇'}</span>
+                        <span>{isEn ? 'PREVIOUS' : '上一篇'}</span>
                       </div>
                       <div className="mt-1 text-sm font-semibold">{prevItem.title}</div>
                     </Link>
@@ -80,10 +80,10 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
                   {nextItem && (
                     <Link
                       to={`/${nextItem.slug}`}
-                      className="rounded-xl border border-border bg-card p-4 text-right hover:border-indigo-500/40 transition"
+                      className="border border-border bg-card p-4 text-right hover:border-foreground/40 transition"
                     >
-                      <div className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
-                        <span>{isEn ? 'Next' : '下一篇'}</span>
+                      <div className="flex items-center justify-end gap-1 font-mono text-[11px] text-muted-foreground">
+                        <span>{isEn ? 'NEXT' : '下一篇'}</span>
                         <ArrowRight className="h-3 w-3" />
                       </div>
                       <div className="mt-1 text-sm font-semibold">{nextItem.title}</div>

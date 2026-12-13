@@ -36,6 +36,8 @@ const themesPayload = {
     description: t.description,
     builtin: true,
     category: t.manifest?.category || 'classic',
+    previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp`,
+    previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp`,
     manifest: t.manifest,
     config: t.config,
     customCss: t.customCss,

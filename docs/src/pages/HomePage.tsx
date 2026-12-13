@@ -1,27 +1,21 @@
-import {
-  ArrowRight,
-  Bot,
-  Check,
-  Code2,
-  Copy,
-  Database,
-  Globe,
-  Layers,
-  MessageSquare,
-  Palette,
-  Plug,
-  Search,
-  Sparkles,
-  Terminal,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const INSTALL_CMD =
   'curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh';
 
+const FEATURED_THEMES = [
+  { id: 'vanblog-v2', zh: 'Studio 2.0（新站默认）', en: 'Studio 2.0 (Default)', tag: 'flagship' },
+  { id: 'swiss-brutalist', zh: '瑞士粗野网格', en: 'Swiss Brutalist', tag: 'swiss' },
+  { id: 'editorial-serif', zh: '书卷阅读', en: 'Editorial Serif', tag: 'editorial' },
+  { id: 'terminal-cyber', zh: '终端极客', en: 'Terminal Cyber', tag: 'hacker' },
+];
+
 export function HomePage({ isEn }: { isEn: boolean }) {
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'editor' | 'storefront' | 'themes'>('dashboard');
+  const [themeStripDark, setThemeStripDark] = useState(false);
   const prefix = isEn ? '/en' : '';
 
   const copyCmd = async () => {
@@ -34,343 +28,455 @@ export function HomePage({ isEn }: { isEn: boolean }) {
     }
   };
 
-  const bentoFeatures = [
+  const stageTabs = [
     {
-      icon: Layers,
-      span: 'md:col-span-2',
-      badge: 'Admin v2.0',
-      title: isEn
-        ? 'Modern Vite 6 + React 19 Studio (Zero Ant Design Pro)'
-        : '告别 Ant Design Pro · 全新 Vite 6 + React 19 现代工作台',
-      desc: isEn
-        ? 'Linear-inspired minimalist UI with Tailwind CSS v4, Radix UI, ⌘K Command Palette, Recharts analytics, Bento ecosystem status cards, light/dark modes, and zero-cache auto-reload.'
-        : '彻底移除 Umi 3 / React 17 / AntD 4 / Monaco，采用 Linear 极简工程美学、⌘K 全局命令面板、Bento 生态状态卡、亮暗响应式与防缓存自动刷新。',
+      id: 'dashboard' as const,
+      label: isEn ? '01 Studio Admin' : '01 现代工作台',
+      url: 'blog-demo.mereith.com/admin/welcome',
+      src: '/assets/v2/v2-admin-dashboard.png',
+      caption: isEn
+        ? 'Vite 6 + React 19 + Tailwind v4. Zero Ant Design Pro.'
+        : 'Vite 6 + React 19 + Tailwind v4，彻底移除 Ant Design Pro。',
+    },
+    {
+      id: 'editor' as const,
+      label: isEn ? '02 Dual-Mode Editor' : '02 双模式 AI 编辑器',
+      url: 'blog-demo.mereith.com/admin/editor',
+      src: '/assets/v2/v2-admin-editor.png',
+      caption: isEn
+        ? 'Lossless CodeMirror 6 ↔ TipTap switch, Inline AI Diff & live GEO audit.'
+        : 'CodeMirror 6 源码与 TipTap 富文本双向无损互切，内置划词 AI Diff 与 GEO 体检。',
+    },
+    {
+      id: 'storefront' as const,
+      label: isEn ? '03 Studio 2.0 Theme' : '03 前台 2.0 主题',
+      url: 'blog-demo.mereith.com',
+      src: '/assets/themes/vanblog-v2-light.webp',
+      caption: isEn
+        ? 'Default on fresh installs. Existing sites keep their active theme untouched.'
+        : '全新站点默认启用 vanblog-v2，老站升级 100% 保留原有主题不变。',
+    },
+    {
+      id: 'themes' as const,
+      label: isEn ? '04 11 Themes' : '04 主题市场',
+      url: 'blog-demo.mereith.com/admin/site/theme',
+      src: '/assets/v2/v2-admin-themes.png',
+      caption: isEn
+        ? '11 handcrafted i18n themes synced via /marketplace/themes.json.'
+        : '11 套原创多语言主题，后台与官方注册表实时同步，一键热切换。',
+    },
+  ];
+
+  const currentStage = stageTabs.find((s) => s.id === activeTab) || stageTabs[0];
+
+  const specCells = [
+    {
+      num: '01',
+      tag: 'ADMIN STUDIO',
+      title: isEn ? 'Vite 6 + React 19 management console' : 'Vite 6 + React 19 管理后台',
+      body: isEn
+        ? 'Rewritten from scratch with Tailwind CSS v4, Radix UI, Recharts, TanStack Table, and ⌘K command palette. Zero-cache auto-reload on upgrade, full zh-CN / en / zh-TW locales, 100% /api/admin/* parity.'
+        : '移除 Umi 3、React 17、AntD 4 与 Monaco。采用 Tailwind CSS v4、Radix UI、Recharts 与 ⌘K 全局命令面板，内置版本指纹自动刷新与简/英/繁三语，完整兼容既有后台路由与协作者权限。',
       to: `${prefix}/features/webmcp-geo`,
     },
     {
-      icon: Code2,
-      span: '',
-      badge: 'AI-Native Editor',
-      title: isEn ? 'Dual-Mode Editor (CodeMirror 6 ↔ TipTap)' : '双模式 AI-Native 编辑器',
-      desc: isEn
-        ? 'Lossless switch between Markdown source and WYSIWYG block mode. Slash commands, selection Inline AI + diff review, live GEO audit sidebar, KaTeX & Mermaid.'
-        : '源码模式（CodeMirror 6）与富文本块级模式（TipTap）一键无损互切；内置 / Slash 命令、划词 Inline AI + Diff 对比回滚与右侧实时 SEO/GEO 体检。',
+      num: '02',
+      tag: 'DUAL-MODE EDITOR',
+      title: isEn ? 'CodeMirror 6 ↔ TipTap lossless editor' : '源码与富文本双模式 AI 编辑器',
+      body: isEn
+        ? 'Switch freely between Markdown source and WYSIWYG block mode without losing GFM tables, task lists, assembly highlights, KaTeX, Mermaid, or <!-- more -->. Slash commands, Inline AI Diff with auto-snapshots, and live GEO scoring.'
+        : 'CodeMirror 6 与 TipTap 一键无损切换，完整保留表格、任务清单、汇编高亮行号、KaTeX、Mermaid 与 <!-- more -->。支持 / 命令、划词 Inline AI 逐行 Diff（替换前自动存快照）与右侧 GEO 体检。',
       to: `${prefix}/features/editor`,
     },
     {
-      icon: Bot,
-      span: '',
-      badge: 'WebMCP + MCP',
-      title: isEn ? 'Browser-Native WebMCP & Server MCP' : '浏览器原生 WebMCP + 服务端 MCP',
-      desc: isEn
-        ? 'Implements W3C WebMCP (document.modelContext + declarative form) across both storefront and admin, plus 20+ JSON-RPC 2.0 MCP Server tools for Claude/Codex.'
-        : '完整兼容 W3C WebMCP 规范，前后台自动暴露 12 个浏览器工具；服务端内置 20+ JSON-RPC 2.0 MCP 工具，Claude / Codex 可直接写稿发布。',
+      num: '03',
+      tag: 'WEBMCP + MCP',
+      title: isEn ? 'Native browser WebMCP & 23-tool MCP server' : '浏览器 WebMCP + 服务端 MCP',
+      body: isEn
+        ? 'Registers 6 storefront and 6 admin tools into document.modelContext alongside declarative <form toolname="post_comment">. Pairs with the /api/mcp JSON-RPC 2.0 endpoint for Claude Code, Codex, and Cursor.'
+        : '原生兼容 W3C WebMCP（document.modelContext 与声明式评论表单），前后台共暴露 12 个浏览器工具；服务端提供 23 个标准 MCP 工具，Claude Code、Codex 可直接读写与发布文章。',
       to: `${prefix}/features/ai-mcp`,
     },
     {
-      icon: Search,
-      span: 'md:col-span-2',
-      badge: 'Full-Stack GEO & SEO',
-      title: isEn
-        ? 'Built for Search Engines & AI Answer Engines'
-        : '全栈 SEO & GEO · 原生面向 AI 引擎优化',
-      desc: isEn
-        ? 'Dynamic /llms.txt & /llms-full.txt, /post/:slug.md & Accept: text/markdown negotiation, SSR JSON-LD (WebSite, Person, BlogPosting, BreadcrumbList, FAQPage), /feed.json, and AI crawler robots.txt presets.'
-        : '自动生成 /llms.txt 与 /llms-full.txt、支持 /post/:slug.md 与 Accept: text/markdown 协商、首屏 SSR 完整 JSON-LD（含 FAQPage）、/feed.json 与后台 AI 爬虫策略一键切换。',
+      num: '04',
+      tag: 'FULL-STACK GEO',
+      title: isEn ? 'Engineered for search & AI answer engines' : '面向搜索引擎与 AI 的全栈 GEO',
+      body: isEn
+        ? 'Dynamic /llms.txt and /llms-full.txt (excluding private/hidden posts), /post/:slug.md & Accept: text/markdown negotiation with canonical headers, SSR JSON-LD (WebSite, Person, BlogPosting, BreadcrumbList, FAQPage), /feed.json, and AI crawler robots.txt presets.'
+        : '动态输出 /llms.txt 与 /llms-full.txt（自动隔离加密/隐藏文章），支持 /post/:slug.md 与 Accept: text/markdown 内容协商、首屏 SSR 完整 JSON-LD（含 FAQPage）、/feed.json 与 AI 爬虫 robots.txt 预设。',
       to: `${prefix}/features/webmcp-geo`,
     },
     {
-      icon: Database,
-      span: '',
-      badge: 'Single Container',
-      title: isEn ? 'Zero-Dep SQLite + MongoDB Dual Engine' : '单容器零依赖 SQLite + MongoDB 双引擎',
-      desc: isEn
-        ? 'Start in 3 seconds with Drizzle SQLite without external DBs, or keep 100% compatibility with existing MongoDB deployments. Built-in native comments replace Waline.'
-        : '默认 Drizzle SQLite 单容器开箱即用，同时 100% 兼容老站 MongoDB；内置原生评论系统替代外挂 Waline，支持点赞防重、表情反应与一键迁移。',
+      num: '05',
+      tag: 'ZERO-DEP RUNTIME',
+      title: isEn ? 'Single-container SQLite + native comments' : '单容器 SQLite + 原生内置评论',
+      body: isEn
+        ? 'Runs in a single 165 MiB Alpine container with Drizzle SQLite, automatic Caddy HTTPS, S3/R2/local WebP image hosting, and built-in native comments replacing external Waline. Existing MongoDB deployments upgrade automatically.'
+        : '165 MiB 单容器内置 Drizzle SQLite、Caddy 自动 HTTPS、原生 S3/R2/本地 WebP 图床与 100% 原生评论系统（彻底取代外挂 Waline）。老版本 MongoDB 自动探测兼容，零修改平滑升级。',
       to: `${prefix}/features/sqlite`,
     },
     {
-      icon: Palette,
-      span: '',
-      badge: '11 Themes · 12 Plugins',
-      title: isEn ? 'Official Theme & Plugin Marketplaces' : '11 套原创主题 + 12 款内置插件',
-      desc: isEn
-        ? 'Fresh installs ship with the new Studio V2 theme (vanblog-v2), while upgraded sites keep their classic theme 100% untouched. Every theme & plugin has full i18n.'
-        : '全新站点默认启用 vanblog-v2 新美学，老站升级 100% 保留原有默认主题像素级不变；全套主题与插件支持中/英/繁三语与官方市场直连。',
-      to: `${prefix}/marketplace/themes`,
-    },
-    {
-      icon: Terminal,
-      span: '',
-      badge: 'Agent Skill',
-      title: isEn ? 'Official VanBlog Agent Skill' : '官方 VanBlog Agent Skill 运维包',
-      desc: isEn
-        ? 'Drop-in skill for Claude Code, Codex & Antigravity to deploy, upgrade, backup, troubleshoot, and publish articles via MCP automatically.'
-        : '专为 Claude Code / Codex / Antigravity 打造的官方 Skill，一句话搞定 VanBlog 部署、升级、备份、排障与自动化发文。',
+      num: '06',
+      tag: 'AGENT SKILL',
+      title: isEn ? 'Official VanBlog ops skill for coding agents' : '官方 VanBlog Agent Skill 运维包',
+      body: isEn
+        ? 'Install via npx skills add Mereithhh/vanblog. Gives Claude Code, Codex, and Antigravity turnkey runbooks for single-container deployment, MongoDB/Waline migration, reverse-proxy cache debugging, and MCP publishing.'
+        : '执行 npx skills add Mereithhh/vanblog 一键安装，让 Claude Code、Codex、Antigravity 直接掌握部署、迁移、反代/HTTPS 排障与 MCP 发文全流程。',
       to: `${prefix}/features/agent-skill`,
     },
   ];
 
   return (
-    <div className="space-y-20 pb-24">
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(99,102,241,0.14),transparent_60%)]" />
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-24 text-center relative">
-          <Link
-            to={`${prefix}/features/webmcp-geo`}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground hover:border-indigo-500/40 hover:text-foreground transition mb-6"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-            <span>
-              {isEn
-                ? 'VanBlog v2.0.0 is here — React 19 Studio, Dual-Mode AI Editor, WebMCP & GEO'
-                : 'VanBlog v2.0.0 正式发布 — React 19 新后台 · 双模式 AI 编辑器 · WebMCP & GEO'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-
-          <h1 className="mx-auto max-w-4xl text-4xl sm:text-6xl font-bold tracking-tight leading-[1.1]">
-            {isEn ? (
-              <>
-                The AI-Native, Zero-Dep{' '}
-                <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 bg-clip-text text-transparent">
-                  Full-Stack Blog Engine
+    <div className="pb-20">
+      {/* Asymmetric Left-Aligned Architectural Hero */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left: Crisp Typographic Spec Column */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+                <span className="inline-flex items-center gap-1.5 text-accent font-medium">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  v2.0.0
                 </span>
-              </>
-            ) : (
-              <>
-                面向 AI 时代的轻量、全栈、
-                <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 bg-clip-text text-transparent">
-                  零依赖个人博客引擎
-                </span>
-              </>
-            )}
-          </h1>
+                <span>/</span>
+                <span className="tabular-nums">165 MiB</span>
+                <span>/</span>
+                <span>SQLite + MongoDB</span>
+              </div>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            {isEn
-              ? 'One single lightweight Docker container with SQLite, native comments, modern React 19 Studio, Dual-Mode AI Editor, WebMCP + MCP Server, full-stack GEO, 11 i18n themes, and 12 plugins. Crafted by Mereith.'
-              : '单容器内置 SQLite、原生评论、自动 HTTPS 与图床；全新 Vite + React 19 现代工作台、源码/富文本双模式 AI 编辑器、WebMCP + MCP 协议与全栈 GEO 加持。由 Mereith 持续维护。'}
-          </p>
+              <h1
+                className="font-semibold tracking-[-0.035em] leading-[1.12] text-foreground"
+                style={{ fontSize: 'clamp(2.15rem, 3.6vw, 3.2rem)' }}
+              >
+                {isEn ? (
+                  'A fast, AI-native blog engine in one container.'
+                ) : (
+                  <>
+                    单容器、AI 原生
+                    <br />
+                    全栈个人博客引擎。
+                  </>
+                )}
+              </h1>
 
-          {/* CTA Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={`${prefix}/guide/get-started`}
-              className="inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-sm font-semibold text-background hover:opacity-90 transition shadow-sm"
-            >
-              <span>{isEn ? 'Get Started in 60s' : '一分钟快速部署'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="https://blog-demo.mereith.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition"
-            >
-              <span>{isEn ? 'Live Demo' : '在线演示站'}</span>
-            </a>
-            <Link
-              to={`${prefix}/marketplace/themes`}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition"
-            >
-              <Palette className="h-4 w-4 text-indigo-500" />
-              <span>{isEn ? '11 Themes' : '11 套主题市场'}</span>
-            </Link>
-            <Link
-              to={`${prefix}/marketplace/plugins`}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition"
-            >
-              <Plug className="h-4 w-4 text-emerald-500" />
-              <span>{isEn ? '12 Plugins' : '12 款插件市场'}</span>
-            </Link>
+              <p className="text-[15px] leading-[1.7] text-muted-foreground max-w-[46ch]">
+                {isEn
+                  ? 'Built with Drizzle SQLite, native comments, Vite 6 + React 19 Studio, lossless Dual-Mode AI Editor, W3C WebMCP, and full-stack GEO. Zero external databases required. Maintained by Mereith.'
+                  : '单容器内置 Drizzle SQLite、原生评论、自动 HTTPS 与图床；全新 Vite 6 + React 19 后台、源码/富文本双模式 AI 编辑器、浏览器 WebMCP 与全栈 GEO，由 Mereith 持续维护。'}
+              </p>
+
+              {/* Single Primary CTA + Secondary Text Links */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to={`${prefix}/guide/get-started`}
+                  className="inline-flex h-10 items-center gap-2 bg-foreground px-5 text-[13px] font-semibold text-background hover:opacity-90 transition"
+                >
+                  <span>{isEn ? 'Deploy in 60 seconds' : '一分钟部署'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <a
+                  href="https://blog-demo.mereith.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 border border-border bg-card px-4 text-[13px] text-foreground hover:bg-muted transition"
+                >
+                  <span>{isEn ? 'Live Demo (2.0)' : '体验 2.0 演示站'}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </a>
+                <Link
+                  to={`${prefix}/marketplace/themes`}
+                  className="inline-flex h-10 items-center gap-1 px-2 text-[13px] text-muted-foreground hover:text-foreground transition"
+                >
+                  <span>{isEn ? 'Browse 11 Themes' : '浏览 11 套主题'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              {/* Terminal Deploy Command Bar */}
+              <div className="border border-border bg-card">
+                <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-[11px] font-mono text-muted-foreground">
+                  <span>QUICK INSTALL · LINUX / MACOS / DOCKER</span>
+                  <button
+                    type="button"
+                    onClick={copyCmd}
+                    className="inline-flex items-center gap-1 text-foreground hover:text-accent transition cursor-pointer"
+                  >
+                    {copied ? <Check className="h-3 w-3 text-accent" /> : <Copy className="h-3 w-3" />}
+                    <span>{copied ? (isEn ? 'COPIED' : '已复制') : isEn ? 'COPY' : '复制'}</span>
+                  </button>
+                </div>
+                <div className="px-3 py-2.5 overflow-x-auto">
+                  <code className="font-mono text-[12px] text-foreground whitespace-nowrap">
+                    <span className="text-accent select-none mr-1.5">$</span>
+                    {INSTALL_CMD}
+                  </code>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Interactive Live Specimen Stage */}
+            <div className="lg:col-span-7 border border-border bg-card">
+              {/* Stage Switcher Tabs */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border bg-muted/50 text-[12px]">
+                {stageTabs.map((tab) => {
+                  const active = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`px-3 py-2.5 text-left font-mono transition border-r border-border last:border-r-0 cursor-pointer ${
+                        active
+                          ? 'bg-card text-foreground font-semibold border-b-2 border-b-accent -mb-px'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Minimal Browser Chrome */}
+              <div className="flex items-center justify-between border-b border-border px-3.5 py-2 bg-card text-[11px] font-mono text-muted-foreground">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full border border-border" />
+                  <span className="h-2 w-2 rounded-full border border-border" />
+                  <span className="h-2 w-2 rounded-full border border-border" />
+                </div>
+                <span className="truncate px-3">{currentStage.url}</span>
+                <a
+                  href="https://blog-demo.mereith.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground inline-flex items-center gap-0.5 shrink-0"
+                >
+                  <span>LIVE</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
+
+              {/* Crisp Real Capture */}
+              <div className="bg-muted/40 overflow-hidden">
+                <img
+                  src={currentStage.src}
+                  alt={currentStage.label}
+                  className="w-full aspect-[16/10] object-cover object-top block"
+                />
+              </div>
+
+              <div className="border-t border-border px-4 py-2.5 text-[12px] text-muted-foreground flex items-center justify-between gap-4">
+                <span>{currentStage.caption}</span>
+                <span className="font-mono text-[11px] shrink-0 hidden sm:inline">REAL CAPTURE</span>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
 
-          {/* 1-Click Install Command */}
-          <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-border bg-card/90 p-2 pl-4 flex items-center justify-between gap-2 text-left shadow-sm">
-            <code className="truncate font-mono text-xs text-muted-foreground">
-              <span className="text-indigo-500 select-none">$ </span>
-              {INSTALL_CMD}
-            </code>
-            <button
-              type="button"
-              onClick={copyCmd}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background transition shrink-0 cursor-pointer"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? (isEn ? 'Copied' : '已复制') : isEn ? 'Copy' : '复制'}</span>
-            </button>
-          </div>
-
-          {/* Quick Stats Bar */}
-          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+      {/* Architectural 4-Column Metric Strip */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border">
             {[
-              { k: isEn ? 'Docker Image' : '全栈镜像体积', v: '~165 MiB', sub: 'amd64 + arm64' },
-              { k: isEn ? 'Official Themes' : '官方原创主题', v: '11', sub: 'vanblog-v2 + i18n' },
-              { k: isEn ? 'Built-in Plugins' : '内置精选插件', v: '12', sub: 'Hooks + Slots' },
-              { k: isEn ? 'AI Protocols' : 'AI 协议矩阵', v: 'MCP + WebMCP', sub: 'llms.txt + .md' },
-            ].map((stat) => (
-              <div key={stat.k} className="rounded-xl border border-border bg-card/70 p-3.5">
-                <div className="text-[11px] text-muted-foreground">{stat.k}</div>
-                <div className="mt-1 text-lg font-bold tracking-tight">{stat.v}</div>
-                <div className="text-[11px] font-mono text-muted-foreground">{stat.sub}</div>
+              {
+                val: '165 MiB',
+                label: isEn ? 'All-in-one Docker image' : '全栈单容器镜像体积',
+                meta: 'linux/amd64 · linux/arm64',
+              },
+              {
+                val: '11',
+                label: isEn ? 'Official i18n themes' : '官方原创多语言主题',
+                meta: isEn ? 'Real Light & Dark renders' : '含 22 张真机明暗实拍',
+              },
+              {
+                val: '12',
+                label: isEn ? 'Built-in production plugins' : '内置精选官方插件',
+                meta: isEn ? 'Lifecycle hooks & UI slots' : '钩子沙箱 · 前台插槽',
+              },
+              {
+                val: '12 + 23',
+                label: isEn ? 'WebMCP + Server MCP tools' : 'WebMCP + 服务端 MCP 工具',
+                meta: '/llms.txt · .md · JSON-LD',
+              },
+            ].map((m) => (
+              <div key={m.label} className="py-6 px-2 sm:px-6 first:pl-0 last:pr-0">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                  {m.val}
+                </div>
+                <div className="mt-1 text-[13px] text-foreground">{m.label}</div>
+                <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{m.meta}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Bento Feature Grid */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-              {isEn ? 'What is new in v2.0' : 'v2.0 核心架构升级'}
+      {/* Real-Render Theme Gallery Strip (Preview 4 Flagship Themes Live) */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-16 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                {isEn ? 'THEME SPECIMENS · REAL RENDERS' : '官方主题实拍 · 明暗实时切换'}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                {isEn ? 'Eleven original themes, zero guesswork.' : '11 套原创主题，所见即所得。'}
+              </h2>
+              <p className="text-[14px] text-muted-foreground max-w-[58ch]">
+                {isEn
+                  ? 'Every preview below is rendered directly from a live VanBlog 2.0 storefront. Fresh installations default to Studio 2.0; upgraded sites preserve their existing theme untouched.'
+                  : '每一张预览均由真实 VanBlog 2.0 前台逐套渲染生成。全新站点默认启用 Studio 2.0，老站升级 100% 保持原主题不变。'}
+              </p>
             </div>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">
-              {isEn ? 'Everything modern creators & AI agents need' : '为现代写作者与 AI Agent 打造的完整体系'}
-            </h2>
-          </div>
-          <Link
-            to={`${prefix}/changelog`}
-            className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-          >
-            {isEn ? 'View Full Changelog →' : '查看完整更新日志 →'}
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {bentoFeatures.map((feat) => {
-            const Icon = feat.icon;
-            return (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="inline-flex border border-border bg-card p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setThemeStripDark(false)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
+                    !themeStripDark ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Light' : '亮色'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setThemeStripDark(true)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
+                    themeStripDark ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Dark' : '暗色'}</span>
+                </button>
+              </div>
               <Link
-                key={feat.title}
-                to={feat.to}
-                className={`group rounded-2xl border border-border bg-card p-6 transition hover:border-indigo-500/40 hover:shadow-md flex flex-col justify-between ${feat.span}`}
+                to={`${prefix}/marketplace/themes`}
+                className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-muted transition"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground group-hover:bg-indigo-500/15 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
-                      <Icon className="h-4.5 w-4.5" />
-                    </span>
-                    <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground">
-                      {feat.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-base font-semibold tracking-tight">{feat.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
+                <span>{isEn ? 'All 11 Themes' : '查看全部 11 套'}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {FEATURED_THEMES.map((item) => (
+              <Link
+                key={item.id}
+                to={`${prefix}/marketplace/themes?preview=${item.id}`}
+                className="group border border-border bg-card transition hover:border-foreground/40 block"
+              >
+                <div className="flex items-center justify-between border-b border-border px-3.5 py-2 text-[12px]">
+                  <span className="font-semibold text-foreground">{isEn ? item.en : item.zh}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">{item.id}</span>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                  <span>{isEn ? 'Learn more' : '查看详情'}</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                <div className="overflow-hidden bg-muted/40">
+                  <img
+                    src={`/assets/themes/${item.id}-${themeStripDark ? 'dark' : 'light'}.webp`}
+                    alt={isEn ? item.en : item.zh}
+                    loading="lazy"
+                    className="w-full aspect-[16/10] object-cover object-top block transition duration-300 group-hover:scale-[1.01]"
+                  />
                 </div>
               </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Screenshots Showcase */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-            {isEn ? 'Real Production Captures' : '实拍界面预览'}
+            ))}
           </div>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">
-            {isEn ? 'Clean Studio & Effortless Reading' : '克制高效的现代后台与极速阅读前台'}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {[
-            {
-              title: isEn ? 'v2.0 Admin Studio Dashboard' : 'v2.0 现代工作台仪表盘（Vite + React 19）',
-              src: '/assets/v2/v2-admin-dashboard.png',
-              fallback: '/assets/v1/v1-admin-ai-mcp.png',
-            },
-            {
-              title: isEn
-                ? 'AI-Native Dual-Mode Editor + Live GEO Audit'
-                : 'AI-Native 双模式编辑器 + 实时 SEO/GEO 体检',
-              src: '/assets/v2/v2-admin-editor.png',
-              fallback: '/assets/v1/v1-admin-editor-ai.png',
-            },
-            {
-              title: isEn ? 'Studio V2 Flagship Theme (New Installs)' : '全新官方旗舰主题 vanblog-v2（新站默认）',
-              src: '/assets/v2/v2-storefront-studio.png',
-              fallback: '/assets/desktop-light.png',
-            },
-            {
-              title: isEn ? 'Official Theme & Plugin Marketplaces' : '官方主题市场（11 套）与插件市场（12 款）',
-              src: '/assets/v2/v2-admin-themes.png',
-              fallback: '/assets/v1/v1-admin-theme.png',
-            },
-          ].map((shot) => (
-            <figure
-              key={shot.title}
-              className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
-            >
-              <div className="border-b border-border bg-muted/50 px-4 py-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-                </div>
-                <figcaption className="text-xs font-medium text-muted-foreground">
-                  {shot.title}
-                </figcaption>
-              </div>
-              <img
-                src={shot.src}
-                alt={shot.title}
-                loading="lazy"
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  if (img.dataset.fbApplied) return;
-                  img.dataset.fbApplied = '1';
-                  img.src = shot.fallback;
-                }}
-                className="w-full aspect-[16/10] object-cover object-top bg-muted"
-              />
-            </figure>
-          ))}
         </div>
       </section>
 
-      {/* Community / Ecosystem Strip */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="rounded-3xl border border-border bg-card p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-500">
-              <Globe className="h-4 w-4" />
-              <span>{isEn ? 'Open Source · GPL-3.0 · Built by Mereith' : '开源免费 · GPL-3.0 · 由 Mereith 维护'}</span>
+      {/* Architectural 6-Cell Engineering Matrix (1px Hairline Grid) */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-16 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                {isEn ? 'ARCHITECTURE SPECIFICATION' : 'v2.0 工程架构规格'}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                {isEn ? 'Six subsystems, engineered as one.' : '六大核心子系统，一体化交付。'}
+              </h2>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              {isEn ? 'Ready to launch your AI-era blog?' : '准备好拥有属于自己的 AI 时代博客了吗？'}
-            </h2>
-            <p className="text-sm text-muted-foreground">
+            <Link
+              to="/changelog"
+              className="text-xs font-mono text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+            >
+              <span>{isEn ? 'READ FULL CHANGELOG' : '查看完整更新日志'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-border">
+            {specCells.map((cell) => (
+              <Link
+                key={cell.num}
+                to={cell.to}
+                className="group border-r border-b border-border bg-card p-6 sm:p-7 flex flex-col justify-between gap-6 hover:bg-muted/40 transition"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                    <span className="tabular-nums text-accent font-medium">{cell.num}</span>
+                    <span>{cell.tag}</span>
+                  </div>
+                  <h3 className="text-[16px] font-semibold tracking-tight text-foreground">
+                    {cell.title}
+                  </h3>
+                  <p className="text-[13.5px] leading-[1.68] text-muted-foreground">{cell.body}</p>
+                </div>
+                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground group-hover:text-accent transition">
+                  <span>{isEn ? 'SPECIFICATION' : '阅读文档'}</span>
+                  <ArrowRight className="h-3 w-3" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Closing Row */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-14">
+        <div className="border border-border bg-card p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <div className="font-mono text-[11px] text-muted-foreground uppercase">
+              GPL-3.0 · MAINTAINED BY MEREITH
+            </div>
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
               {isEn
-                ? 'Explore the interactive Theme & Plugin Marketplaces, test drive the live demo, or install the official VanBlog Agent Skill.'
-                : '支持从 v0.54 / v1.x 无损平滑升级，也可直接体验演示站、浏览官方主题/插件市场，或试试作者打造的 VibeCoding 工具 VeryHappy。'}
+                ? 'Upgrade from v0.54 or v1.x with zero schema friction.'
+                : '从 v0.54 / v1.x 无损升级，或 60 秒部署新站点。'}
+            </h2>
+            <p className="text-[14px] text-muted-foreground">
+              {isEn
+                ? 'Explore the interactive Theme & Plugin Marketplaces, inspect the live 2.0 Demo, or read the author’s blog.'
+                : '支持直接拉取 latest 镜像平滑升级；也可浏览主题/插件市场、体验 2.0 演示站，或访问作者博客。'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link
               to={`${prefix}/guide/get-started`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-foreground px-4 py-2.5 text-xs font-semibold text-background hover:opacity-90 transition"
+              className="inline-flex h-10 items-center gap-1.5 bg-foreground px-5 text-xs font-semibold text-background hover:opacity-90 transition"
             >
-              <span>{isEn ? 'Read Docs' : '阅读部署文档'}</span>
+              <span>{isEn ? 'Getting Started' : '部署指南'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to={`${prefix}/marketplace/plugins`}
+              className="inline-flex h-10 items-center gap-1.5 border border-border px-4 text-xs text-foreground hover:bg-muted transition"
+            >
+              <span>{isEn ? '12 Plugins' : '12 款插件市场'}</span>
             </Link>
             <a
               href="https://www.mereith.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border px-4 py-2.5 text-xs font-medium hover:bg-muted transition"
+              className="inline-flex h-10 items-center gap-1 border border-border px-4 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition"
             >
-              <MessageSquare className="h-3.5 w-3.5" />
-              <span>{isEn ? "Mereith's Blog" : '作者博客'}</span>
+              <span>www.mereith.com</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
