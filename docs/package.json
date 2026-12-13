@@ -1,19 +1,33 @@
 {
   "name": "docs",
-  "version": "0.54.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "docs:build": "vuepress build .",
-    "docs:dev": "vuepress dev ."
+    "docs:dev": "vite --port 5175",
+    "docs:build": "vite build",
+    "docs:preview": "vite preview --port 4175",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cmdk": "^1.1.1",
+    "dompurify": "^3.2.5",
+    "highlight.js": "^11.11.1",
+    "lucide-react": "^0.483.0",
+    "marked": "^15.0.12",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
-    "@vuepress/client": "2.0.0-rc.0",
-    "@vuepress/utils": "2.0.0-rc.0",
-    "vue": "^3.3.9",
-    "vuepress": "2.0.0-rc.0",
-    "vuepress-plugin-redirect": "2.0.0-rc.1",
-    "vuepress-plugin-search-pro": "2.0.0-rc.1",
-    "vuepress-theme-hope": "2.0.0-rc.1"
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/dompurify": "^3.2.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
+
+### ✨ Modern Vite 6 + React 19 Admin Studio (Zero Ant Design Pro) | 彻底重写现代管理后台
+
+- **彻底移除 Umi 3 + React 17 + Ant Design Pro 4 + Monaco Editor + `--openssl-legacy-provider`**：使用 **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Radix UI + Lucide Icons + TanStack Table + Recharts + cmdk (`⌘K`)** 全面重写 `packages/admin`。
+- **Linear / Vercel 极简工程风 + Bento 生态状态卡**：全新 Dashboard 首页整合快捷操作（AI 起草 / 新建文章 / `⌘K` 全局命令面板）、4 项 KPI、合并 UV/PV 趋势图、继续写作草稿/最近文章、待审评论快捷处理与 Bento 生态状态卡（主题 / 插件 / MCP+WebMCP / SQLite）；完整支持亮/暗/自动模式、移动端响应式抽屉、三语（默认 `zh-CN`，支持 `en` / `zh-TW`）与防缓存自动刷新。
+- **100% 兼容既有后台路由与全部 `/api/admin/*` 接口**，支持协作者权限与全站零破坏平滑升级。
+
+### ✍️ AI-Native Dual-Mode Editor + 100% E2E Coverage | AI-Native 双模式编辑器
+
+- **源码模式（CodeMirror 6 增强 Markdown）↔ 富文本块级模式（TipTap 所见即所得）一键无损双向切换**：完整保留标题、列表、任务清单、GFM 表格、围栏代码语言、KaTeX 公式、Mermaid 图表与 `<!-- more -->` 截断线。
+- **AI-Native 写作闭环**：内置 Slash Command `/`（含 `/ai` 续写/摘要/表格/FAQ）、划词浮动 Inline AI 工具条 + 逐行 Inline Diff 对比确认（应用前自动保存历史版本快照）、右侧实时 SEO & GEO 体检面板（含 AI 一键增强）。
+- **完备的 Playwright 无头浏览器 E2E 专项测试套件**：端到端全量覆盖源码↔富文本往返、实时预览、Slash Command、Inline AI + Diff + 历史回滚、GEO 体检、图床上传/拒收非法 SVG/外链转存、软换行、键盘保护、全量元信息与草稿发布、移动端 390×844 视口。
+
+### 🤖 Native Browser WebMCP + Full-Stack SEO & GEO | 浏览器 WebMCP 与面向 AI 的全栈优化
+
+- **原生兼容 W3C / Chrome WebMCP 规范**（`document.modelContext || navigator.modelContext` + 评论表单声明式 `<form toolname="post_comment">`）：
+  - 前台暴露 6 个工具：`search_posts`、`get_current_post_markdown`、`list_categories_and_tags`、`switch_site_locale`、`toggle_theme_mode`、`post_comment`。
+  - 后台暴露 6 个工具：`create_or_update_draft`、`publish_article`、`moderate_pending_comments`、`switch_theme`、`toggle_plugin`、`trigger_backup`，并在「AI 助手 & MCP」页实时展示 WebMCP 运行态。
+- **全栈 SEO & GEO**：新增 `/llms.txt` 与 `/llms-full.txt`（严格排除加密/隐藏文章）、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商（附 `Link: rel="canonical"` 与 `X-Robots-Tag: noindex`）、SSR 首包完整 JSON-LD（`WebSite`+`SearchAction`、`Person`、`BlogPosting`、`BreadcrumbList`、自动提取 `FAQPage`）、`/feed.json`（JSON Feed v1.1）与后台 AI 爬虫 `robots.txt` 分组策略预设（`allow_all` / `search_only` / `block_ai`）。
+
+### 🎨 Studio V2 Flagship Theme & Rebuilt Official Website | 前台新美学与全新官网
+
+- **新增官方旗舰主题 `vanblog-v2`（Studio 2.0，作者 `Mereith`，共 11 套官方多语言主题）**：全新安装初始化自动启用 `vanblog-v2`，**已有老站升级后 100% 保持原激活主题（默认 `default` 经典主题）像素级不变**。
+- **彻底移除 VuePress 2，用 Vite 6 + React 19 + Tailwind CSS v4 重写官网 `vanblog.mereith.com`**：带来高品味双语产品首页、真正可交互的亮/暗实时预览主题市场（11 套）与插件市场（12 款）、现代三栏文档中心与 `⌘K` 本地全文搜索，完整兼容全部旧版 `.html` 文档链接（0 404）。
+
 ## [1.1.0](https://github.com/Mereithhh/vanblog/compare/v1.0.1...v1.1.0) (2026-12-13)
 
 ### 🌍 Full Internationalization (i18n) | 全站多语言改造

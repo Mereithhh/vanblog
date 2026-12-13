@@ -6,11 +6,11 @@
   <img src="/img/logo.svg" alt="VanBlog" style="width: 180px" />
 </p>
 
-<h1 align="center">VanBlog v1.1</h1>
+<h1 align="center">VanBlog v2.0</h1>
 
 <p align="center">
-  <strong>AI 时代的简洁、实用、优雅的一站式个人博客系统</strong><br/>
-  全站多语言 i18n · 官方主题市场 (10 套) · 官方插件市场 (12 款) · 单容器 SQLite · 原生评论 · MCP Server
+  <strong>面向 AI 时代的轻量、全栈、零依赖个人博客引擎</strong><br/>
+  Vite 6 + React 19 新后台 · 双模式 AI 编辑器（CodeMirror 6 ↔ TipTap）· 浏览器 WebMCP + 服务端 MCP · 全栈 SEO &amp; GEO · 11 套官方主题 · 12 款插件 · 单容器 SQLite
 </p>
 
 <p align="center">
@@ -23,39 +23,34 @@
 </p>
 
 <p align="center">
-  <a href="https://vanblog.mereith.com"><strong>📖 中文官网</strong></a> ·
+  <a href="https://vanblog.mereith.com"><strong>📖 全新中文官网</strong></a> ·
   <a href="https://vanblog.mereith.com/en/"><strong>🌍 English Docs</strong></a> ·
-  <a href="https://vanblog.mereith.com/marketplace/themes.html"><strong>🎨 主题市场 (10)</strong></a> ·
-  <a href="https://vanblog.mereith.com/marketplace/plugins.html"><strong>🧩 插件市场 (12)</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/themes"><strong>🎨 主题市场 (11)</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/plugins"><strong>🧩 插件市场 (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
-  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ 官方 Agent Skill</strong></a>
+  <a href="https://vanblog.mereith.com/features/agent-skill"><strong>⚡ 官方 Agent Skill</strong></a>
 </p>
 
 > [!IMPORTANT]
-> **🚀 VanBlog `v1.1.0` 发布：全站多语言 i18n + 官方主题市场 (10 套) + 官方插件市场 (12 款)！**
+> **🚀 VanBlog `v2.0.0` 正式发布：彻底告别 Ant Design Pro & VuePress 2，全面拥抱 AI-Native 时代！**
 >
-> - **全链路多语言改造**：默认简体中文 (`zh-CN`)，前台博客、原生评论、后台管理面板、主题/插件与官网全面支持 `简 / EN / 繁` 一键无刷新切换，方便海外朋友使用。
-> - **官方主题市场 & 10 套原创多语言主题**：100% 保留经典 `default` 主题零改动，新增致敬 **Hexo NexT/Fluid/Cactus** 与 **[open-design](https://github.com/nexu-io/open-design)** 的 6 套原创主题（瑞士粗野网格、工坊便当盒、学术经典、流光毛玻璃、终端极客、北欧霜雪），后台直连 `vanblog.mereith.com` 官方市场持续同步。
-> - **官方插件市场 & 12 款官方实用插件**：新增阅读进度条、图片灯箱放大、文章智能导读卡片、顶部双语公告栏、复制带版权声明、文末 RSS 卡片与 IndexNow 推送，所有前台插件随访客语言实时联动。
-> - **单容器 SQLite (~171 MiB) + 原生评论 + AI 润色 + 原生 MCP Server + 官方 Agent Skill (`npx skills add Mereithhh/vanblog`)**。
+> - **全新 Vite 6 + React 19 现代管理后台**：彻底移除 Umi 3 / React 17 / AntD 4 / Monaco，采用 Linear 极简工程风 + Bento 生态状态卡、`⌘K` 全局命令面板、Recharts、亮暗模式、三语（`zh-CN / en / zh-TW`）与防缓存自动刷新，100% 保留全部既有 `/api/admin/*` 能力。
+> - **AI-Native 双模式编辑器 + 100% E2E 覆盖**：**源码模式（CodeMirror 6）↔ 富文本块级模式（TipTap）** 一键无损互切；内置 `/` Slash 命令、划词浮动 Inline AI + 逐行 Diff 对比回滚、右侧实时 SEO & GEO 体检面板、KaTeX / Mermaid / 汇编高亮与软换行。
+> - **浏览器原生 WebMCP + 服务端 MCP Server**：兼容 W3C/Chrome WebMCP（`document.modelContext` + 评论表单 `<form toolname="post_comment">`），前后台共暴露 12 个原生浏览器工具；叠加 23 个服务端 `/api/mcp` 工具与官方 Agent Skill（`npx skills add Mereithhh/vanblog`）。
+> - **全栈 SEO & GEO**：自动输出 `/llms.txt` 与 `/llms-full.txt`、支持 `/post/:slug.md` 与 `Accept: text/markdown` 内容协商、首屏 SSR 完整 JSON-LD（含 `FAQPage`）、`/feed.json` 与后台 AI 爬虫 `robots.txt` 分组策略预设。
+> - **前台新美学（老站零破坏）**：全新安装默认启用官方旗舰主题 `vanblog-v2`（共 11 套原创多语言主题，作者均为 `Mereith`），已有老站升级后 **100% 保持原激活主题（默认 `default` 经典样式）像素级不变**。
 
 ## 预览图
 
-![前台与后台预览](/img/合并.png)
+### v2.0.0 实拍
 
-### v1.0.0 新功能实拍
-
-| 主题管理（4 套内置 + 自定义） | 插件管理（5 个官方 + 沙箱插件） |
+| v2.0 现代工作台仪表盘（Vite + React 19） | AI-Native 双模式编辑器 + 实时 SEO/GEO 体检 |
 | --- | --- |
-| ![主题管理](/img/v1/v1-admin-theme.png) | ![插件管理](/img/v1/v1-admin-plugin.png) |
+| ![v2.0 仪表盘](/img/v2/v2-admin-dashboard.png) | ![v2.0 双模式编辑器](/img/v2/v2-admin-editor.png) |
 
-| AI 润色配置 & MCP Server 接入 | 编辑器 AI Agent 润色抽屉 |
+| 全新官方旗舰主题 `vanblog-v2`（新站默认） | 官方主题市场（11 套原创多语言主题） |
 | --- | --- |
-| ![AI 与 MCP 配置](/img/v1/v1-admin-ai-mcp.png) | ![AI 文章润色](/img/v1/v1-admin-editor-ai.png) |
-
-| 前台快捷分享 + 表情反应 + 原生评论 | 后台原生评论管理（0 iframe） |
-| --- | --- |
-| ![原生评论与表情反应](/img/v1/v1-comments.png) | ![原生评论管理](/img/v1/v1-admin-comment.png) |
+| ![v2.0 前台主题](/img/v2/v2-storefront-studio.png) | ![v2.0 主题市场](/img/v2/v2-admin-themes.png) |
 
 ## ✨ 为什么选择 VanBlog v1.0？
 

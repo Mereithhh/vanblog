@@ -59,9 +59,9 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
   {
     themeId: 'default',
     name: 'VanBlog 默认主题',
-    version: '1.1.0',
+    version: '2.0.0',
     author: 'Mereith',
-    description: 'VanBlog 经典默认主题，极致简洁与快速加载，100% 保持原版视觉体验。',
+    description: 'VanBlog 经典默认主题，极致简洁与快速加载，老站点升级 100% 保持原版视觉体验。',
     active: true,
     builtin: true,
     manifest: {
@@ -107,6 +107,64 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
       rendererUrl: '',
     },
     customCss: '',
+    customHead: '',
+    customScript: '',
+  },
+  {
+    themeId: 'vanblog-v2',
+    name: 'VanBlog Studio 2.0 (旗舰新默认)',
+    version: '2.0.0',
+    author: 'Mereith',
+    description:
+      'VanBlog v2.0 全新旗舰美学：极简现代排版、细腻微边框卡片、毛玻璃导航与高对比暗黑模式，新安装站点默认启用，老站点可一键体验。',
+    active: false,
+    builtin: true,
+    manifest: {
+      category: 'modern',
+      inspiration: 'VanBlog 2.0 · Linear & Vercel Studio',
+      tags: ['v2-flagship', 'modern', 'i18n', 'minimal'],
+      previewColor: '#18181b',
+      previewBg: '#fafafa',
+      previewCard: '#ffffff',
+      supportsDark: true,
+      i18n: {
+        'zh-CN': {
+          name: 'VanBlog Studio 2.0 (旗舰新默认)',
+          description:
+            'VanBlog v2.0 全新旗舰美学：极简现代排版、细腻微边框卡片、毛玻璃导航与高对比暗黑模式，新安装站点默认启用。',
+        },
+        en: {
+          name: 'VanBlog Studio 2.0 (Flagship)',
+          description:
+            'The flagship VanBlog 2.0 aesthetic: refined typography, crisp 1px hairline cards, frosted sticky header, and deep zinc dark mode.',
+        },
+        'zh-TW': {
+          name: 'VanBlog Studio 2.0 (旗艦新預設)',
+          description:
+            'VanBlog v2.0 全新旗艦美學：極簡現代排版、細膩微邊框卡片、毛玻璃導覽與高對比暗黑模式。',
+        },
+      },
+      configSchema: SHARED_CONFIG_SCHEMA,
+    },
+    config: {
+      centeredLayout: false,
+      codeTheme: 'tokyo-night',
+      fontFamily:
+        '-apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", sans-serif',
+      accentColor: '#2563eb',
+    },
+    customCss: `body:not(.dark) { background-color: #fafafa; color: #09090b; }
+body:not(.dark) header { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e4e4e7 !important; box-shadow: none !important; }
+body:not(.dark) .post-card, body:not(.dark) .card-shadow { background-color: #ffffff !important; border: 1px solid #e4e4e7 !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+body:not(.dark) .post-card:hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }
+html.dark body { background-color: #09090b; color: #fafafa; }
+html.dark header { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #27272a !important; box-shadow: none !important; }
+html.dark .post-card, html.dark .card-shadow, html.dark .dark\\:bg-dark { background-color: #111113 !important; border: 1px solid #27272a !important; border-radius: 12px !important; box-shadow: none !important; }
+html.dark .post-card:hover { border-color: #3f3f46 !important; }
+.post-card h1, .post-card h2 { letter-spacing: -0.025em; font-weight: 700; }
+.markdown-body { line-height: 1.85; font-size: 15.5px; }
+.markdown-body pre { border-radius: 10px !important; border: 1px solid rgba(148, 163, 184, 0.2); }
+.markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #2563eb); border-radius: 0 8px 8px 0; background: rgba(37, 99, 235, 0.04); padding: 0.65rem 1rem; }`,
     customHead: '',
     customScript: '',
   },
@@ -588,6 +646,17 @@ export class ThemeProvider {
         }
       }
     }
+  }
+
+  async activateFreshInstallDefaultTheme() {
+    await this.ensureBuiltinThemes();
+    const target = await this.themeModel.findOne({ themeId: 'vanblog-v2' }).exec();
+    if (!target) return;
+    await this.themeModel.updateMany({}, { active: false });
+    await this.themeModel.updateOne(
+      { themeId: 'vanblog-v2' },
+      { active: true, updatedAt: new Date() },
+    );
   }
 
   async listThemes() {

@@ -541,9 +541,13 @@ export default function BuiltinComment(props: {
         </div>
       )}
 
-      {/* Comment Composer */}
+      {/* Comment Composer (Declarative WebMCP form) */}
       <form
         onSubmit={handleSubmit}
+        {...({
+          toolname: "post_comment",
+          tooldescription: "Submit a comment on the current VanBlog article",
+        } as any)}
         className="border border-gray-200 dark:border-dark-border rounded-md bg-white dark:bg-dark-2 overflow-hidden"
       >
         {replyTarget && (

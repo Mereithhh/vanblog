@@ -6,11 +6,11 @@
   <img src="img/logo.svg" alt="VanBlog" width="180" />
 </p>
 
-<h1 align="center">VanBlog v1.1</h1>
+<h1 align="center">VanBlog v2.0</h1>
 
 <p align="center">
-  <strong>A fast, minimalist, all-in-one self-hosted personal blogging system built for the AI era.</strong><br/>
-  Full i18n (ZH / EN / 繁) · 10 Original Themes &amp; Marketplace · 12 Official Plugins &amp; Marketplace · Single-Container SQLite · 100% Native Comments · MCP Server
+  <strong>An AI-native, minimalist, all-in-one self-hosted personal blogging engine built for modern creators &amp; AI agents.</strong><br/>
+  Vite 6 + React 19 Studio · Dual-Mode AI Editor (CodeMirror 6 ↔ TipTap) · Browser WebMCP + Server MCP · Full-Stack GEO (/llms.txt, .md, JSON-LD) · 11 i18n Themes · 12 Plugins · Single-Container SQLite
 </p>
 
 <p align="center">
@@ -25,38 +25,32 @@
 <p align="center">
   <a href="https://vanblog.mereith.com/en/"><strong>📖 English Docs</strong></a> ·
   <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文官网</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/marketplace/themes.html"><strong>🎨 Theme Marketplace (10)</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/marketplace/plugins.html"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (11)</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/plugins"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/features/agent-skill.html"><strong>⚡ Agent Skill</strong></a>
+  <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>⚡ Agent Skill</strong></a>
 </p>
 
 > [!IMPORTANT]
-> **🚀 VanBlog `v1.1.0` — Full Internationalization + Official Theme & Plugin Marketplaces!**
+> **🚀 VanBlog `v2.0.0` — Rebuilt for the AI Era (Zero Ant Design Pro · Zero VuePress 2 · Zero Breaking Changes)!**
 >
-> Built for bloggers worldwide (default `zh-CN`, instant `English` & `繁體中文` switching):
-> - **End-to-End i18n** — public storefront, admin dashboard, all 10 themes, 12 plugins, and bilingual docs (`vanblog.mereith.com/en/`).
-> - **Official Theme Marketplace (10 Original Themes)** — preserves the classic `default` UI untouched, plus 9 handcrafted themes inspired by **Hexo (NexT, Fluid, Cactus)** and **[open-design](https://github.com/nexu-io/open-design)** (`Editorial Serif`, `Minimal Mono`, `Midnight Ocean`, `Swiss Brutalist`, `Atelier Bento`, `NexT Scholar`, `Fluid Glass`, `Terminal Cyber`, `Nordic Calm`).
-> - **Official Plugin Marketplace (12 Ready-to-Use Plugins)** — Reading Progress Bar, Image Lightbox, Reading Time, Safe External Links, SEO JSON-LD, Bilingual Announcement Bar, Copy Attribution, RSS Subscribe Card, Smart Article Overview Card, IndexNow Search Ping, Scheduled Auto Backup & Webhooks.
-> - **Single-Container SQLite (~171 MiB) + Native Comments + MCP Server (`/api/mcp`, 23 tools) + Official Agent Skill (`npx skills add Mereithhh/vanblog`)**.
+> - **Modern Vite 6 + React 19 Admin Studio**: Completely removed Umi 3 / React 17 / AntD 4 / Monaco. Linear-inspired minimalist engineering UI with Tailwind CSS v4, Radix UI, `⌘K` Command Palette, Recharts, Bento ecosystem status cards, light/dark modes, full `zh-CN / en / zh-TW` i18n, and zero-cache auto-reload.
+> - **AI-Native Dual-Mode Editor**: Lossless bidirectional switching between **Source Mode (CodeMirror 6)** and **Rich Block Mode (TipTap WYSIWYG)** with Slash Commands (`/`), Selection Floating Inline AI + Line-by-Line Diff (auto-saves revision before replacing), Live SEO & GEO Audit Panel, KaTeX, Mermaid, and 100% Playwright E2E coverage.
+> - **Browser WebMCP + Server MCP**: Native W3C/Chrome WebMCP (`document.modelContext` + declarative `<form toolname="post_comment">`) exposing 12 storefront & admin browser tools, alongside the 23-tool `/api/mcp` JSON-RPC 2.0 Server.
+> - **Full-Stack SEO & GEO**: Dynamic `/llms.txt` & `/llms-full.txt`, `/post/:slug.md` & `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `Person`, `BlogPosting`, `BreadcrumbList`, auto `FAQPage`), `/feed.json`, and AI crawler `robots.txt` presets.
+> - **Flagship `vanblog-v2` Theme (Zero Regression for Existing Sites)**: Fresh installs ship with the new `vanblog-v2` Studio theme (11 official i18n themes total, crafted by `Mereith`), while upgraded sites keep their existing theme 100% untouched.
 
 ## Preview
 
-![VanBlog public blog and admin dashboard](img/合并.png)
+### New in v2.0.0
 
-### New in v1.0.0
-
-| Theme Management (4 Built-in + Custom) | Plugin System (5 Official + Sandboxed Hooks) |
+| v2.0 Admin Studio Dashboard (Vite + React 19) | AI-Native Dual-Mode Editor + Live GEO Audit |
 | --- | --- |
-| ![Theme Management](img/v1/v1-admin-theme.png) | ![Plugin Management](img/v1/v1-admin-plugin.png) |
+| ![v2.0 Admin Dashboard](img/v2/v2-admin-dashboard.png) | ![v2.0 Dual-Mode Editor](img/v2/v2-admin-editor.png) |
 
-| AI Polish & Built-in MCP Server | In-Editor AI Agent Polish Drawer |
+| Flagship `vanblog-v2` Theme (New Installs) | Official Theme Marketplace (11 i18n Themes) |
 | --- | --- |
-| ![AI & MCP Settings](img/v1/v1-admin-ai-mcp.png) | ![AI Polish Drawer](img/v1/v1-admin-editor-ai.png) |
-
-| Quick Share, Reactions & Native Comments | Native Admin Comment Table (Zero iframe) |
-| --- | --- |
-| ![Native Comments & Reactions](img/v1/v1-comments.png) | ![Admin Comment Management](img/v1/v1-admin-comment.png) |
+| ![v2.0 Storefront Theme](img/v2/v2-storefront-studio.png) | ![v2.0 Theme Marketplace](img/v2/v2-admin-themes.png) |
 
 ## ✨ Highlights in v1.0.0
 

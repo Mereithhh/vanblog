@@ -93,23 +93,29 @@ test.describe('02 - Articles, Image Hosting, AI Polish & Revision History', () =
     }, token);
 
     await page.goto(`/admin/editor?type=article&id=${createdArt.id}`);
-    await expect(page.locator('body')).toContainText('VanBlog v1.0 架构解析', { timeout: 20000 });
+    await expect(page.locator('[data-testid="editor-title-input"]')).toHaveValue(
+      'VanBlog v1.0 架构解析',
+      { timeout: 20000 },
+    );
 
     // Open AI Polish Drawer
-    await page.getByRole('button', { name: /AI 润色/ }).click();
-    const openDrawer = page.locator('.ant-drawer-open');
-    await expect(openDrawer.locator('.ant-drawer-title')).toContainText('AI Agent 文章润色');
-    await openDrawer.getByRole('button', { name: /开始生成/ }).click();
-    await expect(openDrawer.locator('textarea').last()).toContainText('AI 润色完成', {
-      timeout: 15000,
-    });
-    await openDrawer.getByRole('button', { name: /替换编辑器正文/ }).click();
+    await page.locator('[data-testid="editor-ai-btn"]').click();
+    const aiDrawer = page.locator('[data-testid="ai-polish-drawer"]');
+    await expect(aiDrawer).toBeVisible({ timeout: 10000 });
+    await aiDrawer.locator('[data-testid="ai-run-btn"]').click();
+    await expect(aiDrawer.locator('[data-testid="ai-output-textarea"]')).toContainText(
+      'AI 润色完成',
+      { timeout: 15000 },
+    );
+    await expect(aiDrawer.locator('[data-testid="ai-diff-view"]')).toBeVisible();
+    await aiDrawer.locator('[data-testid="ai-apply-btn"]').click();
     await page.waitForTimeout(500);
 
     // Verify Revision History Drawer recorded pre-polish backup!
-    await page.getByRole('button', { name: /历史版本/ }).click();
-    await expect(openDrawer.locator('.ant-drawer-title')).toContainText('历史版本管理');
-    await expect(openDrawer).toContainText('AI 润色', { timeout: 10000 });
+    await page.locator('[data-testid="editor-revision-btn"]').click();
+    const revDrawer = page.locator('[data-testid="revision-drawer"]');
+    await expect(revDrawer).toBeVisible({ timeout: 10000 });
+    await expect(revDrawer).toContainText('AI 润色', { timeout: 10000 });
     await page.keyboard.press('Escape');
 
     // Save updated article via API and trigger ISR

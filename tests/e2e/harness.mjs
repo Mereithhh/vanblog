@@ -187,8 +187,15 @@ const gateway = http.createServer((req, res) => {
   if (urlPath === '/admin' || urlPath.startsWith('/admin/')) {
     return serveAdmin(req, res);
   }
-  if (urlPath === '/robots.txt') {
-    return proxyRequest(req, res, SERVER_PORT, '/robots.txt');
+  if (
+    urlPath === '/robots.txt' ||
+    urlPath === '/llms.txt' ||
+    urlPath === '/llms-full.txt' ||
+    urlPath === '/feed.json' ||
+    (urlPath.startsWith('/post/') && urlPath.endsWith('.md')) ||
+    (urlPath.startsWith('/post/') && String(req.headers.accept || '').includes('text/markdown'))
+  ) {
+    return proxyRequest(req, res, SERVER_PORT, urlPath);
   }
   if (urlPath === '/sitemap.xml') {
     return proxyRequest(req, res, SERVER_PORT, '/sitemap/sitemap.xml');
@@ -198,9 +205,6 @@ const gateway = http.createServer((req, res) => {
   }
   if (urlPath === '/atom.xml') {
     return proxyRequest(req, res, SERVER_PORT, '/rss/atom.xml');
-  }
-  if (urlPath === '/feed.json') {
-    return proxyRequest(req, res, SERVER_PORT, '/rss/feed.json');
   }
   if (
     urlPath.startsWith('/api/') &&

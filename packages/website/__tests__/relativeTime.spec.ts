@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTimeAgo as adminFormatTimeAgo } from "../../admin/src/services/van-blog/relativeTime.js";
+import { formatTimeAgo as adminFormatTimeAgo } from "../../admin/src/lib/utils";
 import {
   daysAgo,
   formatTimeAgo,

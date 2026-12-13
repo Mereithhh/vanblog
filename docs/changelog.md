@@ -6,6 +6,28 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
+
+### ✨ 全新 Vite 6 + React 19 管理后台（告别 Ant Design Pro）
+
+- 彻底移除旧版 Umi 3 + React 17 + Ant Design Pro 4 + Monaco Editor 与 `--openssl-legacy-provider`，使用 **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Radix UI + Lucide + TanStack Table + Recharts + cmdk (`⌘K`)** 全面重写 `packages/admin`。
+- 采用 Linear / Vercel 极简工程风 + Bento 生态状态卡，支持亮/暗模式、移动端响应式、三语（`zh-CN` / `en` / `zh-TW`）与无缓存自动刷新，100% 兼容既有路由与 `/api/admin/*`。
+
+### ✍️ AI-Native 双模式编辑器 + 100% E2E 回归覆盖
+
+- 支持 **源码模式（CodeMirror 6）↔ 富文本块级模式（TipTap）** 一键双向无损切换，完整保留 GFM 表格、任务清单、汇编代码高亮+行号、KaTeX 公式、Mermaid 图表与 `<!-- more -->`。
+- 内置 Slash Command `/`、划词浮动 Inline AI 工具条 + Inline Diff 对比接受（替换前自动存历史快照）与右侧实时 SEO & GEO 体检面板。
+
+### 🤖 浏览器原生 WebMCP + 全栈 SEO & GEO
+
+- 完整支持 W3C / Chrome WebMCP（`document.modelContext || navigator.modelContext` + `<form toolname="post_comment">`），前后台共暴露 12 个原生浏览器工具。
+- 新增 `/llms.txt`、`/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `Person` / `BlogPosting` / `BreadcrumbList` / `FAQPage`）、`/feed.json` 与 AI 爬虫 `robots.txt` 分组策略。
+
+### 🎨 前台 `vanblog-v2` 新美学 & 全新 React 19 官网
+
+- 新增官方旗舰主题 `vanblog-v2`（全新站点默认启用，老站升级 100% 保持原激活主题零破坏），官方多语言主题扩充至 **11 套**。
+- 移除 VuePress 2，用 Vite 6 + React 19 + Tailwind CSS v4 全面重写 `vanblog.mereith.com`，上线交互式亮/暗实时预览主题市场与插件市场、现代三栏文档与 `⌘K` 搜索，完整兼容所有旧版 `.html` 链接。
+
 ## [1.1.0](https://github.com/Mereithhh/vanblog/compare/v1.0.1...v1.1.0) (2026-12-13)
 
 ### 🌍 全站多语言改造 (i18n)

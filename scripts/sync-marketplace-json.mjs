@@ -17,7 +17,7 @@ const { BUILTIN_PLUGINS } = require(
   path.join(root, 'packages/server/dist/provider/plugin/plugin.provider.js'),
 );
 
-const outDir = path.join(root, 'docs/.vuepress/public/marketplace');
+const outDir = path.join(root, 'docs/public/marketplace');
 fs.mkdirSync(outDir, { recursive: true });
 
 const updatedAt = new Date().toISOString();
@@ -25,7 +25,7 @@ const updatedAt = new Date().toISOString();
 const themesPayload = {
   schemaVersion: 1,
   maintainer: 'Mereith',
-  homepage: 'https://vanblog.mereith.com/marketplace/themes.html',
+  homepage: 'https://vanblog.mereith.com/marketplace/themes',
   updatedAt,
   count: BUILTIN_THEMES.length,
   themes: BUILTIN_THEMES.map((t) => ({
@@ -47,7 +47,7 @@ const themesPayload = {
 const pluginsPayload = {
   schemaVersion: 1,
   maintainer: 'Mereith',
-  homepage: 'https://vanblog.mereith.com/marketplace/plugins.html',
+  homepage: 'https://vanblog.mereith.com/marketplace/plugins',
   updatedAt,
   count: BUILTIN_PLUGINS.length,
   plugins: BUILTIN_PLUGINS.map((p) => ({

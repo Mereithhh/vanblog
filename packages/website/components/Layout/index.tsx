@@ -6,7 +6,9 @@ import BaiduAnalysis from "../BaiduAnalysis";
 import GaAnalysis from "../gaAnalysis";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { RealThemeType, ThemeContext } from "../../utils/themeContext";
-import { LocaleProvider } from "../../utils/localeContext";
+import { LocaleProvider, useLocale } from "../../utils/localeContext";
+import { buildWebsiteJsonLd } from "../../utils/seoJsonLd";
+import { mountStorefrontWebMcp } from "../../utils/webmcp";
 import CustomLayout from "../CustomLayout";
 import { Toaster } from "react-hot-toast";
 import Footer from "../Footer";
@@ -48,6 +50,31 @@ function injectHtmlSnippets(
       }
     });
   }
+}
+
+function WebMcpBridge(props: { setTheme: (t: RealThemeType) => void }) {
+  const { setLocale } = useLocale();
+  useEffect(() => {
+    return mountStorefrontWebMcp({
+      setLocale,
+      toggleTheme: () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        if (isDark) {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("light");
+          localStorage.setItem("theme", "light");
+          props.setTheme("light");
+          return "light";
+        }
+        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("light");
+        localStorage.setItem("theme", "dark");
+        props.setTheme("dark");
+        return "dark";
+      },
+    });
+  }, [setLocale, props.setTheme]);
+  return null;
 }
 
 export default function (props: {
@@ -110,13 +137,37 @@ export default function (props: {
     props.option.pluginBodyEndHtml,
   ]);
 
+  const websiteJsonLd = JSON.stringify(
+    buildWebsiteJsonLd({
+      siteName: props.option.siteName,
+      description: props.option.description,
+      baseUrl: props.option.baseUrl,
+      author: props.option.author,
+      socials: props.option.socials,
+      siteLanguage: props.option.siteLanguage,
+    })
+  ).replace(/</g, "\\u003c");
+
   return (
     <LocaleProvider defaultLocale={props.option.siteLanguage}>
+      <WebMcpBridge setTheme={setTheme} />
       <Head>
         <title>{props.title}</title>
         <link rel="icon" href={props.option.favicon}></link>
         <meta name="description" content={props.option.description}></meta>
         <meta name="robots" content="index, follow"></meta>
+        <link
+          rel="alternate"
+          type="application/feed+json"
+          title={`${props.option.siteName} JSON Feed`}
+          href="/feed.json"
+        />
+        <link rel="alternate" type="text/plain" title="LLMs Directory" href="/llms.txt" />
+        <script
+          type="application/ld+json"
+          id="vanblog-ssr-website-jsonld"
+          dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
+        />
         {props.option.activeThemeCss ? (
           <style id="vanblog-active-theme-css">{props.option.activeThemeCss}</style>
         ) : null}
@@ -165,7 +216,7 @@ export default function (props: {
           menus={props.option.menus}
         />
 
-        <div className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 vanblog-main-grid">
+        <main className=" mx-auto  lg:px-6  md:py-4 py-2 px-2 md:px-4  text-gray-700 vanblog-main-grid">
           <LayoutBody children={props.children} sideBar={props.sideBar} />
           <Footer
             ipcHref={props.option.ipcHref}
@@ -176,7 +227,7 @@ export default function (props: {
             gaBeianNumber={props.option.gaBeianNumber}
             gaBeianUrl={props.option.gaBeianUrl}
           />
-        </div>
+        </main>
       </ThemeContext.Provider>
       {props.option.enableCustomizing == "true" && (
         <CustomLayout

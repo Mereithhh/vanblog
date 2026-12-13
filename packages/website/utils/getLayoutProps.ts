@@ -62,6 +62,9 @@ export interface LayoutProps {
   siteLanguage?: string;
   expirationDays?: number;
   showViewCount?: "true" | "false";
+  baseUrl?: string;
+  author?: string;
+  socials?: Array<{ type?: string; value?: string }>;
 }
 
 export interface HeadTag {
@@ -190,6 +193,9 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
     siteLanguage: (siteInfo as any).siteLanguage || "zh-CN",
     expirationDays: Number((siteInfo as any).expirationDays) || 30,
     showViewCount: (siteInfo as any).showViewCount === "false" ? "false" : "true",
+    baseUrl: (siteInfo as any).baseUrl || "",
+    author: siteInfo.author || "",
+    socials: Array.isArray(data?.meta?.socials) ? data.meta.socials : [],
     ...customSetting,
   };
 }

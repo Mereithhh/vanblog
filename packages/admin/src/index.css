@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: var(--vb-bg);
+  --color-foreground: var(--vb-fg);
+  --color-card: var(--vb-card);
+  --color-card-foreground: var(--vb-fg);
+  --color-muted: var(--vb-muted);
+  --color-muted-foreground: var(--vb-muted-fg);
+  --color-border: var(--vb-border);
+  --color-primary: var(--vb-primary);
+  --color-primary-foreground: var(--vb-primary-fg);
+  --color-accent: var(--vb-accent);
+  --color-accent-foreground: var(--vb-accent-fg);
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+:root {
+  --vb-bg: #fafafa;
+  --vb-fg: #09090b;
+  --vb-card: #ffffff;
+  --vb-muted: #f4f4f5;
+  --vb-muted-fg: #71717a;
+  --vb-border: #e4e4e7;
+  --vb-primary: #18181b;
+  --vb-primary-fg: #fafafa;
+  --vb-accent: #f4f4f5;
+  --vb-accent-fg: #18181b;
+  color-scheme: light;
+}
+
+html.dark {
+  --vb-bg: #09090b;
+  --vb-fg: #fafafa;
+  --vb-card: #111113;
+  --vb-muted: #18181b;
+  --vb-muted-fg: #a1a1aa;
+  --vb-border: #27272a;
+  --vb-primary: #fafafa;
+  --vb-primary-fg: #09090b;
+  --vb-accent: #27272a;
+  --vb-accent-fg: #fafafa;
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--vb-border);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: var(--vb-bg);
+  color: var(--vb-fg);
+}
+
+/* CodeMirror 6 clean integration */
+.cm-editor {
+  height: 100%;
+  font-size: 14px;
+  background: transparent !important;
+}
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+.cm-scroller {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "JetBrains Mono", monospace;
+  line-height: 1.75;
+}
+
+/* TipTap ProseMirror Rich Editor */
+.vb-tiptap .ProseMirror {
+  min-height: 460px;
+  outline: none;
+  padding: 20px 24px;
+  line-height: 1.8;
+  font-size: 15px;
+}
+.vb-tiptap .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--vb-muted-fg);
+  pointer-events: none;
+  height: 0;
+}
+.vb-tiptap .ProseMirror h1 { font-size: 1.875rem; font-weight: 700; margin: 1.2rem 0 0.6rem; letter-spacing: -0.025em; }
+.vb-tiptap .ProseMirror h2 { font-size: 1.4rem; font-weight: 650; margin: 1.1rem 0 0.5rem; letter-spacing: -0.02em; }
+.vb-tiptap .ProseMirror h3 { font-size: 1.15rem; font-weight: 600; margin: 0.9rem 0 0.4rem; }
+.vb-tiptap .ProseMirror p { margin: 0.55rem 0; }
+.vb-tiptap .ProseMirror ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+.vb-tiptap .ProseMirror ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+.vb-tiptap .ProseMirror ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+.vb-tiptap .ProseMirror ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5rem; }
+.vb-tiptap .ProseMirror blockquote { border-left: 3px solid var(--vb-primary); padding-left: 1rem; color: var(--vb-muted-fg); margin: 0.75rem 0; }
+.vb-tiptap .ProseMirror pre { background: #18181b; color: #f4f4f5; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 13px; margin: 0.75rem 0; }
+.vb-tiptap .ProseMirror code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--vb-muted); padding: 2px 5px; border-radius: 4px; }
+.vb-tiptap .ProseMirror pre code { background: transparent; padding: 0; }
+.vb-tiptap .ProseMirror table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+.vb-tiptap .ProseMirror th, .vb-tiptap .ProseMirror td { border: 1px solid var(--vb-border); padding: 6px 10px; text-align: left; }
+.vb-tiptap .ProseMirror th { background: var(--vb-muted); font-weight: 600; }
+.vb-tiptap .ProseMirror img { max-width: 100%; border-radius: 8px; margin: 0.5rem 0; }
+.vb-tiptap .ProseMirror hr { border: none; border-top: 1px solid var(--vb-border); margin: 1.25rem 0; }
+
+/* Live Markdown Preview */
+.vb-preview { font-size: 15px; line-height: 1.8; }
+.vb-preview h1 { font-size: 1.75rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+.vb-preview h2 { font-size: 1.35rem; font-weight: 650; margin: 1rem 0 0.45rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--vb-border); }
+.vb-preview h3 { font-size: 1.125rem; font-weight: 600; margin: 0.85rem 0 0.4rem; }
+.vb-preview p { margin: 0.5rem 0; }
+.vb-preview ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+.vb-preview ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+.vb-preview blockquote { border-left: 3px solid var(--vb-primary); padding: 0.4rem 1rem; background: var(--vb-muted); border-radius: 0 6px 6px 0; margin: 0.75rem 0; }
+.vb-preview table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 13.5px; }
+.vb-preview th, .vb-preview td { border: 1px solid var(--vb-border); padding: 6px 10px; }
+.vb-preview th { background: var(--vb-muted); font-weight: 600; }
+.vb-preview img { max-width: 100%; border-radius: 8px; }
+.vb-preview pre.vb-code-block { position: relative; background: #141417; color: #e4e4e7; border-radius: 10px; padding: 12px 0; overflow-x: auto; margin: 0.75rem 0; font-size: 13px; border: 1px solid #27272a; }
+.vb-preview .vb-code-line { display: flex; padding: 0 14px; }
+.vb-preview .vb-line-no { user-select: none; min-width: 2.2em; text-align: right; padding-right: 12px; color: #71717a; }
+.vb-preview .vb-line-content { flex: 1; white-space: pre; }
+.vb-preview .vb-more-divider { display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--vb-muted-fg); font-size: 12px; }
+.vb-preview .vb-more-divider::before, .vb-preview .vb-more-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--vb-border); }
+.vb-preview .hljs-keyword { color: #c084fc; }
+.vb-preview .hljs-string { color: #86efac; }
+.vb-preview .hljs-number, .vb-preview .hljs-literal { color: #fdba74; }
+.vb-preview .hljs-comment { color: #71717a; font-style: italic; }
+.vb-preview .hljs-function, .vb-preview .hljs-title { color: #60a5fa; }
+.vb-preview .hljs-built_in, .vb-preview .hljs-type { color: #38bdf8; }

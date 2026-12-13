@@ -26,11 +26,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build admin production bundle
-        env:
-          EEE: production
-          NODE_OPTIONS: --max_old_space_size=4096 --openssl-legacy-provider
         run: pnpm build:admin
 
       - name: Run admin unit tests
-        working-directory: packages/admin
-        run: node --test tests/unit/*.test.js
+        run: pnpm test:admin:unit

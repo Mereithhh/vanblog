@@ -50,7 +50,7 @@ jobs:
           NODE_OPTIONS: --max_old_space_size=4096
         run: |-
           pnpm docs:build
-          > docs/.vuepress/dist/.nojekyll
+          > docs/dist/.nojekyll
 
       - name: 打包镜像并推送
         uses: docker/build-push-action@v6

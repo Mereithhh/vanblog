@@ -1,0 +1,466 @@
+import { Check, ExternalLink, Plus, Sliders, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  Label,
+  Modal,
+  NativeSelect,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from '@/components/ui';
+import { api } from '@/lib/api';
+import { useAdminLocale } from '@/lib/i18n';
+
+const OFFICIAL_THEME_REGISTRY = 'https://vanblog.mereith.com/marketplace/themes.json';
+
+export default function ThemesPage() {
+  const { locale, t, localizeItem } = useAdminLocale();
+  const [themes, setThemes] = useState<any[]>([]);
+  const [marketThemes, setMarketThemes] = useState<any[]>([]);
+  const [category, setCategory] = useState('all');
+  const [editing, setEditing] = useState<any>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+
+  const [editForm, setEditForm] = useState<any>({});
+  const [createForm, setCreateForm] = useState({
+    themeId: '',
+    name: '',
+    description: '',
+    customCss: '',
+  });
+
+  const loadThemes = async () => {
+    const res = await api.listThemes();
+    setThemes(Array.isArray(res?.data) ? res.data : []);
+  };
+
+  const loadMarket = async () => {
+    try {
+      const res = await fetch(OFFICIAL_THEME_REGISTRY, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.themes)) setMarketThemes(json.themes);
+      }
+    } catch {
+      // offline fallback handled below
+    }
+  };
+
+  useEffect(() => {
+    loadThemes();
+  }, []);
+
+  const installedIds = useMemo(() => new Set(themes.map((x) => x.themeId)), [themes]);
+  const marketList = useMemo(() => {
+    const base = marketThemes.length > 0 ? marketThemes : themes.filter((x) => x.builtin);
+    if (category === 'all') return base;
+    return base.filter((x) => (x.manifest?.category || x.category || 'classic') === category);
+  }, [marketThemes, themes, category]);
+
+  const filteredInstalled = useMemo(() => {
+    if (category === 'all') return themes;
+    return themes.filter((x) => (x.manifest?.category || 'classic') === category);
+  }, [themes, category]);
+
+  const handleActivate = async (themeId: string) => {
+    const res = await api.activateTheme(themeId);
+    if (res?.statusCode === 200) {
+      toast.success('主题已启用并触发前台增量渲染');
+      loadThemes();
+    } else {
+      toast.error(res?.message || '切换失败');
+    }
+  };
+
+  const openEdit = (theme: any) => {
+    setEditing(theme);
+    setEditForm({
+      name: theme.name || '',
+      description: theme.description || '',
+      centeredLayout: Boolean(theme.config?.centeredLayout),
+      codeTheme: theme.config?.codeTheme || 'default',
+      accentColor: theme.config?.accentColor || '',
+      fontFamily: theme.config?.fontFamily || '',
+      rendererUrl: theme.config?.rendererUrl || '',
+      customCss: theme.customCss || '',
+      customHead: theme.customHead || '',
+      customScript: theme.customScript || '',
+    });
+  };
+
+  const handleSaveEdit = async () => {
+    const res = await api.updateTheme(editing.themeId, {
+      name: editForm.name,
+      description: editForm.description,
+      config: {
+        centeredLayout: editForm.centeredLayout,
+        codeTheme: editForm.codeTheme,
+        accentColor: editForm.accentColor,
+        fontFamily: editForm.fontFamily,
+        rendererUrl: editForm.rendererUrl,
+      },
+      customCss: editForm.customCss,
+      customHead: editForm.customHead,
+      customScript: editForm.customScript,
+    });
+    if (res?.statusCode === 200) {
+      toast.success('主题配置已保存');
+      setEditing(null);
+      loadThemes();
+    } else {
+      toast.error(res?.message || '保存失败');
+    }
+  };
+
+  const handleCreate = async () => {
+    if (!createForm.themeId.trim() || !createForm.name.trim()) {
+      toast.error('请填写主题 ID 和名称');
+      return;
+    }
+    const res = await api.createTheme(createForm);
+    if (res?.statusCode === 200) {
+      toast.success('自定义主题创建成功');
+      setCreateOpen(false);
+      setCreateForm({ themeId: '', name: '', description: '', customCss: '' });
+      loadThemes();
+    } else {
+      toast.error(res?.message || '创建失败');
+    }
+  };
+
+  const handleInstallMarket = async (item: any) => {
+    const res = await api.createTheme({
+      themeId: item.themeId,
+      name: item.name,
+      version: item.version || '2.0.0',
+      author: item.author || 'Mereith',
+      description: item.description || '',
+      manifest: item.manifest || {},
+      config: item.config || {},
+      customCss: item.customCss || '',
+    });
+    if (res?.statusCode === 200) {
+      toast.success('已从官方市场安装主题');
+      loadThemes();
+    } else {
+      toast.error(res?.message || '安装失败');
+    }
+  };
+
+  const officialUrl =
+    locale === 'en'
+      ? 'https://vanblog.mereith.com/en/marketplace/themes'
+      : 'https://vanblog.mereith.com/marketplace/themes';
+
+  const renderCard = (theme: any, isMarket = false) => {
+    const loc = localizeItem(theme);
+    const installed = installedIds.has(theme.themeId);
+    const localMatch = themes.find((x) => x.themeId === theme.themeId);
+    const bg = theme.manifest?.previewBg || '#f4f4f5';
+    const cardBg = theme.manifest?.previewCard || '#ffffff';
+    const accent = theme.manifest?.previewColor || '#18181b';
+
+    return (
+      <Card key={theme.themeId} className="overflow-hidden flex flex-col">
+        {/* Visual Palette Preview Strip */}
+        <div
+          className="h-20 px-4 py-3 flex items-center justify-between border-b border-border"
+          style={{ background: bg }}
+        >
+          <div
+            className="flex items-center gap-2 px-3 py-2 border"
+            style={{
+              background: cardBg,
+              borderRadius: theme.themeId === 'swiss-brutalist' ? 0 : 10,
+              borderColor: theme.themeId === 'swiss-brutalist' ? '#111' : 'rgba(128,128,128,0.2)',
+              boxShadow: theme.themeId === 'swiss-brutalist' ? '3px 3px 0 #111' : 'none',
+            }}
+          >
+            <span className="h-3 w-3 rounded-full" style={{ background: accent }} />
+            <span className="h-1.5 w-12 rounded-full opacity-80" style={{ background: accent }} />
+            <span className="h-1.5 w-8 rounded-full bg-zinc-400/50" />
+          </div>
+          {theme.manifest?.inspiration && (
+            <Badge variant="secondary" className="text-[10px]">
+              {theme.manifest.inspiration}
+            </Badge>
+          )}
+        </div>
+
+        <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold truncate">{loc.name}</h3>
+              {localMatch?.active ? (
+                <Badge variant="success">{t('active')}</Badge>
+              ) : (
+                <Badge variant="secondary">{theme.builtin ? t('builtin') : t('custom')}</Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 min-h-[2.5rem]">
+              {loc.description}
+            </p>
+            <div className="mt-2 text-[11px] font-mono text-muted-foreground">
+              {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v{theme.version || '2.0.0'}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+            {isMarket && !installed ? (
+              <Button size="sm" onClick={() => handleInstallMarket(theme)}>
+                {t('install')}
+              </Button>
+            ) : localMatch?.active ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <Check className="h-3.5 w-3.5" />
+                {t('enabled')}
+              </span>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                data-activate-theme={theme.themeId}
+                onClick={() => handleActivate(theme.themeId)}
+              >
+                {t('activateTheme')}
+              </Button>
+            )}
+
+            <div className="flex items-center gap-1">
+              {!isMarket && (
+                <Button size="sm" variant="ghost" onClick={() => openEdit(theme)}>
+                  <Sliders className="h-3.5 w-3.5" />
+                  {t('configure')}
+                </Button>
+              )}
+              {!isMarket && !theme.builtin && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={async () => {
+                    if (!window.confirm('确定删除该主题吗？')) return;
+                    const res = await api.deleteTheme(theme.themeId);
+                    if (res?.statusCode === 200) {
+                      toast.success('已删除主题');
+                      loadThemes();
+                    } else toast.error(res?.message || '删除失败');
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight">{t('themes')}</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            11 套原创多语言内置主题（含 Studio 2.0 旗舰主题 &amp; 经典默认主题）与官方主题市场
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <a
+            href={officialUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium hover:bg-muted"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            {t('openOfficialMarketplace')}
+          </a>
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {t('newCustomTheme')}
+          </Button>
+        </div>
+      </div>
+
+      <Tabs
+        defaultValue="installed"
+        onValueChange={(v) => {
+          if (v === 'marketplace' && marketThemes.length === 0) loadMarket();
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <TabsList>
+            <TabsTrigger value="installed">
+              {t('installedThemes')} ({themes.length})
+            </TabsTrigger>
+            <TabsTrigger value="marketplace">{t('themeMarketplace')}</TabsTrigger>
+          </TabsList>
+
+          <div className="flex flex-wrap gap-1">
+            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer'].map((cat) => (
+              <Button
+                key={cat}
+                size="sm"
+                variant={category === cat ? 'default' : 'outline'}
+                className="h-7 px-2.5 text-xs capitalize"
+                onClick={() => setCategory(cat)}
+              >
+                {cat === 'all' ? t('all') : cat}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <TabsContent value="installed">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredInstalled.map((th) => renderCard(th, false))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="marketplace">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {marketList.map((th) => renderCard(th, true))}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <Modal
+        open={Boolean(editing)}
+        onOpenChange={(v) => !v && setEditing(null)}
+        title={`配置主题：${editing ? localizeItem(editing).name : ''}`}
+        maxWidth="max-w-2xl"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              取消
+            </Button>
+            <Button onClick={handleSaveEdit}>{t('saveAndApply')}</Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>主题名称</Label>
+              <Input
+                value={editForm.name || ''}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>代码高亮主题</Label>
+              <NativeSelect
+                value={editForm.codeTheme || 'default'}
+                onChange={(e) => setEditForm({ ...editForm, codeTheme: e.target.value })}
+              >
+                <option value="default">Default</option>
+                <option value="github">GitHub</option>
+                <option value="atom-one-dark">Atom One Dark</option>
+                <option value="tokyo-night">Tokyo Night</option>
+              </NativeSelect>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>强调色 (CSS Color)</Label>
+              <Input
+                value={editForm.accentColor || ''}
+                onChange={(e) => setEditForm({ ...editForm, accentColor: e.target.value })}
+              />
+            </div>
+            <div className="flex items-center justify-between pt-5">
+              <span className="text-xs font-medium">居中单栏布局</span>
+              <Switch
+                checked={Boolean(editForm.centeredLayout)}
+                onCheckedChange={(v) => setEditForm({ ...editForm, centeredLayout: v })}
+              />
+            </div>
+          </div>
+          <div>
+            <Label>自定义主题 CSS</Label>
+            <Textarea
+              rows={5}
+              className="font-mono text-xs"
+              value={editForm.customCss || ''}
+              onChange={(e) => setEditForm({ ...editForm, customCss: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>自定义 Head HTML</Label>
+            <Textarea
+              rows={2}
+              className="font-mono text-xs"
+              value={editForm.customHead || ''}
+              onChange={(e) => setEditForm({ ...editForm, customHead: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>自定义 Script</Label>
+            <Textarea
+              rows={2}
+              className="font-mono text-xs"
+              value={editForm.customScript || ''}
+              onChange={(e) => setEditForm({ ...editForm, customScript: e.target.value })}
+            />
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        title={t('newCustomTheme')}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              取消
+            </Button>
+            <Button onClick={handleCreate}>创建主题</Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <Label>Theme ID *</Label>
+            <Input
+              placeholder="my-studio-theme"
+              value={createForm.themeId}
+              onChange={(e) => setCreateForm({ ...createForm, themeId: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>主题名称 *</Label>
+            <Input
+              value={createForm.name}
+              onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>简介</Label>
+            <Input
+              value={createForm.description}
+              onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>自定义 CSS</Label>
+            <Textarea
+              rows={4}
+              className="font-mono text-xs"
+              value={createForm.customCss}
+              onChange={(e) => setCreateForm({ ...createForm, customCss: e.target.value })}
+            />
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

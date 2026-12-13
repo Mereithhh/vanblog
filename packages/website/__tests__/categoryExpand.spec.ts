@@ -198,7 +198,7 @@ describe("category page wiring (#260)", () => {
     const page = readSrc("pages/category.tsx");
     const list = readSrc("components/CategoryList/index.tsx");
     const item = readSrc("components/TimeLineItem/index.tsx");
-    const form = readSrc("../admin/src/components/SiteInfoForm/index.tsx");
+    const form = readSrc("../admin/src/pages/Settings.tsx");
 
     expect(page).toMatch(/CategoryList/);
     expect(page).toMatch(/defaultExpandAll=\{isDefaultExpandAllCategories/);
@@ -217,7 +217,7 @@ describe("category page wiring (#260)", () => {
     expect(item).not.toMatch(/>\s*\+\s*</);
     expect(item).toMatch(/type="button"/);
 
-    expect(form).toMatch(/name=\{'defaultExpandAllCategories'\}/);
+    expect(form).toMatch(/defaultExpandAllCategories/);
     expect(form).toMatch(/分类页默认展开全部分类/);
   });
 });

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>VanBlog v2.0 — 面向 AI 时代的轻量、全栈、零依赖个人博客引擎</title>
+    <meta
+      name="description"
+      content="VanBlog v2.0：单容器零依赖 SQLite + MongoDB，现代 Vite/React 19 后台，AI-Native 双模式编辑器，原生 WebMCP + MCP Server，全栈 SEO & GEO（llms.txt / .md / JSON-LD），内置评论与官方主题/插件市场。"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vanblog_docs_theme');
+          var dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-foreground selection:text-background">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

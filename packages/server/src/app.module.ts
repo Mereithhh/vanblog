@@ -9,6 +9,7 @@ import { MetaProvider } from './provider/meta/meta.provider';
 import { TagProvider } from './provider/tag/tag.provider';
 import { PublicController } from './controller/public/public.controller';
 import { RobotsController } from './controller/public/robots.controller';
+import { GeoController } from './controller/public/geo.controller';
 import { AboutMetaController } from './controller/admin/about/about.meta.controller';
 import { LinkMetaController } from './controller/admin/link/link.meta.controller';
 import { RewardMetaController } from './controller/admin/reward/reward.meta.controller';
@@ -107,6 +108,7 @@ import { initJwt } from './utils/initJwt';
   controllers: [
     AppController,
     RobotsController,
+    GeoController,
     PublicController,
     PublicCommentController,
     AdminCommentController,
@@ -205,6 +207,11 @@ export class AppModule implements NestModule {
         { path: '/api/admin/init/upload', method: RequestMethod.POST },
         { path: '/api/admin/caddy/ask', method: RequestMethod.GET },
         { path: '/robots.txt', method: RequestMethod.GET },
+        { path: '/llms.txt', method: RequestMethod.GET },
+        { path: '/llms-full.txt', method: RequestMethod.GET },
+        { path: '/feed.json', method: RequestMethod.GET },
+        { path: '/post/:slug', method: RequestMethod.GET },
+        { path: '/api/public/article-md/:slug', method: RequestMethod.GET },
         { path: '/api/mcp', method: RequestMethod.GET },
       )
       .forRoutes({

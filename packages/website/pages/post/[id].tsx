@@ -11,6 +11,7 @@ import { LayoutProps } from "../../utils/getLayoutProps";
 import { getPostPagesProps } from "../../utils/getPageProps";
 import { hasToc } from "../../utils/hasToc";
 import { getArticlesKeyWord } from "../../utils/keywords";
+import { buildArticleJsonLd } from "../../utils/seoJsonLd";
 import { revalidate } from "../../utils/loadConfig";
 import Custom404 from "../404";
 
@@ -42,6 +43,32 @@ const PostPages = (props: PostPagesProps) => {
   if (!props.article) {
     return <Custom404 name="文章" />;
   }
+  const articleSlug = String(getArticlePath(props.article));
+  const origin = String(props.siteUrl || "").replace(/\/+$/, "");
+  const canonicalUrl = origin
+    ? `${origin}/post/${encodeURIComponent(articleSlug)}`
+    : `/post/${encodeURIComponent(articleSlug)}`;
+  const markdownUrl = origin
+    ? `${origin}/post/${encodeURIComponent(articleSlug)}.md`
+    : `/post/${encodeURIComponent(articleSlug)}.md`;
+  const articleJsonLd = !props.article.private
+    ? JSON.stringify(
+        buildArticleJsonLd({
+          title: props.article.title,
+          slug: articleSlug,
+          content: props.article.content || "",
+          category: props.article.category,
+          tags: props.article.tags,
+          cover: props.article.cover,
+          author: props.author,
+          createdAt: props.article.createdAt,
+          updatedAt: props.article.updatedAt,
+          siteName: props.layoutProps.siteName,
+          siteUrl: props.siteUrl,
+          siteLanguage: props.layoutProps.siteLanguage,
+        })
+      ).replace(/</g, "\\u003c")
+    : "";
   return (
     <Layout
       option={props.layoutProps}
@@ -53,6 +80,18 @@ const PostPages = (props: PostPagesProps) => {
       }
     >
       <Head>
+        <link rel="canonical" href={canonicalUrl} />
+        {!props.article.private && (
+          <link
+            rel="alternate"
+            type="text/markdown"
+            title={`${props.article.title} (Markdown)`}
+            href={markdownUrl}
+          />
+        )}
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={props.article.title} />
+        <meta property="og:url" content={canonicalUrl} />
         <meta
           name="keywords"
           content={getArticlesKeyWord([props.article]).join(",")}
@@ -65,6 +104,13 @@ const PostPages = (props: PostPagesProps) => {
               <meta key={`tw-${index}`} name={tag.name} content={tag.content} />
             )
         )}
+        {articleJsonLd ? (
+          <script
+            type="application/ld+json"
+            id="vanblog-ssr-article-jsonld"
+            dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+          />
+        ) : null}
       </Head>
       <PostCard
         showEditButton={props.layoutProps.showEditButton === "true"}

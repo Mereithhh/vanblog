@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { InitDto } from 'src/types/init.dto';
@@ -13,6 +13,7 @@ import { CacheProvider } from '../cache/cache.provider';
 import fs from 'fs';
 import path from 'path';
 import { WebsiteProvider } from '../website/website.provider';
+import { ThemeProvider } from '../theme/theme.provider';
 import { CategoryDocument } from 'src/scheme/category.schema';
 import { CustomPageDocument } from 'src/scheme/customPage.schema';
 import { config } from 'src/config';
@@ -29,6 +30,7 @@ export class InitProvider {
     private readonly settingProvider: SettingProvider,
     private readonly cacheProvider: CacheProvider,
     private readonly websiteProvider: WebsiteProvider,
+    @Optional() private readonly themeProvider?: ThemeProvider,
   ) {}
 
   async init(initDto: InitDto) {
@@ -59,6 +61,10 @@ export class InitProvider {
         categories: [],
       });
       await this.settingProvider.updateMenuSetting({ data: defaultMenu });
+      // Brand-new v2.0 installations default to the flagship vanblog-v2 theme (existing upgrades stay on default)
+      if (this.themeProvider) {
+        await this.themeProvider.activateFreshInstallDefaultTheme().catch(() => {});
+      }
       // 运行 waline
       this.walineProvider.init();
       // 重启前台

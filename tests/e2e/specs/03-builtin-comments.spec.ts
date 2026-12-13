@@ -59,7 +59,7 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
 
     // Reply as blog author
     await page.getByRole('button', { name: '回复' }).first().click();
-    await page.locator('.ant-modal textarea').fill('谢谢支持，这是博主回复！');
+    await page.locator('[role="dialog"] textarea').fill('谢谢支持，这是博主回复！');
     await page.getByRole('button', { name: '发送回复' }).click();
     await expect(page.locator('body')).toContainText('谢谢支持，这是博主回复！', { timeout: 10000 });
 

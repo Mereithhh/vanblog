@@ -2,11 +2,9 @@
 # Supports embedded SQLite (zero external DB) and MongoDB seamlessly.
 # Native built-in comments, MCP Server, AI Polish, Theme & Plugin systems included.
 
-FROM node:22-slim AS ADMIN_BUILDER
-ENV NODE_OPTIONS='--max_old_space_size=4096 --openssl-legacy-provider'
-ENV EEE=production
+FROM node:22-alpine AS ADMIN_BUILDER
+ENV NODE_OPTIONS='--max_old_space_size=4096'
 WORKDIR /app
-USER root
 COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./
 COPY ./packages/admin ./packages/admin
 RUN corepack enable && corepack prepare pnpm@10.22.0 --activate

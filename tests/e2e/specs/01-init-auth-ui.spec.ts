@@ -31,21 +31,27 @@ test.describe('01 - Onboarding, Auth, Security (#615) & Responsive UI', () => {
     });
     expect(initRes.ok()).toBeTruthy();
 
+    // Verify fresh installation auto-activates v2.0 flagship theme (vanblog-v2)
+    const activeThemeRes = await request.get('/api/public/theme/active');
+    const activeTheme = (await activeThemeRes.json()).data;
+    expect(activeTheme?.themeId).toBe('vanblog-v2');
+    expect(activeTheme?.compiledCss).toContain('#fafafa');
+
     // Verify /admin returns strict no-store cache headers (#140)
     const adminHtmlRes = await request.get('/admin/');
     expect(adminHtmlRes.headers()['cache-control']).toContain('no-store');
 
-    // Login through real Admin UI
+    // Login through real Admin UI (v2.0 Vite + React 19 + Tailwind)
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/admin/user/login');
     await page.locator('input#username, input[placeholder*="用户名"]').first().fill(ADMIN_USER);
     await page.locator('input#password, input[placeholder*="密码"]').first().fill(ADMIN_PASS);
-    await page.locator('button.ant-btn-primary').first().click();
+    await page.locator('button[type="submit"]').first().click();
 
     await page.waitForURL(/\/admin\/(article|welcome)/, { timeout: 20000 });
-    await expect(page.locator('body')).toContainText(/文章管理|分析概览/);
+    await expect(page.locator('body')).toContainText(/文章管理|工作台|概览/);
     expect(pageErrors).toEqual([]);
   });
 

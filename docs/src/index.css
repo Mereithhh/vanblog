@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-background: var(--vb-bg);
+  --color-foreground: var(--vb-fg);
+  --color-card: var(--vb-card);
+  --color-muted: var(--vb-muted);
+  --color-muted-foreground: var(--vb-muted-fg);
+  --color-border: var(--vb-border);
+  --color-accent: var(--vb-accent);
+}
+
+:root {
+  --vb-bg: #fafafa;
+  --vb-fg: #09090b;
+  --vb-card: #ffffff;
+  --vb-muted: #f4f4f5;
+  --vb-muted-fg: #71717a;
+  --vb-border: #e4e4e7;
+  --vb-accent: #4f46e5;
+}
+
+.dark {
+  --vb-bg: #09090b;
+  --vb-fg: #fafafa;
+  --vb-card: #111113;
+  --vb-muted: #18181b;
+  --vb-muted-fg: #a1a1aa;
+  --vb-border: #27272a;
+  --vb-accent: #818cf8;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--vb-bg);
+  color: var(--vb-fg);
+}
+
+/* Crisp Editorial Prose for Documentation Pages */
+.vb-doc-prose {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--vb-fg);
+}
+.vb-doc-prose h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 1rem;
+  line-height: 1.25;
+}
+.vb-doc-prose h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--vb-border);
+  scroll-margin-top: 5rem;
+}
+.vb-doc-prose h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.6rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5rem;
+}
+.vb-doc-prose p {
+  margin: 0.85rem 0;
+}
+.vb-doc-prose a {
+  color: var(--vb-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vb-doc-prose ul, .vb-doc-prose ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+.vb-doc-prose ul { list-style: disc; }
+.vb-doc-prose ol { list-style: decimal; }
+.vb-doc-prose li { margin: 0.35rem 0; }
+.vb-doc-prose blockquote {
+  border-left: 3px solid var(--vb-accent);
+  background: var(--vb-muted);
+  padding: 0.6rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--vb-muted-fg);
+  margin: 1rem 0;
+}
+.vb-doc-prose code:not(pre code) {
+  background: var(--vb-muted);
+  border: 1px solid var(--vb-border);
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.vb-doc-prose pre {
+  background: #0d1117;
+  color: #e6edf3;
+  padding: 1rem 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--vb-border);
+  overflow-x: auto;
+  margin: 1.15rem 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vb-doc-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 14px;
+}
+.vb-doc-prose th, .vb-doc-prose td {
+  border: 1px solid var(--vb-border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+.vb-doc-prose th {
+  background: var(--vb-muted);
+  font-weight: 600;
+}
+.vb-doc-prose img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--vb-border);
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem 0;
+}
+.vb-callout {
+  border-radius: 0.75rem;
+  border: 1px solid var(--vb-border);
+  background: var(--vb-muted);
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+  font-size: 14px;
+}
+.vb-callout-title {
+  font-weight: 650;
+  margin-bottom: 0.25rem;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.vb-callout-warning { border-color: #f59e0b66; background: #f59e0b12; }
+.vb-callout-danger { border-color: #ef444466; background: #ef444412; }
+.vb-callout-tip { border-color: #10b98166; background: #10b98112; }
+
+.hljs-keyword, .hljs-selector-tag { color: #ff7b72; }
+.hljs-string, .hljs-doctag { color: #a5d6ff; }
+.hljs-title, .hljs-section { color: #d2a8ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
