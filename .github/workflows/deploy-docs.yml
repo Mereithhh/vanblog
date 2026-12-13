@@ -49,12 +49,13 @@ jobs:
         env:
           NODE_OPTIONS: --max_old_space_size=4096
         run: |-
-          pnpm docs:build
+          VITE_THEME_PREVIEWS=1 pnpm docs:build
           pnpm build:server
           NEXT_TELEMETRY_DISABLED=1 pnpm build:website
           pnpm exec playwright install --with-deps chromium
           pnpm preview:themes --screenshots
           cp dist/themes/*.webp docs/dist/assets/themes/
+          cp dist/vanblog-preview.html docs/dist/theme-preview.html
           > docs/dist/.nojekyll
 
       - name: 打包镜像并推送

@@ -26,7 +26,32 @@ test('10 - bilingual docs, mobile navigation, search and theme gallery', async (
         if (route === '/marketplace/themes') {
           await expect(page.locator('[data-theme-card]')).toHaveCount(12);
           await page.locator('[data-theme-card="research-folio"] button').first().click();
-          await expect(page.getByTestId('theme-preview-modal')).toBeInViewport();
+          const modal = page.getByTestId('theme-preview-modal');
+          await expect(modal).toBeInViewport();
+          await expect(page).toHaveURL(/preview=research-folio/);
+          const buttons = modal.locator('button[aria-pressed]');
+          await expect(buttons).toHaveCount(4);
+          expect(await buttons.evaluateAll(nodes => nodes.every(n => n.scrollWidth <= n.clientWidth + 1))).toBe(true);
+          await buttons.nth(2).click();
+          await expect(modal.locator('img[alt="research-folio dark"]')).toBeVisible();
+          const link = modal.locator('a[href^="/theme-preview.html"]');
+          if (process.env.CI || existsSync(path.join(dist, 'theme-preview.html'))) {
+            await expect(link).toHaveAttribute('href', /theme=research-folio.*mode=dark/);
+            if (width === 360 || width === 1440) {
+              const url = await link.getAttribute('href');
+              await page.goto('https://docs.vanblog.test' + url);
+              await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'en' : 'zh-CN');
+              const sample = page.frameLocator('main > iframe');
+              await expect(sample.locator('html.dark [data-header="academic"]')).toBeVisible();
+              await page.selectOption('#kind', 'reader');
+              await expect(sample.locator('.reader-title')).toBeVisible();
+              await page.click('#compare');
+              await expect(page.locator('#gallery button')).toHaveCount(12);
+            } else {
+              await page.keyboard.press('Escape');
+              await expect(modal).toHaveCount(0);
+            }
+          }
         } else if (route === '/guide/get-started' && width < 1024) {
           await expect(page.locator('main select')).toBeVisible();
         } else if (route === '/') {

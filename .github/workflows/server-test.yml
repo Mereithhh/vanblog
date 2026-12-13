@@ -88,7 +88,7 @@ jobs:
           pnpm --filter @vanblog/theme-default exec tsc --noEmit
           pnpm --filter @vanblog/admin typecheck
           pnpm --filter docs typecheck
-          pnpm docs:build
+          VITE_THEME_PREVIEWS=1 pnpm docs:build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
@@ -97,6 +97,7 @@ jobs:
         run: |
           pnpm preview:themes --screenshots
           cp dist/themes/*.webp docs/dist/assets/themes/
+          cp dist/vanblog-preview.html docs/dist/theme-preview.html
 
       - name: Run full-stack headless browser E2E tests
         run: pnpm test:e2e

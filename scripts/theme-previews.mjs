@@ -100,7 +100,7 @@ const entries = BUILTIN_THEMES.map(theme => {
   if (academic) for (const group of ['publications', 'projects', 'researchNotes']) {
     assert(home.includes('data-section="' + group + '"'));
   }
-  return { id, name: theme.name, home, reader, css: compiler.compileThemeCss(theme) };
+  return { id, name: theme.name, en: theme.manifest.i18n?.en?.name || theme.name, home, reader, css: compiler.compileThemeCss(theme) };
 });
 
 function preview(entry, kind, mode, css) {
