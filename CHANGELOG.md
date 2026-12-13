@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.1](https://github.com/Mereithhh/vanblog/compare/v2.2.0...v2.2.1) (2026-12-14)
+
+### 阅读页与友链 · Reading and links
+
+- 文章、关于、友链和评论中的 Markdown 沿用所在卡片的底色。统一关于页与文章页的留白，提升暗色正文和编辑入口的对比度。
+- 修复短页面底部的色带，改善手机上的友链卡片。头像和封面加载失败时显示站点图标、姓名首字或主题插图。
+- 在手机和平板上隐藏旧版定制指南中的固定 Sakana 挂件，防止挂件遮住正文。
+- 关于页的捐赠记录按站点时区显示，避免跨时区访问时服务端与浏览器渲染不一致。
+
+Markdown now shares the surrounding card’s background. This update improves dark mode contrast, mobile friend links, image fallbacks and date consistency across time zones.
+
 ## [2.2.0](https://github.com/Mereithhh/vanblog/compare/v2.1.0...v2.2.0) (2026-12-14)
 
 ### 主题与阅读体验 · Themes and reading

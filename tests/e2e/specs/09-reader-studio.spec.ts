@@ -158,6 +158,74 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     });
   }
 
+  test('fixed decorations from the customization guide stay clear of narrow pages', async ({ page }) => {
+    await page.goto('/about');
+    await page.evaluate(() => {
+      const legacy = document.createElement('div');
+      legacy.id = 'sakana-widget';
+      legacy.style.cssText = 'position: fixed; bottom: 20px; right: 40px';
+      legacy.textContent = 'Desktop widget';
+      const custom = legacy.cloneNode(true) as HTMLElement;
+      custom.id = 'another-widget';
+      custom.dataset.vanblogDesktopOnly = '';
+      document.body.append(legacy, custom);
+    });
+    for (const size of [sizes[3], sizes[0], sizes[2], sizes[3]]) {
+      await page.setViewportSize(size);
+      for (const id of ['#sakana-widget', '#another-widget']) {
+        await expect(page.locator(id)).toBeVisible({ visible: size.width >= 1280 });
+      }
+    }
+  });
+
+  test('about and friend links inherit each theme surface, including nested Markdown and missing avatars', async ({ page, request }) => {
+    test.setTimeout(180000);
+    const token = await getAdminToken(request);
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await page.addInitScript(value => localStorage.setItem('token', value), token);
+    const about = await request.put('/api/admin/meta/about', {
+      headers: { token },
+      data: { content: '## 简介\n\n这是端到端测试站点。\n\n- 欢迎阅读\n- 访问友链' },
+    });
+    expect((await about.json()).statusCode).toBe(200);
+    await page.route('**/logo.svg', route => route.fulfill({ status: 404, body: '' }));
+    for (const { themeId, manifest } of themes) {
+      await activate(request, token, themeId);
+      for (const route of ['/about', '/link']) {
+        const refresh = await request.get('/api/revalidate', { params: { path: route } });
+        expect(refresh.ok()).toBeTruthy();
+        await page.goto(route);
+        await expect(page.locator('#nav')).toHaveAttribute('data-header', manifest.layout.header);
+        const blocks = page.locator('main .markdown-body');
+        await expect(blocks.first()).toBeVisible();
+        if (route === '/about') {
+          await expect(page.locator('.post-edit')).toBeVisible();
+          await expect(page.locator('#author-card .profile-initial')).toHaveText('E');
+        }
+        for (const mode of ['light', 'dark']) {
+          if (!await page.locator('html').evaluate((el, m) => el.classList.contains(m), mode)) {
+            await page.evaluate(value => localStorage.setItem('theme', value), mode);
+            await page.reload();
+          }
+          await expect(page.locator('html')).toHaveClass(new RegExp('\\b' + mode + '\\b'));
+          await expect(blocks.first()).toBeVisible();
+          for (const size of [sizes[0], sizes[3]]) {
+            await page.setViewportSize(size);
+            await checkWidth(page);
+            const bad = await blocks.evaluateAll(nodes => nodes.filter(node =>
+              getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+              node.scrollWidth > node.clientWidth + 1
+            ).length);
+            expect(bad, [themeId, route, mode, size.width].join(' ')).toBe(0);
+            expect(await page.locator('body').evaluate(el => el.getBoundingClientRect().height >= innerHeight - 1)).toBe(true);
+          }
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
   for (const size of sizes) {
     test('admin navigation and editor at ' + size.width, async ({ page, request }) => {
       test.setTimeout(120000);

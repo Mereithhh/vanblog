@@ -1,26 +1,47 @@
+.article-cover:empty { display: none; }
+body { min-height: 100vh; min-height: 100dvh; }
+.post-card-title .post-edit {
+  flex: none;
+  font-size: .875rem;
+  color: #475569;
+  text-underline-offset: .24em;
+}
+.dark .post-card-title .post-edit { color: #b7c5db; }
+.post-card-title .post-edit:is(:focus-visible,:hover) { text-decoration: underline; }
+.profile-initial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 600;
+  border-radius: 50%;
+  line-height: 1;
+}
+.dark .profile-initial { background: #343947; color: #e3e7ee; }
 /* Content and heading share one inset. The card paints the only paper surface. */
-.vanblog-main-grid:has([data-post-type="article"]) .vanblog-sider {
+.vanblog-main-grid:has(:is([data-post-type="article"], [data-post-type="about"])) .vanblog-sider {
   width: clamp(14rem, 21vw, 17rem);
   padding-inline-start: 0.5rem;
 }
-[data-post-type="article"] {
+:is([data-post-type="article"], [data-post-type="about"]) {
   --reader-x: clamp(1.125rem, 4.5vw, 3.5rem);
   --reader-y: clamp(1.5rem, 3.5vw, 3rem);
   max-width: 55rem;
   margin-inline: auto;
   overflow-wrap: anywhere;
 }
-[data-post-type="article"] > .post-card {
+:is([data-post-type="article"], [data-post-type="about"]) > .post-card {
   padding: var(--reader-y) var(--reader-x);
 }
-[data-post-type="article"] .article-cover {
+:is([data-post-type="article"], [data-post-type="about"]) .article-cover {
   margin: calc(-1 * var(--reader-y)) calc(-1 * var(--reader-x)) var(--reader-y);
 }
-[data-post-type="article"] .post-content {
+:is([data-post-type="article"], [data-post-type="about"]) .post-content {
   margin: clamp(1.25rem, 3vw, 2rem) 0 0;
   font-size: 1rem;
 }
-[data-post-type="article"] .post-card-title {
+:is([data-post-type="article"], [data-post-type="about"]) .post-card-title {
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
@@ -33,27 +54,27 @@
   color: #1b1d21;
 }
 .dark .reader-title { color: #f4f4f5; }
-[data-post-type="article"] .post-card-sub-title {
+:is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title {
   margin: 1rem 0 0 -0.5rem;
   text-align: start;
   line-height: 1.9;
   color: #636775;
 }
-.dark [data-post-type="article"] .post-card-sub-title { color: #abb1bc; }
-.post-content .markdown-body { background-color: transparent; overflow-wrap: anywhere; }
-.post-content .markdown-body a { word-break: normal; }
-.post-content .markdown-body :is(table, .katex-display, .code-block-wrapper) {
+.dark :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { color: #abb1bc; }
+.markdown-body { overflow-wrap: anywhere; }
+.markdown-body a { word-break: normal; }
+.markdown-body :is(table, .katex-display, .code-block-wrapper) {
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
-.post-content .markdown-body pre:has(> .code-block-wrapper) { overflow: visible; }
-.post-content .code-block-wrapper { border-radius: inherit; }
-.post-content .code-block-wrapper > code { min-width: max-content; }
-.post-content .markdown-body :is(iframe,video,svg) { max-width: 100%; }
+.markdown-body pre:has(> .code-block-wrapper) { overflow: visible; }
+.markdown-body .code-block-wrapper { border-radius: inherit; }
+.markdown-body .code-block-wrapper > code { min-width: max-content; }
+.markdown-body :is(iframe,video,svg) { max-width: 100%; }
 [data-vanblog-theme="editorial-serif"] .reader-title { font-family: Georgia, "Songti SC", serif; }
-[data-vanblog-theme="editorial-serif"] [data-post-type="article"] { max-width: 48rem; }
-[data-vanblog-theme="minimal-mono"] [data-post-type="article"] > .post-card { border: 0; background: transparent; }
+[data-vanblog-theme="editorial-serif"] :is([data-post-type="article"], [data-post-type="about"]) { max-width: 48rem; }
+[data-vanblog-theme="minimal-mono"] :is([data-post-type="article"], [data-post-type="about"]) > .post-card { border: 0; background: transparent; }
 [data-vanblog-theme="terminal-cyber"] .reader-title::before { content: "$ "; color: var(--vanblog-accent); }
 [data-vanblog-theme="swiss-brutalist"] .reader-title { border-top: .32rem solid var(--vanblog-accent); padding-top: 1rem; }
 [data-vanblog-theme="nordic-calm"] .reader-title { font-weight: 500; }
@@ -78,4 +99,13 @@
   #nav[data-header="classic"] .nav-action .nav-rss { display: none; }
   #nav[data-header="classic"] .nav-site-name-mobile { max-width: calc(100% - 11.5rem); }
   #nav[data-header="classic"] .nav-site-name-mobile a > div { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Keep the documented fixed Sakana embed out of the text on narrow displays.
+   Preserve its dimensions so autoFit still works when the window grows. */
+@media (max-width: 1279px) {
+  :where(#sakana-widget[style*="fixed" i], [data-vanblog-desktop-only]) {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }

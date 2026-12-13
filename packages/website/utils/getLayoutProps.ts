@@ -242,6 +242,7 @@ export function getAuthorCardProps(data: PublicMetaProp): AuthorCardProps {
     author: siteInfo.author,
     desc: siteInfo.authorDesc,
     logo: siteInfo.authorLogo,
+    siteLogo: siteInfo.siteLogo || "",
     logoDark: siteInfo.authorLogoDark || "",
     showSubMenu: showSubMenu ? "true" : "false",
     showRSS,

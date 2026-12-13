@@ -10,6 +10,7 @@ import { articleSummary } from "../../utils/summary";
 import { getTarget } from "../Link/tools";
 import { AcademicHome } from "./AcademicHome";
 import { resolveHeader } from "../NavBar/EditionHeader";
+import { ProfileImage, ResilientImage } from "../ImageBox/ResilientImage";
 import { CoverArt } from "./CoverArt";
 
 import { useSiteDate } from "../../utils/siteDate";
@@ -93,7 +94,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const target = getTarget(site.openArticleLinksInNewWindow === "true");
   const profile = (
     <div className="journal-profile">
-      {author.logo && <img src={author.logo} alt="" width="44" height="44" />}
+      {author.logo && <ProfileImage src={author.logo} fallbackSrc={author.siteLogo} name={author.author} size={44} />}
       <div>
         <strong>{author.author}</strong>
         <div className="journal-stats">
@@ -134,8 +135,8 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
         {bp.brutalist && <b className="journal-index" aria-hidden="true">{String(number).padStart(2, "0")}</b>}
         {visual && shell !== "cactus" && (
           <Link href={href} target={target} className="journal-cover" tabIndex={-1} aria-hidden="true">
-            {cover ? <img src={cover} alt="" loading={index === 0 ? "eager" : "lazy"} /> :
-              <CoverArt variant={id === "nordic-calm" ? "north" : shell === "bento" ? "tiles" : "orbit"} seed={art.id} />}
+            <ResilientImage src={cover || undefined} alt="" loading={index === 0 ? "eager" : "lazy"}
+              fallback={<CoverArt variant={id === "nordic-calm" ? "north" : shell === "bento" ? "tiles" : "orbit"} seed={art.id} />} />
           </Link>
         )}
         <div className="journal-copy">

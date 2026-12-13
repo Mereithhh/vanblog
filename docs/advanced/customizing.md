@@ -74,12 +74,12 @@ Google Analytics 请用站点配置里的测量 ID 字段，不要在这里再�
 
 ## 使用演示
 
-通过定制化，你可以实现很多有趣的功能，比如通过 [Sakana! Widget](https://github.com/dsrkafuu/sakana-widget) 项目，你可以在博客中添加挂件:
+要添加 [Sakana! Widget](https://github.com/dsrkafuu/sakana-widget) 挂件，请将以下代码放入自定义 HTML。
 
-在自定义 HTML 中加入如下代码:
+从 2.2.1 起，窗口宽度小于 1280 像素时，VanBlog 会隐藏旧示例中固定定位的挂件，避免遮挡正文。其他固定悬浮装饰也可以在最外层元素上添加 `data-vanblog-desktop-only`，获得相同的效果。
 
 ```html
-<div id="sakana-widget" style="position: fixed;bottom: 20px;right:40px;"></div>
+<div id="sakana-widget" data-vanblog-desktop-only style="position: fixed;bottom: 20px;right:40px;"></div>
 <script>
   function initSakanaWidget() {
     new SakanaWidget({ autoFit: true }).setState({ i: 0.001, d: 1 }).mount('#sakana-widget');

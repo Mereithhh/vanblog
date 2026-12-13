@@ -27,9 +27,9 @@ export function Title(props: {
   }, [props]);
   return (
     <div className="flex justify-center post-card-title ">
-      {props.type === "article" ? (
+      {props.type !== "overview" ? (
         <h1 className="reader-title">{props.title}</h1>
-      ) : props.type === "overview" ? (
+      ) : (
         <Link href={`/post/${props.id}`} target={getTarget(newTab)} style={{width:"90%"}} title={props.title}>
           <div
             className={`text-lg block font-medium overflow-hidden text-ellipsis whitespace-nowrap px-5  text-center mb-2 mt-2 dark:text-dark text-gray-700 ${
@@ -39,18 +39,10 @@ export function Title(props: {
             {props.title}
           </div>
         </Link>
-      ) : (
-        <div
-          className={`text-lg block font-medium mb-2 mt-2 dark:text-dark text-gray-700 md:text-2xl ua ua-link  select-none ${
-            showEditButton ? "ml-12 mr-4" : ""
-          }`}
-        >
-          {props.title}
-        </div>
       )}
       {showEditButton && (
         <a
-          className="flex items-center"
+          className="post-edit flex items-center"
           href={
             props.type === "about"
               ? "/admin/editor?type=about"
@@ -58,9 +50,7 @@ export function Title(props: {
           }
           target="_blank"
         >
-          <div className=" text-dark dark:text-gray-700">
-            <div>{t("edit")}</div>
-          </div>
+          {t("edit")}
         </a>
       )}
     </div>

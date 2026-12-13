@@ -117,3 +117,10 @@ it("keeps the publishing site's calendar date across midnight and year boundarie
   expect(siteDateFormatter("UTC")(instant)).toBe("2026-12-31");
   expect(siteDateFormatter("UTC")("invalid")).toBe("");
 });
+
+it("formats donation timestamps consistently through midnight and DST", () => {
+  const format = siteDateFormatter("America/New_York", true);
+  expect(format("2025-03-09T06:59:59Z")).toBe("2025-03-09 01:59:59");
+  expect(format("2025-03-09T07:00:00Z")).toBe("2025-03-09 03:00:00");
+  expect(siteDateFormatter("Asia/Shanghai", true)("2025-01-01T16:00:00Z")).toBe("2025-01-02 00:00:00");
+});

@@ -1,4 +1,5 @@
 import { useSiteDate } from "../../utils/siteDate";
+import { ResilientImage } from "../ImageBox/ResilientImage";
 import Link from "next/link";
 import { useLocale } from "../../utils/localeContext";
 import { articleSummary } from "../../utils/summary";
@@ -58,13 +59,10 @@ export function AcademicHome({
   return (
     <div className="journal research" data-theme-shell="academic">
       <aside className="research-bio">
-        {author.logo ? (
-          <img src={author.logo} alt="" width="132" height="132" />
-        ) : (
-          <div className="research-monogram" aria-hidden="true">
-            {Array.from(name || "")[0]}
-          </div>
-        )}
+        <ResilientImage
+          src={author.logo} alt="" width="132" height="132"
+          fallback={<div className="research-monogram" aria-hidden="true">{Array.from(name || "")[0]}</div>}
+        />
         <h1>{name}</h1>
         {affiliation && <strong>{affiliation}</strong>}
         {(author.desc || site.siteDesc) && <p>{author.desc || site.siteDesc}</p>}

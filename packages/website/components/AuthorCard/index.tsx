@@ -4,13 +4,14 @@ import Headroom from "headroom.js";
 import { SocialItem } from "../../api/getAllData";
 import SocialCard from "../SocialCard";
 import { ThemeContext } from "../../utils/themeContext";
-import ImageBox from "../ImageBox";
+import { ProfileImage } from "../ImageBox/ResilientImage";
 import { useLocale } from "../../utils/localeContext";
 export interface AuthorCardProps {
   author: string;
   desc: string;
   logo: string;
   logoDark: string;
+  siteLogo?: string;
   postNum: number;
   catelogNum: number;
   tagNum: number;
@@ -54,13 +55,13 @@ export default function (props: { option: AuthorCardProps }) {
     <div id="author-card" className="sticky ">
       <div className="w-52 flex flex-col justify-center items-center bg-white pt-6  pb-4 card-shadow ml-2 dark:bg-dark dark:card-shadow-dark">
         <div className="px-10 flex flex-col justify-center items-center">
-          <ImageBox
-            alt="author logo"
-            className="rounded-full  dark:filter-dark"
+          <ProfileImage
+            name={props.option.author}
+            size={120}
+            className="rounded-full object-cover dark:filter-dark"
             src={logoUrl}
-            width={120}
-            height={120}
-            lazyLoad={false}
+            fallbackSrc={logoUrl === props.option.logoDark && props.option.logo ? props.option.logo : props.option.siteLogo}
+            zoom
           />
 
           <div className="mt-2 font-semibold text-gray-600 mb-2 dark:text-dark">

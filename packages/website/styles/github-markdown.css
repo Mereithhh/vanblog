@@ -30,9 +30,9 @@
   --color-prettylights-syntax-brackethighlighter-angle: #8b949e;
   --color-prettylights-syntax-sublimelinter-gutter-mark: #484f58;
   --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
-  --color-fg-default: rgb(158, 158, 158);
-  --color-fg-muted: rgb(120, 120, 120);
-  --color-fg-subtle: rgb(80, 80, 80);
+  --color-fg-default: #d4d4d8;
+  --color-fg-muted: #b1b5bd;
+  --color-fg-subtle: #a1a1aa;
   --color-canvas-default: #26282c;
   --color-canvas-subtle: rgb(30, 30, 30);
   --color-border-default: #30363d;
@@ -104,7 +104,8 @@
   -webkit-text-size-adjust: 100%;
   margin: 0;
   color: var(--color-fg-default);
-  background-color: var(--color-canvas-default);
+  /* The enclosing theme card owns the surface, including on links and nested viewers. */
+  background-color: transparent;
   font-family: "Open Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft Yahei",
     "WenQuanYi Micro Hei", "Segoe UI Emoji", "Segoe UI Symbol", Helvetica, Arial,
     -apple-system, system-ui, sans-serif;
@@ -215,7 +216,7 @@
   border-style: none;
   max-width: 100%;
   box-sizing: content-box;
-  background-color: var(--color-canvas-default);
+  background-color: transparent;
 }
 
 .markdown-body code,
@@ -789,12 +790,12 @@
 }
 
 .markdown-body table tr {
-  background-color: var(--color-canvas-default);
+  background-color: transparent;
   border-top: 1px solid var(--color-border-muted);
 }
 
 .markdown-body table tr:nth-child(2n) {
-  background-color: var(--color-canvas-subtle);
+  background-color: rgba(127, 127, 127, .08);
 }
 
 .markdown-body table img {
