@@ -1,3 +1,4 @@
+import { useSiteDate } from "../../utils/siteDate";
 import ImageBox from "../ImageBox";
 import RunningTime from "../RunningTime";
 import Viewer from "../Viewer";
@@ -22,6 +23,7 @@ export default function ({
   since: string;
   version: string;
 }) {
+  const fmtDate = useSiteDate();
   const { t } = useLocale();
   return (
     <>
@@ -71,7 +73,7 @@ export default function ({
         </p>
 
         <p className="select-none footer-copy-right">
-          © {new Date(since).getFullYear()} - {new Date().getFullYear()}
+          © {fmtDate(since).slice(0, 4)} - {fmtDate(new Date()).slice(0, 4)}
         </p>
         <p className="select-none footer-viewer">
           <Viewer></Viewer>

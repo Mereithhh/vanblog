@@ -24,8 +24,8 @@ test('10 - bilingual docs, mobile navigation, search and theme gallery', async (
         const content = route === '/guide/get-started' ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
         await expect(content).toBeVisible();
         if (route === '/marketplace/themes') {
-          await expect(page.locator('[data-theme-card]')).toHaveCount(11);
-          await page.locator('[data-theme-card="vanblog-v2"] button').first().click();
+          await expect(page.locator('[data-theme-card]')).toHaveCount(12);
+          await page.locator('[data-theme-card="research-folio"] button').first().click();
           await expect(page.getByTestId('theme-preview-modal')).toBeInViewport();
         } else if (route === '/guide/get-started' && width < 1024) {
           await expect(page.locator('main select')).toBeVisible();

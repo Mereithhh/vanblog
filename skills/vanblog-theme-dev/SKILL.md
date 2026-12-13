@@ -11,7 +11,7 @@ Build structurally distinct native VanBlog themes (`.vbtheme.json`), port existi
 
 | User Goal | Recommended Path | Reference |
 | --- | --- | --- |
-| Build a custom native VanBlog theme or port a Hexo theme with **100% native comments, encryption, WebMCP, GEO, i18n & zero extra container bloat** | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 6 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
+| Build a custom native VanBlog theme or port a Hexo theme with **100% native comments, encryption, WebMCP, GEO, i18n & zero extra container bloat** | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 7 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`, `academic`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
 | Run an unmodified third-party Hexo / Astro / Next.js frontend while keeping VanBlog as writing studio, AI polish, image hosting & MCP backend | **Headless CMS Mode + `@vanblog/hexo-bridge`** | Section 4 below |
 
 ## 2. Native Theme Creation & Porting Workflow (6 Steps)
@@ -24,8 +24,10 @@ Build structurally distinct native VanBlog themes (`.vbtheme.json`), port existi
      - `cactus`: Zero sidebar, monospace prompt intro + compact chronological `date · title · category` archive list (Hexo **Cactus** / **PaperMod**).
      - `bento`: 12-column homepage Bento Dashboard (spotlight lead + author KPI + category pills) + 3-column visual card wall (**AnZhiYu** / **Swiss Brutalist**).
      - `classic`: Classic VanBlog 2-column right-sidebar feed (`default`).
+     - `academic`: Author profile, publications, projects and research notes (`research-folio`).
+   - Set `manifest.layout.header` to select the navigation independently. See the header list in `references/theme-spec-v2.md`.
 2. **Author the `.vbtheme.json` Package**:
-   - Include `schemaVersion: 2`, `kind: "vanblog-theme-package"`, `themeId` (`[a-z0-9-_]`), `name`, `version`, `author`, `description`, `manifest` (`category`, `inspiration`, `layout`, `i18n` for `zh-CN` / `en` / `zh-TW`), `config`, and scoped `customCss` supporting BOTH `body:not(.dark)` (Light) and `html.dark` (Dark).
+   - Include `schemaVersion: 2`, `kind: "vanblog-theme-package"`, `themeId` (`[a-z0-9-_]`), `name`, `version`, `author`, `description`, `manifest` (`category`, `inspiration`, `layout`, `i18n` for `zh-CN` / `en` / `zh-TW`), `config`, and scoped `customCss` supporting BOTH `html:not(.dark) body` (Light) and `html.dark` (Dark).
    - Follow `references/theme-spec-v2.md` for guaranteed selectors, contrast floor (≥ 4.5:1), and zero interference with native comments (`#waline`), search (`⌘K`), encrypt unlock, or plugin slots.
 3. **Validate Before Installing**:
    ```bash

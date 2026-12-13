@@ -1,24 +1,27 @@
 ---
 title: Theme Engine v2, Headless CMS & Hexo Bridge
-description: 6 structurally distinct storefront layout shells, .vbtheme.json import/export, official theme-dev Agent Skill, pure Headless CMS mode, and @vanblog/hexo-bridge.
+description: 12 headers and 7 home layouts, .vbtheme.json import/export, official theme-dev Agent Skill, pure Headless CMS mode, and @vanblog/hexo-bridge.
 ---
 
 # Theme Engine v2, Headless CMS & Hexo Bridge
 
-VanBlog `v2.1.0` upgrades theming from CSS-only skinning to a **6-shell structural Theme Engine** and adds a turnkey **Headless CMS mode + Hexo Bridge** so you can use VanBlog purely as an AI-native CMS backend for any Hexo, Astro, or Next.js frontend.
+## 1. Choose a layout and a header
 
-## 1. Theme Engine v2: 6 Structurally Distinct Layout Shells
+VanBlog 2.2 includes 12 themes. Choose one in **Admin → Themes**. New sites start with Studio. Upgrades keep the active theme and any edited CSS. In a theme package, `manifest.layout.shell` sets the home layout and `manifest.layout.header` controls the navigation on home and article pages.
 
-Every theme declares `manifest.layout.shell`, rendering its own structural storefront architecture while automatically inheriting native comments, encryption, WebMCP, GEO (`/llms.txt` / `.md` / JSON-LD), i18n, and plugin slots:
+| Home layout | Built-in themes and their headers |
+| --- | --- |
+| `classic` | default (`classic`) |
+| `studio` | vanblog-v2 (`studio`), nordic-calm (`glacier`) |
+| `fluid` | fluid-glass (`glass`), midnight-ocean (`tide`) |
+| `next-rail` | next-scholar (`sidebar`), editorial-serif (`folio`) |
+| `cactus` | terminal-cyber (`terminal`), minimal-mono (`line`) |
+| `bento` | atelier-bento (`workshop`), swiss-brutalist (`poster`) |
+| `academic` | research-folio (`academic`) |
 
-| Shell (`manifest.layout.shell`) | Structural Architecture | Built-in Themes |
-| --- | --- | --- |
-| `classic` | Traditional 2-column list + right `AuthorCard` (100% unchanged for legacy sites) | `default` |
-| `studio` | Editorial top hero + dark visual featured card + 2-column crisp grid | `vanblog-v2` (new-site default), `nordic-calm` |
-| `fluid` | Inspired by **Hexo Fluid**: full-bleed gradient hero + elevated paper sheet + alternating cover rows | `fluid-glass`, `midnight-ocean` |
-| `next-rail` | Inspired by **Hexo NexT (Pisces/Gemini)**: dark left brand block + sticky author rail + centered reading stream | `next-scholar`, `editorial-serif` |
-| `cactus` | Inspired by **Hexo Cactus**: single-column monospace hacker terminal log (`$ whoami && ls -la ./posts`) | `terminal-cyber`, `minimal-mono` |
-| `bento` | Asymmetric Bento magazine grid: 2-col dark hero + right profile/category tiles + 3-col accent cards | `atelier-bento`, `swiss-brutalist` |
+### Research Folio
+
+Select **Research Folio** and edit its settings to add an affiliation, a CV link and a research profile. The profile uses your existing author name, avatar and biography. Set the publication and project fields to comma-separated category names. For example, enter `Papers,Proceedings` to group both under Publications. Each page groups matching posts first, then lists remaining posts under Research Notes. Empty sections are hidden. The theme keeps your posts, URLs and pagination intact.
 
 ### `.vbtheme.json` Import & Export
 In **Admin → Themes (`/admin/site/theme`)**:

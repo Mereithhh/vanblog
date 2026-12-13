@@ -1,24 +1,27 @@
 ---
 title: Theme Engine v2、Headless CMS 与 Hexo 桥接
-description: 6 套真正差异化的前台独立骨架、.vbtheme.json 导入导出、官方主题开发 Skill、纯 Headless CMS 模式与 @vanblog/hexo-bridge 完整指南。
+description: 12 种页头与 7 种首页布局、.vbtheme.json 导入导出、官方主题开发 Skill、纯 Headless CMS 模式与 @vanblog/hexo-bridge 完整指南。
 ---
 
 # Theme Engine v2、Headless CMS 与 Hexo 桥接
 
-VanBlog `v2.1.0` 一次性解决「主题同质化」与「只想用 VanBlog 当写文章/管图床的 CMS 后端」两大诉求，提供从**内置多骨架主题引擎**到**纯 Headless CMS + Hexo 生态桥接**的完整能力栈。
+## 1. 选择首页和页头
 
-## 1. Theme Engine v2：6 套独立前台布局骨架
+在后台「主题管理」中可以切换 12 套主题。新站默认使用 Studio，老站升级会保留当前主题和改过的 CSS。开发主题时，`manifest.layout.shell` 决定首页布局，`manifest.layout.header` 决定首页和文章页的导航样式。
 
-过去博客主题往往只是在同一套 DOM 上微调颜色和圆角。VanBlog `v2.1.0` 在 `theme.manifest.layout.shell` 层引入 **6 套结构级独立骨架**，每套骨架拥有完全不同的首页布局、卡片形态与视觉层次，同时 **100% 自动继承**原生评论、文章加密、WebMCP、GEO（`/llms.txt`/`.md`/JSON-LD）、多语言与插件插槽：
+| 首页布局 | 内置主题及对应页头 |
+| --- | --- |
+| `classic` | default (`classic`) |
+| `studio` | vanblog-v2 (`studio`), nordic-calm (`glacier`) |
+| `fluid` | fluid-glass (`glass`), midnight-ocean (`tide`) |
+| `next-rail` | next-scholar (`sidebar`), editorial-serif (`folio`) |
+| `cactus` | terminal-cyber (`terminal`), minimal-mono (`line`) |
+| `bento` | atelier-bento (`workshop`), swiss-brutalist (`poster`) |
+| `academic` | research-folio (`academic`) |
 
-| 骨架 (`shell`) | 布局结构特征 | 对应内置主题 |
-| --- | --- | --- |
-| `classic` | 传统双栏 + 右侧 `AuthorCard`（老站 100% 像素级零改动） | `default` |
-| `studio` | 现代杂志顶部 Hero + 精选大图置顶卡 + 2 列极简工程网格 | `vanblog-v2`（新站默认）、`nordic-calm` |
-| `fluid` | 致敬 **Hexo Fluid**：沉浸式渐变大横幅 + 悬浮内容纸 + 交替左右分栏卡片 | `fluid-glass`、`midnight-ocean` |
-| `next-rail` | 致敬 **Hexo NexT (Pisces/Gemini)**：左侧黑色品牌头 + 固定作者栏，右侧居中阅读列 | `next-scholar`、`editorial-serif` |
-| `cactus` | 致敬 **Hexo Cactus**：纯单栏极客终端时间线（`$ whoami && ls -la ./posts`） | `terminal-cyber`、`minimal-mono` |
-| `bento` | 现代 Bento 杂志网格：2 列暗色焦点卡 + 右侧信息卡片 + 3 列色条网格 | `atelier-bento`、`swiss-brutalist` |
+### 学术主页
+
+选择「学术主页」后，编辑主题即可填写所属机构、简历地址和学术主页链接。姓名、头像和简介取自站点已有的作者信息。论文和项目按文章分类匹配，多个分类用逗号分开。例如在论文分类中填入「论文,会议论文」，这两个分类的文章都会列在论文区。每一页中其余文章归入研究笔记，空栏目自动隐藏。切换主题会保留原文章、链接和分页。
 
 ### `.vbtheme.json` 主题包一键导入与导出
 

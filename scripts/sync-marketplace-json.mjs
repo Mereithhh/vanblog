@@ -36,8 +36,8 @@ const themesPayload = {
     description: t.description,
     builtin: true,
     category: t.manifest?.category || 'classic',
-    previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp`,
-    previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp`,
+    previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp?v=2.2.0`,
+    previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp?v=2.2.0`,
     shell: (t.manifest?.layout || THEME_LAYOUT_BLUEPRINTS[t.themeId] || { shell: 'classic' }).shell,
     manifest: {
       ...(t.manifest || {}),

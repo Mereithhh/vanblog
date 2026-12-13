@@ -8,7 +8,7 @@ const INSTALL_CMD =
 const FEATURED_THEMES = [
   { id: 'vanblog-v2', zh: 'Studio 2.0（新站默认）', en: 'Studio 2.0 (Default)', tag: 'studio' },
   { id: 'fluid-glass', zh: '流光大图（Hexo Fluid 风格）', en: 'Fluid Glass (Hexo Fluid)', tag: 'fluid' },
-  { id: 'next-scholar', zh: '学术经典（Hexo NexT 风格）', en: 'NexT Scholar (Hexo NexT)', tag: 'next-rail' },
+  { id: 'research-folio', zh: '学术主页', en: 'Research Folio', tag: 'academic' },
   { id: 'terminal-cyber', zh: '终端极客（Hexo Cactus 风格）', en: 'Terminal Cyber (Hexo Cactus)', tag: 'cactus' },
 ];
 
@@ -47,15 +47,15 @@ export function HomePage({ isEn }: { isEn: boolean }) {
       id: 'storefront' as const,
       label: isEn ? '03 Blog' : '03 博客首页',
       url: 'blog-demo.mereith.com',
-      src: '/assets/themes/vanblog-v2-light.webp',
-      caption: isEn ? 'New blogs start with Studio. Upgrading keeps your current theme.' : '新站默认使用 Studio，升级时保留当前主题。',
+      src: '/assets/themes/vanblog-v2-light.webp?v=2.2.0',
+      caption: isEn ? 'Each theme has its own navigation. Research Folio groups papers, projects and notes by category. New blogs start with Studio. Upgrading keeps your current theme.' : '每套主题有独立的导航布局。学术主页可按分类展示论文、项目和研究笔记。新站默认使用 Studio，升级时保留当前主题。',
     },
     {
       id: 'themes' as const,
       label: isEn ? '04 Themes' : '04 主题市场',
       url: 'blog-demo.mereith.com/admin/site/theme',
       src: '/assets/v2/v2-admin-themes.png',
-      caption: isEn ? 'Compare layouts and choose a theme for your posts.' : '从 11 套主题中选择适合自己文章的排版。',
+      caption: isEn ? 'Compare layouts and choose a theme for your posts.' : '从 12 套主题中选择适合自己文章的排版。',
     },
   ];
 
@@ -117,7 +117,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
                 <span className="inline-flex items-center gap-1.5 text-accent font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  v2.1.0
+                  v2.2.0
                 </span>
                 <span>/</span>
                 <span className="tabular-nums">{isEn ? 'Self-hosted' : '自己搭建'}</span>
@@ -168,7 +168,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                   to={`${prefix}/marketplace/themes`}
                   className="inline-flex h-10 items-center gap-1 px-2 text-[13px] text-muted-foreground hover:text-foreground transition"
                 >
-                  <span>{isEn ? 'Browse 11 Themes' : '浏览 11 套主题'}</span>
+                  <span>{isEn ? 'Browse 12 Themes' : '浏览 12 套主题'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -250,7 +250,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
 
               <div className="border-t border-border px-4 py-2.5 text-[12px] text-muted-foreground flex items-center justify-between gap-4">
                 <span>{currentStage.caption}</span>
-                <span className="font-mono text-[11px] shrink-0 hidden sm:inline">REAL CAPTURE</span>
+                <span className="font-mono text-[11px] shrink-0 hidden sm:inline">{isEn ? 'SAMPLE PREVIEW' : '示例预览'}</span>
               </div>
             </div>
           </div>
@@ -268,7 +268,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                 meta: 'linux/amd64 · linux/arm64',
               },
               {
-                val: '11 / 6',
+                val: '12 / 7',
                 label: isEn ? 'Themes · Layouts' : '官方主题 · 页面布局',
                 meta: isEn ? 'Light and dark previews' : '亮色与暗色预览',
               },
@@ -340,7 +340,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                 to={`${prefix}/marketplace/themes`}
                 className="inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-muted transition"
               >
-                <span>{isEn ? 'All 11 Themes' : '查看全部 11 套'}</span>
+                <span>{isEn ? 'All 12 Themes' : '查看全部 12 套'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -359,7 +359,7 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                 </div>
                 <div className="overflow-hidden bg-muted/40">
                   <img
-                    src={`/assets/themes/${item.id}-${themeStripDark ? 'dark' : 'light'}.webp`}
+                    src={`/assets/themes/${item.id}-${themeStripDark ? 'dark' : 'light'}.webp?v=2.2.0`}
                     alt={isEn ? item.en : item.zh}
                     loading="lazy"
                     className="w-full aspect-[16/10] object-cover object-top block transition duration-300 group-hover:scale-[1.01]"

@@ -19,6 +19,13 @@ import {
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 
+// Use local, content-hashed screenshots even on private or offline installations.
+const previews = import.meta.glob<string>('../../../../docs/public/assets/themes/*-light.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 const OFFICIAL_THEME_REGISTRY = 'https://vanblog.mereith.com/marketplace/themes.json';
 
 export default function ThemesPage() {
@@ -88,6 +95,7 @@ export default function ThemesPage() {
   const openEdit = (theme: any) => {
     setEditing(theme);
     setEditForm({
+      research: { ...theme.config },
       name: theme.name || '',
       description: theme.description || '',
       centeredLayout: Boolean(theme.config?.centeredLayout),
@@ -106,6 +114,7 @@ export default function ThemesPage() {
       name: editForm.name,
       description: editForm.description,
       config: {
+        ...editForm.research,
         centeredLayout: editForm.centeredLayout,
         codeTheme: editForm.codeTheme,
         accentColor: editForm.accentColor,
@@ -212,36 +221,55 @@ export default function ThemesPage() {
     const loc = localizeItem(theme);
     const installed = installedIds.has(theme.themeId);
     const localMatch = themes.find((x) => x.themeId === theme.themeId);
+    const screenshot = theme.builtin && previews[`../../../../docs/public/assets/themes/${theme.themeId}-light.webp`];
     const bg = theme.manifest?.previewBg || '#f4f4f5';
     const cardBg = theme.manifest?.previewCard || '#ffffff';
     const accent = theme.manifest?.previewColor || '#18181b';
 
     return (
       <Card key={theme.themeId} className="overflow-hidden flex flex-col">
-        {/* Visual Palette Preview Strip */}
-        <div
-          className="h-20 px-4 py-3 flex flex-wrap items-center justify-between border-b border-border"
-          style={{ background: bg }}
-        >
-          <div
-            className="flex items-center gap-2 px-3 py-2 border"
-            style={{
-              background: cardBg,
-              borderRadius: theme.themeId === 'swiss-brutalist' ? 0 : 10,
-              borderColor: theme.themeId === 'swiss-brutalist' ? '#111' : 'rgba(128,128,128,0.2)',
-              boxShadow: theme.themeId === 'swiss-brutalist' ? '3px 3px 0 #111' : 'none',
-            }}
+        {screenshot ? (
+          <a
+            href={`${officialUrl}?preview=${encodeURIComponent(theme.themeId)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block border-b border-border overflow-hidden focus-visible:ring-2 ring-inset"
           >
-            <span className="h-3 w-3 rounded-full" style={{ background: accent }} />
-            <span className="h-1.5 w-12 rounded-full opacity-80" style={{ background: accent }} />
-            <span className="h-1.5 w-8 rounded-full bg-zinc-400/50" />
+            <img
+              data-theme-preview={theme.themeId}
+              src={screenshot}
+              alt={loc.name}
+              loading="lazy"
+              width={1440}
+              height={900}
+              className="w-full aspect-[16/9] object-cover object-top transition-transform hover:scale-[1.025]"
+            />
+          </a>
+        ) : (
+          <div
+            className="h-20 px-4 py-3 flex flex-wrap items-center justify-between border-b border-border"
+            style={{ background: bg }}
+          >
+            <div
+              className="flex items-center gap-2 px-3 py-2 border"
+              style={{
+                background: cardBg,
+                borderRadius: theme.themeId === 'swiss-brutalist' ? 0 : 10,
+                borderColor: theme.themeId === 'swiss-brutalist' ? '#111' : 'rgba(128,128,128,0.2)',
+                boxShadow: theme.themeId === 'swiss-brutalist' ? '3px 3px 0 #111' : 'none',
+              }}
+            >
+              <span className="h-3 w-3 rounded-full" style={{ background: accent }} />
+              <span className="h-1.5 w-12 rounded-full opacity-80" style={{ background: accent }} />
+              <span className="h-1.5 w-8 rounded-full bg-zinc-400/50" />
+            </div>
+            {theme.manifest?.inspiration && (
+              <Badge variant="secondary" className="text-[10px]">
+                {theme.manifest.inspiration}
+              </Badge>
+            )}
           </div>
-          {theme.manifest?.inspiration && (
-            <Badge variant="secondary" className="text-[10px]">
-              {theme.manifest.inspiration}
-            </Badge>
-          )}
-        </div>
+        )}
 
         <div className="p-4 flex-1 flex flex-col justify-between gap-3">
           <div>
@@ -335,7 +363,7 @@ export default function ThemesPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('themes')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            11 套原创多语言内置主题（含 Studio 2.0 旗舰主题 &amp; 经典默认主题）与官方主题市场
+            {locale === 'en' ? 'Choose a layout and navigation style. Switching keeps your posts intact.' : locale === 'zh-TW' ? '選擇首頁和導覽樣式。切換主題會保留文章。' : '选择首页和导航样式。切换主题会保留文章。'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -379,7 +407,7 @@ export default function ThemesPage() {
           </TabsList>
 
           <div className="flex flex-wrap gap-1">
-            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer'].map((cat) => (
+            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer', 'academic'].map((cat) => (
               <Button
                 key={cat}
                 size="sm"
@@ -442,6 +470,30 @@ export default function ThemesPage() {
               </NativeSelect>
             </div>
           </div>
+          {editing?.manifest?.layout?.shell === 'academic' && (
+            <fieldset className="space-y-3 border-y border-border py-4">
+              <legend className="px-1 font-medium">{localizeItem(editing).name}</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {editing.manifest.configSchema?.filter((field: any) =>
+                  ['affiliation', 'publications', 'projects', 'cvUrl', 'scholarUrl'].includes(field.key)
+                ).map((field: any) => (
+                  <label key={field.key} className="grid gap-1 text-sm">
+                    {locale === 'en' ? field.labelEn : locale === 'zh-TW' ? field.labelTw : field.label}
+                    <Input value={editForm.research?.[field.key] || ''}
+                      placeholder={field.key.endsWith('Url') ? 'https://…' : ''}
+                      onChange={(e) => setEditForm({ ...editForm, research: {
+                        ...editForm.research, [field.key]: e.target.value,
+                      } })} />
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {locale === 'en' ? 'Separate category names with commas. Other posts appear under Research notes.'
+                  : locale === 'zh-TW' ? '多個分類以逗號分隔，其餘文章列入研究筆記。'
+                  : '多个分类用逗号分隔，其余文章列入研究笔记。'}
+              </p>
+            </fieldset>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>强调色 (CSS Color)</Label>

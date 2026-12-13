@@ -6,7 +6,8 @@ import { ThemeDocument } from 'src/scheme/theme.schema';
 import { ISRProvider } from '../isr/isr.provider';
 
 export interface ThemeLayoutBlueprint {
-  shell: 'classic' | 'studio' | 'fluid' | 'next-rail' | 'cactus' | 'bento';
+  shell: 'classic' | 'studio' | 'fluid' | 'next-rail' | 'cactus' | 'bento' | 'academic';
+  header?: string;
   heroGradient?: string;
   heroDarkGradient?: string;
   heroTagline?: string;
@@ -17,27 +18,28 @@ export interface ThemeLayoutBlueprint {
 }
 
 export const THEME_LAYOUT_BLUEPRINTS: Record<string, ThemeLayoutBlueprint> = {
-  default: { shell: 'classic', cardColumns: 1 },
-  'vanblog-v2': { shell: 'studio', cardColumns: 2 },
-  'editorial-serif': { shell: 'next-rail', railBg: '#2b241f', cardColumns: 1 },
-  'minimal-mono': { shell: 'cactus', terminalPrompt: false, cardColumns: 1 },
+  default: { shell: 'classic', header: 'classic', cardColumns: 1 },
+  'vanblog-v2': { shell: 'studio', header: 'studio', cardColumns: 2 },
+  'editorial-serif': { shell: 'next-rail', header: 'folio', railBg: '#2b241f', cardColumns: 1 },
+  'minimal-mono': { shell: 'cactus', header: 'line', terminalPrompt: false, cardColumns: 1 },
   'midnight-ocean': {
-    shell: 'fluid',
+    shell: 'fluid', header: 'tide',
     heroGradient: 'linear-gradient(135deg, #061428 0%, #0d2b52 55%, #164e63 100%)',
     heroDarkGradient: 'linear-gradient(135deg, #030a14 0%, #091d38 55%, #0e3447 100%)',
     cardColumns: 2,
   },
-  'swiss-brutalist': { shell: 'bento', brutalist: true, cardColumns: 3 },
-  'atelier-bento': { shell: 'bento', brutalist: false, cardColumns: 3 },
-  'next-scholar': { shell: 'next-rail', railBg: '#18181b', cardColumns: 1 },
+  'swiss-brutalist': { shell: 'bento', header: 'poster', brutalist: true, cardColumns: 3 },
+  'atelier-bento': { shell: 'bento', header: 'workshop', brutalist: false, cardColumns: 3 },
+  'next-scholar': { shell: 'next-rail', header: 'sidebar', railBg: '#18181b', cardColumns: 1 },
   'fluid-glass': {
-    shell: 'fluid',
+    shell: 'fluid', header: 'glass',
     heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%)',
     heroDarkGradient: 'linear-gradient(135deg, #090d16 0%, #172554 50%, #0c4a6e 100%)',
     cardColumns: 2,
   },
-  'terminal-cyber': { shell: 'cactus', terminalPrompt: true, cardColumns: 1 },
-  'nordic-calm': { shell: 'studio', cardColumns: 2 },
+  'terminal-cyber': { shell: 'cactus', header: 'terminal', terminalPrompt: true, cardColumns: 1 },
+  'nordic-calm': { shell: 'studio', header: 'glacier', cardColumns: 1 },
+  'research-folio': { shell: 'academic', header: 'academic', cardColumns: 1 },
 };
 
 export interface BuiltinThemeSeed {
@@ -629,6 +631,56 @@ html.dark .post-card, html.dark .card-shadow { background-color: #2e3440 !import
     customHead: '',
     customScript: '',
   },
+  {
+    themeId: 'research-folio',
+    name: '学术主页 (Research Folio)',
+    version: '1.0.0',
+    author: 'Mereith',
+    description: '展示个人简介与研究方向，按论文、项目和研究笔记整理文章。可添加简历和学术主页链接。',
+    active: false,
+    builtin: true,
+    manifest: {
+      category: 'academic',
+      tags: ['research', 'publications', 'portfolio'],
+      previewColor: '#7b2538',
+      previewBg: '#f7f5ef',
+      previewCard: '#ffffff',
+      supportsDark: true,
+      i18n: {
+        'zh-CN': {
+          name: '学术主页 (Research Folio)',
+          description: '展示个人简介与研究方向，按论文、项目和研究笔记整理文章。可添加简历和学术主页链接。',
+        },
+        'zh-TW': {
+          name: '學術主頁 (Research Folio)',
+          description: '展示個人簡介與研究方向，按論文、專案與研究筆記整理文章。可加入履歷與學術主頁連結。',
+        },
+        en: {
+          name: 'Research Folio',
+          description: 'Introduce your research, link to your CV and group posts into publications, projects and notes.',
+        },
+      },
+      configSchema: [
+        ...SHARED_CONFIG_SCHEMA,
+        { key: 'affiliation', type: 'string', label: '单位与职务', labelEn: 'Affiliation and role', labelTw: '機構與職務' },
+        { key: 'publications', type: 'string', label: '论文分类', labelEn: 'Publication categories', labelTw: '論文分類' },
+        { key: 'projects', type: 'string', label: '项目分类', labelEn: 'Project categories', labelTw: '專案分類' },
+        { key: 'cvUrl', type: 'string', label: '简历链接', labelEn: 'CV link', labelTw: '履歷連結' },
+        { key: 'scholarUrl', type: 'string', label: '学术主页链接', labelEn: 'Scholar profile link', labelTw: '學術主頁連結' },
+      ],
+    },
+    config: {
+      centeredLayout: false, codeTheme: 'default', fontFamily: 'Georgia, "Songti SC", serif',
+      accentColor: '#7b2538', affiliation: '', cvUrl: '', scholarUrl: '',
+      publications: '论文,論文,Paper,Papers,Publications', projects: '项目,項目,專案,Project,Projects',
+    },
+    customCss: `html:not(.dark) body { background: #fcfbf7; }
+html.dark body { background: #15191c; }
+[data-vanblog-theme="research-folio"] .reader-title { font-family: Georgia, "Songti SC", serif; }
+[data-vanblog-theme="research-folio"] .post-card { box-shadow: none; border-radius: 0; }`,
+    customHead: '',
+    customScript: '',
+  },
 ];
 
 // Fingerprints of the unmodified v2.1.0 catalog. Upgrades must never
@@ -683,7 +735,8 @@ export class ThemeProvider {
           found.version !== seed.version ||
           !(found.manifest as any)?.i18n ||
           !(found.manifest as any)?.layout ||
-          (found.manifest as any)?.layout?.shell !== seed.manifest.layout.shell;
+          (found.manifest as any)?.layout?.shell !== seed.manifest.layout.shell ||
+          !(found.manifest as any)?.layout?.header;
         if (needsMetadataSync && found.builtin) {
           const upgradeCss = PREVIOUS_BUILTIN_CSS[seed.themeId] ===
             createHash('sha256').update(found.customCss || '').digest('hex');
@@ -696,6 +749,7 @@ export class ThemeProvider {
               manifest: {
                 ...(found.manifest || {}),
                 ...seed.manifest,
+                layout: { ...(found.manifest as any)?.layout, ...seed.manifest.layout },
               },
               updatedAt: new Date(),
             },

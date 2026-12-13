@@ -12,12 +12,14 @@ import "../styles/code-dark.css";
 import "../styles/zoom.css";
 import "../styles/reader.css";
 import "../styles/journal.css";
+import "../styles/editions.css";
 import type { AppProps } from "next/app";
 import { GlobalContext, GlobalState } from "../utils/globalContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { getPageview, updatePageview } from "../api/pageview";
 import Head from "next/head";
+import { SiteTimeZone } from "../utils/siteDate";
 import { LocaleProvider } from "../utils/localeContext";
 
 function MyApp({ Component, pageProps }: AppProps) {
@@ -71,7 +73,9 @@ function MyApp({ Component, pageProps }: AppProps) {
         <GlobalContext.Provider
           value={{ state: globalState, setState: setGlobalState }}
         >
-          <Component {...pageProps} />
+          <SiteTimeZone.Provider value={pageProps?.layoutProps?.timeZone || "UTC"}>
+            <Component {...pageProps} />
+          </SiteTimeZone.Provider>
         </GlobalContext.Provider>
       </LocaleProvider>
     </>

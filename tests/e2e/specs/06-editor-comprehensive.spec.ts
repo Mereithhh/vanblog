@@ -100,7 +100,8 @@ test.describe('06 - AI-Native Dual-Mode Editor 100% E2E Coverage', () => {
     await expect(tiptap).toContainText('mov eax, 1');
 
     // Edit directly inside TipTap Rich Mode!
-    await tiptap.click();
+    // A click in the center of a long document can land inside a table cell.
+    await tiptap.locator('p').first().click();
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await page.keyboard.type('RichModeEditedParagraph');
@@ -129,7 +130,7 @@ test.describe('06 - AI-Native Dual-Mode Editor 100% E2E Coverage', () => {
     await titleInput.fill('编辑器全链路 E2E 基准文章');
 
     // 6. Save via Ctrl/Cmd+S shortcut, reload, and verify persistence
-    const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+    const mod = await page.evaluate(() => /Mac/.test(navigator.platform) ? 'Meta' : 'Control');
     await page.keyboard.press(`${mod}+s`);
     await expect(page.locator('body')).toContainText('文章已保存', { timeout: 10000 });
 
@@ -204,7 +205,7 @@ test.describe('06 - AI-Native Dual-Mode Editor 100% E2E Coverage', () => {
 
     // 3. Selection Floating Inline AI Bar -> Polish -> Diff View -> Apply -> Revision History Restore!
     await cmContent.click();
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
+    await page.keyboard.press(await page.evaluate(() => /Mac/.test(navigator.platform) ? 'Meta+a' : 'Control+a'));
     const selectionBar = page.locator('[data-testid="selection-ai-bar"]');
     await expect(selectionBar).toBeVisible({ timeout: 5000 });
     await selectionBar.locator('[data-inline-ai="polish"]').click();

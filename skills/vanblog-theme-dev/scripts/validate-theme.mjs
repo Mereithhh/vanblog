@@ -5,7 +5,11 @@
  */
 import fs from 'node:fs';
 
-const VALID_SHELLS = new Set(['classic', 'studio', 'fluid', 'next-rail', 'cactus', 'bento']);
+const VALID_SHELLS = new Set(['classic', 'studio', 'fluid', 'next-rail', 'cactus', 'bento', 'academic']);
+const VALID_HEADERS = new Set([
+  'classic', 'studio', 'folio', 'line', 'tide', 'poster', 'workshop',
+  'sidebar', 'glass', 'terminal', 'glacier', 'academic',
+]);
 const filePath = process.argv[2];
 
 if (!filePath) {
@@ -33,6 +37,10 @@ if (!pkg.name || String(pkg.name).trim().length < 2) {
 const shell = pkg.manifest?.layout?.shell;
 if (!shell || !VALID_SHELLS.has(shell)) {
   errors.push(`manifest.layout.shell must be one of: ${Array.from(VALID_SHELLS).join(', ')}`);
+}
+const header = pkg.manifest?.layout?.header;
+if (header !== undefined && !VALID_HEADERS.has(header)) {
+  errors.push(`manifest.layout.header must be one of: ${Array.from(VALID_HEADERS).join(', ')}`);
 }
 if (!pkg.manifest?.i18n?.en?.name) {
   warnings.push('manifest.i18n.en.name missing (recommended for global i18n)');

@@ -6,7 +6,7 @@
   <img src="/img/logo.svg" alt="VanBlog" style="width: 180px" />
 </p>
 
-<h1 align="center">VanBlog v2.1</h1>
+<h1 align="center">VanBlog v2.2</h1>
 
 <p align="center">
   <strong>在自己的服务器上写博客、发照片、回评论。</strong><br/>
@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://vanblog.mereith.com"><strong>📖 中文文档</strong></a> ·
   <a href="https://vanblog.mereith.com/en/"><strong>🌍 English Docs</strong></a> ·
-  <a href="https://vanblog.mereith.com/marketplace/themes"><strong>🎨 主题市场 (11)</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/themes"><strong>🎨 主题市场 (12)</strong></a> ·
   <a href="https://vanblog.mereith.com/marketplace/plugins"><strong>🧩 插件市场 (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/features/agent-skill"><strong>⚡ 官方 Agent Skill</strong></a>
@@ -93,7 +93,7 @@ npx skills add Mereithhh/vanblog
 
 ## 主题、插件与自定义前端
 
-- **更换外观**。在 `/admin/site/theme` 选择 11 套内置主题之一，或修改 CSS、页头和脚本。新站默认使用 Studio，升级保留原来的主题。用 `.vbtheme.json` 把一套主题带到另一台服务器。
+- **更换外观**。在 `/admin/site/theme` 选择 12 套内置主题之一，或修改 CSS、页头和脚本。每套主题有独立的导航布局。学术主页可按分类展示论文、项目和研究笔记。新站默认使用 Studio，升级保留原来的主题。用 `.vbtheme.json` 把一套主题带到另一台服务器。
 - **增加功能**。在 `/admin/site/plugin` 按需启用阅读进度条、图片灯箱、定时备份等 12 款插件。自定义插件可接收发布事件。
 - **保留已有前端**。在 `/admin/site/setting?tab=cms` 开启纯 CMS 模式，通过 `/api/public/cms/export` 获取公开内容，用 Webhook 通知前端重新构建。
 

@@ -58,24 +58,24 @@
 [data-vanblog-theme="swiss-brutalist"] .reader-title { border-top: .32rem solid var(--vanblog-accent); padding-top: 1rem; }
 [data-vanblog-theme="nordic-calm"] .reader-title { font-weight: 500; }
 [data-vanblog-theme="midnight-ocean"] .reader-title { border-inline-start: .25rem solid #0284c7; padding-inline-start: 1rem; }
-#nav .nav-site-name-desktop {
+#nav[data-header="classic"] .nav-site-name-desktop {
   max-width: clamp(9rem, 19vw, 20rem);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-#nav .nav-action { flex-shrink: 0; }
-#nav .nav-bar-leading button { min-width: 2.5rem; min-height: 2.75rem; }
+#nav[data-header="classic"] .nav-action { flex-shrink: 0; }
+#nav[data-header="classic"] .nav-bar-leading button { min-width: 2.5rem; min-height: 2.75rem; }
 .bm-menu { overscroll-behavior: contain; }
 .bm-menu .side-bar-item { line-height: 2.75rem; }
 @media (max-width: 767px) {
-  #nav .nav-bar-leading { margin-inline: .5rem; }
-  #nav .nav-content, #nav .nav-action { position: static; }
-  #nav .nav-action { padding-inline-end: .35rem; }
-  #nav .nav-action > button { margin: 0; min-width: 2.5rem; min-height: 2.75rem; padding: 0; }
-  #nav .nav-action > button:first-child { position: absolute; left: 3rem; top: .375rem; }
-  #nav .nav-action > button:first-child > div:last-child { display: none; }
-  #nav .nav-action .nav-rss { display: none; }
-  #nav .nav-site-name-mobile { max-width: calc(100% - 11.5rem); }
-  #nav .nav-site-name-mobile a > div { overflow: hidden; text-overflow: ellipsis; }
+  #nav[data-header="classic"] .nav-bar-leading { margin-inline: .5rem; }
+  #nav[data-header="classic"] .nav-content, #nav[data-header="classic"] .nav-action { position: static; }
+  #nav[data-header="classic"] .nav-action { padding-inline-end: .35rem; }
+  #nav[data-header="classic"] .nav-action > button { margin: 0; min-width: 2.5rem; min-height: 2.75rem; padding: 0; }
+  #nav[data-header="classic"] .nav-action > button:first-child { position: absolute; left: 3rem; top: .375rem; }
+  #nav[data-header="classic"] .nav-action > button:first-child > div:last-child { display: none; }
+  #nav[data-header="classic"] .nav-action .nav-rss { display: none; }
+  #nav[data-header="classic"] .nav-site-name-mobile { max-width: calc(100% - 11.5rem); }
+  #nav[data-header="classic"] .nav-site-name-mobile a > div { overflow: hidden; text-overflow: ellipsis; }
 }

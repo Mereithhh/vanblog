@@ -81,6 +81,7 @@ export default function (props: {
   option: LayoutProps;
   title: string;
   sideBar: any;
+  journalHome?: boolean;
   children: any;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -192,6 +193,9 @@ export default function (props: {
       >
         <Toaster />
         <NavBar
+          layout={props.option.activeThemeLayout}
+          journalHome={props.journalHome}
+          siteDesc={props.option.siteDesc}
           openArticleLinksInNewWindow={
             props.option.openArticleLinksInNewWindow == "true"
           }

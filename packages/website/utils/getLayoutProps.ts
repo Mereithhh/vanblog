@@ -11,7 +11,8 @@ import {
   resolvePageCopy,
 } from "./pageCopy";
 export interface ThemeLayoutBlueprint {
-  shell: "classic" | "studio" | "fluid" | "next-rail" | "cactus" | "bento";
+  shell: "classic" | "studio" | "fluid" | "next-rail" | "cactus" | "bento" | "academic";
+  header?: string;
   heroGradient?: string;
   heroDarkGradient?: string;
   heroTagline?: string;
@@ -25,6 +26,7 @@ export interface LayoutProps {
   description: string;
   ipcNumber: string;
   since: string;
+  timeZone?: string;
   ipcHref: string;
   // 公安备案
   gaBeianNumber: string;
@@ -66,6 +68,7 @@ export interface LayoutProps {
   customHead?: HeadTag[];
   activeThemeId?: string;
   activeThemeLayout?: ThemeLayoutBlueprint;
+  research?: Partial<Record<"affiliation" | "publications" | "projects" | "cvUrl" | "scholarUrl", string>>;
   activeThemeCss?: string;
   activeThemeHead?: string;
   activeThemeScript?: string;
@@ -169,6 +172,7 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
     gaBeianNumber: siteInfo.gaBeianNumber || "",
     gaBeianLogoUrl: siteInfo.gaBeianLogoUrl || "",
     gaBeianUrl: siteInfo.gaBeianUrl || "",
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     since: siteInfo.since || dayjs().toISOString(),
     logo: siteInfo.siteLogo || "",
     favicon: siteInfo.favicon,
@@ -200,11 +204,13 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
       DEFAULT_FRIEND_LINK_APPLY_CONTENT
     ),
     aboutTitle: resolvePageCopy(siteInfo.aboutTitle, DEFAULT_ABOUT_TITLE),
-    activeThemeId: (data as any)?.activeTheme?.themeId || "default",
-    activeThemeLayout: (data as any)?.activeTheme?.layout || { shell: "classic" },
-    activeThemeCss: (data as any)?.activeTheme?.compiledCss || "",
-    activeThemeHead: (data as any)?.activeTheme?.customHead || "",
-    activeThemeScript: (data as any)?.activeTheme?.customScript || "",
+    activeThemeId: data.activeTheme?.themeId || "default",
+    activeThemeLayout: data.activeTheme?.layout || { shell: "classic" },
+    ...(data.activeTheme?.layout?.shell === "academic"
+      ? { research: data.activeTheme.config || {} } : {}),
+    activeThemeCss: data.activeTheme?.compiledCss || "",
+    activeThemeHead: data.activeTheme?.customHead || "",
+    activeThemeScript: data.activeTheme?.customScript || "",
     headlessCmsMode: Boolean((data as any)?.cmsMode?.headlessCmsMode),
     externalFrontendUrl: (data as any)?.cmsMode?.externalFrontendUrl || "",
     pluginHeadHtml: (data as any)?.pluginSlots?.head || [],

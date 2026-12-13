@@ -7,6 +7,7 @@ ENV NODE_OPTIONS='--max_old_space_size=4096'
 WORKDIR /app
 COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./
 COPY ./packages/admin ./packages/admin
+COPY ./docs/public/assets/themes ./docs/public/assets/themes
 RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
 RUN pnpm config set network-timeout 600000 -g \
   && pnpm config set fetch-retries 20 -g \

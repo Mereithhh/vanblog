@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { getAdminToken } from './auth-helper';
 
-test.describe('05 - Full i18n, 10 Themes, 12 Plugins & Marketplaces', () => {
+test.describe('05 - Full i18n, 12 Themes, 12 Plugins & Marketplaces', () => {
   test('switches public storefront between zh-CN and en without hydration errors', async ({
     page,
   }) => {
@@ -36,7 +36,7 @@ test.describe('05 - Full i18n, 10 Themes, 12 Plugins & Marketplaces', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('verifies 10 i18n themes, 12 i18n plugins, and Admin EN language switching', async ({
+  test('verifies 12 i18n themes, 12 i18n plugins, and Admin EN language switching', async ({
     page,
     request,
   }) => {
@@ -45,7 +45,7 @@ test.describe('05 - Full i18n, 10 Themes, 12 Plugins & Marketplaces', () => {
     // Verify API catalogs
     const themesRes = await request.get('/api/admin/theme', { headers: { token } });
     const themes = (await themesRes.json()).data || [];
-    expect(themes.length).toBeGreaterThanOrEqual(10);
+    expect(themes.filter((t: any) => t.builtin)).toHaveLength(12);
     for (const theme of themes.filter((t: any) => t.builtin)) {
       expect(theme.author).toBe('Mereith');
       expect(theme.manifest?.i18n?.en?.name).toBeTruthy();

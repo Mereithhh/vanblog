@@ -63,7 +63,7 @@ export function SearchModal({
             <Search className="h-4 w-4 text-muted-foreground" />
             <Command.Input
               autoFocus
-              placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、11 款官方主题、12 款官方插件…'}
+              placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、12 款官方主题、12 款官方插件…'}
               className="h-12 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">

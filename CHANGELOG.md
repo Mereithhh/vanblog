@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.0](https://github.com/Mereithhh/vanblog/compare/v2.1.0...v2.2.0) (2026-12-14)
+
+### 主题与阅读体验 · Themes and reading
+
+- 12 套主题分别使用独立页头，支持书刊式刊头、侧边导航、终端窗口、山景全幅等布局。经典主题保留原导航，升级保留已选主题和自定义 CSS。
+- 新增「学术主页」Research Folio。可设置机构、简历和学术主页链接，按已有分类展示论文、项目和研究笔记。
+- 改进文章留白、深色模式、长标题与代码块排版，手机可展开文章目录。后台导航和编辑器适配小屏，支持切换编辑与预览。
+- 官网更新中英文指南和主题市场，支持查看各主题的明暗两套示例。
+
+Each of the 12 themes now has its own header. Research Folio adds a profile and groups posts into publications, projects and notes. This release also updates the mobile editor, article navigation, dark mode and the bilingual theme gallery. Existing sites keep their active theme and customized CSS.
+
 ## [2.1.0](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.1.0) (2026-12-13)
 
 ### 🎨 Theme Engine v2 (6 Distinct Structural Layout Shells) & `.vbtheme.json` | 6 大独立主题骨架引擎

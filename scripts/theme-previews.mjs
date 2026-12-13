@@ -25,7 +25,7 @@ const styles = [...new Set([...pages['/_app'], ...pages['/'], ...pages['/post/[i
   .map(file => readFileSync(join(root, 'packages/website/.next', file), 'utf8')).join('\n');
 assert(styles.includes('.journal-entry') && styles.includes('.reader-title'));
 
-const articles = [
+const samples = [
   ['给博客做一次减法', '随笔', '我把过去几年的文章导出，按最后修改时间排了一遍。排在最前面的，居然是一篇三年前写的备份笔记。'],
   ['从东海岸骑到樟宜', '骑行', '早上六点半出门，沿着海边一直向东。快到码头时，天空刚好从深蓝变成了橘色。'],
   ['给家里的照片做一份异地备份', '技术', '两块硬盘里存了八年的照片。第一次试着恢复文件，我才发现有一个目录从来没同步过。'],
@@ -35,7 +35,7 @@ const articles = [
   id: i + 1, title, category, content, tags: [category, '手记'],
   createdAt: '2026-05-0' + (9-i), updatedAt: '2026-05-10',
 }));
-articles[0].content += [
+samples[0].content += [
   '', '<!-- more -->', '## 读者会回来找什么？',
   '每次换电脑，我都会回到那篇笔记，复制命令，再把这次踩过的坑补上。上周有位读者留言，说他也把这篇文章放进了书签栏。',
   '> 好的笔记，经得起半年后再打开一次。',
@@ -43,15 +43,36 @@ articles[0].content += [
   '~~~ts\nconst notes = posts.filter(post => post.tags.includes("手记"));\n~~~',
   '## 留一个可以回来的地方', '我在旧文末尾加上了修订日期和相关文章。下次有人从搜索引擎进来，就知道这条经验还适不适用。',
 ].join('\n\n');
-const author = 'Mereith';
-const categories = [...new Set(articles.map(a => a.category))];
+const researchSamples = [
+  ['低照度下的城市步行路径识别', '论文', '用街景序列和路网拓扑联合估计夜间步行路径，讨论遮挡与光照变化造成的误差。', '计算机视觉'],
+  ['开放街区观测计划', '项目', '整理多季节采集的步行路线和街景样本，提供可复现的标注流程。', '开放数据'],
+  ['从街景重建公共空间的可达性', '论文', '对比不同城市尺度下的采样方法，分析路网稀疏性对模型迁移的影响。', '空间计算'],
+  ['如何记录一次失败的实验', '研究笔记', '分开记录假设、参数和环境，让下一轮实验知道从哪里开始。', '可复现研究'],
+  ['街道绿量的交互式地图', '项目', '在同一个地图上对照树冠覆盖、行人视野和季节。', '数据可视化'],
+].map(([title, category, content, tag], i) => ({
+  ...samples[i], title, category, tags: [tag], createdAt: (2026 - Math.floor(i / 2)) + '-04-12',
+  content: i ? content : [content, '<!-- more -->', '## 问题', '街灯明暗差异很大，同一条路在夜间呈现不同的轮廓。',
+    '## 方法', '将连续图像和道路连接关系共同建模，分别评估转弯处和遮挡区域的匹配误差。',
+    '## 局限', '样本以步行街为主，跨街区迁移仍需单独验证。'].join('\n\n'),
+}));
 const menus = [['首页', '/'], ['标签', '/tag'], ['分类', '/category'], ['时间线', '/timeline'], ['关于', '/about']]
   .map(([name, value], id) => ({ id, name, value, level: 0 }));
 const router = { asPath: '/', pathname: '/', events: { on() {}, off() {} } };
+const logo = 'data:image/svg+xml;base64,' +
+  readFileSync(join(root, 'packages/website/public/logo.svg')).toString('base64');
 const entries = BUILTIN_THEMES.map(theme => {
   const id = theme.themeId;
+  const academic = id === 'research-folio';
+  const articles = academic ? researchSamples : samples;
+  const author = academic ? '林知遥' : 'Mereith';
+  const categories = [...new Set(articles.map(a => a.category))];
   const layoutProps = {
     siteName: '海风手记', siteDesc: '写代码，拍照片，记录在海岛生活的日子。', author,
+    ...(academic ? {
+      siteName: '城市计算研究札记',
+      siteDesc: '我研究城市街景与步行体验，关注计算机视觉、开放数据和可复现的空间分析。',
+      research: { ...theme.config, affiliation: '城市计算实验室 · 研究员', cvUrl: '/cv.pdf', scholarUrl: 'https://example.org/profile' },
+    } : {}),
     siteLanguage: 'zh-CN', since: '2021-01-01', version: 'v' + website('../../package.json').version,
     headerLeftContent: 'siteName', showAdminButton: 'false', showSubMenu: 'false', showRSS: 'true',
     showFriends: 'false', showCopyRight: 'false', showDonateButton: 'false', enableComment: 'false',
@@ -60,20 +81,25 @@ const entries = BUILTIN_THEMES.map(theme => {
   };
   const authorCardProps = {
     author, desc: layoutProps.siteDesc, postNum: articles.length, tagNum: 4, catelogNum: categories.length,
-    showSubMenu: 'false', showRSS: 'true', socials: [], logo: '', logoDark: '',
+    showSubMenu: 'false', showRSS: 'true', socials: [], logo: id === 'default' ? logo : '', logoDark: '',
   };
   const render = (page, props) => renderToStaticMarkup(
-    h(RouterContext.Provider, { value: router }, h(page, { layoutProps, ...props })),
+    h(RouterContext.Provider, { value: page === Home ? router : { ...router, asPath: '/post/1', pathname: '/post/[id]' } }, h(page, { layoutProps, ...props })),
   );
   const home = render(Home, { authorCardProps, currPage: 1, articles });
   const reader = render(Reader, { article: articles[0], author, pay: [], payDark: [], showSubMenu: 'false' });
   for (const html of [home, reader]) {
     assert(html.includes('data-vanblog-theme="' + id + '"') && html.includes(articles[0].title), id);
+    assert(html.includes('data-header="' + layoutProps.activeThemeLayout.header + '"'), id);
+    assert.equal((html.match(/id="nav"/g) || []).length, 1, id);
     assert(!/<script\b/i.test(html), id);
   }
   assert(home.includes(articles.at(-1).title), id);
   assert(reader.includes('id="toc-container"') && reader.includes('class="reader-title"') &&
-    reader.includes('我在旧文末尾加上了修订日期'), id);
+    reader.includes(academic ? '跨街区迁移' : '我在旧文末尾加上了修订日期'), id);
+  if (academic) for (const group of ['publications', 'projects', 'researchNotes']) {
+    assert(home.includes('data-section="' + group + '"'));
+  }
   return { id, name: theme.name, home, reader, css: compiler.compileThemeCss(theme) };
 });
 
@@ -96,7 +122,8 @@ if (process.argv.includes('--screenshots')) {
   const sharp = website('sharp');
   const folder = join(out, 'themes');
   mkdirSync(folder, { recursive: true });
-  const browser = await chromium.launch();
+  const endpoint = process.env.PW_TEST_CONNECT_WS_ENDPOINT;
+  const browser = endpoint ? await chromium.connect(endpoint) : await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     for (const entry of entries) {

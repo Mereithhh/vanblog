@@ -13,6 +13,11 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
     await expect(page.locator('body')).toContainText('VanBlog 默认主题', { timeout: 15000 });
     await expect(page.locator('body')).toContainText('书卷阅读');
 
+    const preview = page.locator('[data-theme-preview="research-folio"]');
+    await preview.scrollIntoViewIfNeeded();
+    await expect.poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1440);
+    await expect(preview.locator('..')).toHaveAttribute('href', /preview=research-folio$/);
+
     // Activate editorial-serif via API, verify public active theme payload, then restore default
     const actRes = await request.post('/api/admin/theme/editorial-serif/activate', { headers: { token } });
     expect(actRes.ok()).toBeTruthy();

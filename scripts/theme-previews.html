@@ -9,11 +9,19 @@
   header, label { display:flex; align-items:center; flex-wrap:wrap; gap: 8px }
   header { padding: 12px 18px; background: #141923; color: #e4e7ed; gap: 10px 16px }
   b { letter-spacing: -.03em; font-size: 18px; margin-right: 6px; color: #fff }
-  select { font: inherit; font-weight: 500; color: #fff; color-scheme: dark; border: 1px solid #485162; border-radius: 7px; background: #252c3a; min-height: 38px; padding: 0 8px; max-width: 100% }
-  select:focus-visible { outline: 2px solid #8fbfff }
+  select, header button { font: inherit; font-weight: 500; color: #fff; color-scheme: dark; border: 1px solid #485162; border-radius: 7px; background: #252c3a; min-height: 38px; padding: 0 8px; max-width: 100% }
+  :is(button,select):focus-visible { outline: 2px solid #8fbfff }
   small { color: #bdc6d6; margin-left: auto; font-size: 12px }
   main { flex: 1; min-height: 0; overflow: auto }
   iframe { display: block; width: 100%; height: 100%; border: 0; margin: 0 auto; box-shadow: 0 0 30px #0002 }
+  button { cursor:pointer }
+  [hidden] { display:none !important }
+  #gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:20px; padding:20px; max-width:1920px; margin:auto }
+  #gallery button { padding:0; border:1px solid #c6cbd3; border-radius:10px; overflow:hidden; background:white; color:#111827; text-align:left; font:600 14px system-ui,sans-serif }
+  #gallery button:hover { border-color:#4366da; box-shadow:0 5px 18px #0c306a20 }
+  #gallery div { position:relative; aspect-ratio:16/10; overflow:hidden }
+  #gallery span { display:block; padding:12px; border-top:1px solid #dde1e7 }
+  #gallery iframe { position:absolute; top:0; left:0; transform-origin:0 0; pointer-events:none; box-shadow:none }
   @media (max-width: 640px) {
     header { padding: 8px; gap: 6px; font-size: 13px }
     label { gap: 4px }
@@ -23,6 +31,7 @@
 </style>
 <header>
   <b>VanBlog</b>
+  <button type="button" id="compare">全部主题</button>
   <select id="theme" aria-label="主题"></select>
   <select id="kind" aria-label="页面"><option value="home">首页</option><option value="reader">文章页</option></select>
   <select id="mode" aria-label="外观"><option value="light">浅色</option><option value="dark">深色</option></select>
@@ -30,22 +39,64 @@
     <option value="100%">自适应</option><option value="360px">360</option><option value="820px">820</option>
     <option value="1024px">1024</option><option value="1440px">1440</option>
   </select></label>
-  <small>静态示例 · 可滚动，站内链接和按钮已停用</small>
+  <small>静态示例 · 点击卡片放大，站内链接已停用</small>
 </header>
-<main><iframe title="博客静态预览" sandbox=""></iframe></main>
+<main><section id="gallery" aria-label="全部主题"></section><iframe title="博客静态预览" sandbox=""></iframe></main>
 <script>
   /* render */
   const { entries, styles } = /* data */;
   const [theme, kind, mode, width] = document.querySelectorAll('select');
-  const frame = document.querySelector('iframe');
+  const frame = document.querySelector('main > iframe');
+  const gallery = document.getElementById('gallery');
+  const compare = document.getElementById('compare');
+  const main = document.querySelector('main');
   for (const { id, name } of entries) theme.add(new Option(name, id));
-  theme.value = 'vanblog-v2';
-  function show() {
-    const entry = entries.find(e => e.id === theme.value);
-    frame.srcdoc = preview(entry, kind.value, mode.value, styles);
+  theme.value = 'research-folio';
+  const resize = new ResizeObserver(changes => {
+    for (const { target, contentRect } of changes) {
+      const page = target.firstElementChild;
+      if (page) page.style.transform = 'scale(' + contentRect.width / parseInt(page.style.width) + ')';
+    }
+  });
+  function show(all) {
+    main.scrollTop = 0;
+    gallery.hidden = !all;
+    frame.hidden = all;
+    compare.textContent = all ? '放大查看' : '全部主题';
+    compare.setAttribute('aria-pressed', String(all));
+    resize.disconnect();
+    gallery.replaceChildren();
+    if (!all) {
+      const entry = entries.find(e => e.id === theme.value);
+      frame.style.width = width.value;
+      frame.srcdoc = preview(entry, kind.value, mode.value, styles);
+      return;
+    }
+    const w = width.value === '100%' ? 1440 : parseInt(width.value);
+    for (const entry of entries) {
+      const button = document.createElement('button');
+      const label = document.createElement('span');
+      const box = document.createElement('div');
+      const page = document.createElement('iframe');
+      const h = w <= 820 ? Math.round(w * 1.25) : Math.round(w * .625);
+      box.style.aspectRatio = w + ' / ' + h;
+      page.style.width = w + 'px';
+      page.style.height = h + 'px';
+      page.tabIndex = -1;
+      page.setAttribute('sandbox', '');
+      page.setAttribute('aria-hidden', 'true');
+      page.srcdoc = preview(entry, kind.value, mode.value, styles);
+      label.textContent = entry.name;
+      button.onclick = () => { theme.value = entry.id; show(false); compare.focus(); };
+      box.append(page);
+      button.append(box, label);
+      gallery.append(button);
+      resize.observe(box);
+    }
   }
-  for (const menu of [theme, kind, mode]) menu.onchange = show;
-  width.onchange = () => { frame.style.width = width.value };
-  show();
+  compare.onclick = () => show(gallery.hidden);
+  theme.onchange = () => show(false);
+  for (const menu of [kind, mode, width]) menu.onchange = () => show(!gallery.hidden);
+  show(true);
 </script>
 </html>

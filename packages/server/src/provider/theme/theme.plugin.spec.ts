@@ -71,6 +71,35 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
     }
   });
 
+  it('adds headers to old builtins and round trips academic configuration through a package', async () => {
+    const conn = createSqliteConnection(':memory:');
+    const model = createSqliteModel(conn.db, SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Theme')!);
+    const provider = new ThemeProvider(model, { activeAll: () => {} } as any);
+    try {
+      await provider.activateTheme('next-scholar');
+      const old = await provider.getActiveTheme();
+      await model.updateOne({ themeId: old.themeId }, {
+        manifest: { ...old.manifest, layout: { shell: 'next-rail' } },
+        customCss: '.my-local-rule { color: navy; }',
+      });
+      const migrated = await provider.getPublicActiveThemePayload();
+      expect(migrated.themeId).toBe('next-scholar');
+      expect(migrated.layout.header).toBe('sidebar');
+      expect(migrated.compiledCss).toContain('.my-local-rule');
+      const themes = await provider.listThemes();
+      expect(new Set(themes.map(t => t.manifest.layout.header)).size).toBe(12);
+      await provider.updateTheme('research-folio', { config: { affiliation: 'Lab', cvUrl: '/cv.pdf' } });
+      const pkg = await provider.exportThemePackage('research-folio');
+      await provider.importThemePackage({ package: { ...pkg, themeId: 'my-lab' } });
+      await provider.activateTheme('my-lab');
+      const live = await provider.getPublicActiveThemePayload();
+      expect(live.layout).toMatchObject({ shell: 'academic', header: 'academic' });
+      expect(live.config).toMatchObject({ affiliation: 'Lab', cvUrl: '/cv.pdf' });
+    } finally {
+      conn.sqlite.close();
+    }
+  });
+
   it('seeds builtin plugins, installs custom sandboxed hook plugin, and runs hooks', async () => {
     const conn = createSqliteConnection(':memory:');
     const PluginModel = createSqliteModel(

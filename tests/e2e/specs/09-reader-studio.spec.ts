@@ -5,7 +5,7 @@ import { getAdminToken } from './auth-helper';
 
 const themes = JSON.parse(
   readFileSync(path.resolve(__dirname, '../../../docs/public/marketplace/themes.json'), 'utf8'),
-).themes as { themeId: string }[];
+).themes as { themeId: string; manifest: { layout: { header: string } } }[];
 const sizes = [
   { width: 360, height: 800 },
   { width: 820, height: 1180 },
@@ -60,7 +60,7 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await activate(request, await getAdminToken(request), 'vanblog-v2');
   });
 
-  for (const { themeId } of themes) {
+  for (const { themeId, manifest } of themes) {
     test(themeId + ' home and post, light and dark', async ({ page, request }, info) => {
       test.setTimeout(120000);
       const errors: string[] = [];
@@ -73,9 +73,35 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
           await page.goto(url);
           await expect(page.locator('html')).toHaveClass(new RegExp('\\b' + mode + '\\b'));
           await expect(page.locator('main[data-vanblog-theme]')).toHaveAttribute('data-vanblog-theme', themeId);
+          const header = page.locator('#nav');
+          await expect(header).toHaveAttribute('data-header', manifest.layout.header);
+          if (themeId === 'research-folio' && url === '/') {
+            await expect(page.locator('.research-bio h1')).toBeVisible();
+            await expect(page.locator('[data-section="researchNotes"]')).toBeVisible();
+          }
           for (const size of sizes) {
             await page.setViewportSize(size);
             await checkWidth(page);
+            const menu = header.locator('[aria-controls="nav-mobile"]');
+            if (size.width < 1024) {
+              await expect(menu).toBeVisible();
+              if (size.width === 360 && mode === 'light' && url === '/') {
+                await menu.click();
+                await expect(menu).toHaveAttribute('aria-expanded', 'true');
+                await expect(page.locator('#nav-mobile a[href="/timeline"]').first()).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(menu).toHaveAttribute('aria-expanded', 'false');
+              }
+            } else {
+              await expect(menu).toBeHidden();
+              await expect(header.locator('a[href="/timeline"]').first()).toBeVisible();
+              if (themeId === 'next-scholar' && size.width === 1440) {
+                const rail = await header.boundingBox();
+                const main = await page.locator('main').boundingBox();
+                expect(rail!.x + rail!.width).toBeLessThanOrEqual(main!.x + 1);
+              }
+            }
+            await expect(header.locator('button[aria-label="搜索"]')).toBeVisible();
             if (url === '/') {
               if (themeId !== 'default') {
                 await expect(page.locator('.journal-entry').first()).toBeVisible();

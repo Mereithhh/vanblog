@@ -76,7 +76,7 @@
 
 /* Profile rail and long-form journal. */
 .journal[data-theme-shell="next-rail"] { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap); align-items: start; }
-.journal-rail > :first-child { padding: 1.65rem; color: white; }
+.journal-rail > :first-child:has(.journal-name) { padding: 1.65rem; color: white; }
 .journal-rail .journal-name h1 { font-size: 1.65rem; }
 .journal-rail .journal-name p { color: #eeeff3; font-size: .9rem; }
 .journal-rail .journal-profile { padding-block: 1rem; }

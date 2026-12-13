@@ -222,7 +222,7 @@ test.describe('07 - WebMCP, Full-Stack GEO & SEO, JSON-LD, Markdown Negotiation 
     expect(backupPayload.bytes).toBeGreaterThan(100);
 
     // Verify Command Palette (⌘K) opens cleanly
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
+    await page.keyboard.press(await page.evaluate(() => /Mac/.test(navigator.platform) ? 'Meta+k' : 'Control+k'));
     await expect(page.locator('[data-testid="command-palette"]')).toBeVisible({ timeout: 5000 });
     await page.keyboard.press('Escape');
 

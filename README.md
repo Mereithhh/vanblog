@@ -6,7 +6,7 @@
   <img src="img/logo.svg" alt="VanBlog" width="180" />
 </p>
 
-<h1 align="center">VanBlog v2.1</h1>
+<h1 align="center">VanBlog v2.2</h1>
 
 <p align="center">
   <strong>Write, publish and answer comments on your own server.</strong><br/>
@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://vanblog.mereith.com/en/"><strong>📖 English Docs</strong></a> ·
   <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文官网</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (11)</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (12)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/marketplace/plugins"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>⚡ Agent Skill</strong></a>
@@ -93,7 +93,7 @@ See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-
 
 ## Themes, plugins and custom frontends
 
-- **Change the design.** Pick one of 11 themes under `/admin/site/theme`, edit CSS or move a theme between blogs with a `.vbtheme.json` file. New blogs start with Studio. Upgrades keep your active theme.
+- **Change the design.** Pick one of 12 themes under `/admin/site/theme`, edit CSS or move a theme between blogs with a `.vbtheme.json` file. Each theme has its own navigation. Research Folio groups papers, projects and notes by category. New blogs start with Studio. Upgrades keep your active theme.
 - **Add features.** Turn on a reading progress bar, photo lightbox or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or write a custom hook.
 - **Keep your frontend.** Enable CMS-only mode under `/admin/site/setting?tab=cms`. Pull public posts from `/api/public/cms/export` and use a webhook to trigger a rebuild.
 

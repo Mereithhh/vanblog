@@ -69,7 +69,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
   };
 
   const getPreviewSrc = (t: ThemeItem, mode: 'light' | 'dark') =>
-    `/assets/themes/${t.themeId}-${mode}.webp`;
+    `/assets/themes/${t.themeId}-${mode}.webp?v=2.2.0`;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

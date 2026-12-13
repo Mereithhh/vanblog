@@ -8,20 +8,11 @@ import { useLocale } from "../../utils/localeContext";
 import { normalizeArticleCover } from "../../utils/articleCover";
 import { articleSummary } from "../../utils/summary";
 import { getTarget } from "../Link/tools";
+import { AcademicHome } from "./AcademicHome";
+import { resolveHeader } from "../NavBar/EditionHeader";
 import { CoverArt } from "./CoverArt";
 
-function fmtDate(raw: string | Date): string {
-  try {
-    const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return "";
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  } catch {
-    return "";
-  }
-}
+import { useSiteDate } from "../../utils/siteDate";
 
 export function HeadlessCmsLanding(props: { option: LayoutProps }) {
   const { locale } = useLocale();
@@ -91,8 +82,12 @@ export interface ThemedHomeProps {
 
 export function ThemedHomeView({ layoutProps: site, authorCardProps: author, articles, currPage, pageNav }: ThemedHomeProps) {
   const { t } = useLocale();
+  const fmtDate = useSiteDate();
   const bp: ThemeLayoutBlueprint = site.activeThemeLayout || { shell: "classic" };
   const { shell } = bp;
+  if (shell === "academic") return <AcademicHome {...{ layoutProps: site, authorCardProps: author, currPage, articles, pageNav }} />;
+  const header = resolveHeader(bp);
+  const hasMasthead = header !== "classic" && header !== "studio" && header !== "academic";
   const id = site.activeThemeId;
   const categories = site.categories || [];
   const target = getTarget(site.openArticleLinksInNewWindow === "true");
@@ -117,7 +112,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
       {categories.length > 7 && <Link href="/category">+{categories.length - 7}</Link>}
     </nav>
   );
-  const masthead = (
+  const masthead = !hasMasthead && (
     <div className="journal-name">
       {bp.terminalPrompt && <code aria-hidden="true">$ whoami</code>}
       <h1>{site.siteName}</h1>
@@ -128,7 +123,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const post = (art: Article, index: number) => {
     const lead = currPage === 1 && index === 0 && (shell === "studio" || shell === "bento");
     const cover = !art.private && normalizeArticleCover(art.cover);
-    const visual = !!cover || (!bp.brutalist && (shell === "bento" || lead));
+    const visual = !!cover || (!bp.brutalist && (shell === "bento" || (lead && header !== "glacier")));
     const href = `/post/${getArticlePath(art)}`;
     const date = fmtDate(art.createdAt);
     const summary = art.private ? t("privatePost") :
@@ -169,7 +164,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
       {articles.length ? articles.map(post) : <p className="journal-empty">{t("noPosts")}</p>}
     </div>
   );
-  const common = { "data-theme-shell": shell, className: "journal" };
+  const common = { "data-theme-shell": shell, "data-layout-header": header, className: "journal" };
   switch (shell) {
     case "studio":
       return <div {...common}>
@@ -178,18 +173,18 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
       </div>;
     case "fluid":
       return <div {...common}>
-        <div className="journal-horizon" style={{
+        {!hasMasthead && <div className="journal-horizon" style={{
           "--sky": bp.heroGradient, "--night": bp.heroDarkGradient || bp.heroGradient,
         } as React.CSSProperties}>
           <CoverArt variant={id === "midnight-ocean" ? "tide" : "north"} seed={0} />
           {masthead}
-        </div>
+        </div>}
         <div className="journal-island">{topics}{stream}{pageNav}</div>
       </div>;
     case "next-rail":
       return <div {...common}>
         <aside className="journal-rail">
-          <div style={{ backgroundColor: bp.railBg || "#18181b" }}>{masthead}</div>
+          {masthead && <div style={{ backgroundColor: bp.railBg || "#18181b" }}>{masthead}</div>}
           {profile}{topics}
         </aside>
         <div>{stream}{pageNav}</div>

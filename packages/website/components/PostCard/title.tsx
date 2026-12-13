@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { useSiteDate } from "../../utils/siteDate";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { encodeQuerystring } from "../../utils/encode";
@@ -75,6 +75,7 @@ export function SubTitle(props: {
   id: number | string;
   openArticleLinksInNewWindow: boolean;
 }) {
+  const fmtDate = useSiteDate();
   const iconSize = "16";
   const iconClass =
     "mr-1 fill-gray-400 dark:text-dark dark:group-hover:text-dark-hover group-hover:text-gray-900 ";
@@ -108,9 +109,7 @@ export function SubTitle(props: {
             ></path>
           </svg>
         </span>
-        {props.type != "about"
-          ? `${dayjs(props.createdAt).format("YYYY-MM-DD")}`
-          : ` ${dayjs(props.updatedAt).format("YYYY-MM-DD")}`}
+        {fmtDate(props.type === "about" ? props.updatedAt : props.createdAt)}
       </span>
 
       {props.type != "about" && (

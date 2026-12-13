@@ -18,6 +18,7 @@
     "supportsDark": true,
     "layout": {
       "shell": "fluid",
+      "header": "glass",
       "heroGradient": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%)",
       "cardColumns": 2
     },
@@ -32,7 +33,7 @@
     "codeTheme": "tokyo-night",
     "fontFamily": ""
   },
-  "customCss": "/* Scoped Light (body:not(.dark)) & Dark (html.dark) styles */",
+  "customCss": "/* Scoped Light (html:not(.dark) body) & Dark (html.dark) styles */",
   "customHead": "",
   "customScript": ""
 }
@@ -48,6 +49,9 @@
 | `next-rail` | Sticky left `260px` dark brand header & author rail + centered literary reading stream | `railBg` (CSS color) |
 | `cactus` | Zero sidebar, compact intro + dense chronological `date · title · category` list | `terminalPrompt: true \| false` |
 | `bento` | 12-col homepage Bento dashboard (spotlight lead + KPI + topics) + 3-col visual card wall | `brutalist: true \| false`, `cardColumns: 3` |
+| `academic` | Author profile and category-based groups on each page | Theme config keys `affiliation`, `cvUrl`, `scholarUrl`, `publications`, `projects` |
+
+The optional `manifest.layout.header` selects navigation independently of the home layout. Supported values are `classic`, `studio`, `folio`, `line`, `tide`, `poster`, `workshop`, `sidebar`, `glass`, `terminal`, `glacier` and `academic`. Missing values use `classic` except on the academic shell, which defaults to `academic`. Inspect `#nav[data-header]` on both the home and article pages.
 
 ## 3. Guaranteed DOM Hooks & Selectors
 
@@ -57,7 +61,7 @@
 - `.markdown-body` — article Markdown body
 - `#waline` — native built-in comment widget (never `display: none` or strip contrast!)
 - `[data-vanblog-locale-switcher]` — storefront locale switcher (`zh-CN` / `en` / `zh-TW`)
-- `body:not(.dark)` — Light mode selector; `html.dark` — Dark mode selector
+- `html:not(.dark) body` — Light mode selector; `html.dark` — Dark mode selector
 
 ## 4. Non-Negotiable Quality Guards
 

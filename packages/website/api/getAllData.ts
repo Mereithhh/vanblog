@@ -142,6 +142,14 @@ export interface MetaProps {
 }
 export interface PublicMetaProp {
   demo?: boolean;
+  activeTheme?: {
+    layout?: import("../utils/getLayoutProps").ThemeLayoutBlueprint;
+    config?: import("../utils/getLayoutProps").LayoutProps["research"];
+    themeId?: string;
+    compiledCss?: string;
+    customHead?: string;
+    customScript?: string;
+  };
   version: string;
   tags: string[];
   totalArticles: number;

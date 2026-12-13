@@ -47,6 +47,7 @@ const Home = (props: IndexPageProps) => {
 
   return (
     <Layout
+      journalHome={!props.layoutProps.headlessCmsMode}
       option={props.layoutProps}
       title={props.layoutProps.siteName}
       sideBar={
