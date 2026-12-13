@@ -50,12 +50,44 @@ html.dark {
 
 * {
   border-color: var(--vb-border);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover,
+*:focus-within {
+  scrollbar-color: var(--vb-border) transparent;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--vb-border) transparent;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background-color: var(--vb-bg);
   color: var(--vb-fg);
+  overflow-x: clip;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+*:hover::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb {
+  background: var(--vb-border);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vb-muted-fg);
 }
 
 /* CodeMirror 6 clean integration */

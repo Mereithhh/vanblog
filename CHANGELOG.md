@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.1](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.0.1) (2026-12-13)
+
+### 🐛 Bug Fixes & UX Polish | 缓存自愈与滚动条细节打磨
+
+- **彻底解决升级后页面需硬刷新才能加载的问题**：
+  - `caddyTemplate.json` 将 `/admin/assets/*` 与 SPA 回退分离，缺失旧版本哈希资源直接返回真实 `404`（不再误返 `index.html` 导致白屏）；前台 HTML 响应增加 `Cache-Control: public, max-age=0, must-revalidate` 配合 ETag 实时重验，切换主题/发文章/升级版本后无需硬刷新。
+  - 管理后台 `index.html` 与官网 `docs/index.html` 在 `<head>` 内置零依赖自愈脚本：自动注销遗留 Service Worker、清理旧 CacheStorage，并监听 `<script>`/`<link>` 加载失败与 `vite:preloadError` 一次性自动重载；切换回后台标签页（`visibilitychange`）时主动比对版本指纹无感刷新。
+  - 优化后台路由元数据加载逻辑，消除侧边栏切换页面时的冗余 `/api/admin/meta` 请求与登录页多余 `401`。
+- **全站滚动条细节修复**：
+  - 官网、后台与前台统一启用 `scrollbar-gutter: stable`、暗色适配 6px 细滚动条与侧边栏/抽屉 `overscroll-behavior: contain`。
+  - 修复后台编辑器页面（桌面与移动端 `h-dvh` + CodeMirror 6 容器）嵌套双滚动条问题，以及官网首页安装命令栏横向溢出滚动条。
+
 ## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
 
 ### ✨ Modern Vite 6 + React 19 Admin Studio (Zero Ant Design Pro) | 彻底重写现代管理后台

@@ -206,8 +206,8 @@ export function HomePage({ isEn }: { isEn: boolean }) {
                     <span>{copied ? (isEn ? 'COPIED' : '已复制') : isEn ? 'COPY' : '复制'}</span>
                   </button>
                 </div>
-                <div className="px-3 py-2.5 overflow-x-auto">
-                  <code className="font-mono text-[12px] text-foreground whitespace-nowrap">
+                <div className="px-3 py-2.5">
+                  <code className="font-mono text-[12px] leading-relaxed text-foreground break-all block">
                     <span className="text-accent select-none mr-1.5">$</span>
                     {INSTALL_CMD}
                   </code>

@@ -167,6 +167,20 @@ function serveAdmin(req, res) {
   const urlPath = (req.url || '/admin').split('?')[0];
   let rel = urlPath.replace(/^\/admin\/?/, '');
   let filePath = path.join(adminDistDir, rel || 'index.html');
+  if (rel.startsWith('assets/')) {
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    });
+    fs.createReadStream(filePath).pipe(res);
+    return;
+  }
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(adminDistDir, 'index.html');
   }

@@ -241,7 +241,7 @@ export default function EditorPage() {
   const wordCount = countMarkdownWords(content);
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       {/* Minimal Studio Top Bar */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">

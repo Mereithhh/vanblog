@@ -682,24 +682,24 @@ export function DualModeEditor({
       {mode === 'source' ? (
         <div
           className={cn(
-            'flex-1 grid min-h-0',
+            'flex-1 grid min-h-0 overflow-hidden',
             sourceLayout === 'split' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
           )}
         >
           <div
             className={cn(
-              'h-full min-h-[480px] overflow-y-auto p-3',
+              'h-full min-h-0 overflow-hidden p-3',
               sourceLayout === 'split' && 'md:border-r border-border',
               sourceLayout === 'focus' && 'max-w-3xl mx-auto w-full',
             )}
           >
-            <div ref={cmHostRef} data-testid="codemirror-editor" className="h-full min-h-[460px]" />
+            <div ref={cmHostRef} data-testid="codemirror-editor" className="h-full min-h-0" />
           </div>
           {sourceLayout === 'split' && (
             <div
               ref={previewRef}
               data-testid="markdown-preview"
-              className="vb-preview h-full min-h-[480px] overflow-y-auto p-6 bg-background/40"
+              className="vb-preview h-full min-h-0 overflow-y-auto overscroll-contain p-6 bg-background/40"
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           )}
@@ -707,7 +707,7 @@ export function DualModeEditor({
       ) : (
         <div
           data-testid="tiptap-editor"
-          className="vb-tiptap flex-1 overflow-y-auto max-w-4xl mx-auto w-full"
+          className="vb-tiptap flex-1 min-h-0 overflow-y-auto overscroll-contain max-w-4xl mx-auto w-full"
         >
           <EditorContent editor={tiptapEditor} />
         </div>

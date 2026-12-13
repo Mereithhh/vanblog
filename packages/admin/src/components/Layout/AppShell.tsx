@@ -118,8 +118,8 @@ export function AppShell({ meta, children }: AppShellProps) {
   const currentLocaleObj = ADMIN_LOCALES.find((l) => l.code === locale) || ADMIN_LOCALES[0];
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-card px-3 py-4">
-      <div className="space-y-4 overflow-y-auto">
+    <div className="flex h-full flex-col justify-between bg-card px-3 py-3">
+      <div className="flex-1 min-h-0 space-y-3 overflow-y-auto overscroll-contain pr-0.5">
         <div className="flex items-center justify-between px-2">
           <Link to={isCollaborator ? '/article' : '/welcome'} className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
@@ -154,10 +154,10 @@ export function AppShell({ meta, children }: AppShellProps) {
           </kbd>
         </button>
 
-        <nav className="space-y-4">
+        <nav className="space-y-3 pb-2">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {group.label}
               </div>
               <div className="space-y-0.5">
@@ -170,7 +170,7 @@ export function AppShell({ meta, children }: AppShellProps) {
                       to={item.to}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                        'flex items-center gap-2.5 rounded-lg px-2.5 py-1 text-[13px] transition-colors',
                         active
                           ? 'bg-primary text-primary-foreground font-medium'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -266,7 +266,12 @@ export function AppShell({ meta, children }: AppShellProps) {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div
+        className={cn(
+          'flex-1 flex flex-col min-w-0',
+          isEditorRoute && 'h-dvh overflow-hidden',
+        )}
+      >
         {/* Mobile Header */}
         <header className="lg:hidden sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-card/90 backdrop-blur px-3">
           <button
@@ -298,7 +303,14 @@ export function AppShell({ meta, children }: AppShellProps) {
           </div>
         </header>
 
-        <main className={cn('flex-1 min-w-0', isEditorRoute ? 'p-0' : 'p-4 md:p-6 lg:p-8 max-w-[1360px] w-full mx-auto')}>
+        <main
+          className={cn(
+            'flex-1 min-w-0',
+            isEditorRoute
+              ? 'p-0 min-h-0 overflow-hidden'
+              : 'p-4 md:p-6 lg:p-8 max-w-[1360px] w-full mx-auto',
+          )}
+        >
           {children}
         </main>
       </div>

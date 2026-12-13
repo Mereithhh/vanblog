@@ -33,6 +33,11 @@ function AdminRoutes() {
       location.pathname === '/user/restore' ||
       location.pathname === '/init';
     const hasToken = Boolean(getToken());
+    if (isPublicRoute && !hasToken) {
+      setMeta(null);
+      setReady(true);
+      return;
+    }
     try {
       const res = await api.fetchAllMeta(isPublicRoute || !hasToken);
       if (res?.statusCode === 233) {
@@ -47,12 +52,18 @@ function AdminRoutes() {
     } finally {
       setReady(true);
     }
-  }, [location.pathname]);
+  }, []);
 
   useEffect(() => {
     applyThemeMode(getStoredTheme());
     loadMeta();
   }, [loadMeta]);
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/editor')) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [location.pathname]);
 
   // Mount Admin WebMCP tools whenever authenticated
   useEffect(() => {

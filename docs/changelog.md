@@ -6,6 +6,14 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.0.1](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.0.1) (2026-12-13)
+
+### 🐛 缓存自愈与滚动条打磨
+
+- **彻底消除升级/切换主题后需硬刷新的问题**：Caddy 分离 `/admin/assets/*`（缺失旧 chunk 返回真实 `404` 不再误返 HTML）并为前台 HTML 增加 `max-age=0, must-revalidate`；后台与官网 `<head>` 内置遗留 Service Worker 清理 + chunk 加载异常自愈重载 + `visibilitychange` 版本巡检。
+- **全站滚动条细节修复**：统一 `scrollbar-gutter: stable` 与 6px 暗色细滚动条，修复编辑器嵌套双滚动条、侧边栏滚动穿透与官网首页命令条横向滚动条。
+- **官网视觉重构与真实主题预览**：官网改用 Web-Craft 建筑网格规格书美学，主题市场内置 11 套主题 × 亮/暗共 22 张真实前台渲染实拍与交互式左右拖拽明暗对比器。
+
 ## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
 
 ### ✨ 全新 Vite 6 + React 19 管理后台（告别 Ant Design Pro）

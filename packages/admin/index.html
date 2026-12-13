@@ -6,6 +6,44 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/admin/logo.svg" />
     <title>VanBlog Studio</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('vanblog_admin_theme') || 'auto';
+          var dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+        // Self-healing bootstrap: purge legacy Workbox SW/caches & auto-reload once on stale chunk 404
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister().catch(function () {}); });
+            }).catch(function () {});
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (k) { caches.delete(k).catch(function () {}); });
+            }).catch(function () {});
+          }
+          function recoverOnce() {
+            var guardKey = 'vb_admin_chunk_recover_ts';
+            var last = Number(sessionStorage.getItem(guardKey) || '0');
+            if (Date.now() - last > 15000) {
+              sessionStorage.setItem(guardKey, String(Date.now()));
+              window.location.reload();
+            }
+          }
+          window.addEventListener('vite:preloadError', recoverOnce);
+          window.addEventListener('error', function (e) {
+            var t = e && e.target;
+            if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+              var u = t.src || t.href || '';
+              if (u.indexOf('/admin/assets/') !== -1) recoverOnce();
+            }
+          }, true);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
     <div id="root"></div>

@@ -32,11 +32,48 @@
   --vb-accent: #f06535;
 }
 
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--vb-bg);
   color: var(--vb-fg);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+}
+
+/* Slim, subtle, dark-mode-aware scrollbars across WebKit & Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover,
+*:focus-within {
+  scrollbar-color: var(--vb-border) transparent;
+}
+html {
+  scrollbar-color: var(--vb-border) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+*:hover::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb {
+  background: var(--vb-border);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vb-muted-fg);
 }
 
 .tabular-nums {

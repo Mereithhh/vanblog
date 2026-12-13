@@ -24,7 +24,7 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px] gap-8">
         {/* Left Sidebar */}
-        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto pr-2 space-y-6">
+        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pr-2 space-y-6">
           {sidebar.map((group) => (
             <div key={group.title} className="space-y-1">
               <div className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
@@ -112,7 +112,7 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
         </article>
 
         {/* Right TOC */}
-        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto pl-2">
+        <aside className="hidden lg:block sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pl-2">
           {doc && doc.headings.length > 0 && (
             <div className="space-y-2 border-l border-border pl-3.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

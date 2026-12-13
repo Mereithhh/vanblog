@@ -37,9 +37,11 @@ test.describe('01 - Onboarding, Auth, Security (#615) & Responsive UI', () => {
     expect(activeTheme?.themeId).toBe('vanblog-v2');
     expect(activeTheme?.compiledCss).toContain('#fafafa');
 
-    // Verify /admin returns strict no-store cache headers (#140)
+    // Verify /admin returns strict no-store cache headers (#140) and missing hashed assets return 404 (never HTML)
     const adminHtmlRes = await request.get('/admin/');
     expect(adminHtmlRes.headers()['cache-control']).toContain('no-store');
+    const staleAssetRes = await request.get('/admin/assets/nonexistent-old-chunk.js');
+    expect(staleAssetRes.status()).toBe(404);
 
     // Login through real Admin UI (v2.0 Vite + React 19 + Tailwind)
     const pageErrors: string[] = [];
