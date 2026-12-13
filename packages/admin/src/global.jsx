@@ -1,97 +1,129 @@
-import { Button, message, notification } from 'antd';
-import defaultSettings from '../config/defaultSettings';
-const { pwa } = defaultSettings;
-const isHttps = document.location.protocol === 'https:';
+/**
+ * Admin Runtime Cache Guard:
+ * 1. Permanently disables and unregisters legacy Workbox/PWA Service Workers & CacheStorage
+ *    so users upgrading from older VanBlog releases never get stuck on stale admin bundles.
+ * 2. Checks `/admin/asset-manifest.json` with `cache: 'no-store'` on startup; if a newer
+ *    `umi.<hash>.js` bundle is deployed on the server, performs a single guarded cache-busting reload.
+ * 3. Auto-recovers from webpack `ChunkLoadError` when switching routes right after an upgrade.
+ */
 
-const clearCache = () => {
-  // remove all caches
-  if (window.caches) {
-    caches
-      .keys()
-      .then((keys) => {
-        keys.forEach((key) => {
-          caches.delete(key);
-        });
-      })
-      .catch((e) => console.log(e));
+const RELOAD_GUARD_KEY = 'vanblog_admin_bundle_reloaded_for';
+
+async function clearLegacySwAndCaches() {
+  try {
+    if ('serviceWorker' in navigator) {
+      const { serviceWorker } = navigator;
+      if (typeof serviceWorker.getRegistrations === 'function') {
+        const regs = await serviceWorker.getRegistrations();
+        await Promise.all(regs.map((sw) => sw.unregister().catch(() => false)));
+      } else if (typeof serviceWorker.getRegistration === 'function') {
+        const reg = await serviceWorker.getRegistration();
+        if (reg) await reg.unregister().catch(() => false);
+      }
+    }
+  } catch {
+    // ignore
   }
-}; // if pwa is true
+  try {
+    if (window.caches && typeof window.caches.keys === 'function') {
+      const keys = await window.caches.keys();
+      await Promise.all(keys.map((k) => window.caches.delete(k).catch(() => false)));
+    }
+  } catch {
+    // ignore
+  }
+}
 
-if (pwa) {
-  // Notify user if offline now
-  window.addEventListener('sw.offline', () => {
-    message.warning('当前处于离线状态');
-  }); // Pop up a prompt on the page asking the user if they want to use the latest version
+function getLoadedUmiBundle() {
+  try {
+    const scripts = Array.from(document.querySelectorAll('script[src]'));
+    for (const s of scripts) {
+      const src = s.getAttribute('src') || '';
+      if (/\/umi(\.[a-f0-9]+)?\.js(\?|$)/i.test(src)) {
+        return src.split('?')[0];
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
 
-  window.addEventListener('sw.updated', (event) => {
-    const e = event;
-
-    const reloadSW = async () => {
-      // Check if there is sw whose state is waiting in ServiceWorkerRegistration
-      // https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration
-      const worker = e.detail && e.detail.waiting;
-
-      if (!worker) {
-        return true;
-      } // Send skip-waiting event to waiting SW with MessageChannel
-
-      await new Promise((resolve, reject) => {
-        const channel = new MessageChannel();
-
-        channel.port1.onmessage = (msgEvent) => {
-          if (msgEvent.data.error) {
-            reject(msgEvent.data.error);
-          } else {
-            resolve(msgEvent.data);
-          }
-        };
-
-        worker.postMessage(
-          {
-            type: 'skip-waiting',
-          },
-          [channel.port2],
-        );
-      });
-      clearCache();
+function triggerGuardedReload(targetKey) {
+  try {
+    if (!targetKey) return;
+    if (window.sessionStorage.getItem(RELOAD_GUARD_KEY) === targetKey) {
+      return;
+    }
+    window.sessionStorage.setItem(RELOAD_GUARD_KEY, targetKey);
+  } catch {
+    // ignore storage restriction
+  }
+  clearLegacySwAndCaches().finally(() => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('_v', String(Date.now()));
+      window.location.replace(url.toString());
+    } catch {
       window.location.reload();
-      return true;
-    };
-
-    const key = `open${Date.now()}`;
-    const btn = (
-      <Button
-        type="primary"
-        onClick={() => {
-          notification.close(key);
-          reloadSW();
-        }}
-      >
-        {'刷新'}
-      </Button>
-    );
-    notification.open({
-      message: '有新内容',
-      description: '请点击“刷新”按钮或者手动刷新页面',
-      btn,
-      key,
-      onClose: async () => null,
-    });
+    }
   });
-} else if ('serviceWorker' in navigator && isHttps) {
-  // unregister service worker
-  const { serviceWorker } = navigator;
+}
 
-  if (serviceWorker.getRegistrations) {
-    serviceWorker.getRegistrations().then((sws) => {
-      sws.forEach((sw) => {
-        sw.unregister();
-      });
+async function checkFreshAdminBundle() {
+  if (typeof window === 'undefined' || process.env.NODE_ENV !== 'production') return;
+  const loaded = getLoadedUmiBundle();
+  if (!loaded) return;
+  try {
+    const res = await fetch(`/admin/asset-manifest.json?_t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
     });
+    if (!res.ok) return;
+    const manifest = await res.json();
+    const latest = (manifest?.['/umi.js'] || manifest?.['umi.js'] || '').split('?')[0];
+    if (latest && latest !== loaded) {
+      triggerGuardedReload(latest);
+    }
+  } catch {
+    // offline or dev proxy
+  }
+}
+
+function isChunkLoadError(err) {
+  const msg = String(err?.message || err?.reason?.message || err || '');
+  return (
+    err?.name === 'ChunkLoadError' ||
+    /Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module|CSS_CHUNK_LOAD_FAILED/i.test(
+      msg,
+    )
+  );
+}
+
+if (typeof window !== 'undefined') {
+  clearLegacySwAndCaches();
+  checkFreshAdminBundle();
+
+  // Clean temporary cache-buster param from URL bar after auto-reload
+  try {
+    const curUrl = new URL(window.location.href);
+    if (curUrl.searchParams.has('_v')) {
+      curUrl.searchParams.delete('_v');
+      window.history.replaceState(null, '', curUrl.pathname + curUrl.search + curUrl.hash);
+    }
+  } catch {
+    // ignore
   }
 
-  serviceWorker.getRegistration().then((sw) => {
-    if (sw) sw.unregister();
+  window.addEventListener('error', (event) => {
+    if (isChunkLoadError(event?.error || event?.message)) {
+      triggerGuardedReload(`chunk-${Date.now().toString().slice(0, -4)}`);
+    }
   });
-  clearCache();
+
+  window.addEventListener('unhandledrejection', (event) => {
+    if (isChunkLoadError(event?.reason)) {
+      triggerGuardedReload(`chunk-${Date.now().toString().slice(0, -4)}`);
+    }
+  });
 }

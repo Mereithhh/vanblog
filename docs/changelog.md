@@ -6,6 +6,15 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [1.0.1](https://github.com/Mereithhh/vanblog/compare/v1.0.0...v1.0.1) (2026-12-13)
+
+### ✨ Features & Improvements | 体验优化与新增
+
+- **彻底修复后台升级后需手动清缓存的问题**：关闭遗留 Workbox PWA Service Worker 并自动注销清理旧缓存；新增 `/admin/asset-manifest.json` 主动版本检测与 `ChunkLoadError` 自动无感刷新，升级版本后无需再手动清缓存即可加载新菜单与插件页。
+- **后台菜单与系统设置体验升级**：重构左侧菜单为「内容管理 / 扩展与外观 / 站点与系统」清晰分组，重构「系统设置」为桌面端左侧分组导航（移动端自适应下拉分组），100% 兼容原有 URL 与 `?tab=` 参数。
+- **官方 VanBlog Agent Skill（`skills/vanblog-ops`）**：仓库内置面向 Claude Code / Codex / Antigravity / Cursor 的部署运维排障技能包，支持 `npx skills add Mereithhh/vanblog` 一键安装。
+- **署名统一与链接修复**：内置主题与插件作者统一改为 `Mereith`（启动自动迁移），修复后台更新提示的 changelog 链接。
+
 ## [1.0.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v1.0.0) (2026-12-13)
 
 ### 🔒 安全修复 | Security

@@ -13,7 +13,7 @@ const Settings = {
   headerHeight: 48,
   splitMenus: false,
   // headerRender: false,
-  pwa: true,
+  pwa: false,
   logo: '/logo.svg',
   iconfontUrl: '',
 };

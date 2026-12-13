@@ -51,13 +51,14 @@
       '  <div class="vb-v1-body">' +
       '    <ul class="vb-v1-list">' +
       '      <li><span>💾</span><span><strong>单容器嵌入式 SQLite（Drizzle ORM）</strong>：无需再装 MongoDB，老用户 MongoDB 零改动无缝升级。</span></li>' +
-      '      <li><span>🤖</span><span><strong>AI 文章润色 + 原生 MCP Server</strong>：内置 <code>/api/mcp</code>（23 个工具），让 Claude / Cursor 直接写发博客。</span></li>' +
+      '      <li><span>🤖</span><span><strong>AI 润色 + 原生 MCP Server + 官方 Agent Skill</strong>：内置 <code>/api/mcp</code>（23 工具）直连 Claude/Cursor，并支持 <code>npx skills add Mereithhh/vanblog</code> 一键安装部署运维排障技能包。</span></li>' +
       '      <li><span>💬</span><span><strong>100% 原生内置评论系统</strong>：移除外挂 Waline 与 iframe，自动无损迁移旧评论，镜像反而瘦身 24%（171 MiB）。</span></li>' +
       '      <li><span>🎨</span><span><strong>主题系统 &amp; 插件系统</strong>：内置 4 套主题 + 在线改代码；5 个官方插件（SEO / 定时备份 / Webhook）+ 沙箱插件。</span></li>' +
       '      <li><span>🖼️</span><span><strong>原生 S3/R2 图床 &amp; 全栈 E2E</strong>：零依赖对象存储、孤立图清理、历史版本恢复、文章模板与 Playwright 测试保障。</span></li>' +
       '    </ul>' +
       '  </div>' +
       '  <div class="vb-v1-footer">' +
+      '    <a class="vb-v1-btn vb-v1-btn-ghost" href="/features/agent-skill.html">官方 Agent Skill</a>' +
       '    <a class="vb-v1-btn vb-v1-btn-ghost" href="/features/ai-mcp.html">MCP &amp; AI 指南</a>' +
       '    <a class="vb-v1-btn vb-v1-btn-ghost" href="https://blog-demo.mereith.com" target="_blank" rel="noopener">体验 Demo</a>' +
       '    <a class="vb-v1-btn vb-v1-btn-primary" href="/changelog.html">查看 v1.0.0 更新日志</a>' +

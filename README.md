@@ -26,7 +26,8 @@
   <a href="https://vanblog.mereith.com"><strong>📖 Docs &amp; Website</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/features/ai-mcp.html"><strong>🤖 AI &amp; MCP Guide</strong></a> ·
-  <a href="CHANGELOG.md"><strong>📋 v1.0.0 Changelog</strong></a>
+  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ Official Agent Skill</strong></a> ·
+  <a href="CHANGELOG.md"><strong>📋 Changelog</strong></a>
 </p>
 
 > [!IMPORTANT]
@@ -88,6 +89,15 @@ Connect **Claude Code**, **Cursor**, **Antigravity**, or any MCP-compatible AI a
 ```
 
 Includes **23 MCP tools**, resources, and prompts: create/update/search/delete posts, manage & publish drafts, organize categories/tags, moderate & reply to comments, inspect/restore revision history, invoke AI polish, view analytics, and trigger ISR.
+
+### Official VanBlog Agent Skill (`skills/vanblog-ops`)
+Install the official VanBlog operations & troubleshooting Agent Skill into Claude Code, Codex, Antigravity, Cursor, or OpenClaw so your AI agent can deploy, migrate (MongoDB/Waline -> SQLite), troubleshoot reverse-proxy/HTTPS/cache issues, and publish via MCP end-to-end:
+
+```bash
+npx skills add Mereithhh/vanblog
+```
+
+See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md) and the [Agent Skill Guide](https://vanblog.mereith.com/features/agent-skill.html).
 
 ## 🎨 Theme System & 🔌 Plugin System
 

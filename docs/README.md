@@ -18,6 +18,10 @@ actions:
     link: /features/ai-mcp.html
     type: secondary
 
+  - text: ⚡ 官方 Agent Skill
+    link: /features/agent-skill.html
+    type: secondary
+
   - text: ✈️ 在线 Demo
     link: https://blog-demo.mereith.com
     type: secondary
@@ -27,9 +31,9 @@ features:
     icon: database
     details: 内置 Drizzle ORM 与嵌入式 SQLite，一行 Docker 命令零外部数据库开箱部署；同时 100% 兼容既有 MongoDB 自动无缝升级并提供一键迁移工具
 
-  - title: AI 文章润色 & 原生 MCP Server
+  - title: AI 润色 · MCP Server · 官方 Agent Skill
     icon: robot
-    details: 编辑器内置 OpenAI 兼容 AI 润色抽屉；原生暴露 /api/mcp（23 个工具），让 Claude Code / Cursor / Antigravity 直接写作、管理与发布文章
+    details: 编辑器内置 AI 润色抽屉；原生 /api/mcp（23 工具）直连 Claude/Cursor；随附官方 Agent Skill（npx skills add Mereithhh/vanblog）实现 AI 一键部署运维排障
 
   - title: 主题系统与自由定制
     icon: palette

@@ -32,6 +32,11 @@ export default hopeTheme({
       link: '/features/ai-mcp.html',
     },
     {
+      text: 'Agent Skill',
+      icon: 'wand-magic-sparkles',
+      link: '/features/agent-skill.html',
+    },
+    {
       text: 'v1.0.0 更新',
       icon: 'sparkles',
       link: '/changelog.html',

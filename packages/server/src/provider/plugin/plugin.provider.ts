@@ -20,7 +20,7 @@ export const BUILTIN_PLUGINS = [
     pluginId: 'vanblog-seo-jsonld',
     name: 'SEO 结构化数据 (JSON-LD)',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '自动为前台文章页面注入 Schema.org BlogPosting JSON-LD 结构化数据，提升搜索引擎索引质量。',
     enabled: true,
     builtin: true,
@@ -38,7 +38,7 @@ export const BUILTIN_PLUGINS = [
     pluginId: 'vanblog-reading-time',
     name: '阅读时长估算增强',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '根据中英文字数与代码块数量计算预计阅读时间，在前台文章页展示阅读提示。',
     enabled: true,
     builtin: true,
@@ -56,7 +56,7 @@ export const BUILTIN_PLUGINS = [
     pluginId: 'vanblog-auto-backup',
     name: '定时自动备份',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '每日定时将站点数据自动备份到静态目录 /app/static/backups，并按保留份数自动清理旧备份。',
     enabled: false,
     builtin: true,
@@ -75,7 +75,7 @@ export const BUILTIN_PLUGINS = [
     pluginId: 'vanblog-webhook-notifier',
     name: '多渠道消息推送 (Webhook)',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '发表文章或收到新评论时，向自定义 Webhook（支持飞书、钉钉、Bark、Telegram 机器人）发送实时通知。',
     enabled: false,
     builtin: true,
@@ -95,7 +95,7 @@ export const BUILTIN_PLUGINS = [
     pluginId: 'vanblog-external-links',
     name: '外链安全增强',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '自动为文章正文中的外部链接添加新窗口打开与安全 rel 属性。',
     enabled: true,
     builtin: true,
@@ -120,12 +120,18 @@ export class PluginProvider {
   async ensureBuiltinPlugins() {
     const existing = await this.pluginModel.find({}).exec();
     for (const seed of BUILTIN_PLUGINS) {
-      if (!existing.find((p) => p.pluginId === seed.pluginId)) {
+      const found = existing.find((p) => p.pluginId === seed.pluginId);
+      if (!found) {
         await this.pluginModel.create({
           ...seed,
           createdAt: new Date(),
           updatedAt: new Date(),
         });
+      } else if (found.author === 'VanBlog Team') {
+        await this.pluginModel.updateOne(
+          { pluginId: seed.pluginId },
+          { author: seed.author, updatedAt: new Date() },
+        );
       }
     }
   }

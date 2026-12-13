@@ -54,7 +54,7 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
     themeId: 'editorial-serif',
     name: '书卷阅读 (Editorial)',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '温和纸感背景与衬线排版，适合长文阅读与技术专栏写作。',
     active: false,
     builtin: true,
@@ -83,7 +83,7 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
     themeId: 'minimal-mono',
     name: '极简主义 (Minimal)',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '去装饰化的黑白极简风格，突出文字本身。',
     active: false,
     builtin: true,
@@ -107,7 +107,7 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
     themeId: 'midnight-ocean',
     name: '深海夜色 (Midnight Ocean)',
     version: '1.0.0',
-    author: 'VanBlog Team',
+    author: 'Mereith',
     description: '针对暗黑模式深度调优的深蓝微光配色。',
     active: false,
     builtin: true,
@@ -153,6 +153,11 @@ export class ThemeProvider {
           createdAt: new Date(),
           updatedAt: new Date(),
         });
+      } else if (found.author === 'VanBlog Team') {
+        await this.themeModel.updateOne(
+          { themeId: seed.themeId },
+          { author: seed.author, updatedAt: new Date() },
+        );
       }
     }
   }

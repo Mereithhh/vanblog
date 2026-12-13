@@ -8,6 +8,11 @@ const { REACT_APP_ENV } = process.env;
 export default defineConfig({
   hash: true,
   base: '/admin/',
+  metas: [
+    { 'http-equiv': 'Cache-Control', content: 'no-cache, no-store, must-revalidate' },
+    { 'http-equiv': 'Pragma', content: 'no-cache' },
+    { 'http-equiv': 'Expires', content: '0' },
+  ],
   devServer: {
     https: false,
     port: 3002,

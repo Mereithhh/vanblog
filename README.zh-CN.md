@@ -26,7 +26,8 @@
   <a href="https://vanblog.mereith.com"><strong>📖 官方网站与文档</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/features/ai-mcp.html"><strong>🤖 AI 与 MCP 接入</strong></a> ·
-  <a href="CHANGELOG.md"><strong>📋 v1.0.0 更新日志</strong></a>
+  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ 官方 Agent Skill</strong></a> ·
+  <a href="CHANGELOG.md"><strong>📋 更新日志</strong></a>
 </p>
 
 > [!IMPORTANT]
@@ -94,6 +95,15 @@ VanBlog 内置标准 **Model Context Protocol（Streamable HTTP JSON-RPC 2.0）*
 ```
 
 开箱暴露 **23 个 MCP 工具**、站点资源与写作提示词：文章增删改查、草稿创建与发布、分类/标签管理、评论审核与博主回复、图床查询、历史版本查看与恢复、AI 润色调用、流量统计与手动触发 ISR。详见 [AI 润色与 MCP Server 文档](https://vanblog.mereith.com/features/ai-mcp.html)。
+
+### 3. 官方 VanBlog Agent Skill（部署 · 迁移 · 运维排障全托管）
+仓库原生内置标准 **Agent Skill（[`skills/vanblog-ops`](skills/vanblog-ops/SKILL.md)）**，让 Claude Code / Codex / Antigravity / Cursor / OpenClaw 一键掌握 VanBlog 的单容器 SQLite 部署、MongoDB + Waline 无损迁移、Nginx/宝塔/Cloudflare 缓存排障、Caddy HTTPS 恢复、忘记密码找回与 MCP 写作闭环：
+
+```bash
+npx skills add Mereithhh/vanblog
+```
+
+详见 [VanBlog Agent Skill 使用指南](https://vanblog.mereith.com/features/agent-skill.html)。
 
 ## 🎨 主题系统 & 🔌 插件系统
 

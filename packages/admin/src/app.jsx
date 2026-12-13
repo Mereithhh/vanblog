@@ -97,7 +97,7 @@ export async function getInitialState() {
                 {`更新日志:\t`}
                 <a
                   target={'_blank'}
-                  href="https://vanblog.mereith.com/ref/changelog.html"
+                  href="https://vanblog.mereith.com/changelog.html"
                   rel="noreferrer"
                 >
                   点击查看
@@ -114,7 +114,7 @@ export async function getInitialState() {
                 </a>
               </p>
               <p style={{ marginBottom: 4 }}>
-                PS： 更新后如后台一直 loading 或出现 Fetch error 请手动清理一下浏览器缓存
+                升级后后台会自动检测新版资源并无感刷新，无需手动清理缓存。
               </p>
               <a
                 onClick={() => {
