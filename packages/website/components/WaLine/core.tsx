@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useLocale } from "../../utils/localeContext";
 
 interface CommentItem {
   id: number;
@@ -76,14 +77,18 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-function formatRelativeTime(iso: string): string {
+function formatRelativeTime(
+  iso: string,
+  t: (key: string) => string,
+  tf: (key: string, vars: Record<string, string | number>) => string,
+): string {
   const ts = new Date(iso).getTime();
   if (Number.isNaN(ts)) return "";
   const diff = Math.floor((Date.now() - ts) / 1000);
-  if (diff < 60) return "刚刚";
-  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
-  if (diff < 86400 * 30) return `${Math.floor(diff / 86400)} 天前`;
+  if (diff < 60) return t("justNow");
+  if (diff < 3600) return tf("minsAgo", { n: Math.floor(diff / 60) });
+  if (diff < 86400) return tf("hoursAgo", { n: Math.floor(diff / 3600) });
+  if (diff < 86400 * 30) return tf("daysAgo", { n: Math.floor(diff / 86400) });
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -119,6 +124,7 @@ export default function BuiltinComment(props: {
   enable: "true" | "false";
   visible: boolean;
 }) {
+  const { t, tf } = useLocale();
   const [config, setConfig] = useState<CommentConfig>({
     forceLoginComment: false,
     requireEmail: false,
@@ -246,21 +252,21 @@ export default function BuiltinComment(props: {
     e.preventDefault();
     if (config.forceLoginComment && !authUser) {
       setAuthModalMode("login");
-      toast.error("请先登录后发表评论");
+      toast.error(t("needLogin"));
       return;
     }
     if (!content.trim()) {
-      toast.error("请输入评论内容");
+      toast.error(t("needContent"));
       return;
     }
     const submitNick = authUser?.nick || authUser?.displayName || nick.trim();
     const submitMail = authUser?.mail || authUser?.email || mail.trim();
     if (!submitNick) {
-      toast.error("请填写昵称");
+      toast.error(t("needNick"));
       return;
     }
     if (!authUser && (config.requireEmail || config.requiredMeta?.includes("mail")) && !submitMail) {
-      toast.error("请填写邮箱");
+      toast.error(t("needMail"));
       return;
     }
 
@@ -290,22 +296,22 @@ export default function BuiltinComment(props: {
       });
       const json = await res.json();
       if (!res.ok || json.errno) {
-        toast.error(json?.message || json?.errmsg || "评论提交失败");
+        toast.error(json?.message || json?.errmsg || t("commentFailed"));
         return;
       }
       setContent("");
       setReplyTarget(null);
       setShowPreview(false);
       if (json?.data?.status === "waiting") {
-        toast.success("评论已提交，审核通过后展示");
+        toast.success(t("commentPending"));
       } else {
-        toast.success("评论发表成功");
+        toast.success(t("commentSuccess"));
       }
       await loadComments(1, sortBy);
       setPage(1);
       populateCommentCounts();
     } catch {
-      toast.error("评论提交失败，请稍后重试");
+      toast.error(t("commentFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -378,23 +384,23 @@ export default function BuiltinComment(props: {
       });
       const json = await res.json();
       if (!res.ok || !json?.data?.token) {
-        toast.error(json?.message || "认证失败");
+        toast.error(json?.message || t("authFailed"));
         return;
       }
       window.localStorage.setItem(COMMENT_TOKEN_KEY, json.data.token);
       setAuthModalMode(null);
       setAuthPassword("");
       await loadAuthUser();
-      toast.success(authModalMode === "register" ? "注册并登录成功" : "登录成功");
+      toast.success(authModalMode === "register" ? t("registerSuccess") : t("loginSuccess"));
     } catch {
-      toast.error("请求失败");
+      toast.error(t("authFailed"));
     }
   };
 
   const handleLogout = () => {
     window.localStorage.removeItem(COMMENT_TOKEN_KEY);
     setAuthUser(null);
-    toast.success("已退出评论账号");
+    toast.success(t("logout"));
   };
 
   if (!props.enable || props.enable === "false") {
@@ -444,21 +450,21 @@ export default function BuiltinComment(props: {
             )}
             {item.isAdmin && (
               <span className="px-1.5 py-0.5 text-xs rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900">
-                博主
+                {t("authorBadge")}
               </span>
             )}
             {item.sticky && (
               <span className="px-1.5 py-0.5 text-xs rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                置顶
+                {t("stickyBadge")}
               </span>
             )}
             {item.replyTo && (
               <span className="text-xs text-gray-400 dark:text-dark-400">
-                回复 @{item.replyTo}
+                {t("replyBtn")} @{item.replyTo}
               </span>
             )}
             <span className="text-xs text-gray-400 dark:text-dark-400">
-              {formatRelativeTime(item.createdAt)}
+              {formatRelativeTime(item.createdAt, t, tf)}
             </span>
             {(item.os || item.browser) && (
               <span className="text-xs text-gray-400 dark:text-dark-400 hidden sm:inline">
@@ -496,7 +502,7 @@ export default function BuiltinComment(props: {
               }}
               className="hover:text-gray-800 dark:hover:text-dark transition"
             >
-              回复
+              {t("replyBtn")}
             </button>
           </div>
           {!isChild && item.children && item.children.length > 0 && (
@@ -543,14 +549,14 @@ export default function BuiltinComment(props: {
         {replyTarget && (
           <div className="px-3 py-1.5 text-xs bg-gray-50 dark:bg-dark-1 border-b border-gray-200 dark:border-dark-border flex items-center justify-between">
             <span className="text-gray-600 dark:text-dark-400">
-              正在回复 <strong>@{replyTarget.nick}</strong>
+              {tf("replyingTo", { nick: replyTarget.nick })}
             </span>
             <button
               type="button"
               onClick={() => setReplyTarget(null)}
               className="text-gray-400 hover:text-gray-700 dark:hover:text-dark"
             >
-              取消回复
+              {t("cancelReply")}
             </button>
           </div>
         )}
@@ -561,7 +567,7 @@ export default function BuiltinComment(props: {
               type="text"
               value={nick}
               onChange={(e) => setNick(e.target.value)}
-              placeholder="昵称 *"
+              placeholder={t("nickPlaceholder")}
               aria-label="评论昵称"
               disabled={Boolean(config.forceLoginComment)}
               className="px-3 py-2 bg-transparent outline-none border-b sm:border-b-0 sm:border-r border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark placeholder-gray-400"
@@ -570,7 +576,7 @@ export default function BuiltinComment(props: {
               type="email"
               value={mail}
               onChange={(e) => setMail(e.target.value)}
-              placeholder={requireEmail ? "邮箱 *" : "邮箱 (选填，用于接收回复通知)"}
+              placeholder={requireEmail ? t("mailPlaceholderRequired") : t("mailPlaceholderOptional")}
               aria-label="评论邮箱"
               disabled={Boolean(config.forceLoginComment)}
               className="px-3 py-2 bg-transparent outline-none border-b sm:border-b-0 sm:border-r border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark placeholder-gray-400"
@@ -579,7 +585,7 @@ export default function BuiltinComment(props: {
               type="text"
               value={link}
               onChange={(e) => setLink(e.target.value)}
-              placeholder="网址 (选填)"
+              placeholder={t("websitePlaceholder")}
               aria-label="评论网址"
               disabled={Boolean(config.forceLoginComment)}
               className="px-3 py-2 bg-transparent outline-none text-gray-800 dark:text-dark placeholder-gray-400"
@@ -588,15 +594,15 @@ export default function BuiltinComment(props: {
         ) : (
           <div className="px-3 py-2 border-b border-gray-200 dark:border-dark-border flex items-center justify-between text-xs text-gray-600 dark:text-dark-400">
             <span>
-              当前登录：<strong>{authUser.nick || authUser.displayName}</strong>
-              {authUser.isAdmin ? "（博主）" : ""}
+              {t("loggedInAs")}<strong>{authUser.nick || authUser.displayName}</strong>
+              {authUser.isAdmin ? ` (${t("authorBadge")})` : ""}
             </span>
             <button
               type="button"
               onClick={handleLogout}
               className="hover:underline text-gray-500"
             >
-              退出
+              {t("logout")}
             </button>
           </div>
         )}
@@ -604,7 +610,7 @@ export default function BuiltinComment(props: {
         <div className="p-3">
           {showPreview ? (
             <div className="min-h-[96px] text-sm text-gray-700 dark:text-dark whitespace-pre-wrap">
-              {content.trim() || "（暂无内容）"}
+              {content.trim() || "..."}
             </div>
           ) : (
             <textarea
@@ -614,8 +620,10 @@ export default function BuiltinComment(props: {
               onChange={(e) => setContent(e.target.value)}
               placeholder={
                 config.forceLoginComment && !authUser
-                  ? "当前站点已开启强制登录评论，请先登录..."
-                  : "欢迎留言，支持 Markdown 语法..."
+                  ? t("forceLoginNotice")
+                  : replyTarget
+                  ? tf("commentPlaceholderReply", { nick: replyTarget.nick })
+                  : t("commentPlaceholder")
               }
               aria-label="评论内容"
               disabled={Boolean(config.forceLoginComment && !authUser)}
@@ -646,14 +654,14 @@ export default function BuiltinComment(props: {
               onClick={() => setShowEmoji((v) => !v)}
               className="hover:text-gray-800 dark:hover:text-dark"
             >
-              😀 表情
+              😀 {t("emoji")}
             </button>
             <button
               type="button"
               onClick={() => setShowPreview((v) => !v)}
               className="hover:text-gray-800 dark:hover:text-dark"
             >
-              {showPreview ? "返回编辑" : "预览"}
+              {showPreview ? t("closePreview") : t("preview")}
             </button>
             {!authUser && (
               <button
@@ -661,7 +669,7 @@ export default function BuiltinComment(props: {
                 onClick={() => setAuthModalMode("login")}
                 className="hover:text-gray-800 dark:hover:text-dark"
               >
-                登录 / 注册
+                {t("loginOrRegister")}
               </button>
             )}
             {config.wordLimit ? (
@@ -675,7 +683,7 @@ export default function BuiltinComment(props: {
             disabled={submitting}
             className="px-4 py-1.5 rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 hover:opacity-90 disabled:opacity-50 transition font-medium"
           >
-            {submitting ? "提交中..." : "提交评论"}
+            {submitting ? t("submitting") : t("submitComment")}
           </button>
         </div>
       </form>
@@ -685,14 +693,14 @@ export default function BuiltinComment(props: {
         <div className="mt-3 p-4 border border-gray-200 dark:border-dark-border rounded-md bg-gray-50 dark:bg-dark-1 text-sm">
           <div className="flex items-center justify-between mb-3">
             <span className="font-semibold text-gray-800 dark:text-dark">
-              {authModalMode === "register" ? "注册评论账号" : "登录评论账号"}
+              {authModalMode === "register" ? t("registerTitle") : t("loginTitle")}
             </span>
             <button
               type="button"
               onClick={() => setAuthModalMode(null)}
               className="text-xs text-gray-400 hover:text-gray-700"
             >
-              关闭
+              ×
             </button>
           </div>
           <form onSubmit={handleAuthSubmit} className="space-y-2.5">
@@ -702,7 +710,7 @@ export default function BuiltinComment(props: {
                 required
                 value={authDisplayName}
                 onChange={(e) => setAuthDisplayName(e.target.value)}
-                placeholder="昵称"
+                placeholder={t("displayNameLabel")}
                 className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
               />
             )}
@@ -711,7 +719,7 @@ export default function BuiltinComment(props: {
               required
               value={authEmail}
               onChange={(e) => setAuthEmail(e.target.value)}
-              placeholder="邮箱"
+              placeholder={t("emailLabel")}
               className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
             />
             <input
@@ -720,7 +728,7 @@ export default function BuiltinComment(props: {
               minLength={6}
               value={authPassword}
               onChange={(e) => setAuthPassword(e.target.value)}
-              placeholder="密码（至少 6 位）"
+              placeholder={t("passwordLabel")}
               className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
             />
             {authModalMode === "register" && (
@@ -728,7 +736,7 @@ export default function BuiltinComment(props: {
                 type="text"
                 value={authSiteUrl}
                 onChange={(e) => setAuthSiteUrl(e.target.value)}
-                placeholder="个人网址（选填）"
+                placeholder={t("siteUrlLabel")}
                 className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
               />
             )}
@@ -740,13 +748,13 @@ export default function BuiltinComment(props: {
                 }
                 className="text-xs text-gray-500 hover:underline"
               >
-                {authModalMode === "login" ? "没有账号？去注册" : "已有账号？去登录"}
+                {authModalMode === "login" ? t("switchToRegister") : t("switchToLogin")}
               </button>
               <button
                 type="submit"
                 className="px-4 py-1.5 rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 text-xs font-medium"
               >
-                {authModalMode === "register" ? "注册" : "登录"}
+                {authModalMode === "register" ? t("registerBtn") : t("loginBtn")}
               </button>
             </div>
           </form>
@@ -756,7 +764,7 @@ export default function BuiltinComment(props: {
       {/* Comment List Header */}
       <div className="mt-5 pb-2 flex items-center justify-between border-b border-gray-200 dark:border-dark-border text-sm">
         <span className="font-semibold text-gray-800 dark:text-dark">
-          {totalCount} 条评论
+          {tf("commentCount", { n: totalCount })}
         </span>
         <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-dark-400">
           <button
@@ -768,7 +776,7 @@ export default function BuiltinComment(props: {
             }}
             className={sortBy === "insertedAt_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
           >
-            最新
+            {t("sortLatest")}
           </button>
           <button
             type="button"
@@ -779,17 +787,17 @@ export default function BuiltinComment(props: {
             }}
             className={sortBy === "like_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
           >
-            最热
+            {t("sortHottest")}
           </button>
         </div>
       </div>
 
       {/* Comment Items */}
       {loading ? (
-        <div className="py-8 text-center text-sm text-gray-400">加载评论中...</div>
+        <div className="py-8 text-center text-sm text-gray-400">{t("loadingComments")}</div>
       ) : comments.length === 0 ? (
         <div className="py-8 text-center text-sm text-gray-400">
-          暂无评论，来抢个沙发吧~
+          {t("noCommentsYet")}
         </div>
       ) : (
         <div>{comments.map((c) => renderCommentNode(c, false))}</div>
@@ -808,7 +816,7 @@ export default function BuiltinComment(props: {
             }}
             className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"
           >
-            上一页
+            {t("prevPage")}
           </button>
           <span className="text-gray-500 dark:text-dark-400">
             {page} / {totalPages}
@@ -823,7 +831,7 @@ export default function BuiltinComment(props: {
             }}
             className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"
           >
-            下一页
+            {t("nextPage")}
           </button>
         </div>
       )}

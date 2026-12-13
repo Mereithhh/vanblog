@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.0](https://github.com/Mereithhh/vanblog/compare/v1.0.1...v1.1.0) (2026-12-13)
+
+### 🌍 Full Internationalization (i18n) | 全站多语言改造
+
+- **默认简体中文 (`zh-CN`)，完整支持 `English (en)` 与 `繁體中文 (zh-TW)`**：覆盖前台博客、后台管理面板、10 套官方主题、12 款官方插件与双语官方网站 (`vanblog.mereith.com` & `/en/`)。
+- **前台博客无刷新语言切换**：导航栏新增 `简 / EN / 繁` 切换按钮（SSR 安全无水合闪烁），全面本地化默认菜单、作者卡片、搜索、分页、分类/标签/时间线、文章目录、版权声明、过期提醒、加密解锁、快捷分享、页脚运行时间、404 与 **100% 原生评论系统**；实时广播 `vanblog:locale-change` 事件供主题与插件联动。
+- **管理后台全量多语言**：登录页、侧边栏与移动端顶栏新增语言切换器，无缝联动 Ant Design `ConfigProvider`、侧边栏菜单、系统设置分组、评论管理与主题/插件市场界面。
+
+### 🎨 Official Theme Marketplace & 10 Original Themes | 官方主题市场与 10 套原创主题
+
+- **官方网站上线可持续维护的主题市场**（[`vanblog.mereith.com/marketplace/themes.html`](https://vanblog.mereith.com/marketplace/themes.html) + CORS 开放注册表 `/marketplace/themes.json`），后台「主题管理」新增「官方主题市场」标签页与分类筛选、色板预览及一键安装。
+- **新增 6 套原创一手多语言主题（共 10 套，作者均为 `Mereith`）**，参考经典 Hexo 主题与 [open-design](https://github.com/nexu-io/open-design) 设计系统，全部支持亮/暗模式、响应式与多语言（经典 `default` 主题 100% 零改动）：
+  - `swiss-brutalist`（瑞士粗野网格 · open-design Brutalism & Swiss Grid）
+  - `atelier-bento`（工坊便当盒 · open-design Atelier Zero & Bento）
+  - `next-scholar`（学术经典 · Hexo NexT）
+  - `fluid-glass`（流光毛玻璃 · Hexo Fluid）
+  - `terminal-cyber`（终端极客 · open-design Hermes Terminal & Hexo Cactus）
+  - `nordic-calm`（北欧霜雪 · Nord Palette）
+
+### 🧩 Official Plugin Marketplace & 12 Built-in Plugins | 官方插件市场与 12 款官方插件
+
+- **官方网站上线可持续维护的插件市场**（[`vanblog.mereith.com/marketplace/plugins.html`](https://vanblog.mereith.com/marketplace/plugins.html) + `/marketplace/plugins.json`），后台「插件管理」新增「官方插件市场」标签页、分类筛选与表单化配置体验。
+- **内置官方插件由 5 款扩展至 12 款（均完整支持多语言自动联动，前台插槽实时生效）**：新增 **文章阅读进度条 (`vanblog-reading-progress`)**、**文章图片灯箱放大 (`vanblog-image-lightbox`)**、**顶部双语公告栏 (`vanblog-announcement-bar`)**、**复制文本附带版权声明 (`vanblog-copy-copyright`)**、**文末 RSS / 订阅卡片 (`vanblog-rss-footer`)**、**文章智能导读卡片 (`vanblog-ai-summary-card`)** 与 **IndexNow 搜索引擎即时推送 (`vanblog-sitemap-ping`)**；启用/配置插件自动触发 ISR 增量刷新。
+
 ## [1.0.1](https://github.com/Mereithhh/vanblog/compare/v1.0.0...v1.0.1) (2026-12-13)
 
 ### ✨ Features & Improvements | 体验优化与新增

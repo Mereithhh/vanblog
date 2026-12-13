@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useCallback } from "react";
 import { MenuItem } from "../../api/getAllData";
 import { describeNavItem, describeNavMenu, withNavCurrentClass } from "../NavBar/active";
+import { useLocale } from "../../utils/localeContext";
 export default function (props: {
   isOpen: boolean;
   setIsOpen: (i: boolean) => void;
@@ -12,6 +13,7 @@ export default function (props: {
   menus: MenuItem[];
 }) {
   const { asPath } = useRouter();
+  const { t, translateMenu } = useLocale();
   const renderItem = useCallback(
     (item: MenuItem, state: ReturnType<typeof describeNavItem>, isSub?: boolean) => {
       const cls = withNavCurrentClass(
@@ -27,7 +29,7 @@ export default function (props: {
               target="_blank"
               href={item.value}
             >
-              {item.name}
+              {translateMenu(item.name)}
             </a>
           </li>
         );
@@ -36,14 +38,14 @@ export default function (props: {
           <li className={cls} key={item.id}>
             <Link href={item.value} aria-current={state.ariaCurrent}>
               <div className={`w-full inline-block  ${isSub ? "px-8" : "px-4"}`}>
-                {item.name}
+                {translateMenu(item.name)}
               </div>
             </Link>
           </li>
         );
       }
     },
-    []
+    [translateMenu]
   );
   const renderLinks = useCallback(() => {
     const arr: any[] = [];
@@ -104,7 +106,7 @@ export default function (props: {
                   target="_blank"
                   href={"/admin"}
                 >
-                  {"后台"}
+                  {t("admin")}
                 </a>
               </li>
             )}

@@ -31,6 +31,7 @@ import {
   handlePageNavJumpSubmit,
   shouldShowPageNavJump,
 } from "./jump";
+import { useLocale } from "../../utils/localeContext";
 
 const commonStyle: CSSProperties = {
   height: "28px",
@@ -81,6 +82,7 @@ const onPageNavKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 };
 
 const PageNavJump = (props: PageNavProps) => {
+  const { t, locale } = useLocale();
   const router = useRouter();
   const [raw, setRaw] = useState("");
   const model = describePageNavJump(props);
@@ -100,7 +102,9 @@ const PageNavJump = (props: PageNavProps) => {
       noValidate
       onSubmit={onSubmit}
     >
-      <label htmlFor={PAGE_NAV_JUMP_INPUT_ID}>{PAGE_NAV_JUMP_PREFIX}</label>
+      <label htmlFor={PAGE_NAV_JUMP_INPUT_ID}>
+        {locale === "zh-CN" ? PAGE_NAV_JUMP_PREFIX : t("jumpPrefix")}
+      </label>
       <input
         id={PAGE_NAV_JUMP_INPUT_ID}
         type="number"
@@ -115,9 +119,13 @@ const PageNavJump = (props: PageNavProps) => {
         onKeyDown={onInputKeyDown}
         {...{ [PAGE_NAV_JUMP_INPUT_ATTR]: "" }}
       />
-      <span aria-hidden="true">{PAGE_NAV_JUMP_UNIT}</span>
+      {(locale === "zh-CN" ? PAGE_NAV_JUMP_UNIT : t("jumpUnit")) ? (
+        <span aria-hidden="true">
+          {locale === "zh-CN" ? PAGE_NAV_JUMP_UNIT : t("jumpUnit")}
+        </span>
+      ) : null}
       <button type="submit" aria-label={PAGE_NAV_JUMP_GO_LABEL} className={pageNavJumpGoCls}>
-        {PAGE_NAV_JUMP_GO_LABEL}
+        {locale === "zh-CN" ? PAGE_NAV_JUMP_GO_LABEL : t("jumpGo")}
       </button>
     </form>
   );

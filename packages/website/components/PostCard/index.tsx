@@ -16,6 +16,7 @@ import TocDrawer from "../TocDrawer";
 import { hasToc } from "../../utils/hasToc";
 import Markdown from "../Markdown";
 import { articleOverviewMarkdown } from "../../utils/articleExcerpt";
+import { useLocale } from "../../utils/localeContext";
 
 export default function (props: {
   id: number | string;
@@ -45,6 +46,7 @@ export default function (props: {
   showEditButton: boolean;
   cover?: string | null;
 }) {
+  const { t } = useLocale();
   const [lock, setLock] = useState(props.type != "overview" && props.private);
   const { content, setContent } = props;
   const showDonate = useMemo(() => {
@@ -141,7 +143,7 @@ export default function (props: {
               target={getTarget(props.openArticleLinksInNewWindow)}
             >
               <div className=" dark:bg-dark dark:hover:bg-dark-light dark:hover:text-dark-r dark:border-dark dark:text-dark hover:bg-gray-800 hover:text-gray-50 border-2 border-gray-800 text-sm md:text-base text-gray-700 px-2 py-1 transition-all rounded">
-                阅读全文
+                {t("readMore")}
               </div>
             </Link>
           </div>

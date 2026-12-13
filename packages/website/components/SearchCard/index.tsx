@@ -11,6 +11,7 @@ import { searchArticles } from "../../api/search";
 import { useDebounce } from "react-use";
 import ArticleList from "../ArticleList";
 import KeyCard from "../KeyCard";
+import { useLocale } from "../../utils/localeContext";
 import {
   SEARCH_CLEAR_BUTTON_CLASS,
   SEARCH_CLEAR_LABEL,
@@ -40,6 +41,7 @@ const SearchCard = forwardRef<
     openArticleLinksInNewWindow: boolean;
   }
 >(function SearchCard(props, ref) {
+  const { t } = useLocale();
   const [result, setResult] = useState<any>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -135,25 +137,25 @@ const SearchCard = forwardRef<
   const renderResult = () => {
     let text = "";
     if (loading) {
-      text = "搜索中...";
+      text = t("searching");
     } else {
       if (search.trim() == "") {
-        text = "请输入并搜索";
+        text = t("searchPrompt");
       } else {
         // 有数字，有结果
         if (result.length) {
-          text = "有结果";
+          text = "__HAS_RESULT__";
         } else {
           // 可能是暂无结果或者输入中
           if (typing) {
-            text = "输入中";
+            text = t("searchTyping");
           } else {
-            text = "暂无结果";
+            text = t("searchNoResult");
           }
         }
       }
     }
-    if (text == "有结果") {
+    if (text == "__HAS_RESULT__") {
       return (
         <div>
           <ArticleList
@@ -252,7 +254,7 @@ const SearchCard = forwardRef<
                 setResult([]);
               }
             }}
-            placeholder={SEARCH_INPUT_LABEL}
+            placeholder={t("searchPlaceholder")}
             className={`w-full ml-2 text-base ${SEARCH_INPUT_CLASS}`}
             style={{
               height: 32,

@@ -1,12 +1,13 @@
 import { daysAgo } from "../../utils/relativeTime";
+import { useLocale } from "../../utils/localeContext";
 
-// TODO: support expiration time
 export default function (props: {
   updatedAt: Date;
   createdAt: Date;
   showExpirationReminder?: boolean;
   expirationDays?: number;
 }) {
+  const { tf } = useLocale();
   if (props.showExpirationReminder) {
     const diff = daysAgo(props.createdAt);
 
@@ -14,8 +15,10 @@ export default function (props: {
       return (
         <div className="warning-card text-gray-600 dark:text-dark">
           <div>
-            请注意，本文编写于 {diff} 天前，最后修改于 {daysAgo(props.updatedAt)}{" "}
-            天前，其中某些信息可能已经过时。
+            {tf("expirationNotice", {
+              createdDays: diff,
+              updatedDays: daysAgo(props.updatedAt),
+            })}
           </div>
         </div>
       );

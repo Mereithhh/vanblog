@@ -1,0 +1,650 @@
+{
+  "schemaVersion": 1,
+  "maintainer": "Mereith",
+  "homepage": "https://vanblog.mereith.com/marketplace/plugins.html",
+  "updatedAt": "2026-12-13T05:06:29.674Z",
+  "count": 12,
+  "plugins": [
+    {
+      "pluginId": "vanblog-seo-jsonld",
+      "name": "SEO 结构化数据 (JSON-LD)",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "自动为前台文章与站点注入 Schema.org BlogPosting JSON-LD 结构化数据，提升搜索引擎索引质量。",
+      "builtin": true,
+      "defaultEnabled": true,
+      "category": "seo",
+      "manifest": {
+        "category": "seo",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "SEO 结构化数据 (JSON-LD)",
+            "description": "自动为前台文章与站点注入 Schema.org BlogPosting JSON-LD 结构化数据，提升搜索引擎索引质量。"
+          },
+          "en": {
+            "name": "SEO JSON-LD Structured Data",
+            "description": "Automatically injects Schema.org BlogPosting & WebSite JSON-LD metadata to improve search engine indexing."
+          },
+          "zh-TW": {
+            "name": "SEO 結構化資料 (JSON-LD)",
+            "description": "自動為前台文章與網站注入 Schema.org BlogPosting JSON-LD 結構化資料，提升搜尋引擎收錄品質。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "enableArticleJsonLd",
+            "label": "开启文章 JSON-LD",
+            "labelEn": "Enable Article JSON-LD",
+            "labelTw": "開啟文章 JSON-LD",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "enableArticleJsonLd": true
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-reading-time",
+      "name": "阅读时长估算增强",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "根据中英文字数与代码块计算预计阅读时间，在前台文章页自动展示多语言阅读提示条。",
+      "builtin": true,
+      "defaultEnabled": true,
+      "category": "reading",
+      "manifest": {
+        "category": "reading",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "阅读时长估算增强",
+            "description": "根据中英文字数与代码块计算预计阅读时间，在前台文章页自动展示多语言阅读提示条。"
+          },
+          "en": {
+            "name": "Reading Time Estimator",
+            "description": "Calculates estimated reading time and word count for CJK & Latin posts with an auto-localized badge."
+          },
+          "zh-TW": {
+            "name": "閱讀時長估算增強",
+            "description": "依據中英文字數計算預計閱讀時間，在前台文章頁自動顯示多語系閱讀提示。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "wordsPerMinute",
+            "label": "每分钟阅读字数",
+            "labelEn": "Words Per Minute",
+            "labelTw": "每分鐘閱讀字數",
+            "type": "number",
+            "default": 300
+          }
+        ]
+      },
+      "config": {
+        "wordsPerMinute": 300
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-reading-progress",
+      "name": "文章阅读进度条",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "在页面顶部显示丝滑的滚动阅读进度条，支持自定义强调色与高度。",
+      "builtin": true,
+      "defaultEnabled": true,
+      "category": "reading",
+      "manifest": {
+        "category": "reading",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "文章阅读进度条",
+            "description": "在页面顶部显示丝滑的滚动阅读进度条，支持自定义强调色与高度。"
+          },
+          "en": {
+            "name": "Reading Progress Bar",
+            "description": "Displays a smooth scroll-linked reading progress indicator pinned to the top of the viewport."
+          },
+          "zh-TW": {
+            "name": "文章閱讀進度條",
+            "description": "在頁面頂部顯示滑順的捲動閱讀進度條，支援自訂強調色與高度。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "color",
+            "label": "进度条颜色",
+            "labelEn": "Bar Color",
+            "labelTw": "進度條顏色",
+            "type": "string",
+            "default": "#2563eb"
+          },
+          {
+            "key": "height",
+            "label": "进度条高度 (px)",
+            "labelEn": "Bar Height (px)",
+            "labelTw": "進度條高度 (px)",
+            "type": "number",
+            "default": 3
+          }
+        ]
+      },
+      "config": {
+        "color": "#2563eb",
+        "height": 3
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-image-lightbox",
+      "name": "文章图片灯箱放大",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "点击文章正文中的任意图片即可全屏高清预览，支持 ESC 键与点击空白关闭。",
+      "builtin": true,
+      "defaultEnabled": true,
+      "category": "reading",
+      "manifest": {
+        "category": "reading",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "文章图片灯箱放大",
+            "description": "点击文章正文中的任意图片即可全屏高清预览，支持 ESC 键与点击空白关闭。"
+          },
+          "en": {
+            "name": "Image Zoom Lightbox",
+            "description": "Click any image inside an article to inspect it full-screen with ESC and backdrop dismiss."
+          },
+          "zh-TW": {
+            "name": "文章圖片燈箱放大",
+            "description": "點擊文章正文中的任意圖片即可全螢幕高清預覽，支援 ESC 鍵與點擊空白關閉。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "showCaption",
+            "label": "显示图片 alt 说明文字",
+            "labelEn": "Show Image Alt Caption",
+            "labelTw": "顯示圖片 alt 說明文字",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "showCaption": true
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-external-links",
+      "name": "外链安全增强",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "自动为文章正文中的外部链接添加新窗口打开与安全 rel 属性。",
+      "builtin": true,
+      "defaultEnabled": true,
+      "category": "reading",
+      "manifest": {
+        "category": "reading",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "外链安全增强",
+            "description": "自动为文章正文中的外部链接添加新窗口打开与安全 rel 属性。"
+          },
+          "en": {
+            "name": "Safe External Links",
+            "description": "Automatically opens external links in a new tab with rel=\"noopener noreferrer nofollow\"."
+          },
+          "zh-TW": {
+            "name": "外連安全增強",
+            "description": "自動為文章正文中的外部連結加上新分頁開啟與安全 rel 屬性。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "openInNewTab",
+            "label": "外链默认新标签页打开",
+            "labelEn": "Open External Links in New Tab",
+            "labelTw": "外連預設在新分頁開啟",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "openInNewTab": true
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-announcement-bar",
+      "name": "顶部双语公告栏",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "在博客顶部展示可关闭的站点公告条，支持中英文双语内容自动随访客语言切换。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "interaction",
+      "manifest": {
+        "category": "interaction",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "顶部双语公告栏",
+            "description": "在博客顶部展示可关闭的站点公告条，支持中英文双语内容自动随访客语言切换。"
+          },
+          "en": {
+            "name": "Top Announcement Banner",
+            "description": "Dismissible top announcement bar with bilingual copy that automatically tracks the visitor locale."
+          },
+          "zh-TW": {
+            "name": "頂部雙語公告欄",
+            "description": "在部落格頂部顯示可關閉的網站公告條，支援中英文內容隨訪客語系自動切換。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "textZh",
+            "label": "中文公告内容",
+            "labelEn": "Announcement Text (Chinese)",
+            "labelTw": "中文公告內容",
+            "type": "string",
+            "default": "欢迎来到本站！现已支持多语言、主题市场与插件系统。"
+          },
+          {
+            "key": "textEn",
+            "label": "英文公告内容",
+            "labelEn": "Announcement Text (English)",
+            "labelTw": "英文公告內容",
+            "type": "string",
+            "default": "Welcome! Now powered by VanBlog v1.1 with full i18n, Theme & Plugin Marketplaces."
+          },
+          {
+            "key": "linkUrl",
+            "label": "跳转链接（选填）",
+            "labelEn": "Link URL (Optional)",
+            "labelTw": "跳轉連結（選填）",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "bgColor",
+            "label": "背景颜色",
+            "labelEn": "Background Color",
+            "labelTw": "背景顏色",
+            "type": "string",
+            "default": "#1e293b"
+          }
+        ]
+      },
+      "config": {
+        "textZh": "欢迎来到本站！现已支持多语言、主题市场与插件系统。",
+        "textEn": "Welcome! Now powered by VanBlog v1.1 with full i18n, Theme & Plugin Marketplaces.",
+        "linkUrl": "",
+        "bgColor": "#1e293b"
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-copy-copyright",
+      "name": "复制文本附带版权声明",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "当读者复制较长文章段落时，自动在剪贴板末尾附带当前语言版本的原文出处链接。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "interaction",
+      "manifest": {
+        "category": "interaction",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "复制文本附带版权声明",
+            "description": "当读者复制较长文章段落时，自动在剪贴板末尾附带当前语言版本的原文出处链接。"
+          },
+          "en": {
+            "name": "Copy Attribution Footer",
+            "description": "Appends a localized source permalink when readers copy excerpts longer than the threshold."
+          },
+          "zh-TW": {
+            "name": "複製文字附帶版權聲明",
+            "description": "當讀者複製較長文章段落時，自動在剪貼簿尾端附帶當前語系的原文出處連結。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "minLength",
+            "label": "触发附带的最少字符数",
+            "labelEn": "Minimum Copied Characters",
+            "labelTw": "觸發附帶的最少字元數",
+            "type": "number",
+            "default": 80
+          }
+        ]
+      },
+      "config": {
+        "minLength": 80
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-rss-footer",
+      "name": "文末 RSS / 订阅卡片",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "在每篇文章正文末尾自动渲染精美的双语订阅引导卡片，支持指向 RSS Feed 或 Newsletter。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "interaction",
+      "manifest": {
+        "category": "interaction",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "文末 RSS / 订阅卡片",
+            "description": "在每篇文章正文末尾自动渲染精美的双语订阅引导卡片，支持指向 RSS Feed 或 Newsletter。"
+          },
+          "en": {
+            "name": "Article Footer Subscribe Card",
+            "description": "Renders a localized RSS / Newsletter call-to-action card at the bottom of every post."
+          },
+          "zh-TW": {
+            "name": "文末 RSS / 訂閱卡片",
+            "description": "在每篇文章正文結尾自動呈現精美的雙語訂閱引導卡片，支援指向 RSS Feed 或電子報。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "textZh",
+            "label": "中文提示语",
+            "labelEn": "Prompt (Chinese)",
+            "labelTw": "中文提示語",
+            "type": "string",
+            "default": "喜欢这篇文章？订阅 RSS 获取后续更新。"
+          },
+          {
+            "key": "textEn",
+            "label": "英文提示语",
+            "labelEn": "Prompt (English)",
+            "labelTw": "英文提示語",
+            "type": "string",
+            "default": "Enjoyed this post? Subscribe via RSS to stay updated."
+          },
+          {
+            "key": "linkUrl",
+            "label": "订阅链接",
+            "labelEn": "Subscription URL",
+            "labelTw": "訂閱連結",
+            "type": "string",
+            "default": "/feed.xml"
+          }
+        ]
+      },
+      "config": {
+        "textZh": "喜欢这篇文章？订阅 RSS 获取后续更新。",
+        "textEn": "Enjoyed this post? Subscribe via RSS to stay updated.",
+        "linkUrl": "/feed.xml"
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-ai-summary-card",
+      "name": "文章智能导读卡片",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "在文章顶部生成可折叠的结构化导读卡片，自动提炼核心摘要与章节脉络（支持多语言切换）。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "ai",
+      "manifest": {
+        "category": "ai",
+        "hooks": [],
+        "frontendSlots": [
+          "bodyEnd"
+        ],
+        "i18n": {
+          "zh-CN": {
+            "name": "文章智能导读卡片",
+            "description": "在文章顶部生成可折叠的结构化导读卡片，自动提炼核心摘要与章节脉络（支持多语言切换）。"
+          },
+          "en": {
+            "name": "Smart Article Overview Card",
+            "description": "Renders a collapsible top summary card extracting key sections and opening takeaways in the visitor locale."
+          },
+          "zh-TW": {
+            "name": "文章智慧導讀卡片",
+            "description": "在文章頂部產生可收合的結構化導讀卡片，自動提煉核心摘要與章節脈絡。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "maxTopics",
+            "label": "最多提取小节数",
+            "labelEn": "Max Highlighted Headings",
+            "labelTw": "最多擷取小節數",
+            "type": "number",
+            "default": 5
+          }
+        ]
+      },
+      "config": {
+        "maxTopics": 5
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-sitemap-ping",
+      "name": "IndexNow 搜索引擎即时推送",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "发布或更新文章时自动调用 IndexNow / 自定义推送接口通知 Bing、Yandex 等搜索引擎加速收录。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "seo",
+      "manifest": {
+        "category": "seo",
+        "hooks": [
+          "afterCreateArticle",
+          "afterUpdateArticle"
+        ],
+        "frontendSlots": [],
+        "i18n": {
+          "zh-CN": {
+            "name": "IndexNow 搜索引擎即时推送",
+            "description": "发布或更新文章时自动调用 IndexNow / 自定义推送接口通知搜索引擎加速收录。"
+          },
+          "en": {
+            "name": "IndexNow Search Engine Ping",
+            "description": "Pings IndexNow or a custom endpoint whenever a post is published or updated for faster indexing."
+          },
+          "zh-TW": {
+            "name": "IndexNow 搜尋引擎即時推送",
+            "description": "發佈或更新文章時自動呼叫 IndexNow 通知搜尋引擎加速收錄。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "siteHost",
+            "label": "站点域名 (如 blog.example.com)",
+            "labelEn": "Site Host (e.g. blog.example.com)",
+            "labelTw": "網站網域 (如 blog.example.com)",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "indexNowKey",
+            "label": "IndexNow Key",
+            "labelEn": "IndexNow Key",
+            "labelTw": "IndexNow Key",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "endpointUrl",
+            "label": "推送接口 URL",
+            "labelEn": "Endpoint URL",
+            "labelTw": "推送介面 URL",
+            "type": "string",
+            "default": "https://api.indexnow.org/indexnow"
+          }
+        ]
+      },
+      "config": {
+        "siteHost": "",
+        "indexNowKey": "",
+        "endpointUrl": "https://api.indexnow.org/indexnow"
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-auto-backup",
+      "name": "定时自动备份",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "每日定时将站点数据自动备份到静态目录 /app/static/backups，并按保留份数自动清理旧备份。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "ops",
+      "manifest": {
+        "category": "ops",
+        "hooks": [
+          "onBackup"
+        ],
+        "frontendSlots": [],
+        "i18n": {
+          "zh-CN": {
+            "name": "定时自动备份",
+            "description": "每日定时将站点数据自动备份到静态目录 /app/static/backups，并按保留份数自动清理旧备份。"
+          },
+          "en": {
+            "name": "Scheduled Auto Backup",
+            "description": "Exports daily backups to /app/static/backups and automatically rotates older archives."
+          },
+          "zh-TW": {
+            "name": "定時自動備份",
+            "description": "每日定時將網站資料備份至 /app/static/backups，並依保留份數自動清理舊備份。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "maxKeep",
+            "label": "最多保留备份份数",
+            "labelEn": "Max Backups to Keep",
+            "labelTw": "最多保留備份份數",
+            "type": "number",
+            "default": 7
+          },
+          {
+            "key": "hour",
+            "label": "每日备份小时 (0-23)",
+            "labelEn": "Daily Backup Hour (0-23)",
+            "labelTw": "每日備份小時 (0-23)",
+            "type": "number",
+            "default": 3
+          }
+        ]
+      },
+      "config": {
+        "maxKeep": 7,
+        "hour": 3
+      },
+      "script": ""
+    },
+    {
+      "pluginId": "vanblog-webhook-notifier",
+      "name": "多渠道消息推送 (Webhook)",
+      "version": "1.1.0",
+      "author": "Mereith",
+      "description": "发表文章或收到新评论时，向自定义 Webhook（支持飞书、钉钉、Slack、Discord、Bark、Telegram）发送实时通知。",
+      "builtin": true,
+      "defaultEnabled": false,
+      "category": "ops",
+      "manifest": {
+        "category": "ops",
+        "hooks": [
+          "afterCreateArticle",
+          "afterComment"
+        ],
+        "frontendSlots": [],
+        "i18n": {
+          "zh-CN": {
+            "name": "多渠道消息推送 (Webhook)",
+            "description": "发表文章或收到新评论时，向自定义 Webhook（支持飞书、钉钉、Slack、Discord、Bark、Telegram）发送实时通知。"
+          },
+          "en": {
+            "name": "Webhook Notifier",
+            "description": "Sends real-time JSON notifications to Slack, Discord, Feishu, DingTalk, Bark, or Telegram on new posts and comments."
+          },
+          "zh-TW": {
+            "name": "多管道訊息推送 (Webhook)",
+            "description": "發表文章或收到新評論時，向自訂 Webhook 發送即時通知。"
+          }
+        },
+        "configSchema": [
+          {
+            "key": "webhookUrl",
+            "label": "Webhook URL",
+            "labelEn": "Webhook URL",
+            "labelTw": "Webhook URL",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "notifyOnArticle",
+            "label": "发布文章时推送",
+            "labelEn": "Notify on Article Publish",
+            "labelTw": "發佈文章時推送",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "key": "notifyOnComment",
+            "label": "收到评论时推送",
+            "labelEn": "Notify on New Comment",
+            "labelTw": "收到評論時推送",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "webhookUrl": "",
+        "notifyOnArticle": true,
+        "notifyOnComment": true
+      },
+      "script": ""
+    }
+  ]
+}

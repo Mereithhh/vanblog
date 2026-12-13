@@ -6,6 +6,7 @@ import PostViewer from "../PostViewer";
 import { getTarget } from "../Link/tools";
 import { checkLogin } from "../../utils/auth";
 import { COUNT_LOADING_PLACEHOLDER } from "../../utils/countPlaceholder";
+import { useLocale } from "../../utils/localeContext";
 
 export function Title(props: {
   type: "article" | "about" | "overview";
@@ -14,6 +15,7 @@ export function Title(props: {
   openArticleLinksInNewWindow: boolean;
   showEditButton: boolean;
 }) {
+  const { t } = useLocale();
   const showEditButton = props.showEditButton && checkLogin();
   const newTab = useMemo(() => {
     if (props.type == "overview" && props.openArticleLinksInNewWindow) {
@@ -53,7 +55,7 @@ export function Title(props: {
           target="_blank"
         >
           <div className=" text-dark dark:text-gray-700">
-            <div>编辑</div>
+            <div>{t("edit")}</div>
           </div>
         </a>
       )}

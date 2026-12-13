@@ -1,4 +1,6 @@
 import Footer from '@/components/Footer';
+import LocaleButton from '@/components/LocaleButton';
+import { useAdminLocale } from '@/utils/i18n';
 import { login } from '@/services/van-blog/api';
 import { encryptPwd } from '@/services/van-blog/encryptPwd';
 import { notifyLoginSuccess } from '@/services/van-blog/requestError';
@@ -11,6 +13,7 @@ import styles from './index.less';
 const Login = () => {
   const type = 'account';
   const { initialState, setInitialState } = useModel('@@initialState');
+  const { t } = useAdminLocale();
 
   const handleSubmit = async (values) => {
     try {
@@ -50,12 +53,15 @@ const Login = () => {
 
   return (
     <div className={styles.container}>
+      <div style={{ position: 'fixed', top: 16, right: 24, zIndex: 10 }}>
+        <LocaleButton showText={true} />
+      </div>
       <div className={styles.content}>
         <LoginForm
           className={styles.loginForm}
           logo={<img alt="logo" src="/logo.svg" />}
           title="VanBlog"
-          subTitle={'VanBlog 博客管理后台'}
+          subTitle={t('loginSubtitle')}
           initialValues={{
             autoLogin: true,
           }}
@@ -76,11 +82,11 @@ const Login = () => {
                   size: 'large',
                   prefix: <UserOutlined className={styles.prefixIcon} />,
                 }}
-                placeholder={'用户名'}
+                placeholder={t('usernamePlaceholder')}
                 rules={[
                   {
                     required: true,
-                    message: '用户名是必填项！',
+                    message: t('usernameRequired'),
                   },
                 ]}
               />
@@ -91,11 +97,11 @@ const Login = () => {
                   size: 'large',
                   prefix: <LockOutlined className={styles.prefixIcon} />,
                 }}
-                placeholder={'密码'}
+                placeholder={t('passwordPlaceholder')}
                 rules={[
                   {
                     required: true,
-                    message: '密码是必填项！',
+                    message: t('passwordRequired'),
                   },
                 ]}
               />
@@ -109,14 +115,14 @@ const Login = () => {
             }}
           >
             <ProFormCheckbox noStyle name="autoLogin">
-              自动登录
+              {t('autoLogin')}
             </ProFormCheckbox>
             <a
               onClick={() => {
                 history.push('/user/restore');
               }}
             >
-              忘记密码
+              {t('forgotPassword')}
             </a>
           </div>
         </LoginForm>

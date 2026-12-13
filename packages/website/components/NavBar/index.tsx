@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import SearchCard, { SearchCardHandle } from "../SearchCard";
 import ThemeButton from "../ThemeButton";
+import LocaleButton from "../LocaleButton";
 import KeyCard from "../KeyCard";
 import { MenuItem } from "../../api/getAllData";
 import AdminButton from "../AdminButton";
@@ -192,6 +193,7 @@ export default function (props: {
                   <KeyCard type="search"></KeyCard>
                 </div>
               </button>
+              <LocaleButton />
               <ThemeButton defaultTheme={props.defaultTheme} />
               {props.showRSS == "true" && (
                 <RssButton showAdminButton={props.showAdminButton == "true"} />

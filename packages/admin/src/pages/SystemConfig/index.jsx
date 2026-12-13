@@ -1,4 +1,5 @@
 import { useTab } from '@/services/van-blog/useTab';
+import { useAdminLocale } from '@/utils/i18n';
 import { PageContainer } from '@ant-design/pro-layout';
 import { Card, Menu, Select } from 'antd';
 import { useEffect, useState } from 'react';
@@ -18,38 +19,43 @@ import WalineTab from './tabs/WalineTab';
 const SETTING_GROUPS = [
   {
     title: '基础与外观',
+    i18nKey: 'grpBasic',
     items: [
-      { tab: '站点配置', key: 'siteInfo' },
-      { tab: '定制化', key: 'customizing' },
+      { tab: '站点配置', key: 'siteInfo', i18nKey: 'tabSiteInfo' },
+      { tab: '定制化', key: 'customizing', i18nKey: 'tabCustomizing' },
     ],
   },
   {
     title: 'AI 与核心模块',
+    i18nKey: 'grpCore',
     items: [
-      { tab: 'AI 助手 & MCP', key: 'ai' },
-      { tab: '评论设置', key: 'waline' },
-      { tab: '图床设置', key: 'img' },
+      { tab: 'AI 助手 & MCP', key: 'ai', i18nKey: 'tabAi' },
+      { tab: '评论设置', key: 'waline', i18nKey: 'tabWaline' },
+      { tab: '图床设置', key: 'img', i18nKey: 'tabImg' },
     ],
   },
   {
     title: '账号与安全',
+    i18nKey: 'grpSecurity',
     items: [
-      { tab: '用户设置', key: 'user' },
-      { tab: 'Token 管理', key: 'token' },
-      { tab: 'HTTPS', key: 'caddy' },
+      { tab: '用户设置', key: 'user', i18nKey: 'tabUser' },
+      { tab: 'Token 管理', key: 'token', i18nKey: 'tabToken' },
+      { tab: 'HTTPS', key: 'caddy', i18nKey: 'tabCaddy' },
     ],
   },
   {
     title: '数据与维护',
+    i18nKey: 'grpMaintenance',
     items: [
-      { tab: '备份恢复', key: 'backup' },
-      { tab: '迁移助手', key: 'migrate' },
-      { tab: '高级设置', key: 'advance' },
+      { tab: '备份恢复', key: 'backup', i18nKey: 'tabBackup' },
+      { tab: '迁移助手', key: 'migrate', i18nKey: 'tabMigrate' },
+      { tab: '高级设置', key: 'advance', i18nKey: 'tabAdvance' },
     ],
   },
 ];
 
 export default function SystemConfig() {
+  const { t } = useAdminLocale();
   const tabMap = {
     siteInfo: <SiteInfo />,
     customizing: <Customizing />,
@@ -92,10 +98,10 @@ export default function SystemConfig() {
               onChange={(val) => setTab(val)}
             >
               {SETTING_GROUPS.map((group) => (
-                <Select.OptGroup key={group.title} label={group.title}>
+                <Select.OptGroup key={group.title} label={t(group.i18nKey)}>
                   {group.items.map((item) => (
                     <Select.Option key={item.key} value={item.key}>
-                      {item.tab}
+                      {t(item.i18nKey)}
                     </Select.Option>
                   ))}
                 </Select.OptGroup>
@@ -117,9 +123,9 @@ export default function SystemConfig() {
               onClick={({ key }) => setTab(String(key))}
             >
               {SETTING_GROUPS.map((group) => (
-                <Menu.ItemGroup key={group.title} title={group.title}>
+                <Menu.ItemGroup key={group.title} title={t(group.i18nKey)}>
                   {group.items.map((item) => (
-                    <Menu.Item key={item.key}>{item.tab}</Menu.Item>
+                    <Menu.Item key={item.key}>{t(item.i18nKey)}</Menu.Item>
                   ))}
                 </Menu.ItemGroup>
               ))}

@@ -104,7 +104,7 @@ const serverProc = spawn('node', [serverEntry], {
     VAN_BLOG_PLUGINRUNNER_PATH: codeRunnerPath,
     VANBLOG_DISABLE_WEBSITE: 'true',
     VANBLOG_ENABLE_ISR: 'true',
-    VAN_BLOG_VERSION: 'v1.0.0-e2e',
+    VAN_BLOG_VERSION: 'dev',
     VAN_BLOG_SERVER_HOST: '127.0.0.1',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -127,7 +127,7 @@ const websiteProc = spawn('node', ['./packages/website/server.js'], {
     PORT: String(WEBSITE_PORT),
     HOSTNAME: '127.0.0.1',
     VAN_BLOG_SERVER_URL: `http://127.0.0.1:${SERVER_PORT}`,
-    VAN_BLOG_VERSION: 'v1.0.0-e2e',
+    VAN_BLOG_VERSION: 'dev',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });

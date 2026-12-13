@@ -1,8 +1,10 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import copy from "copy-to-clipboard";
+import { useLocale } from "../../utils/localeContext";
 
 export default function ShareBar(props: { title: string }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState(false);
 
   const getUrl = () => (typeof window !== "undefined" ? window.location.href : "");
@@ -12,7 +14,7 @@ export default function ShareBar(props: { title: string }) {
     if (!url) return;
     copy(url);
     setCopied(true);
-    toast.success("文章链接已复制");
+    toast.success(t("copiedToast"));
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -41,39 +43,39 @@ export default function ShareBar(props: { title: string }) {
 
   return (
     <div className="mt-4 pt-3 border-t border-gray-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-dark-400 vanblog-share-bar">
-      <span>快捷分享</span>
+      <span>{t("quickShare")}</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="复制文章链接"
+          aria-label={t("copyLink")}
           className="px-2.5 py-1 rounded border border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-800 dark:hover:text-dark transition"
         >
-          {copied ? "已复制链接" : "复制链接"}
+          {copied ? t("copiedLink") : t("copyLink")}
         </button>
         <button
           type="button"
           onClick={() => openShare("x")}
-          aria-label="分享到 X"
+          aria-label="Share on X"
           className="px-2.5 py-1 rounded border border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-800 dark:hover:text-dark transition"
         >
-          X
+          {t("shareX")}
         </button>
         <button
           type="button"
           onClick={() => openShare("weibo")}
-          aria-label="分享到微博"
+          aria-label={t("shareWeibo")}
           className="px-2.5 py-1 rounded border border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-800 dark:hover:text-dark transition"
         >
-          微博
+          {t("shareWeibo")}
         </button>
         <button
           type="button"
           onClick={handleNativeShare}
-          aria-label="系统分享"
+          aria-label={t("shareMore")}
           className="px-2.5 py-1 rounded border border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-800 dark:hover:text-dark transition"
         >
-          更多分享
+          {t("shareMore")}
         </button>
       </div>
     </div>

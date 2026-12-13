@@ -6,6 +6,7 @@ import { isDefaultExpandAllCategories } from "../utils/categoryExpand";
 import { LayoutProps } from "../utils/getLayoutProps";
 import { getCategoryPageProps } from "../utils/getPageProps";
 import { revalidate } from "../utils/loadConfig";
+import { useLocale } from "../utils/localeContext";
 
 export interface CategoryPageProps {
   layoutProps: LayoutProps;
@@ -13,6 +14,30 @@ export interface CategoryPageProps {
   sortedArticles: Record<string, Article[]>;
   wordTotal: number;
 }
+const CategoryHeader = (props: {
+  catelogNum: number;
+  postNum: number;
+  tagNum: number;
+  wordTotal: number;
+}) => {
+  const { t, tf } = useLocale();
+  return (
+    <div>
+      <div className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark">
+        {t("categories")}
+      </div>
+      <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">
+        {tf("statsSummary", {
+          categories: props.catelogNum,
+          posts: props.postNum,
+          tags: props.tagNum,
+          words: props.wordTotal,
+        })}
+      </div>
+    </div>
+  );
+};
+
 const CategoryPage = (props: CategoryPageProps) => {
   return (
     <Layout
@@ -21,12 +46,12 @@ const CategoryPage = (props: CategoryPageProps) => {
       sideBar={<AuthorCard option={props.authorCardProps} />}
     >
       <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
-        <div>
-          <div className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark">
-            分类
-          </div>
-          <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">{`${props.authorCardProps.catelogNum} 分类 × ${props.authorCardProps.postNum} 文章 × ${props.authorCardProps.tagNum} 标签 × ${props.wordTotal} 字`}</div>
-        </div>
+        <CategoryHeader
+          catelogNum={props.authorCardProps.catelogNum}
+          postNum={props.authorCardProps.postNum}
+          tagNum={props.authorCardProps.tagNum}
+          wordTotal={props.wordTotal}
+        />
         <CategoryList
           sortedArticles={props.sortedArticles}
           defaultExpandAll={isDefaultExpandAllCategories(

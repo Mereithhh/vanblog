@@ -9,6 +9,7 @@ import { LayoutProps } from "../utils/getLayoutProps";
 import { getLinkPageProps } from "../utils/getPageProps";
 import { revalidate } from "../utils/loadConfig";
 import { renderFriendLinkApplyContent } from "../utils/pageCopy";
+import { useLocale } from "../utils/localeContext";
 
 export interface LinkPageProps {
   layoutProps: LayoutProps;
@@ -17,6 +18,7 @@ export interface LinkPageProps {
 }
 
 const LinkPage = (props: LinkPageProps) => {
+  const { t } = useLocale();
   const [url, setUrl] = useState("");
   useEffect(() => {
     setUrl(window.location.origin);
@@ -50,7 +52,7 @@ const LinkPage = (props: LinkPageProps) => {
       <div className="bg-white dark:text-dark card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
         <div>
           <div className="text-2xl md:text-3xl text-gray-700 dark:text-dark text-center">
-            友情链接
+            {t("links")}
           </div>
         </div>
         <div className="flex flex-col mt-6 mb-2">

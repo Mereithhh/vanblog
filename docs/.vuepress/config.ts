@@ -9,9 +9,19 @@ const __dirname = getDirname(import.meta.url);
 export default defineUserConfig({
   base: '/',
 
-  lang: 'zh-CN',
-  title: 'VanBlog',
-  description: 'VanBlog 的官方网站',
+  locales: {
+    '/': {
+      lang: 'zh-CN',
+      title: 'VanBlog',
+      description: 'AI 时代的简洁实用优雅个人博客 · 多语言 · 主题与插件市场 · 单容器 SQLite · 原生评论 · MCP Server',
+    },
+    '/en/': {
+      lang: 'en-US',
+      title: 'VanBlog',
+      description:
+        'A fast, elegant, self-hosted blog for the AI era — Full i18n, Theme & Plugin Marketplaces, SQLite/MongoDB, Native Comments & MCP Server',
+    },
+  },
 
   head: [
     ['link', { rel: 'icon', href: '/logo.svg' }],

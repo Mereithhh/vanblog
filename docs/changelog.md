@@ -6,6 +6,24 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [1.1.0](https://github.com/Mereithhh/vanblog/compare/v1.0.1...v1.1.0) (2026-12-13)
+
+### 🌍 全站多语言改造 (i18n)
+
+- **默认简体中文 (`zh-CN`)，完整支持 `English (en)` 与 `繁體中文 (zh-TW)`**：覆盖前台博客、后台管理面板、10 套官方主题、12 款官方插件与双语官方网站（`/` 中文 + `/en/` English）。
+- **前台无刷新切换**：导航栏新增 `简 / EN / 繁` 切换按钮，覆盖所有核心组件与原生评论系统，自动联动插件多语言文案。
+- **后台全量多语言**：登录页、侧边栏与移动端顶栏支持一键切换语言，实时更新菜单、Ant Design 组件与主题/插件市场。
+
+### 🎨 官方主题市场 & 10 套原创多语言主题
+
+- 上线官方主题市场（[/marketplace/themes.html](/marketplace/themes.html) & `/marketplace/themes.json`），后台支持直接浏览官方市场、色板预览与一键安装。
+- 致敬 Hexo NexT/Fluid/Cactus 与 [open-design](https://github.com/nexu-io/open-design)，新增 6 套原创主题（共 10 套，作者 `Mereith`，经典 `default` 主题零改动）：**瑞士粗野网格 (`swiss-brutalist`)**、**工坊便当盒 (`atelier-bento`)**、**学术经典 (`next-scholar`)**、**流光毛玻璃 (`fluid-glass`)**、**终端极客 (`terminal-cyber`)**、**北欧霜雪 (`nordic-calm`)**。
+
+### 🧩 官方插件市场 & 12 款官方实用插件
+
+- 上线官方插件市场（[/marketplace/plugins.html](/marketplace/plugins.html) & `/marketplace/plugins.json`），后台新增分类筛选与结构化表单配置。
+- 官方插件由 5 款扩展至 12 款，新增 **文章阅读进度条**、**文章图片灯箱放大**、**顶部双语公告栏**、**复制文本附带版权声明**、**文末 RSS 订阅卡片**、**文章智能导读卡片** 与 **IndexNow 搜索引擎即时推送**，开关/配置自动触发 ISR 生效。
+
 ## [1.0.1](https://github.com/Mereithhh/vanblog/compare/v1.0.0...v1.0.1) (2026-12-13)
 
 ### ✨ Features & Improvements | 体验优化与新增

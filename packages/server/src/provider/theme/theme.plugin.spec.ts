@@ -18,8 +18,17 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
     } as any);
 
     const themes = await themeProvider.listThemes();
-    expect(themes.length).toBeGreaterThanOrEqual(4);
+    expect(themes.length).toBeGreaterThanOrEqual(10);
     expect((await themeProvider.getActiveTheme()).themeId).toBe('default');
+    for (const theme of themes) {
+      expect(theme.author).toBe('Mereith');
+      expect(theme.manifest?.i18n?.['zh-CN']?.name).toBeTruthy();
+      expect(theme.manifest?.i18n?.en?.name).toBeTruthy();
+      expect(theme.manifest?.i18n?.['zh-TW']?.name).toBeTruthy();
+    }
+    await themeProvider.activateTheme('swiss-brutalist');
+    const swissPayload = await themeProvider.getPublicActiveThemePayload();
+    expect(swissPayload.compiledCss).toContain('#e11d48');
 
     await themeProvider.createCustomTheme({
       themeId: 'my-theme',
@@ -42,7 +51,13 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
     );
     const pluginProvider = new PluginProvider(PluginModel);
     const plugins = await pluginProvider.listPlugins();
-    expect(plugins.length).toBeGreaterThanOrEqual(5);
+    expect(plugins.length).toBeGreaterThanOrEqual(12);
+    for (const plugin of plugins) {
+      expect(plugin.author).toBe('Mereith');
+      expect(plugin.manifest?.i18n?.['zh-CN']?.name).toBeTruthy();
+      expect(plugin.manifest?.i18n?.en?.name).toBeTruthy();
+      expect(plugin.manifest?.i18n?.['zh-TW']?.name).toBeTruthy();
+    }
 
     await pluginProvider.installCustomPlugin({
       pluginId: 'hello-hook',
@@ -57,6 +72,9 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
 
     const slots = await pluginProvider.getPublicFrontendSlots();
     expect(slots.articleBottom).toContain('<div class="plugin-slot">Hi</div>');
+    expect(slots.bodyEnd.some((s) => s.includes('vanblog-reading-progress'))).toBe(true);
+    expect(slots.bodyEnd.some((s) => s.includes('vanblog-image-lightbox'))).toBe(true);
+    expect(slots.bodyEnd.some((s) => s.includes('vanblog-seo-jsonld'))).toBe(true);
     conn.sqlite.close();
   });
 

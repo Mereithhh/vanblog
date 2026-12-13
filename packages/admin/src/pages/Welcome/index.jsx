@@ -1,4 +1,5 @@
 import { useTab } from '@/services/van-blog/useTab';
+import { useAdminLocale } from '@/utils/i18n';
 import { PageContainer } from '@ant-design/pro-layout';
 import style from './index.less';
 import Article from './tabs/article';
@@ -6,6 +7,7 @@ import OverView from './tabs/overview';
 import Viewer from './tabs/viewer';
 const Welcome = () => {
   const [tab, setTab] = useTab('overview', 'tab');
+  const { t } = useAdminLocale();
 
   // const { initialState } = useModel('@@initialState');
   const tabMap = {
@@ -32,15 +34,15 @@ const Welcome = () => {
       tabActiveKey={tab}
       tabList={[
         {
-          tab: '数据概览',
+          tab: t('tabOverview'),
           key: 'overview',
         },
         {
-          tab: '访客统计',
+          tab: t('tabViewer'),
           key: 'viewer',
         },
         {
-          tab: '文章分析',
+          tab: t('tabArticle'),
           key: 'article',
         },
       ]}

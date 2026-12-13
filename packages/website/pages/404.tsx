@@ -1,12 +1,15 @@
 import Image from "next/image";
 import Head from "next/head";
 import Link from "next/link";
+import { useLocale } from "../utils/localeContext";
 
 export default function (props: { name?: string }) {
+  const { t, tf } = useLocale();
+  const label = tf("notFoundText", { name: props?.name ? props.name : t("pageWord") });
   return (
     <>
       <Head>
-        <title>{`此${props?.name ? props.name : "页面"}不存在`}</title>
+        <title>{label}</title>
         <link rel="icon" href={"/logo.svg"}></link>
       </Head>
       <div
@@ -19,11 +22,11 @@ export default function (props: { name?: string }) {
         >
           <Image alt="logo" src="/logo.svg" width={200} height={200} />
           <div className="mt-4 text-gray-600 font-base text-xl dark:text-dark">
-            {`此${props?.name ? props.name : "页面"}不存在`}
+            {label}
           </div>
           <Link href="/">
             <div className="mt-4 ua ua-link text-base text-gray-600 dark:text-dark">
-              返回主页
+              {t("backHome")}
             </div>
           </Link>
         </div>

@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { getPageview, updatePageview } from "../api/pageview";
 import Head from "next/head";
+import { LocaleProvider } from "../utils/localeContext";
 
 function MyApp({ Component, pageProps }: AppProps) {
   const { current } = useRef({ hasInit: false });
@@ -64,11 +65,13 @@ function MyApp({ Component, pageProps }: AppProps) {
           content="width=device-width, initial-scale=1, user-scalable=no"
         />
       </Head>
-      <GlobalContext.Provider
-        value={{ state: globalState, setState: setGlobalState }}
-      >
-        <Component {...pageProps} />
-      </GlobalContext.Provider>
+      <LocaleProvider defaultLocale={(pageProps as any)?.layoutProps?.siteLanguage}>
+        <GlobalContext.Provider
+          value={{ state: globalState, setState: setGlobalState }}
+        >
+          <Component {...pageProps} />
+        </GlobalContext.Provider>
+      </LocaleProvider>
     </>
   );
 }

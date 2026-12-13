@@ -6,12 +6,18 @@ import { LayoutProps } from "../utils/getLayoutProps";
 import { getTagPageProps } from "../utils/getPageProps";
 import { revalidate } from "../utils/loadConfig";
 import { getTarget } from "../components/Link/tools";
+import { useLocale } from "../utils/localeContext";
 
 export interface TagPageProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
   tags: string[];
 }
+const TagHeading = () => {
+  const { t } = useLocale();
+  return <div className="text-lg md:text-xl text-gray-700 dark:text-dark">{t("tags")}</div>;
+};
+
 const TagPage = (props: TagPageProps) => {
   return (
     <Layout
@@ -20,9 +26,7 @@ const TagPage = (props: TagPageProps) => {
       sideBar={<AuthorCard option={props.authorCardProps}></AuthorCard>}
     >
       <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
-        <div className="text-lg md:text-xl text-gray-700 dark:text-dark">
-          标签
-        </div>
+        <TagHeading />
         <div className="flex flex-wrap mt-2">
           {props.tags.map((tag) => (
             <Link

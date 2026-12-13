@@ -7,12 +7,14 @@ import {
   initialCategoryOpenMap,
   setAllCategoryOpen,
 } from "../../utils/categoryExpand";
+import { useLocale } from "../../utils/localeContext";
 
 export default function CategoryList(props: {
   sortedArticles: Record<string, Article[]>;
   defaultExpandAll: boolean;
   openArticleLinksInNewWindow: boolean;
 }) {
+  const { t, locale } = useLocale();
   const names = Object.keys(props.sortedArticles);
   const [openByName, setOpenByName] = useState(() =>
     initialCategoryOpenMap(names, props.defaultExpandAll)
@@ -28,7 +30,7 @@ export default function CategoryList(props: {
             className="bg-transparent border-0 p-0 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
             onClick={() => setOpenByName(setAllCategoryOpen(names, true))}
           >
-            {CATEGORY_EXPAND_ALL_LABEL}
+            {locale === "zh-CN" ? CATEGORY_EXPAND_ALL_LABEL : t("expandAll")}
           </button>
           <button
             type="button"
@@ -36,7 +38,7 @@ export default function CategoryList(props: {
             className="bg-transparent border-0 p-0 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
             onClick={() => setOpenByName(setAllCategoryOpen(names, false))}
           >
-            {CATEGORY_COLLAPSE_ALL_LABEL}
+            {locale === "zh-CN" ? CATEGORY_COLLAPSE_ALL_LABEL : t("collapseAll")}
           </button>
         </div>
       )}

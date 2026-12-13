@@ -10,6 +10,7 @@ import {
   headingHashHref,
   headingHashMatches,
 } from "../../utils/headingHash";
+import { useLocale } from "../../utils/localeContext";
 
 function findHeadingElByHash(rawHash: string): HTMLElement | null {
   const decoded = decodeHeadingHash(rawHash);
@@ -35,6 +36,7 @@ export default function (props: {
   onNavigate?: (item: NavItem) => void;
 }) {
   const { items } = props;
+  const { t } = useLocale();
   const [currIndex, setCurrIndex] = useState(-1);
 
   const updateHash = (hash: string) => {
@@ -186,7 +188,7 @@ export default function (props: {
               style={{ fontWeight: 600, fontSize: "1.5em", marginBottom: 4 }}
               className="text-gray-700 dark:text-dark "
             >
-              目录
+              {t("toc")}
             </h2>
           </>
         ) : (
@@ -200,7 +202,7 @@ export default function (props: {
               });
             }}
           >
-            目录
+            {t("toc")}
           </div>
         )}
 

@@ -6,11 +6,11 @@
   <img src="img/logo.svg" alt="VanBlog" width="180" />
 </p>
 
-<h1 align="center">VanBlog v1.0</h1>
+<h1 align="center">VanBlog v1.1</h1>
 
 <p align="center">
   <strong>A fast, minimalist, all-in-one self-hosted personal blogging system built for the AI era.</strong><br/>
-  Single-Container SQLite · 100% Native Comments · Theme &amp; Plugin Systems · AI Polish · Built-in MCP Server · 24% Smaller Image
+  Full i18n (ZH / EN / 繁) · 10 Original Themes &amp; Marketplace · 12 Official Plugins &amp; Marketplace · Single-Container SQLite · 100% Native Comments · MCP Server
 </p>
 
 <p align="center">
@@ -23,21 +23,22 @@
 </p>
 
 <p align="center">
-  <a href="https://vanblog.mereith.com"><strong>📖 Docs &amp; Website</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/"><strong>📖 English Docs</strong></a> ·
+  <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文官网</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/themes.html"><strong>🎨 Theme Marketplace (10)</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/plugins.html"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
-  <a href="https://vanblog.mereith.com/features/ai-mcp.html"><strong>🤖 AI &amp; MCP Guide</strong></a> ·
-  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ Official Agent Skill</strong></a> ·
-  <a href="CHANGELOG.md"><strong>📋 Changelog</strong></a>
+  <a href="https://vanblog.mereith.com/en/features/agent-skill.html"><strong>⚡ Agent Skill</strong></a>
 </p>
 
 > [!IMPORTANT]
-> **🎉 VanBlog is Back! `v1.0.0` Major Release (After 3.5 Years)**
+> **🚀 VanBlog `v1.1.0` — Full Internationalization + Official Theme & Plugin Marketplaces!**
 >
-> Rebuilt from the ground up with modern tooling while preserving the clean, timeless UI:
-> - **Zero-Dependency Single-Container SQLite (Drizzle ORM)** — launch a full blog in 30 seconds with one `docker run`, while keeping 100% seamless compatibility for existing MongoDB users.
-> - **24% Smaller Docker Image** — **171 MiB** amd64 / **169 MiB** arm64 (down from 225 MiB) by replacing external Waline & `jimp`.
-> - **AI-Native Blogging** — built-in **MCP Server (`/api/mcp`, 23 tools)** for Claude Code / Cursor / Antigravity + in-editor **AI Agent Article Polish**.
-> - **Theme System, Plugin System, Native Comments, S3/R2 Storage & Full-Stack Playwright E2E** — every roadmap milestone delivered.
+> Built for bloggers worldwide (default `zh-CN`, instant `English` & `繁體中文` switching):
+> - **End-to-End i18n** — public storefront, admin dashboard, all 10 themes, 12 plugins, and bilingual docs (`vanblog.mereith.com/en/`).
+> - **Official Theme Marketplace (10 Original Themes)** — preserves the classic `default` UI untouched, plus 9 handcrafted themes inspired by **Hexo (NexT, Fluid, Cactus)** and **[open-design](https://github.com/nexu-io/open-design)** (`Editorial Serif`, `Minimal Mono`, `Midnight Ocean`, `Swiss Brutalist`, `Atelier Bento`, `NexT Scholar`, `Fluid Glass`, `Terminal Cyber`, `Nordic Calm`).
+> - **Official Plugin Marketplace (12 Ready-to-Use Plugins)** — Reading Progress Bar, Image Lightbox, Reading Time, Safe External Links, SEO JSON-LD, Bilingual Announcement Bar, Copy Attribution, RSS Subscribe Card, Smart Article Overview Card, IndexNow Search Ping, Scheduled Auto Backup & Webhooks.
+> - **Single-Container SQLite (~171 MiB) + Native Comments + MCP Server (`/api/mcp`, 23 tools) + Official Agent Skill (`npx skills add Mereithhh/vanblog`)**.
 
 ## Preview
 
@@ -64,8 +65,9 @@
 | **💾 Dual-Engine ORM** | Drizzle ORM + embedded **SQLite** for single-container zero-DB hosting; automatic detection & 100% backward compatibility for **MongoDB** plus `packages/cli/migrate.js` migration tool. |
 | **🤖 AI Polish & MCP Server** | OpenAI-compatible **AI Polish Drawer** in the editor (polish, grammar, expand, summarize, tags, titles, translate) with auto-snapshots, plus a standard **MCP Server (`/api/mcp`)** with 23 tools. |
 | **💬 100% Native Comments** | Built-in comment engine replacing external Waline: threaded replies, XSS-safe Markdown, emoji reactions, per-visitor like deduplication, moderation, SMTP/webhooks, native Admin table, and automatic Waline data migration. |
-| **🎨 Theme System** | Preserves the classic `default` UI out of the box; ships 4 built-in themes, live CSS/Head/Script editor, syntax theme selector, and custom external renderer support. |
-| **🔌 Plugin System** | 5 official built-in plugins (SEO JSON-LD, reading time, **scheduled auto-backup**, multi-channel webhooks, external link enhancer) + sandboxed `vm` custom hook plugins & frontend slots. |
+| **🎨 Theme Marketplace (10)** | Preserves the classic `default` UI out of the box; ships 10 original Light/Dark/i18n themes inspired by Hexo & [open-design](https://github.com/nexu-io/open-design), synced live with `vanblog.mereith.com/marketplace/themes.json`. |
+| **🔌 Plugin Marketplace (12)** | 12 official built-in plugins (reading progress, image lightbox, reading time, smart overview, bilingual announcement bar, copy attribution, RSS CTA, SEO JSON-LD, IndexNow ping, auto-backup, webhooks, safe links) + sandboxed custom plugins. |
+| **🌍 End-to-End i18n** | Default Chinese (`zh-CN`) with instant `English` and `繁體中文` switching across public blog, native comments, admin dashboard, themes, plugins, and bilingual docs. |
 | **🖼️ Modern Image Hosting** | Local storage, **zero-dependency native S3-compatible storage** (Cloudflare R2 / AWS S3 / MinIO / Aliyun OSS), and PicGo; Sharp WebP/AVIF compression, Unicode watermarks, unused image cleanup, and remote transfer. |
 | **⚡ Performance & Security** | Next.js 14 SSG + on-demand ISR, automatic on-demand HTTPS via Caddy, near-perfect Lighthouse scores, security hardening (#613/#615), and Playwright headless browser E2E CI. |
 | **✍️ Complete Authoring** | ByteMD editor (KaTeX / Mermaid / Assembly syntax / clipboard upload), **revision history & one-click restore**, **article templates**, full Markdown ZIP export, quick share bar, custom `robots.txt`, and i18n (`zh-CN` / `zh-TW` / `en`). |

@@ -1,8 +1,14 @@
 import Footer from '@/components/Footer';
+import LocaleButton from '@/components/LocaleButton';
+import { useAdminLocale } from '@/utils/i18n';
 import { HomeOutlined, LogoutOutlined, ProjectOutlined } from '@ant-design/icons';
 import { PageLoading, SettingDrawer } from '@ant-design/pro-layout';
-import { message, Modal, notification } from 'antd';
+import { ConfigProvider, message, Modal, notification } from 'antd';
+import enUS from 'antd/es/locale/en_US';
+import zhCN from 'antd/es/locale/zh_CN';
+import zhTW from 'antd/es/locale/zh_TW';
 import moment from 'moment';
+import React from 'react';
 import { history, Link } from 'umi';
 import defaultSettings from '../config/defaultSettings';
 import LogoutButton from './components/LogoutButton';
@@ -14,6 +20,31 @@ import {
   handleAdminRequestError,
 } from './services/van-blog/requestError';
 import { beforeSwitchTheme, getInitTheme, mapTheme } from './services/van-blog/theme';
+const ANTD_LOCALES = {
+  'zh-CN': zhCN,
+  en: enUS,
+  'zh-TW': zhTW,
+};
+
+function AdminLocaleRoot({ children }) {
+  const { locale } = useAdminLocale();
+  return <ConfigProvider locale={ANTD_LOCALES[locale] || zhCN}>{children}</ConfigProvider>;
+}
+
+function LocalizedLabel({ id }) {
+  const { t } = useAdminLocale();
+  return <span>{t(id)}</span>;
+}
+
+function TranslatedMenuText({ name }) {
+  const { translateMenu } = useAdminLocale();
+  return <span>{translateMenu(name)}</span>;
+}
+
+export function rootContainer(container) {
+  return React.createElement(AdminLocaleRoot, null, container);
+}
+
 const isDev = process.env.UMI_ENV === 'dev';
 const loginPath = '/user/login';
 /** 获取用户信息比较慢的时候会展示一个 loading */
@@ -168,16 +199,47 @@ window.onresize = handleSizeChange;
 export const layout = ({ initialState, setInitialState }) => {
   handleSizeChange();
   return {
+    menuItemRender: (menuItemProps, defaultDom) => {
+      if (menuItemProps.isUrl || !menuItemProps.path) {
+        return (
+          <span>
+            {menuItemProps.icon}
+            <TranslatedMenuText name={menuItemProps.name} />
+          </span>
+        );
+      }
+      return (
+        <Link to={menuItemProps.path}>
+          <span className="ant-pro-menu-item">
+            {menuItemProps.icon}
+            <span className="ant-pro-menu-item-title">
+              <TranslatedMenuText name={menuItemProps.name} />
+            </span>
+          </span>
+        </Link>
+      );
+    },
+    subMenuItemRender: (menuItemProps) => (
+      <span className="ant-pro-menu-item">
+        {menuItemProps.icon}
+        <span className="ant-pro-menu-item-title">
+          <TranslatedMenuText name={menuItemProps.name} />
+        </span>
+      </span>
+    ),
     rightContentRender: () => {
       return (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <LocaleButton showText={false} />
           <ThemeButton showText={false} />
           <LogoutButton
             key="logoutRightContent"
             trigger={
               <a>
                 <LogoutOutlined />
-                <span style={{ marginLeft: 6 }}>登出</span>
+                <span style={{ marginLeft: 6 }}>
+                  <LocalizedLabel id="logout" />
+                </span>
               </a>
             }
           />
@@ -209,19 +271,20 @@ export const layout = ({ initialState, setInitialState }) => {
     links: [
       <a key="mainSiste" rel="noreferrer" target="_blank" href={'/'}>
         <HomeOutlined />
-        <span>主站</span>
+        <LocalizedLabel id="siteLink" />
       </a>,
       <Link key="AboutLink" to={'/about'}>
         <ProjectOutlined />
-        <span>关于</span>
+        <LocalizedLabel id="aboutLink" />
       </Link>,
+      <LocaleButton key="localeBtn" showText={true} />,
       <ThemeButton key="themeBtn" showText={true} />,
       <LogoutButton
         key="logoutSider"
         trigger={
           <a>
             <LogoutOutlined />
-            <span>登出</span>
+            <LocalizedLabel id="logout" />
           </a>
         }
       />,

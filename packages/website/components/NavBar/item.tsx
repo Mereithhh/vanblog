@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MouseEventHandler, useMemo, useState } from "react";
 import { MenuItem } from "../../api/getAllData";
 import { describeNavItem, NavItemState, withNavCurrentClass } from "./active";
+import { useLocale } from "../../utils/localeContext";
 
 function LinkItemAtom(props: {
   item: MenuItem;
@@ -14,6 +15,8 @@ function LinkItemAtom(props: {
   cls?: string;
 }) {
   const { item, state } = props;
+  const { translateMenu } = useLocale();
+  const displayName = translateMenu(item.name);
   const cls = withNavCurrentClass(
     props.cls
       ? props.cls
@@ -35,7 +38,7 @@ function LinkItemAtom(props: {
           href={item.value}
           target="_blank"
         >
-          {item.name}
+          {displayName}
         </a>
         {props?.children}
       </li>
@@ -53,7 +56,7 @@ function LinkItemAtom(props: {
           style={{ height: "100%" }}
           aria-current={state.ariaCurrent}
         >
-          <div className={props.clsA ? props.clsA : clsA}>{item.name}</div>
+          <div className={props.clsA ? props.clsA : clsA}>{displayName}</div>
         </Link>
       </li>
     );
@@ -65,6 +68,8 @@ function LinkItemWithChildren(props: {
   state: NavItemState;
 }) {
   const { item, state } = props;
+  const { translateMenu } = useLocale();
+  const displayName = translateMenu(item.name);
   const [hover, setHover] = useState(false);
   const [hoverSub, setHoverSub] = useState(false);
   const show = useMemo(() => {

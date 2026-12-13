@@ -1,6 +1,7 @@
 import ImageBox from "../ImageBox";
 import RunningTime from "../RunningTime";
 import Viewer from "../Viewer";
+import { useLocale } from "../../utils/localeContext";
 
 export default function ({
   ipcHref,
@@ -21,12 +22,13 @@ export default function ({
   since: string;
   version: string;
 }) {
+  const { t } = useLocale();
   return (
     <>
       <footer className="text-center text-sm space-y-1 mt-8 md:mt-12 dark:text-dark footer-icp-number">
         {Boolean(ipcNumber) && (
           <p className="">
-            ICP 编号:&nbsp;
+            {t("icpLabel")}&nbsp;
             <a
               href={ipcHref}
               target="_blank"
@@ -38,7 +40,7 @@ export default function ({
         )}
         {Boolean(gaBeianNumber) && (
           <p className="flex justify-center items-center footer-gongan-beian">
-            公安备案:&nbsp;
+            {t("gaBeianLabel")}&nbsp;
             {Boolean(gaBeianLogoUrl) && (
               <ImageBox
                 src={gaBeianLogoUrl}

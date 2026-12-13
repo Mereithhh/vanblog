@@ -5,6 +5,7 @@ import { SocialItem } from "../../api/getAllData";
 import SocialCard from "../SocialCard";
 import { ThemeContext } from "../../utils/themeContext";
 import ImageBox from "../ImageBox";
+import { useLocale } from "../../utils/localeContext";
 export interface AuthorCardProps {
   author: string;
   desc: string;
@@ -21,6 +22,7 @@ export interface AuthorCardProps {
 
 export default function (props: { option: AuthorCardProps }) {
   const { theme } = useContext(ThemeContext);
+  const { t } = useLocale();
 
   const logoUrl = useMemo(() => {
     if (
@@ -74,7 +76,7 @@ export default function (props: { option: AuthorCardProps }) {
                   {props.option.postNum}
                 </div>
                 <div className="group-hover:text-gray-900 group-hover:font-normal text-gray-500 dark:text-dark-light dark:group-hover:text-dark-hover">
-                  日志
+                  {t("posts")}
                 </div>
               </div>
             </Link>
@@ -84,7 +86,7 @@ export default function (props: { option: AuthorCardProps }) {
                   {props.option.catelogNum}
                 </div>
                 <div className="group-hover:text-gray-900 group-hover:font-normal text-gray-500 dark:text-dark-light dark:group-hover:text-dark-hover">
-                  分类
+                  {t("categories")}
                 </div>
               </div>
             </Link>
@@ -94,7 +96,7 @@ export default function (props: { option: AuthorCardProps }) {
                   {props.option.tagNum}
                 </div>
                 <div className=" group-hover:text-gray-900 group-hover:font-normal text-gray-500 dark:text-dark-light dark:group-hover:text-dark-hover">
-                  标签
+                  {t("tags")}
                 </div>
               </div>
             </Link>

@@ -6,11 +6,11 @@
   <img src="/img/logo.svg" alt="VanBlog" style="width: 180px" />
 </p>
 
-<h1 align="center">VanBlog v1.0</h1>
+<h1 align="center">VanBlog v1.1</h1>
 
 <p align="center">
   <strong>AI 时代的简洁、实用、优雅的一站式个人博客系统</strong><br/>
-  单容器 SQLite 零依赖 · 100% 原生评论 · 主题与插件系统 · AI 文章润色 · 原生 MCP Server · 镜像瘦身 24%
+  全站多语言 i18n · 官方主题市场 (10 套) · 官方插件市场 (12 款) · 单容器 SQLite · 原生评论 · MCP Server
 </p>
 
 <p align="center">
@@ -23,21 +23,21 @@
 </p>
 
 <p align="center">
-  <a href="https://vanblog.mereith.com"><strong>📖 官方网站与文档</strong></a> ·
+  <a href="https://vanblog.mereith.com"><strong>📖 中文官网</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/"><strong>🌍 English Docs</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/themes.html"><strong>🎨 主题市场 (10)</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/plugins.html"><strong>🧩 插件市场 (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
-  <a href="https://vanblog.mereith.com/features/ai-mcp.html"><strong>🤖 AI 与 MCP 接入</strong></a> ·
-  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ 官方 Agent Skill</strong></a> ·
-  <a href="CHANGELOG.md"><strong>📋 更新日志</strong></a>
+  <a href="https://vanblog.mereith.com/features/agent-skill.html"><strong>⚡ 官方 Agent Skill</strong></a>
 </p>
 
 > [!IMPORTANT]
-> **🎉 VanBlog 正式恢复更新！时隔 3 年半，`v1.0.0` 重磅发布**
+> **🚀 VanBlog `v1.1.0` 发布：全站多语言 i18n + 官方主题市场 (10 套) + 官方插件市场 (12 款)！**
 >
-> 距离上一个正式版 `v0.54.0`（2023-06）已过去三年半。如今在 AI 编程生产力的加持下，我们对 VanBlog 完成了全面现代化重构与功能大满贯：
-> - **单容器开箱即用**：引入 Drizzle ORM + 嵌入式 **SQLite**（无需再装 MongoDB），老用户 MongoDB 100% 零改动无缝升级。
-> - **镜像反而瘦身 24%**：amd64 仅 **171 MiB**（arm64 **169 MiB**），彻底移除外挂 Waline 与 `jimp`。
-> - **首批原生支持 MCP Server 的开源博客**：内置 `/api/mcp`（23 个工具）+ 编辑器 **AI Agent 一键润色**。
-> - **主题系统 + 插件系统 + 原生评论 + S3/R2 图床 + 全栈 Playwright E2E 测试**：Roadmap 全部兑现，同时 **100% 保留经典默认 UI 观感**！
+> - **全链路多语言改造**：默认简体中文 (`zh-CN`)，前台博客、原生评论、后台管理面板、主题/插件与官网全面支持 `简 / EN / 繁` 一键无刷新切换，方便海外朋友使用。
+> - **官方主题市场 & 10 套原创多语言主题**：100% 保留经典 `default` 主题零改动，新增致敬 **Hexo NexT/Fluid/Cactus** 与 **[open-design](https://github.com/nexu-io/open-design)** 的 6 套原创主题（瑞士粗野网格、工坊便当盒、学术经典、流光毛玻璃、终端极客、北欧霜雪），后台直连 `vanblog.mereith.com` 官方市场持续同步。
+> - **官方插件市场 & 12 款官方实用插件**：新增阅读进度条、图片灯箱放大、文章智能导读卡片、顶部双语公告栏、复制带版权声明、文末 RSS 卡片与 IndexNow 推送，所有前台插件随访客语言实时联动。
+> - **单容器 SQLite (~171 MiB) + 原生评论 + AI 润色 + 原生 MCP Server + 官方 Agent Skill (`npx skills add Mereithhh/vanblog`)**。
 
 ## 预览图
 
@@ -64,8 +64,9 @@
 | **💾 双引擎 ORM** | 内置 Drizzle ORM + **嵌入式 SQLite**，一行 `docker run` 30 秒建站；100% 兼容既有 MongoDB 自动探测升级，附带 `migrate.js` 一键迁移工具。 |
 | **🤖 AI 润色 & MCP** | 编辑器内置 **AI Agent 文章润色**（OpenAI / DeepSeek / Claude / Ollama）；内置标准 **MCP Server (`/api/mcp`)**，让 Claude Code / Cursor / Antigravity 直接读写与发布博客。 |
 | **💬 原生内置评论** | 100% 原生替代外挂 Waline（告别 iframe 与额外进程）：嵌套回复、防 XSS、文章表情反应、防刷赞去重、先审后发、SMTP 邮件/Webhook 通知，启动时自动无损迁移历史 Waline 评论。 |
-| **🎨 主题系统** | 默认 `default` 主题 100% 保留经典优雅 UI；内置 4 套预设主题，支持在线编辑主题 CSS / Head / Script、切换代码高亮与单栏居中布局，也支持对接外部自定义渲染器。 |
-| **🔌 插件系统** | 内置 5 个官方插件（SEO JSON-LD 结构化数据、阅读时长、**定时自动备份**、多渠道 Webhook 通知、外链增强），支持安装 `vm` 沙箱自定义生命周期钩子插件与前台插槽。 |
+| **🎨 官方主题市场 (10)** | 默认 `default` 主题 100% 保留经典优雅 UI；提供 10 套原创多语言亮/暗主题（致敬 Hexo 与 [open-design](https://github.com/nexu-io/open-design)），后台直连 `vanblog.mereith.com/marketplace/themes.json` 持续更新。 |
+| **🔌 官方插件市场 (12)** | 内置 12 款官方实用插件（阅读进度条、图片灯箱、阅读时长、智能导读卡片、双语公告栏、复制带版权、文末 RSS 卡片、SEO JSON-LD、IndexNow 推送、定时自动备份、Webhook、外链增强）与沙箱自定义插件。 |
+| **🌍 全站多语言 i18n** | 默认简体中文，支持 `简 / EN / 繁` 一键切换，覆盖前台博客、原生评论、管理后台、主题/插件与双语官网。 |
 | **🖼️ 图床全面升级** | 支持本地存储、**零依赖原生 S3 兼容存储**（Cloudflare R2 / AWS S3 / MinIO / 阿里云 OSS）与 PicGo；Sharp WebP/AVIF 压缩、中文水印、关键词检索、未引用图片一键清理、外链转存。 |
 | **⚡ 极致性能与安全** | Next.js 14 SSG + 秒级增量渲染（ISR）、全自动按需 HTTPS、Lighthouse 近满分、镜像瘦身 24%（171 MiB）；内置全栈无头浏览器 Playwright E2E 回归测试。 |
 | **✍️ 完整写作生态** | ByteMD 编辑器（公式 / Mermaid / 汇编高亮 / 剪贴板传图）、**历史版本快照与一键恢复**、**文章模板**、一键导出全站 Markdown ZIP、快捷分享栏、自定义 `robots.txt`、简/繁/英国际化。 |

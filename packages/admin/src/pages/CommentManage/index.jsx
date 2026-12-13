@@ -13,6 +13,7 @@ import {
 import { useRef, useState } from 'react';
 import { history } from 'umi';
 import { fetchAllMeta } from '@/services/van-blog/api';
+import { useAdminLocale } from '@/utils/i18n';
 import TipTitle from '../../components/TipTitle';
 
 function getTokenHeader() {
@@ -39,6 +40,7 @@ const STATUS_MAP = {
 };
 
 export default function CommentManage() {
+  const { t } = useAdminLocale();
   const actionRef = useRef();
   const [statusFilter, setStatusFilter] = useState('');
   const [stats, setStats] = useState({ total: 0, approved: 0, waiting: 0, spam: 0 });
@@ -241,27 +243,22 @@ export default function CommentManage() {
 
   return (
     <PageContainer
-      title={
-        <TipTitle
-          title="评论管理"
-          tip="VanBlog 原生内置评论系统，支持审核、置顶、回复、邮件/Webhook 通知、防刷赞与表情反应"
-        />
-      }
+      title={<TipTitle title={t('commentTitle')} tip={t('commentTip')} />}
       extra={
         <Space>
           <Button
             loading={migrating}
             onClick={handleMigrateWaline}
           >
-            导入旧版 Waline 评论
+            {t('commentMigrate')}
           </Button>
           <Button
             type="primary"
             onClick={() => {
-              history.push('/site/setting?subTab=waline&tab=site');
+              history.push('/site/setting?tab=waline');
             }}
           >
-            评论设置
+            {t('tabWaline')}
           </Button>
         </Space>
       }
@@ -280,7 +277,7 @@ export default function CommentManage() {
                 actionRef.current?.reload();
               }}
             >
-              全部 ({stats.total})
+              {t('commentAll')} ({stats.total})
             </Button>
             <Button
               size="small"
@@ -290,7 +287,7 @@ export default function CommentManage() {
                 actionRef.current?.reload();
               }}
             >
-              已通过 ({stats.approved})
+              {t('commentApproved')} ({stats.approved})
             </Button>
             <Button
               size="small"
@@ -300,7 +297,7 @@ export default function CommentManage() {
                 actionRef.current?.reload();
               }}
             >
-              待审核 ({stats.waiting})
+              {t('commentWaiting')} ({stats.waiting})
             </Button>
             <Button
               size="small"
@@ -310,7 +307,7 @@ export default function CommentManage() {
                 actionRef.current?.reload();
               }}
             >
-              垃圾 ({stats.spam})
+              {t('commentSpam')} ({stats.spam})
             </Button>
           </Space>
         }

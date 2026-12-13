@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import CopyToClipboard from "react-copy-to-clipboard";
 import toast from "react-hot-toast";
+import { useLocale } from "../../utils/localeContext";
 
 export default function (props: {
   author: string;
@@ -9,6 +10,7 @@ export default function (props: {
   copyrightAggreement: string;
   customCopyRight: string | null;
 }) {
+  const { t, tf } = useLocale();
   const [url, setUrl] = useState("");
   useEffect(() => {
     setUrl(`${location.protocol}//${location.host}${location.pathname}`);
@@ -16,9 +18,8 @@ export default function (props: {
 
   const text = useMemo(() => {
     if (props.customCopyRight) return props.customCopyRight;
-    return `本博客所有文章除特别声明外，均采用 ${props.copyrightAggreement}
-    许可协议。转载请注明出处！`;
-  }, [props.customCopyRight, props.copyrightAggreement]);
+    return tf("copyrightDefault", { agreement: props.copyrightAggreement });
+  }, [props.customCopyRight, props.copyrightAggreement, tf]);
 
   return (
     <div
@@ -27,15 +28,15 @@ export default function (props: {
       }`}
     >
       <p>
-        <span className="mr-2">本文作者:</span>
+        <span className="mr-2">{t("authorLabel")}</span>
         <span>{props.author}</span>
       </p>
       <p>
-        <span className="mr-2">本文链接:</span>
+        <span className="mr-2">{t("linkLabel")}</span>
         <CopyToClipboard
           text={decodeURIComponent(url)}
           onCopy={() => {
-            toast.success("复制成功！", {
+            toast.success(t("copySuccess"), {
               className: "toast",
             });
           }}
@@ -49,7 +50,7 @@ export default function (props: {
         </CopyToClipboard>
       </p>
       <p>
-        <span className="mr-2">版权声明:</span>
+        <span className="mr-2">{t("copyrightLabel")}</span>
         <span>{text}</span>
       </p>
     </div>
