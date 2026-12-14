@@ -73,13 +73,20 @@
 | 管理图片 | 选择本地目录或 S3 兼容存储（R2 / S3 / MinIO / OSS），在后台压缩 WebP、添加水印、清理未引用图片或转存外链。 |
 | 管理评论 | 在后台回复和审核原生内置评论（无需外挂 Waline，升级时自动迁移历史评论）。 |
 
-## AI 助手、MCP、WebMCP 与面向 Agent 的接口
+## 内置运营 Agent、MCP、WebMCP 与 GEO
 
-### 1. 编辑器内 AI 润色
-在后台「系统设置 → AI 助手 & MCP」填入兼容 OpenAI 的接口，即可在编辑器中划词改写、检查错字、精简段落、翻译或生成摘要。替换正文前会自动保存历史版本，支持逐行 Diff 对比。
+### 1. 后台内置对话式 Agent（`⌘J` / `Ctrl+J`）与外接自定义 MCP
+进入后台「系统设置 → AI 助手 & MCP」，一键套用 **DeepSeek / OpenAI / Anthropic / OpenRouter / Ollama** 预设并保存，即可在 PC 或移动端随时呼出 VanBlog Agent（桌面端右侧抽屉支持宽屏切换，移动端自动切为圆角底部抽屉）：
 
-### 2. 服务端 MCP（`/api/mcp`）
-如果想从 Claude Code、Cursor、Codex 等客户端直接读写文章，在后台创建 API Token，把下面的域名和令牌换成自己的：
+- **直连 50 个原生业务工具**：支持写稿润色、PV/UV 流量与内容健康深度分析（无标签文章、大小写重复标签、评论积压）、修改站点配置/多级菜单/友链/社交/关于页/自定义页面/自定义 CSS-JS-Head、切换与调优主题、启停与配置插件、审评与违禁词治理。
+- **支持外接任意自定义 MCP Server**：在设置里添加任意 Streamable HTTP MCP Server（搜索、GitHub、Notion、Fetch 或自建服务），一键「测试并发现工具」，内置 Agent 会自动合并调用外部工具。
+- **5 套内置 Skills + 自定义 Skills + 安全护栏**：只读工具自动执行并做 `<tool_output untrusted="true">` 防注入隔离；写操作默认暂停弹出「批准/拒绝」审批卡（支持按会话手动切换自动执行），并原生支持 DeepSeek 思考过程折叠与 Markdown 表格渲染。
+
+### 2. 编辑器内划词 Diff 润色
+在 Markdown / 富文本编辑器中划词即可改写、纠错、精简、翻译或生成摘要。替换正文前会自动保存历史版本，支持逐行 Diff 对比。
+
+### 3. 服务端原生 MCP（`/api/mcp` · 50 个工具）
+如果想从 Claude Code、Cursor、Codex 等外部客户端直接操作博客，在后台创建 API Token，把下面的域名和令牌换成自己的：
 
 ```json
 {
@@ -95,13 +102,13 @@
 }
 ```
 
-客户端可以查找旧文、创建草稿、发布文章、整理标签或回复评论。请妥善保管令牌，拥有它的客户端也能修改和删除文章。详见 [MCP 接入指南](https://vanblog.mereith.com/features/ai-mcp)。
+外部客户端与内置 Agent 共享全部 **50 个原生工具**（文章/草稿/版本、分类标签、评论与违禁词、站点全量配置、菜单/友链/社交/自定义页、主题/插件、深度访客与内容健康分析、图床与 ISR）。请妥善保管令牌，详见 [内置 Agent 与 MCP 指南](https://vanblog.mereith.com/features/ai-mcp)。
 
-### 3. 浏览器原生 WebMCP 与面向 AI 的结构化输出（GEO）
+### 4. 浏览器原生 WebMCP 与面向 AI 的结构化输出（GEO）
 - **浏览器 WebMCP**：在支持 `navigator.modelContext` / `document.modelContext` 的浏览器 Agent 环境中，前台原生暴露检索文章、读取当前文章 Markdown、切换语言/明暗主题、提交评论等工具，后台暴露草稿、发布、审评、备份等工具。
 - **Markdown 直出与索引文件**：自动生成 `/llms.txt`、`/llms-full.txt`、`/feed.json` 与 SSR JSON-LD；任意公开文章均可通过 `/post/:id.md` 或发送 `Accept: text/markdown` 直接获取原始 Markdown（严格排除加密与隐藏文章），后台可按需设置 AI 爬虫 `robots.txt` 策略。
 
-### 4. 部署与主题开发 Agent Skills
+### 5. 部署与主题开发 Agent Skills
 
 仓库提供两套可选的 Agent Skills（`vanblog-ops` 部署排障、`vanblog-theme-dev` 主题开发与 Hexo 迁移）：
 

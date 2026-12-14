@@ -2,15 +2,19 @@
 home: true
 icon: home
 index: false
-heroText: VanBlog v1.1
+heroText: VanBlog v2.4
 heroImage: /merge.png
-tagline: AI 时代的简洁实用优雅个人博客 · 全站多语言 i18n · 官方主题/插件市场 · 单容器 SQLite · 原生评论 · MCP Server
+tagline: AI 时代的新博客（AI-Native Blog）· 后台内置对话式 Agent（⌘J）· 50 原生 MCP 工具 + 外接自定义 MCP · 全栈 GEO · 12 套多骨架主题 · 单容器 SQLite
 actions:
   - text: 💡 快速上手
     link: /guide/get-started.html
     type: primary
 
-  - text: 🎨 官方主题市场 (10)
+  - text: 🤖 内置 Agent & MCP
+    link: /features/ai-mcp.html
+    type: secondary
+
+  - text: 🎨 官方主题市场 (12)
     link: /marketplace/themes.html
     type: secondary
 
@@ -27,45 +31,37 @@ actions:
     type: secondary
 
 features:
-  - title: 全站多语言 i18n（默认中文 · 支持 EN / 繁中）
+  - title: 后台内置对话式 Agent（⌘J）+ 外接自定义 MCP
+    icon: robot
+    details: 配好 DeepSeek / OpenAI / Anthropic 即可在 PC 宽屏抽屉或移动端底部抽屉对话运营：直连 50 个原生业务工具（写稿、PV/UV 与内容分析、站点/菜单/友链/主题/插件全量配置、评论治理），还支持外接任意自定义 HTTP MCP Server 与自定义 Skills
+
+  - title: 全栈 GEO 与 AI 检索原生友好
     icon: globe
-    details: 前台博客、后台管理面板、10 套内置主题、12 款官方插件与官方网站全线支持简体中文 / English / 繁體中文，默认中文，一键无刷新切换
+    details: 开箱提供动态 /llms.txt 与 /llms-full.txt、/post/:slug.md 与 Accept: text/markdown 内容协商、SSR JSON-LD、JSON Feed 与 AI 爬虫 robots.txt 预设，让搜索引擎和 AI 助手精准引用你的文章
 
-  - title: 官方主题市场 · 10 套原创多语言主题
+  - title: 外部 AI / Agent 生态友好（MCP + WebMCP + Skills）
+    icon: code
+    details: 原生暴露 /api/mcp（50 个工具）与浏览器 WebMCP（12 个工具），配套 npx skills add Mereithhh/vanblog 官方技能包，让 Claude Code、Cursor、Codex 无缝接管写稿、改配置与运维
+
+  - title: 高度可定制 & 二次开发友好（12 主题 · 12 插件 · Headless CMS）
     icon: palette
-    details: 默认 100% 保留经典优雅 UI；新增瑞士粗野网格、工坊便当盒、学术经典 (NexT)、流光毛玻璃 (Fluid)、终端极客、北欧霜雪等 10 套主题，后台直连官方市场一键安装
+    details: 12 套三语主题运行在 7 套独立布局骨架上，支持 .vbtheme.json 导入导出、12 款内置与自定义插件，以及纯 Headless CMS 模式与 @vanblog/hexo-bridge 桥接
 
-  - title: 官方插件市场 · 12 款实用官方插件
-    icon: plug
-    details: 内置阅读进度条、图片灯箱、AI 导读卡片、双语公告栏、复制带版权、文末 RSS 卡片、IndexNow 推送、SEO JSON-LD、定时备份与 Webhook 等 12 款官方插件
+  - title: CodeMirror 6 ↔ TipTap 双模式无损编辑器
+    icon: pen-nib
+    details: 源码与富文本一键无损互切，实时预览代码高亮、KaTeX 公式与 Mermaid 流程图，内置划词逐行 Inline AI Diff 润色与历史版本快照
 
   - title: 单容器 SQLite / MongoDB 双引擎
     icon: database
-    details: 内置 Drizzle ORM 与嵌入式 SQLite，一行 Docker 命令零外部数据库开箱部署；同时 100% 兼容既有 MongoDB 自动无缝升级并提供一键迁移工具
-
-  - title: AI 润色 · MCP Server · 官方 Agent Skill
-    icon: robot
-    details: 编辑器内置 AI 润色抽屉；原生 /api/mcp（23 工具）直连 Claude/Cursor；随附官方 Agent Skill（npx skills add Mereithhh/vanblog）实现 AI 一键部署运维排障
+    details: 内置 Drizzle ORM 与嵌入式 SQLite，一行 Docker 命令约 165 MiB 零外部数据库开箱部署；同时 100% 兼容既有 MongoDB 自动无缝升级
 
   - title: 100% 原生内置评论系统
     icon: comments
-    details: 彻底取代外挂 Waline 子进程（告别 iframe），支持嵌套回复、防刷赞、文章表情反应、先审后发、SMTP 邮件通知，并自动无损迁移旧版 Waline 评论
+    details: 彻底取代外挂 Waline 子进程，支持嵌套回复、违禁词过滤、防刷赞、先审后发与邮件/Webhook 通知，并自动无损迁移历史评论
 
-  - title: 增强图床与原生 S3/R2 存储
+  - title: 原生 S3 / R2 / RustFS 图床与自动 HTTPS
     icon: image
-    details: 支持本地存储、零依赖原生 S3 兼容对象存储（R2 / S3 / MinIO / OSS）与 PicGo，内置 Sharp WebP/AVIF 压缩、中文水印与孤立图片一键清理
-
-  - title: 极致性能 · 镜像瘦身 24%
-    icon: bolt
-    details: Next.js 14 SSG + 秒级增量静态渲染（ISR），Lighthouse 近满分；多阶段 Alpine 构建，amd64 仅 ~171 MiB（arm64 ~169 MiB）
-
-  - title: 现代编辑器 · 历史版本 · 模板
-    icon: pen-nib
-    details: ByteMD 编辑器支持公式/Mermaid/剪贴板传图，新增文章历史版本快照恢复、文章模板管理、全站 Markdown ZIP 一键导出与快捷分享栏
-
-  - title: 安全加固 · 全栈 E2E 保障
-    icon: shield-halved
-    details: 协作者细粒度权限、后台防缓存自动刷新、加密文章与日志 XSS 全面加固，集成无头浏览器 Playwright 全栈端到端自动化测试
+    details: 支持本地存储与零依赖原生 S3 兼容存储，内置 Sharp WebP/AVIF 压缩、水印与未引用图片清理，并集成按需全自动 HTTPS
 
 copyright: false
 footer: GPL-3.0 协议 | Copyright © 2022-present Mereith

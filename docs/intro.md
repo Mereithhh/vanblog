@@ -10,13 +10,15 @@ order: 1
 
 ## 特性
 
+- [x] **后台内置交互式运营 Agent（`⌘J`）+ 外接自定义 MCP**：直连 **50 个原生业务工具**（写稿润色、PV/UV 与内容健康深度分析、站点配置/菜单/友链/社交/自定义页/主题/插件修改、评论与违禁词治理），支持 DeepSeek 思考过程与多端响应式交互（桌面宽屏抽屉 / 移动端底部抽屉），并支持挂载任意自定义 Streamable HTTP MCP Server 与自定义 Skills。
+- [x] **全栈 GEO 与 AI 友好接口**：开箱提供动态 `/llms.txt`、`/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD、`/feed.json`、AI 爬虫 `robots.txt` 预设、浏览器原生 WebMCP（12 工具）、服务端 `/api/mcp`（50 工具）与官方 Agent Skills（`npx skills add Mereithhh/vanblog`）。
+- [x] **高度可定制 & 二次开发友好**：内置 **12 套三语多骨架主题**（7 套独立布局骨架、支持 `.vbtheme.json` 导入导出与在线编辑代码）、**12 款内置插件** + `vm` 沙箱自定义插件、纯 Headless CMS 模式（`VAN_BLOG_CMS_ONLY=true`）与 `@vanblog/hexo-bridge` 桥接。
 - [x] **ORM 双引擎（Drizzle ORM）**：开箱支持嵌入式 SQLite 单容器零依赖部署，100% 兼容 MongoDB 无缝升级与一键迁移。
-- [x] **100% 原生内置评论系统**（取代外挂 Waline）：嵌套回复、表情反应、防刷赞、先审后发、SMTP/Webhook 通知、原生后台管理，自动无损迁移历史 Waline 评论。
-- [x] **主题系统与插件系统**：默认 100% 保留经典 UI，内置 4 套主题 + 在线编辑代码 + 外部渲染器；内置 5 个官方插件（SEO JSON-LD、定时自动备份、多渠道 Webhook、阅读时长、外链增强）+ `vm` 沙箱自定义插件。
-- [x] **AI Agent 润色 & 原生 MCP Server（`/api/mcp`）**：编辑器一键 AI 润色/纠错/摘要/翻译，暴露 23 个 MCP 工具供 Claude Code / Cursor / Antigravity 直接操作博客。
-- [x] **增强图床与原生 S3/R2 存储**：支持本地、零依赖原生 S3 兼容存储与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印与未引用图片清理。
+- [x] **100% 原生内置评论系统**（取代外挂 Waline）：嵌套回复、表情反应、防刷赞、违禁词过滤、先审后发、SMTP/Webhook 通知、原生后台管理，自动无损迁移历史 Waline 评论。
+- [x] **CodeMirror 6 ↔ TipTap 双模式无损编辑器**：实时预览代码高亮、KaTeX 公式与 Mermaid 图表，内置划词逐行 Inline AI Diff 润色与历史版本快照。
+- [x] **增强图床与原生 S3/R2/RustFS 存储**：支持本地、零依赖原生 S3 兼容存储与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印与未引用图片清理。
 - [x] 历史版本快照与恢复、文章模板、全站 Markdown ZIP 导出、快捷分享栏、自定义 `robots.txt` 与简/繁/英国际化。
-- [x] 镜像瘦身 24%（amd64 171 MiB / arm64 169 MiB），集成全栈 Playwright 无头浏览器端到端测试。
+- [x] 极致轻量化单容器镜像（约 165 MiB，支持 amd64 / arm64），集成全栈 Playwright 无头浏览器端到端测试。
 - [x] 快到极致的响应速度，Lighthouse 接近满分。
 - [x] 独一份的按需全自动 HTTPS，甚至不用填域名。
 - [x] 包括完整的前后台和服务端。

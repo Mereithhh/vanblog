@@ -73,13 +73,20 @@
 | Manage images | Choose local or S3-compatible storage (R2 / S3 / MinIO / OSS). Compress to WebP, add watermarks, clean up unreferenced files or import remote images. |
 | Moderate comments | Review and reply to native built-in comments (no external Waline container needed; legacy Waline comments migrate automatically). |
 
-## AI editing, MCP, WebMCP and Markdown endpoints
+## Built-in Studio Agent, MCP, WebMCP & GEO
 
-### 1. In-editor AI assistant
-Connect an OpenAI-compatible endpoint under **Settings → AI Assistant & MCP** to proofread drafts, rewrite selections with inline diffs, shorten paragraphs, translate text or generate summaries. A revision snapshot is saved automatically before replacing text.
+### 1. Built-in Interactive Studio Agent (`⌘J` / `Ctrl+J`) & Custom MCP
+Open **Settings → AI Assistant & MCP**, pick a one-click preset (**DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, or **Ollama**), and press `⌘J` anywhere in `/admin` (desktop drawer with wide mode + mobile bottom sheet):
 
-### 2. Built-in MCP server (`/api/mcp`)
-To manage your blog from an MCP client such as Claude Code, Cursor or Codex, create an API token in the admin and configure:
+- **50 native operational tools**: Draft/polish posts, analyze PV/UV traffic & content health (untagged posts, duplicate tags, comment backlog), edit site info, header menus, friend links, socials, `/about`, custom pages, custom CSS/JS/head, switch/configure themes, toggle plugins, and moderate comments.
+- **Attach any external custom MCP server**: Add Streamable HTTP MCP servers (search, GitHub, Notion, Fetch, or your own internal tools) right in Settings with live **Test & Discover Tools** — the built-in Agent automatically discovers and calls them alongside VanBlog's 50 native tools.
+- **5 built-in skills + custom skills & safety guardrails**: Read-only tools auto-run inside an `<tool_output untrusted="true">` prompt-injection boundary; write/config/publish/delete calls default to one-click **Approve / Reject** cards (with an optional per-session auto-approve toggle). DeepSeek `reasoning_content` streams into a collapsible thinking trace.
+
+### 2. In-editor Inline AI Diff & Polish
+Inside the Markdown/rich-text editor, proofread drafts, rewrite selections with line-by-line inline diffs, shorten paragraphs, translate text, or generate summaries. A revision snapshot is saved automatically before replacing text.
+
+### 3. Native Server MCP (`/api/mcp` · 50 Tools)
+To operate your blog from external MCP clients such as Claude Code, Cursor, or Codex, create an API token in the admin and configure:
 
 ```json
 {
@@ -95,13 +102,13 @@ To manage your blog from an MCP client such as Claude Code, Cursor or Codex, cre
 }
 ```
 
-Your client can search posts, prepare drafts, publish articles, organize tags and reply to comments. Keep the token private — a client with this token can also edit and delete posts. See the [MCP Guide](https://vanblog.mereith.com/en/features/ai-mcp).
+External clients get the exact same **50 tools**: articles, drafts, revisions, categories/tags, comments & forbidden words, site settings, menus, friend links, socials, custom pages, custom CSS/JS/head, themes, plugins, deep PV/UV & content-health analytics, images, and ISR. Keep the token private. See the [Studio Agent & MCP Guide](https://vanblog.mereith.com/en/features/ai-mcp).
 
-### 3. Browser WebMCP and agent-ready endpoints (GEO)
+### 4. Browser WebMCP and agent-ready endpoints (GEO)
 - **Native Browser WebMCP**: In browsers supporting `navigator.modelContext` / `document.modelContext`, public pages expose tools to search posts, read the current post as Markdown, switch locale/theme and submit comments; the admin exposes draft, publish, moderation and backup tools.
 - **Direct Markdown & indexing**: Serves `/llms.txt`, `/llms-full.txt`, `/feed.json` and SSR JSON-LD out of the box. Any public post can be fetched as clean Markdown via `/post/:id.md` or `Accept: text/markdown` (encrypted and hidden posts are strictly excluded), with configurable AI crawler presets for `robots.txt`.
 
-### 4. Agent Skills for operations and theme development
+### 5. Agent Skills for operations and theme development
 
 Install both official skills (`vanblog-ops` for deployment/troubleshooting and `vanblog-theme-dev` for Theme Spec v2 & Hexo migration):
 

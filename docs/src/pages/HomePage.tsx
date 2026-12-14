@@ -128,8 +128,8 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
           <h1>{isEn ? <>An AI-native blog.<br /><em>Built for the AI era.</em></> :
             <>AI 时代的新博客，<br /><em>跑在自己的服务器上。</em></>}</h1>
           <p>{isEn
-            ? 'Built-in studio Agent (⌘J), full-stack GEO, MCP/WebMCP, 12 multi-shell themes, and Headless CMS — all in one Docker container with SQLite.'
-            : '内置对话式 Agent（⌘J）、全栈 GEO、MCP / WebMCP、12 套多骨架主题与 Headless CMS。一个 Docker 容器就能启动，写稿、润色、审评论全部开箱即用。'}</p>
+            ? 'Built-in studio Agent (⌘J · 50 tools + custom external MCP), full-stack GEO, WebMCP, 12 multi-shell themes, and Headless CMS — all in one ~165 MB Docker container with SQLite.'
+            : '内置对话式 Agent（⌘J · 50 原生工具 + 外接自定义 MCP）、全栈 GEO、WebMCP、12 套多骨架主题与 Headless CMS。约 165 MB 单容器一键部署，写作、分析与改配置全部开箱即用。'}</p>
           <div className="flex flex-wrap gap-3 mt-7">
             <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
               {isEn ? 'Get started' : '开始部署'} <ArrowRight size={17} />
@@ -204,9 +204,9 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
       <section className="studio-section">
         <div className="studio-heading">
-          <h2>{isEn ? 'Inside VanBlog' : '写作与站点管理'}</h2>
-          <Link to={prefix + '/marketplace/plugins'} className="studio-text-link">
-            {isEn ? 'Browse plugins' : '浏览插件'} <ArrowRight size={16} />
+          <h2>{isEn ? 'What makes VanBlog AI-native' : '为什么是 AI 时代的新博客'}</h2>
+          <Link to={prefix + '/features/ai-mcp'} className="studio-text-link">
+            {isEn ? 'Explore Agent & MCP' : '了解 Agent 与 MCP'} <ArrowRight size={16} />
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
@@ -220,7 +220,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </div>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-5 border-t border-border py-10">
-        <span className="text-muted-foreground text-sm">Docker · SQLite · linux/amd64 · linux/arm64</span>
+        <span className="text-muted-foreground text-sm">Docker · SQLite · Built-in Agent · 50 MCP Tools · Custom MCP · GEO · linux/amd64 · linux/arm64</span>
         <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
           {isEn ? 'Read the deployment guide' : '查看部署指南'} <ArrowRight size={17} />
         </Link>
