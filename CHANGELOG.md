@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.5.0](https://github.com/Mereithhh/vanblog/compare/v2.4.0...v2.5.0) (2026-12-15)
+
+### 后台一键热更新（OTA · 国内外双线镜像 + 自动回滚）· Signed In-Container OTA Hot Updates
+
+- **国内外双线友好**：新增容器内签名热更新体系，支持 `自动双线择优`（并发探测国内镜像与 GitHub Releases，优先走最快可用源并自动回退）、`国内优先`（官网国内镜像 / GHFast / GHProxy）、`海外优先` 及自定义内网/私有镜像源。
+- **Ed25519 验签 + SHA256 + 防越权解压**：镜像内置官方 Ed25519 公钥，严格校验 `ota-manifest.json` 签名与 `.tar.gz` 哈希，拦截 tar 路径穿越；支持 `minBaseImageVersion` 与 `abiVersion` 底包兼容性门禁。
+- **平滑热切 + 30 秒健康检查自动回滚**：升级 `scripts/start.js` 为 `ota-supervisor`，Caddy `/admin` 指向动态软链 `/app/runtime/admin`（热更期间 HTTPS 不中断），新版本 30 秒内健康检查失败自动回滚到上一版本；后台支持手动一键回滚，K8s/GitOps 用户可通过 `VAN_BLOG_DISABLE_OTA=true` 关闭。
+- **CI 自动打包签名发布**：新增 `scripts/ota-pack.mjs` 与 `scripts/ota-keygen.mjs`，`release.yml` 发版自动生成并签名 `vanblog-ota-v*.tar.gz` 与 `ota-manifest.json` 附带发布。
+
+Introduced signed in-container OTA hot updates (`v2.5.0`) with dual-region (China + Global) multi-mirror racing/fallback, Ed25519 manifest signature + SHA256 verification, tar path-traversal protection, base-image ABI gating, atomic `/app/runtime/admin` symlink swaps (zero Caddy/HTTPS interruption), 30-second health-check auto-rollback supervisor, one-click manual rollback, and `VAN_BLOG_DISABLE_OTA=true` opt-out.
+
 ## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
 
 ### 内置 VanBlog Agent 与安全加固 · Built-in Studio Agent & security hardening

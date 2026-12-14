@@ -166,6 +166,13 @@ export const api = {
   updateAiSetting: (body: any) => apiFetch('/api/admin/ai/setting', { method: 'PUT', body }),
   testAiConnection: (body: any = {}) => apiFetch('/api/admin/ai/test', { method: 'POST', body }),
   testExternalMcp: (body: any) => apiFetch('/api/admin/ai/mcp/test', { method: 'POST', body }),
+
+  // OTA Hot-Update
+  getOtaStatus: () => apiFetch('/api/admin/ota/status'),
+  updateOtaSettings: (body: any) => apiFetch('/api/admin/ota/settings', { method: 'PUT', body }),
+  checkOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/check', { method: 'POST', body }),
+  applyOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/apply', { method: 'POST', body }),
+  rollbackOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/rollback', { method: 'POST', body }),
   polishWithAi: (body: {
     action: string;
     content: string;

@@ -84,6 +84,8 @@ import { AdminPluginController, PublicPluginController } from './controller/plug
 import { AiProvider } from './provider/ai/ai.provider';
 import { AgentHarnessProvider } from './provider/ai/agent.harness';
 import { AiController } from './controller/ai/ai.controller';
+import { OtaProvider } from './provider/ota/ota.provider';
+import { OtaController } from './controller/admin/ota/ota.controller';
 import { RevisionProvider } from './provider/revision/revision.provider';
 import { RevisionController } from './controller/revision/revision.controller';
 import { TemplateProvider } from './provider/template/template.provider';
@@ -121,6 +123,7 @@ import { initJwt } from './utils/initJwt';
     PublicPluginController,
     AdminPluginController,
     AiController,
+    OtaController,
     RevisionController,
     TemplateController,
     McpController,
@@ -182,6 +185,7 @@ import { initJwt } from './utils/initJwt';
     PluginProvider,
     AiProvider,
     AgentHarnessProvider,
+    OtaProvider,
     RevisionProvider,
     TemplateProvider,
     McpProvider,

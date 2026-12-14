@@ -39,6 +39,10 @@ export function applyAssetPrefixToHtml(html: string, cdnUrl: string): string {
 }
 
 export function getWebsiteRoot(cwd = process.cwd()): string {
+  const envRoot = (process.env.VAN_BLOG_WEBSITE_ROOT || '').trim();
+  if (envRoot) {
+    return path.resolve(envRoot);
+  }
   return path.join(path.resolve(cwd, '..'), 'website');
 }
 

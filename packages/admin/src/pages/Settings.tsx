@@ -78,6 +78,16 @@ export default function SettingsPage() {
     webhookSecret: '',
   });
   const [testingWebhook, setTestingWebhook] = useState(false);
+  const [otaStatus, setOtaStatus] = useState<any>(null);
+  const [otaSettings, setOtaSettings] = useState<any>({
+    region: 'auto',
+    customManifestUrl: '',
+    customMirrorBase: '',
+  });
+  const [otaCheck, setOtaCheck] = useState<any>(null);
+  const [checkingOta, setCheckingOta] = useState(false);
+  const [applyingOta, setApplyingOta] = useState(false);
+  const [rollingBackOta, setRollingBackOta] = useState(false);
 
   const webmcpSupported = Boolean(getBrowserModelContext());
   const webmcpTools = buildAdminWebMcpTools();
@@ -116,6 +126,13 @@ export default function SettingsPage() {
     }
     if (tab === 'advance') {
       api.getISRConfig().then((r) => setIsrMode(r?.data?.mode || 'onDemand'));
+      api.getOtaStatus().then((r) => {
+        if (r?.data) {
+          setOtaStatus(r.data);
+          if (r.data.settings) setOtaSettings(r.data.settings);
+          if (r.data.lastCheck) setOtaCheck(r.data.lastCheck);
+        }
+      });
     }
   }, [tab]);
 
@@ -1157,6 +1174,266 @@ export default function SettingsPage() {
                     保存 GEO 策略
                   </Button>
                 </div>
+              </Card>
+
+              <Card data-testid="ota-hot-update-card" className="p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <h3 className="text-sm font-semibold flex items-center gap-2">
+                      <RefreshCw className="h-4 w-4 text-indigo-500" />
+                      系统版本与一键热更新（OTA · 国内外双线镜像）
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Ed25519 签名校验 + SHA256 完整性保护 + 30 秒健康检查异常自动回滚，无需 SSH 重建容器即可完成常规迭代。
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="secondary">
+                      当前 {otaStatus?.version || '—'}
+                    </Badge>
+                    <Badge variant={otaStatus?.activeSource === 'ota' ? 'success' : 'secondary'}>
+                      {otaStatus?.activeSource === 'ota' ? 'OTA 运行中' : '基础镜像'}
+                    </Badge>
+                  </div>
+                </div>
+
+                {otaStatus?.lastError && (
+                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+                    上次热更提示：{otaStatus.lastError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
+                    <div className="text-muted-foreground">底层镜像版本</div>
+                    <div className="font-mono font-semibold mt-0.5">
+                      {otaStatus?.baseImageVersion || '—'} (ABI v{otaStatus?.otaAbi ?? 1})
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
+                    <div className="text-muted-foreground">守护进程状态</div>
+                    <div className="font-semibold mt-0.5">
+                      {otaStatus?.isDemo
+                        ? '演示站已禁用'
+                        : !otaStatus?.otaEnabled
+                          ? '已通过环境变量关闭'
+                          : otaStatus?.supervisorAvailable
+                            ? '就绪（支持一键热更与回滚）'
+                            : '非容器守护模式（仅支持检查）'}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
+                    <div className="text-muted-foreground">已缓存可回滚版本</div>
+                    <div className="font-mono mt-0.5 truncate">
+                      {(otaStatus?.installedReleases || []).length > 0
+                        ? otaStatus.installedReleases.join(', ')
+                        : '仅基础镜像'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <Label>更新线路策略</Label>
+                    <NativeSelect
+                      value={otaSettings.region || 'auto'}
+                      onChange={(e) =>
+                        setOtaSettings({ ...otaSettings, region: e.target.value })
+                      }
+                    >
+                      <option value="auto">自动双线择优（国内 + 海外并发探测）</option>
+                      <option value="cn">国内优先（官网镜像 / GHFast / GHProxy）</option>
+                      <option value="global">海外优先（GitHub Releases）</option>
+                    </NativeSelect>
+                  </div>
+                  <div>
+                    <Label>自定义 Manifest URL（可选，内网/私有源）</Label>
+                    <Input
+                      placeholder="留空使用官方国内外多源自动回退"
+                      value={otaSettings.customManifestUrl || ''}
+                      onChange={(e) =>
+                        setOtaSettings({ ...otaSettings, customManifestUrl: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label>自定义更新包镜像前缀（可选）</Label>
+                    <Input
+                      placeholder="例如 https://cdn.example.com/vanblog-ota"
+                      value={otaSettings.customMirrorBase || ''}
+                      onChange={(e) =>
+                        setOtaSettings({ ...otaSettings, customMirrorBase: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      disabled={checkingOta || applyingOta}
+                      onClick={async () => {
+                        setCheckingOta(true);
+                        try {
+                          const r = await api.checkOtaUpdate(otaSettings);
+                          if (r?.statusCode === 200 && r.data) {
+                            setOtaCheck(r.data);
+                            toast.success(
+                              r.data.hasUpdate
+                                ? `发现新版本 ${r.data.latestVersion}（${r.data.mirrorUsed} · ${r.data.latencyMs}ms）`
+                                : `已是最新版本 ${r.data.currentVersion}`,
+                            );
+                          } else {
+                            toast.error(r?.message || '检查更新失败');
+                          }
+                        } finally {
+                          setCheckingOta(false);
+                        }
+                      }}
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${checkingOta ? 'animate-spin' : ''}`} />
+                      检查更新
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={async () => {
+                        const r = await api.updateOtaSettings(otaSettings);
+                        if (r?.statusCode === 200) toast.success('更新线路配置已保存');
+                        else toast.error(r?.message || '保存失败');
+                      }}
+                    >
+                      保存线路设置
+                    </Button>
+                  </div>
+
+                  {(otaStatus?.activeSource === 'ota' || otaStatus?.previousVersion) &&
+                    otaStatus?.supervisorAvailable && (
+                      <Button
+                        variant="outline"
+                        disabled={rollingBackOta || applyingOta}
+                        onClick={async () => {
+                          setRollingBackOta(true);
+                          try {
+                            const r = await api.rollbackOtaUpdate({});
+                            if (r?.statusCode === 200) {
+                              toast.success(
+                                `正在回滚至 ${r.data?.targetVersion || '上一版本'}，页面将自动刷新…`,
+                              );
+                              setTimeout(() => window.location.reload(), 4500);
+                            } else {
+                              toast.error(r?.message || '回滚失败');
+                              setRollingBackOta(false);
+                            }
+                          } catch {
+                            setRollingBackOta(false);
+                          }
+                        }}
+                      >
+                        回滚上一版本
+                      </Button>
+                    )}
+                </div>
+
+                {otaCheck && (
+                  <div className="rounded-xl border border-border bg-muted/25 p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">
+                          最新签名版本：{otaCheck.latestVersion}
+                        </span>
+                        <Badge variant={otaCheck.hasUpdate ? 'success' : 'secondary'}>
+                          {otaCheck.hasUpdate ? '可升级' : '已是最新'}
+                        </Badge>
+                        {otaCheck.bundleSize || otaCheck.manifest?.bundle?.size ? (
+                          <span className="text-muted-foreground font-mono text-[11px]">
+                            {((otaCheck.manifest?.bundle?.size || 0) / 1024 / 1024).toFixed(1)} MiB
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="text-[11px] text-muted-foreground">
+                        命中源：{otaCheck.mirrorUsed} ({otaCheck.latencyMs}ms) · Ed25519 已验签
+                      </span>
+                    </div>
+
+                    {otaCheck.manifest?.notes && (
+                      <pre className="rounded-lg border border-border/70 bg-card p-2.5 text-[11px] whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
+                        {otaCheck.manifest.notes}
+                      </pre>
+                    )}
+
+                    {otaCheck.canHotUpdate ? (
+                      <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
+                        <span className="text-emerald-700 dark:text-emerald-400">
+                          ✓ 兼容当前底包，支持后台一键 5 秒无感热更新（失败自动回滚）
+                        </span>
+                        <Button
+                          disabled={applyingOta || !otaCheck.hasUpdate}
+                          onClick={async () => {
+                            setApplyingOta(true);
+                            try {
+                              const r = await api.applyOtaUpdate({ region: otaSettings.region });
+                              if (r?.statusCode === 200) {
+                                toast.success(
+                                  `已下载验签 ${r.data?.targetVersion}（源：${r.data?.mirrorUsed}），正在平滑重启并等待健康检查…`,
+                                );
+                                // Poll until new server responds HTTP 200
+                                const started = Date.now();
+                                const timer = window.setInterval(async () => {
+                                  if (Date.now() - started > 45000) {
+                                    window.clearInterval(timer);
+                                    setApplyingOta(false);
+                                    toast.error('等待新版本重启超时，请手动刷新查看状态');
+                                    return;
+                                  }
+                                  try {
+                                    const st = await api.getOtaStatus();
+                                    if (st?.statusCode === 200 && st.data?.version) {
+                                      window.clearInterval(timer);
+                                      toast.success(`热更新完成，当前版本 ${st.data.version}`);
+                                      window.location.reload();
+                                    }
+                                  } catch {
+                                    // expected during 1-3s restart window
+                                  }
+                                }, 1500);
+                              } else {
+                                toast.error(r?.message || '热更新失败');
+                                setApplyingOta(false);
+                              }
+                            } catch {
+                              setApplyingOta(false);
+                            }
+                          }}
+                        >
+                          {applyingOta ? '正在下载验签并切换…' : `一键热更新到 ${otaCheck.latestVersion}`}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5 pt-1">
+                        <div className="text-amber-700 dark:text-amber-300">
+                          ⚠ {otaCheck.incompatibilityReason || '当前环境需使用 Docker 镜像升级'}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <code className="flex-1 rounded bg-card border border-border px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
+                            {otaCheck.dockerUpgradeHint}
+                          </code>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              navigator.clipboard.writeText(otaCheck.dockerUpgradeHint || '');
+                              toast.success('升级命令已复制');
+                            }}
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                            复制
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </Card>
 
               <Card className="p-5 space-y-3">

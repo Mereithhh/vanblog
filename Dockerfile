@@ -49,6 +49,8 @@ ARG VAN_BLOG_BUILD_SERVER
 ENV VAN_BLOG_SERVER_URL=${VAN_BLOG_BUILD_SERVER}
 ARG VAN_BLOG_VERSIONS
 ENV VAN_BLOG_VERSION=${VAN_BLOG_VERSIONS}
+ENV VAN_BLOG_BASE_VERSION=${VAN_BLOG_VERSIONS}
+ENV VAN_BLOG_OTA_ABI=1
 RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
 RUN pnpm config set network-timeout 600000 -g \
   && pnpm config set fetch-retries 20 -g \
@@ -63,7 +65,7 @@ RUN apk add --no-cache tzdata caddy nss-tools libwebp-tools libavif-apps libc6-c
   && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
   && echo "Asia/Shanghai" > /etc/timezone \
   && apk del tzdata \
-  && mkdir -p /app/data /app/static /app/codeRunner /var/log
+  && mkdir -p /app/data /app/static /app/codeRunner /app/runtime /var/log
 
 # CLI tools (resetHttps + MongoDB->SQLite migrator)
 WORKDIR /app/cli
@@ -86,10 +88,12 @@ COPY --from=WEBSITE_BUILDER /app/packages/website/.next/static ./packages/websit
 # Admin SPA static bundle
 WORKDIR /app/admin
 COPY --from=ADMIN_BUILDER /app/packages/admin/dist/ ./
+RUN ln -sfn /app/admin /app/runtime/admin
 
 # Gateway & Entrypoint
 WORKDIR /app
 COPY caddyTemplate.json /app/caddyTemplate.json
+COPY ./scripts/ota-supervisor.js ./
 COPY ./scripts/start.js ./
 COPY ./entrypoint.sh ./
 
@@ -103,6 +107,8 @@ ENV PORT=3001
 ENV HOSTNAME="0.0.0.0"
 ARG VAN_BLOG_VERSIONS
 ENV VAN_BLOG_VERSION=${VAN_BLOG_VERSIONS}
+ENV VAN_BLOG_BASE_VERSION=${VAN_BLOG_VERSIONS}
+ENV VAN_BLOG_OTA_ABI=1
 
 VOLUME /app/data
 VOLUME /app/static

@@ -66,10 +66,35 @@ jobs:
       - name: generateReleaseNote
         run: node scripts/releaseNote.js
 
+      - name: Build & Sign OTA Hot-Update Bundle
+        env:
+          OTA_SIGNING_PRIVATE_KEY: ${{ secrets.OTA_SIGNING_PRIVATE_KEY }}
+          NODE_OPTIONS: --max_old_space_size=4096
+          NEXT_TELEMETRY_DISABLED: '1'
+          isBuild: t
+          VAN_BLOG_ALLOW_DOMAINS: pic.mereith.com
+          VAN_BLOG_SERVER_URL: http://localhost:3000
+          VAN_BLOG_VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          if [ -z "${OTA_SIGNING_PRIVATE_KEY}" ]; then
+            echo "OTA_SIGNING_PRIVATE_KEY not set; skipping OTA bundle"
+            mkdir -p dist-ota
+            exit 0
+          fi
+          pnpm install --frozen-lockfile
+          pnpm --filter @vanblog/admin build
+          pnpm --filter @vanblog/server build
+          pnpm build:website
+          node scripts/ota-pack.mjs --version "${{ steps.get_version.outputs.VERSION }}" --min-base v2.5.0 --abi 1 --out dist-ota --notes-file CHANGE.md
+
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           body_path: CHANGE.md
+          fail_on_unmatched_files: false
+          files: |
+            dist-ota/vanblog-ota-*.tar.gz
+            dist-ota/ota-manifest.json
 
       - name: updateVersionToApiServer
         run: |

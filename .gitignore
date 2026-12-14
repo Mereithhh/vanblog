@@ -150,3 +150,4 @@ log/**
 .pnpm-store/
 playwright-report/
 test-results/
+dist-ota
