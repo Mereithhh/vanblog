@@ -1,7 +1,7 @@
 .light pre .code-block-wrapper {
   display: block;
   overflow-x: auto;
-  padding: 22px 16px 16px;
+  padding: 30px 0 14px;
 }
 
 /* .light code.hljs {

@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.3.1](https://github.com/Mereithhh/vanblog/compare/v2.3.0...v2.3.1) (2026-12-15)
+
+### 代码块样式修复 · Code block styling
+
+- 修复 `tokyo-night` 与 `atom-one-dark` 代码块主题在浅色/暗色模式下外框浅灰套黑块、语法高亮对比度不足的问题，统一整块 `<pre>` 背景、边框、行号、语言标签、复制按钮与完整 WCAG AA 高亮配色（不影响 Mermaid 图表）。
+- 清除代码块内层 `<code>` 残留的圆角，优化长代码横向滚动时的右边距，并将右上角语言标签与复制按钮锚定在代码块容器右上角、滚动时不漂移。
+
+Fixed `tokyo-night` and `atom-one-dark` code block themes so the outer `<pre>` surface, line numbers, header bar, copy button, and full WCAG-AA syntax highlight tokens stay visually unified in both light and dark modes without affecting Mermaid diagrams. Removed stray inner code border-radius, preserved horizontal scroll right padding, and pinned the language/copy header to the top-right corner while scrolling.
+
 ## [2.3.0](https://github.com/Mereithhh/vanblog/compare/v2.2.2...v2.3.0) (2026-12-14)
 
 ### 导航与阅读体验 · Navigation and reading

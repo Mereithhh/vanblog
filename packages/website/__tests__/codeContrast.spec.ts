@@ -208,4 +208,20 @@ describe("public fenced-code contrast", () => {
     expect(darkCss).not.toMatch(/#608b4e/i);
     expect(colorForClass(darkRules, ".hljs-regexp")).toBe("#d16969");
   });
+
+  it("keeps fenced code layout free of nested radius and scrolled-away headers", () => {
+    const readerCss = readStyle("styles/reader.css");
+    expect(markdownCss).toMatch(
+      /\.markdown-body\s+pre\s+code[\s\S]*border-radius:\s*0/
+    );
+    expect(readerCss).toMatch(
+      /\.markdown-body\s+pre:has\(>\s*\.code-block-wrapper\)\s*\{[\s\S]*position:\s*relative[\s\S]*overflow:\s*hidden/
+    );
+    expect(readerCss).toMatch(
+      /\.markdown-body\s+\.code-block-wrapper\s*\{[\s\S]*position:\s*static/
+    );
+    expect(readerCss).toMatch(
+      /\.markdown-body\s+\.code-block-wrapper\s*>\s*code\s*\{[\s\S]*padding:\s*0\s+16px[\s\S]*border-radius:\s*0/
+    );
+  });
 });

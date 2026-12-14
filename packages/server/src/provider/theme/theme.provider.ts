@@ -698,6 +698,104 @@ const PREVIOUS_BUILTIN_CSS: Record<string, string> = {
   'nordic-calm': '95d935abec02c75f15b369f4e8589b283df109a86d7ed42a44d168cafb78662d',
 };
 
+interface CodeThemePalette {
+  bg: string;
+  fg: string;
+  border: string;
+  header: string;
+  hoverBg: string;
+  scrollThumb: string;
+  lineNumber: string;
+  lineNumberBorder: string;
+  comment: string;
+  meta: string;
+  keyword: string;
+  builtin: string;
+  string: string;
+  number: string;
+  title: string;
+  attr: string;
+  tag: string;
+  bullet: string;
+  additionBg: string;
+  deletionBg: string;
+}
+
+export const CODE_THEME_PALETTES: Record<string, CodeThemePalette> = {
+  'tokyo-night': {
+    bg: '#1a1b26',
+    fg: '#c0caf5',
+    border: 'rgba(192, 202, 245, 0.14)',
+    header: '#9aa5ce',
+    hoverBg: 'rgba(192, 202, 245, 0.14)',
+    scrollThumb: 'rgba(192, 202, 245, 0.28)',
+    lineNumber: '#7c86b3',
+    lineNumberBorder: 'rgba(192, 202, 245, 0.16)',
+    comment: '#7c86b3',
+    meta: '#73daca',
+    keyword: '#bb9af7',
+    builtin: '#2ac3de',
+    string: '#9ece6a',
+    number: '#ff9e64',
+    title: '#7aa2f7',
+    attr: '#7dcfff',
+    tag: '#f7768e',
+    bullet: '#e0af68',
+    additionBg: 'rgba(158, 206, 106, 0.14)',
+    deletionBg: 'rgba(247, 118, 142, 0.14)',
+  },
+  'atom-one-dark': {
+    bg: '#282c34',
+    fg: '#abb2bf',
+    border: 'rgba(171, 178, 191, 0.16)',
+    header: '#9aa2b1',
+    hoverBg: 'rgba(171, 178, 191, 0.14)',
+    scrollThumb: 'rgba(171, 178, 191, 0.28)',
+    lineNumber: '#8b95a7',
+    lineNumberBorder: 'rgba(171, 178, 191, 0.16)',
+    comment: '#8b95a7',
+    meta: '#61afef',
+    keyword: '#c678dd',
+    builtin: '#e5c07b',
+    string: '#98c379',
+    number: '#d19a66',
+    title: '#61afef',
+    attr: '#56b6c2',
+    tag: '#e87a82',
+    bullet: '#e5c07b',
+    additionBg: 'rgba(152, 195, 121, 0.14)',
+    deletionBg: 'rgba(232, 122, 130, 0.14)',
+  },
+};
+
+export function compileCodeThemeCss(codeTheme?: string): string {
+  const palette = codeTheme ? CODE_THEME_PALETTES[codeTheme] : undefined;
+  if (!palette) return '';
+  const blockPre = '.markdown-body pre:has(> .code-block-wrapper), .markdown-body pre:has(> code.hljs)';
+  const hljs = '.markdown-body pre code.hljs';
+  return [
+    `${blockPre} { background-color: ${palette.bg} !important; border-color: ${palette.border} !important; color: ${palette.fg}; color-scheme: dark; --scroll-thumb: ${palette.scrollThumb}; }`,
+    `${hljs} { background: transparent !important; color: ${palette.fg} !important; }`,
+    `.markdown-body pre:has(> .code-block-wrapper) .header-right { color: ${palette.header} !important; }`,
+    `.markdown-body pre:has(> .code-block-wrapper) .code-copy-btn:hover { background-color: ${palette.hoverBg} !important; }`,
+    `.markdown-body pre:has(> .code-block-wrapper) .code-copy-btn::before { filter: brightness(1.45); }`,
+    `.markdown-body pre:has(> .code-block-wrapper) .code-line-number { color: ${palette.lineNumber} !important; border-right-color: ${palette.lineNumberBorder} !important; }`,
+    `${hljs} .hljs-comment, ${hljs} .hljs-quote { color: ${palette.comment} !important; font-style: italic; }`,
+    `${hljs} .hljs-doctag, ${hljs} .hljs-meta { color: ${palette.meta} !important; }`,
+    `${hljs} .hljs-keyword, ${hljs} .hljs-selector-tag, ${hljs} .hljs-template-tag { color: ${palette.keyword} !important; }`,
+    `${hljs} .hljs-built_in, ${hljs} .hljs-type, ${hljs} .hljs-class { color: ${palette.builtin} !important; }`,
+    `${hljs} .hljs-string, ${hljs} .hljs-meta .hljs-string, ${hljs} .hljs-regexp { color: ${palette.string} !important; }`,
+    `${hljs} .hljs-number, ${hljs} .hljs-literal, ${hljs} .hljs-symbol { color: ${palette.number} !important; }`,
+    `${hljs} .hljs-title, ${hljs} .hljs-function, ${hljs} .hljs-section, ${hljs} .hljs-meta .hljs-keyword { color: ${palette.title} !important; }`,
+    `${hljs} .hljs-attr, ${hljs} .hljs-attribute, ${hljs} .hljs-variable, ${hljs} .hljs-template-variable { color: ${palette.attr} !important; }`,
+    `${hljs} .hljs-tag, ${hljs} .hljs-name { color: ${palette.tag} !important; }`,
+    `${hljs} .hljs-params, ${hljs} .hljs-subst, ${hljs} .hljs-formula { color: ${palette.fg} !important; }`,
+    `${hljs} .hljs-bullet, ${hljs} .hljs-link, ${hljs} .hljs-selector-attr, ${hljs} .hljs-selector-class, ${hljs} .hljs-selector-id, ${hljs} .hljs-selector-pseudo { color: ${palette.bullet} !important; }`,
+    `${hljs} .hljs-addition { color: ${palette.string} !important; background-color: ${palette.additionBg} !important; }`,
+    `${hljs} .hljs-deletion { color: ${palette.tag} !important; background-color: ${palette.deletionBg} !important; }`,
+  ].join('\n');
+}
+
 @Injectable()
 export class ThemeProvider {
   private readonly logger = new Logger(ThemeProvider.name);
@@ -799,14 +897,9 @@ export class ThemeProvider {
         `@media (min-width: 1024px) { .vanblog-main-grid:not(:has(#toc-card)) { max-width: 820px; margin-left: auto; margin-right: auto; } }`,
       );
     }
-    if (cfg.codeTheme === 'tokyo-night') {
-      chunks.push(
-        `pre code.hljs { background: #1a1b26 !important; color: #c0caf5 !important; }`,
-      );
-    } else if (cfg.codeTheme === 'atom-one-dark') {
-      chunks.push(
-        `pre code.hljs { background: #282c34 !important; color: #abb2bf !important; }`,
-      );
+    const codeThemeCss = compileCodeThemeCss(cfg.codeTheme);
+    if (codeThemeCss) {
+      chunks.push(codeThemeCss);
     }
     if (theme.customCss) {
       chunks.push(String(theme.customCss));

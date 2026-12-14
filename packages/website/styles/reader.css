@@ -65,9 +65,22 @@ body { min-height: 100vh; min-height: 100dvh; }
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
-.markdown-body pre:has(> .code-block-wrapper) { overflow: visible; }
-.markdown-body .code-block-wrapper { border-radius: inherit; }
-.markdown-body .code-block-wrapper > code { min-width: max-content; }
+.markdown-body pre:has(> .code-block-wrapper) {
+  position: relative;
+  overflow: hidden;
+}
+.markdown-body .code-block-wrapper {
+  position: static;
+  border-radius: inherit;
+}
+.markdown-body .code-block-wrapper > code {
+  display: block;
+  min-width: max-content;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: 0;
+}
 .markdown-body :is(iframe,video,svg) { max-width: 100%; }
 [data-vanblog-theme="editorial-serif"] .reader-title { font-family: Georgia, "Songti SC", serif; }
 [data-vanblog-theme="editorial-serif"] :is([data-post-type="article"], [data-post-type="about"]) { max-width: 48rem; }

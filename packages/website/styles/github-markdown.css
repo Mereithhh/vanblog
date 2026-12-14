@@ -965,6 +965,7 @@
   word-wrap: normal;
   background-color: transparent;
   border: 0;
+  border-radius: 0;
 }
 
 .markdown-body .csv-data td,
@@ -1103,10 +1104,11 @@ body .markdown-body pre {
 
 .markdown-body .header-right {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 6px;
+  right: 8px;
   z-index: 1;
   line-height: 1;
+  align-items: center;
 }
 
 .markdown-body .code-copy-btn {

@@ -1,7 +1,7 @@
 import { createSqliteConnection } from 'src/database/sqlite/client';
 import { SQLITE_TABLE_MAPPINGS } from 'src/database/sqlite/mappings';
 import { createSqliteModel } from 'src/database/sqlite/model-adapter';
-import { ThemeProvider } from './theme.provider';
+import { CODE_THEME_PALETTES, ThemeProvider, compileCodeThemeCss } from './theme.provider';
 import { PluginProvider } from '../plugin/plugin.provider';
 import { RevisionProvider } from '../revision/revision.provider';
 
@@ -41,6 +41,53 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
     expect(payload.compiledCss).toContain('.custom-marker');
     expect(isrCalls.length).toBeGreaterThan(0);
     conn.sqlite.close();
+  });
+
+  it('compiles self-contained, WCAG-AA code block themes without painting code.hljs separately from pre', () => {
+    const relativeLuminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [l1, l2] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    };
+
+    expect(compileCodeThemeCss('default')).toBe('');
+    expect(compileCodeThemeCss('github')).toBe('');
+
+    for (const [name, palette] of Object.entries(CODE_THEME_PALETTES)) {
+      const css = compileCodeThemeCss(name);
+      expect(css).toContain(`.markdown-body pre:has(> .code-block-wrapper)`);
+      expect(css).toContain(`background-color: ${palette.bg} !important`);
+      expect(css).toContain(`.markdown-body pre code.hljs { background: transparent !important;`);
+      expect(css).toContain(`.code-line-number { color: ${palette.lineNumber} !important;`);
+      expect(css).toContain(`.hljs-keyword`);
+      expect(css).toContain(`.hljs-string`);
+      expect(css).toContain(`.hljs-comment`);
+      expect(css).not.toMatch(/pre\s+code\.hljs\s*\{\s*background:\s*#/);
+
+      const fgKeys = [
+        'fg',
+        'header',
+        'lineNumber',
+        'comment',
+        'meta',
+        'keyword',
+        'builtin',
+        'string',
+        'number',
+        'title',
+        'attr',
+        'tag',
+        'bullet',
+      ] as const;
+      for (const key of fgKeys) {
+        expect(contrast(palette[key], palette.bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('updates the shipped CSS once without replacing local styles or switching themes', async () => {
