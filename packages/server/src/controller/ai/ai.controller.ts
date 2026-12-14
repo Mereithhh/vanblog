@@ -23,14 +23,14 @@ export class AiController {
 
   @Get('setting')
   async getSetting() {
-    const data = await this.aiProvider.getSetting(true);
+    const data = { ...(await this.aiProvider.getSetting(true)), isDemo: config.demo === 'true' };
     return { statusCode: 200, data };
   }
 
   @Put('setting')
   async updateSetting(@Body() body: any) {
     if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
+      return { statusCode: 403, message: '演示站禁止修改此项！' };
     }
     const data = await this.aiProvider.updateSetting(body);
     return { statusCode: 200, data };
@@ -38,6 +38,9 @@ export class AiController {
 
   @Post('test')
   async test(@Body() body: any) {
+    if (config.demo === 'true') {
+      return { statusCode: 403, message: '演示站不调用模型，请在自己的博客中测试' };
+    }
     const data = await this.aiProvider.testConnection(body);
     return { statusCode: 200, data };
   }
@@ -52,6 +55,9 @@ export class AiController {
       instruction?: string;
     },
   ) {
+    if (config.demo === 'true') {
+      return { statusCode: 403, message: '演示站不调用模型，请在自己的博客中测试' };
+    }
     const data = await this.aiProvider.polish(body);
     return { statusCode: 200, data };
   }

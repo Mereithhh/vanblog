@@ -15,7 +15,26 @@ VanBlog 是一个可以自己部署的 **AI-Native Blog**。在编辑器里，�
 
 ## 第一次使用
 
-打开「系统设置」里的 AI 助手设置，选择 DeepSeek、OpenAI、Anthropic、OpenRouter 或 Ollama，按所选服务填写模型、地址和密钥。点「测试连接」，成功后保存。你提交给 AI 的内容会发给所选模型。公开演示站可以看界面，不能调用模型。
+1. 在「系统设置 → AI 助手 & MCP」里点一个模型。VanBlog 会填好接口地址和模型名称。也可以手动填写兼容 OpenAI 的接口。
+2. 点「获取密钥」，把服务商提供的 API Key 填回来。切换到其他服务时要重新填。公开演示站只能预览，请勿输入密钥。
+3. 点「测试连接」。测试只发一句简短指令，付费接口可能产生少量费用。收到文字回复后，打开开关并点「保存」。再问助手「列出我最近的三篇文章」，试试这个模型能不能调用博客工具。
+
+改稿时，选中的文字或整篇文章会发给你选的模型。助手调用工具时也会把结果交给模型处理。处理私人草稿前，先了解服务商的数据使用规则。
+
+### 先免费试试
+
+- **智谱 GLM-4.7-Flash**。适合先试改稿和写摘要。用[智谱密钥](https://bigmodel.cn/usercenter/proj-mgmt/apikey)，模型名是 `glm-4.7-flash`。目前输入和输出免费，同时能发多少请求取决于账号。注意名字末尾带 X 的 FlashX 单独收费。[查看价格](https://docs.bigmodel.cn/cn/guide/start/pricing)
+- **OpenRouter Free**。申请 [OpenRouter 密钥](https://openrouter.ai/settings/keys)，选择 `openrouter/free`。每次请求都会从可用的免费模型里挑一个，回复速度和质量可能变化。请求次数有限，一次助手对话可能用掉多次请求。[了解免费模型](https://openrouter.ai/openrouter/free)
+- **本地 Ollama**。在自己的机器上安装 [Ollama](https://ollama.com/library/qwen3.5:4b)，运行 `ollama run qwen3.5:4b`，密钥填 `ollama`。不收云端调用费，需要自己的内存和算力。VanBlog 在 Docker 里运行时，`127.0.0.1` 指容器自身。若两者在同一 Docker 网络中、服务名为 `ollama`，可填 `http://ollama:11434/v1`。
+
+免费范围和限额以服务商当前说明为准。一次免费的文字测试不能保证模型支持所有助手操作。
+
+### 连接 DeepSeek
+
+[官方接口](https://api-docs.deepseek.com/zh-cn/)填 `https://api.deepseek.com`，旧地址末尾的 `/v1` 也可以保留。日常改稿选 `deepseek-flash`，复杂任务可以试 `deepseek-v4-pro`。看到旧名称 `deepseek-chat` 或 `deepseek-reasoner` 时，重新点一次预设、测试并保存。使用[开放平台密钥](https://platform.deepseek.com/api_keys)，API 按量收费。
+
+- **找不到域名**（`ENOTFOUND` 或 `EAI_AGAIN`）时，先核对拼写。请求由博客服务器发出。即使浏览器能打开官网，也要检查服务器或容器能不能解析 `api.deepseek.com`。VanBlog 会在域名解析失败时尝试一次完整域名，不会重复提交生成请求。
+- **401 或 403** 时，检查密钥和模型权限。**402** 时，检查余额。**429** 时，稍后再试或检查限额。
 
 ## 边写边问
 

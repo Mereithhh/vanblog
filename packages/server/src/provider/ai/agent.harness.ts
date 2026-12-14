@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { modelEndpoint, modelOptions, ModelError, requestStream } from './ai-connection';
 import * as crypto from 'node:crypto';
 import {
   AiProvider,
@@ -35,6 +36,7 @@ export interface AgentChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
   content: string | null;
   tool_calls?: AgentToolCall[];
+  reasoning_content?: string;
   tool_call_id?: string;
   name?: string;
 }
@@ -761,6 +763,10 @@ export class AgentHarnessProvider {
       };
       if (streamRes.toolCalls.length > 0) {
         assistantMsg.tool_calls = streamRes.toolCalls;
+        // DeepSeek expects this on the next tool turn, including after approval.
+        if (streamRes.reasoning && /deepseek/i.test(cfg.model)) {
+          assistantMsg.reasoning_content = streamRes.reasoning;
+        }
       }
       messages.push(assistantMsg);
 
@@ -921,34 +927,23 @@ export class AgentHarnessProvider {
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
-    const isAnthropic = /anthropic\.com/i.test(baseUrl);
-    if (isAnthropic) {
-      return this.streamAnthropic(cfg, baseUrl, messages, tools, onDelta, signal, onThinkingDelta);
-    }
-    return this.streamOpenAiCompat(cfg, baseUrl, messages, tools, onDelta, signal, onThinkingDelta);
+    const url = modelEndpoint(cfg.baseUrl, true);
+    const result = url.hostname === 'api.anthropic.com'
+      ? await this.streamAnthropic(cfg, url, messages, tools, onDelta, signal, onThinkingDelta)
+      : await this.streamOpenAiCompat(cfg, url, messages, tools, onDelta, signal, onThinkingDelta);
+    if (!result.content.trim() && !result.toolCalls.length) throw new ModelError('empty', url.hostname);
+    return result;
   }
 
   private async streamOpenAiCompat(
     cfg: AiSetting,
-    baseUrl: string,
+    url: URL,
     messages: AgentChatMessage[],
     tools: McpToolDefinition[],
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    let url = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
-    if (!baseUrl.endsWith('/chat/completions')) {
-      try {
-        const parsed = new URL(baseUrl);
-        if (!parsed.pathname || parsed.pathname === '/') {
-          url = `${baseUrl}/v1/chat/completions`;
-        }
-      } catch {
-        // keep default url
-      }
-    }
     const openaiTools = tools.map((t) => ({
       type: 'function',
       function: {
@@ -958,36 +953,19 @@ export class AgentHarnessProvider {
       },
     }));
 
-    const isReasonerModel = /deepseek-reasoner|^o[134]/i.test(cfg.model || '');
-    const bodyPayload: Record<string, any> = {
+    const res = await requestStream(url, { Authorization: `Bearer ${cfg.apiKey}` }, {
       model: cfg.model,
       stream: true,
       messages,
       tools: openaiTools,
       tool_choice: 'auto',
-    };
-    if (!isReasonerModel) {
-      bodyPayload.temperature = cfg.temperature ?? 0.4;
-    }
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${cfg.apiKey}`,
-      },
-      body: JSON.stringify(bodyPayload),
-      signal,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 240)}`);
-    }
+      ...modelOptions(cfg, 'agent'),
+    }, signal);
 
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('text/event-stream')) {
-      const data: any = await res.json();
+      const data: any = await res.json().catch(() => null);
+      if (data?.error) throw new ModelError('other', url.hostname);
       const msg = data?.choices?.[0]?.message || {};
       const reasoning = typeof msg.reasoning_content === 'string' ? msg.reasoning_content : '';
       if (reasoning && onThinkingDelta) onThinkingDelta(reasoning);
@@ -1024,6 +1002,7 @@ export class AgentHarnessProvider {
         } catch {
           continue;
         }
+        if (chunk?.error) throw new ModelError('other', url.hostname);
         const delta = chunk?.choices?.[0]?.delta;
         if (!delta) continue;
         if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) {
@@ -1065,14 +1044,13 @@ export class AgentHarnessProvider {
 
   private async streamAnthropic(
     cfg: AiSetting,
-    baseUrl: string,
+    url: URL,
     messages: AgentChatMessage[],
     tools: McpToolDefinition[],
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    const url = baseUrl.endsWith('/v1') ? `${baseUrl}/messages` : `${baseUrl}/v1/messages`;
     const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
     const anthMessages: any[] = [];
     for (const m of messages) {
@@ -1111,29 +1089,17 @@ export class AgentHarnessProvider {
       input_schema: t.inputSchema,
     }));
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': cfg.apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: 4096,
-        temperature: cfg.temperature ?? 0.4,
-        system: systemMsg,
-        messages: anthMessages,
-        tools: anthTools,
-        stream: true,
-      }),
-      signal,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Anthropic HTTP ${res.status}: ${errText.slice(0, 240)}`);
-    }
+    const res = await requestStream(url, {
+      'x-api-key': cfg.apiKey,
+      'anthropic-version': '2023-06-01',
+    }, {
+      model: cfg.model,
+      max_tokens: 4096,
+      system: systemMsg,
+      messages: anthMessages,
+      tools: anthTools,
+      stream: true,
+    }, signal);
 
     const reader = res.body?.getReader();
     if (!reader) throw new Error('Anthropic 响应流不可读');
@@ -1160,6 +1126,7 @@ export class AgentHarnessProvider {
         } catch {
           continue;
         }
+        if (ev.type === 'error') throw new ModelError('other', url.hostname);
         if (ev.type === 'content_block_start' && ev.content_block?.type === 'tool_use') {
           toolMap.set(ev.index ?? 0, {
             id: ev.content_block.id,

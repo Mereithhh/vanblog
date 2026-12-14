@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import axios from 'axios';
+import { modelBase, ModelError, requestText } from './ai-connection';
 import { SettingDocument } from 'src/scheme/setting.schema';
 
 export interface ExternalMcpServerConfig {
@@ -46,9 +46,9 @@ const MASKED_PLACEHOLDER = '********';
 
 const DEFAULT_AI_SETTING: AiSetting = {
   enabled: false,
-  baseUrl: 'https://api.openai.com/v1',
+  baseUrl: 'https://api.deepseek.com',
   apiKey: '',
-  model: 'gpt-4o-mini',
+  model: 'deepseek-flash',
   temperature: 0.4,
   systemPrompt: '',
   mcpServers: [],
@@ -169,14 +169,16 @@ const ACTION_PROMPTS: Record<AiPolishAction, string> = {
 
 @Injectable()
 export class AiProvider {
-  private readonly logger = new Logger(AiProvider.name);
-
   constructor(@InjectModel('Setting') private readonly settingModel: Model<SettingDocument>) {}
 
   async getSetting(maskKey = true): Promise<AiSetting> {
     const doc = await this.settingModel.findOne({ type: 'ai' }).exec();
+    // Never route a legacy OpenAI credential to the new default provider.
+    const legacy = (doc?.value as Partial<AiSetting>)?.apiKey
+      ? { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' } : {};
     const merged: AiSetting = {
       ...DEFAULT_AI_SETTING,
+      ...legacy,
       ...((doc?.value as any) || {}),
       mcpServers: Array.isArray((doc?.value as any)?.mcpServers)
         ? (doc?.value as any).mcpServers
@@ -199,18 +201,26 @@ export class AiProvider {
     return merged;
   }
 
+  private connection(current: AiSetting, input: Partial<AiSetting>) {
+    const base = modelBase(input.baseUrl ?? current.baseUrl);
+    const model = String(input.model ?? current.model).trim();
+    const provided = input.apiKey === undefined ? undefined : String(input.apiKey || '').trim();
+    let apiKey = provided;
+    if (provided === undefined || provided.includes(MASKED_PLACEHOLDER)) {
+      // Only recover a masked credential for the service it was saved against.
+      if (current.apiKey && base.origin !== modelBase(current.baseUrl).origin) {
+        throw new BadRequestException('服务地址已改变，请填写新服务的 API Key');
+      }
+      apiKey = current.apiKey;
+    }
+    return { baseUrl: base.search ? base.href : base.href.replace(/\/+$/, ''), apiKey, model };
+  }
+
   async updateSetting(input: Partial<AiSetting>): Promise<AiSetting> {
     const current = await this.getSetting(false);
     const next: AiSetting = {
       enabled: input.enabled !== undefined ? Boolean(input.enabled) : current.enabled,
-      baseUrl: String(input.baseUrl ?? current.baseUrl ?? DEFAULT_AI_SETTING.baseUrl)
-        .trim()
-        .replace(/\/+$/, ''),
-      apiKey:
-        input.apiKey !== undefined && !String(input.apiKey).includes(MASKED_PLACEHOLDER)
-          ? String(input.apiKey).trim()
-          : current.apiKey,
-      model: String(input.model ?? current.model ?? DEFAULT_AI_SETTING.model).trim(),
+      ...this.connection(current, input),
       temperature:
         input.temperature !== undefined
           ? Math.min(2, Math.max(0, Number(input.temperature)))
@@ -221,6 +231,9 @@ export class AiProvider {
       customSkills: sanitizeCustomSkills(input.customSkills, current.customSkills || []),
     };
 
+    if (next.enabled && (!next.apiKey || !next.model)) {
+      throw new BadRequestException('请填写模型名称和 API Key 后再开启 AI 服务');
+    }
     const existing = await this.settingModel.findOne({ type: 'ai' }).exec();
     if (existing) {
       await this.settingModel.updateOne({ type: 'ai' }, { value: next });
@@ -230,72 +243,26 @@ export class AiProvider {
     return this.getSetting(true);
   }
 
-  private resolveEndpoint(baseUrl: string): string {
-    const clean = (baseUrl || DEFAULT_AI_SETTING.baseUrl).replace(/\/+$/, '');
-    if (clean.endsWith('/chat/completions')) return clean;
-    try {
-      const parsed = new URL(clean);
-      if (!parsed.pathname || parsed.pathname === '/') {
-        return `${clean}/v1/chat/completions`;
-      }
-    } catch {
-      // fall through
-    }
-    return `${clean}/chat/completions`;
-  }
-
-  async testConnection(override?: Partial<AiSetting>) {
+  async testConnection(override: Partial<AiSetting> = {}) {
     const saved = await this.getSetting(false);
-    const cfg: AiSetting = {
-      ...saved,
-      ...(override || {}),
-      apiKey:
-        override?.apiKey && !String(override.apiKey).includes(MASKED_PLACEHOLDER)
-          ? String(override.apiKey).trim()
-          : saved.apiKey,
-    };
-    if (!cfg.baseUrl || !cfg.apiKey || !cfg.model) {
-      throw new BadRequestException('请先填写完整的 API Base URL、API Key 和模型名称');
+    const cfg = { ...saved, ...this.connection(saved, override) };
+    if (!cfg.apiKey || !cfg.model) {
+      throw new BadRequestException('请先填写 API Key 和模型名称');
     }
-    const url = this.resolveEndpoint(cfg.baseUrl);
     const started = Date.now();
     try {
-      const res = await axios.post(
-        url,
-        {
-          model: cfg.model,
-          messages: [{ role: 'user', content: 'Reply with OK only.' }],
-          max_tokens: 16,
-          temperature: 0,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${cfg.apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          timeout: 15000,
-        },
-      );
-      const reply = res.data?.choices?.[0]?.message?.content || '';
-      return {
-        ok: true,
-        model: cfg.model,
-        latencyMs: Date.now() - started,
-        reply: String(reply).trim(),
-      };
-    } catch (err: any) {
-      const status = err?.response?.status;
-      const upstream =
-        err?.response?.data?.error?.message ||
-        err?.response?.data?.message ||
-        (typeof err?.response?.data === 'string' ? err.response.data.slice(0, 180) : '') ||
-        err?.message ||
-        '连接失败';
+      const { text: reply } = await requestText(cfg, [{ role: 'user', content: 'Reply with OK only.' }], true);
+      return { ok: true, model: cfg.model, latencyMs: Date.now() - started, reply };
+    } catch (err) {
+      if (!(err instanceof ModelError)) throw err;
       return {
         ok: false,
         model: cfg.model,
         latencyMs: Date.now() - started,
-        message: status ? `HTTP ${status}: ${upstream}` : String(upstream),
+        reason: err.reason,
+        host: err.host,
+        status: err.status,
+        message: err.message,
       };
     }
   }
@@ -332,27 +299,13 @@ export class AiProvider {
     }
     userParts.push(`正文内容：\n${content}`);
 
-    const url = this.resolveEndpoint(cfg.baseUrl);
-    const res = await axios.post(
-      url,
-      {
-        model: cfg.model,
-        temperature: cfg.temperature ?? 0.4,
-        messages: [
-          { role: 'system', content: basePrompt },
-          { role: 'user', content: userParts.join('\n\n') },
-        ],
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${cfg.apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        timeout: 60000,
-      },
-    );
-
-    const resultText = String(res.data?.choices?.[0]?.message?.content || '').trim();
+    const { text: resultText, usage } = await requestText(cfg, [
+      { role: 'system', content: basePrompt },
+      { role: 'user', content: userParts.join('\n\n') },
+    ]).catch((err) => {
+      if (err instanceof ModelError) throw new BadRequestException(err.message);
+      throw err;
+    });
     let suggestedTags: string[] | undefined;
     if (action === 'tags') {
       try {
@@ -377,7 +330,7 @@ export class AiProvider {
       original: content,
       result: resultText,
       suggestedTags,
-      usage: res.data?.usage || null,
+      usage,
     };
   }
 }

@@ -1,4 +1,4 @@
-import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -12,6 +12,7 @@ import {
   Switch,
   Textarea,
 } from '@/components/ui';
+import { AiConnection } from '@/components/Agent/AiConnection';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { buildAdminWebMcpTools, getBrowserModelContext } from '@/lib/webmcp';
@@ -77,7 +78,6 @@ export default function SettingsPage() {
   const [testingS3, setTestingS3] = useState(false);
   const [httpsRedirect, setHttpsRedirect] = useState(false);
   const [isrMode, setIsrMode] = useState('onDemand');
-  const [testingAi, setTestingAi] = useState(false);
   const [cmsCfg, setCmsCfg] = useState<any>({
     headlessCmsMode: false,
     externalFrontendUrl: '',
@@ -533,115 +533,7 @@ export default function SettingsPage() {
 
           {tab === 'ai' && (
             <div className="space-y-4">
-              <Card className="p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-indigo-500" />
-                    连接你常用的 AI 服务
-                  </h2>
-                  <Switch
-                    checked={Boolean(aiCfg.enabled)}
-                    onCheckedChange={(v) => setAiCfg({ ...aiCfg, enabled: v })}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-muted-foreground mr-1">快捷预设:</span>
-                  {[
-                    { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-                    { label: 'DeepSeek R1', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-reasoner' },
-                    { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-                    { label: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5' },
-                    { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek/deepseek-chat' },
-                    { label: 'Ollama', baseUrl: 'http://127.0.0.1:11434/v1', model: 'qwen2.5:14b' },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() =>
-                        setAiCfg({
-                          ...aiCfg,
-                          enabled: true,
-                          baseUrl: preset.baseUrl,
-                          model: preset.model,
-                        })
-                      }
-                      className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] text-foreground/85 hover:border-[#3465ef]/50 hover:bg-muted cursor-pointer"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <Label>API Base URL</Label>
-                    <Input
-                      placeholder="https://api.deepseek.com/v1"
-                      value={aiCfg.baseUrl || ''}
-                      onChange={(e) => setAiCfg({ ...aiCfg, baseUrl: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label>模型名称 (Model)</Label>
-                    <Input
-                      placeholder="deepseek-chat / gpt-4o-mini / claude-sonnet-4-5"
-                      value={aiCfg.model || ''}
-                      onChange={(e) => setAiCfg({ ...aiCfg, model: e.target.value })}
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <Label>API Key</Label>
-                    <Input
-                      type="password"
-                      placeholder="sk-..."
-                      value={aiCfg.apiKey || ''}
-                      onChange={(e) => setAiCfg({ ...aiCfg, apiKey: e.target.value })}
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <Label>站点自定义系统提示词（可选）</Label>
-                    <Textarea
-                      rows={2}
-                      placeholder="例如：我的博客偏向云原生与工程实战，写文章避免空泛套话，优先使用中文…"
-                      value={aiCfg.systemPrompt || ''}
-                      onChange={(e) => setAiCfg({ ...aiCfg, systemPrompt: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    disabled={testingAi}
-                    onClick={async () => {
-                      setTestingAi(true);
-                      try {
-                        const res = await api.testAiConnection(aiCfg);
-                        if (res?.data?.ok) {
-                          toast.success(`AI 接口连通正常 (${res.data.latencyMs ?? 0}ms)`);
-                        } else {
-                          toast.error(res?.data?.message || res?.message || '连接失败');
-                        }
-                      } finally {
-                        setTestingAi(false);
-                      }
-                    }}
-                  >
-                    测试连接
-                  </Button>
-                  <Button
-                    onClick={async () => {
-                      const res = await api.updateAiSetting(aiCfg);
-                      if (res?.statusCode === 200) {
-                        if (res.data) setAiCfg(res.data);
-                        toast.success('AI 配置已保存');
-                      } else {
-                        toast.error(res?.message || '保存失败');
-                      }
-                    }}
-                  >
-                    {t('save')}
-                  </Button>
-                </div>
-              </Card>
+              <AiConnection cfg={aiCfg} onChange={setAiCfg} />
 
               <Card data-testid="external-mcp-card" className="p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
