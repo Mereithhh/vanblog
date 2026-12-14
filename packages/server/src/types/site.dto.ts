@@ -39,6 +39,8 @@ export class SiteInfo {
   openArticleLinksInNewWindow: 'true' | 'false';
   showExpirationReminder?: 'true' | 'false';
   showEditButton?: 'true' | 'false';
+  /** Days after the last update before the public article shows the outdated notice. Default 30. */
+  expirationDays?: number;
   /** Front home /page/n list size. Default 5, clamped to 1–50. */
   articlesPerPage?: number;
   /** Public /category list: expand every category on first load. Default collapsed. */

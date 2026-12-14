@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### 文章更新时间与过时提醒 · Updated time and outdated notice
+
+- 修改过的文章会在前台文章页显示「更新于 / Updated」。各套主题的文章页共用这一行。和发布时间相差不到 1 分钟时不额外显示；同一天的修改会带上时钟。
+- 内容过时提醒改为按最后更新时间计算。没有更新时间时仍用发布时间。后台已有的「文章过期提醒天数」继续生效，本版没有新增设置。[#297](https://github.com/Mereithhh/vanblog/issues/297)
+
+Edited articles now show an Updated time on the public article page, on every theme. The outdated notice follows the last update and falls back to the publish time when no update time is stored. The existing expiration-day setting is unchanged.
+
 ## [2.6.6](https://github.com/Mereithhh/vanblog/compare/v2.6.5...v2.6.6) (2026-12-17)
 
 ### 评论和发文通知

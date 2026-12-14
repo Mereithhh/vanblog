@@ -107,6 +107,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     copySuccess: "复制成功！",
     expirationNotice:
       "请注意，本文编写于 {createdDays} 天前，最后修改于 {updatedDays} 天前，其中某些信息可能已经过时。",
+    updatedAtLabel: "更新于",
     donatePrompt: "如果对你有用的话，可以打赏哦",
     donateBtn: "打赏",
     lockedPrompt: "文章已加密，请输入密码后查看：",
@@ -266,6 +267,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     copySuccess: "複製成功！",
     expirationNotice:
       "請注意，本文撰寫於 {createdDays} 天前，最後修改於 {updatedDays} 天前，其中部分資訊可能已經過時。",
+    updatedAtLabel: "更新於",
     donatePrompt: "如果對你有幫助的話，歡迎打賞支持",
     donateBtn: "打賞",
     lockedPrompt: "文章已加密，請輸入密碼後查看：",
@@ -423,6 +425,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     copySuccess: "Copied!",
     expirationNotice:
       "Note: This post was written {createdDays} days ago and last updated {updatedDays} days ago. Some details may be outdated.",
+    updatedAtLabel: "Updated",
     donatePrompt: "Enjoyed this post? Buy the author a coffee",
     donateBtn: "Donate",
     lockedPrompt: "This post is password-protected. Enter the password to view:",
