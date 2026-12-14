@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const { homepage, github, dockerHub } = JSON.parse(read('docs/positioning.json'));
+const { homepage, github, dockerHub, demo } = JSON.parse(read('docs/positioning.json'));
 const version = 'v' + JSON.parse(read('package.json')).version;
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
@@ -28,7 +28,7 @@ for (const file of ['README.md', 'README.zh-CN.md', 'docs/README.md', 'docs/en/R
   agent(file, body.split(/^## (?:Start here|从第一篇文章开始)/m)[0]);
   check(body.includes('/releases/tag/' + version + ')'), file + ' must link to ' + version);
 }
-for (const file of ['docs/intro.md', 'docs/public/llms.txt', 'DOCKERHUB.md', 'docs/features/ai-mcp.md', 'docs/en/features/ai-mcp.md']) {
+for (const file of ['docs/intro.md', 'docs/public/llms.txt', 'DOCKERHUB.md', 'docs/demo/welcome.md', 'docs/features/ai-mcp.md', 'docs/en/features/ai-mcp.md']) {
   const opening = read(file).slice(0, 650);
   identity(file, opening);
   agent(file, opening);
@@ -39,6 +39,7 @@ for (const [, text] of about) {
   identity('Dashboard About', text);
   agent('Dashboard About', text);
 }
+identity('Demo description', demo);
 identity('GitHub About', github);
 agent('GitHub About', github);
 identity('Docker Hub summary', dockerHub);
@@ -57,10 +58,14 @@ if (process.argv.includes('--live')) {
   }
   const origin = 'https://vanblog.mereith.com';
   const repo = 'https://api.github.com/repos/Mereithhh/vanblog';
-  const [project, release, image, index] = await Promise.all([
+  const [project, release, image, index, demoMeta] = await Promise.all([
     get(repo, true), get(repo + '/releases/latest', true),
     get('https://hub.docker.com/v2/repositories/mereith/van-blog/', true), get(origin + '/llms.txt'),
+    get('https://blog-demo.mereith.com/api/public/meta', true),
   ]);
+  const meta = demoMeta.data.meta;
+  check(meta.siteInfo.siteDesc === demo, 'Demo description differs from docs/positioning.json');
+  check(meta.about.content.trim() === read('docs/demo/welcome.md').trim(), 'Demo About differs from docs/demo/welcome.md');
   check(project.description === github, 'GitHub About differs from docs/positioning.json');
   check(release.tag_name === version, 'GitHub latest release differs from ' + version);
   check(image.description === dockerHub, 'Docker Hub summary differs from docs/positioning.json');

@@ -13,7 +13,7 @@ Keep that positioning unless the owner explicitly changes it. Requests for simpl
 
 ## Before merging or releasing
 
-1. Start with [docs/positioning.json](docs/positioning.json) for the homepage, GitHub About and Docker Hub summary. Check the English and Chinese READMEs, docs, share previews, `llms.txt`, [Docker Hub overview](DOCKERHUB.md), dashboard About (Simplified Chinese, Traditional Chinese and English), guides and distributed skills. Release notes should describe what actually changed.
+1. Start with [docs/positioning.json](docs/positioning.json) for the homepage, GitHub About and Docker Hub summary. Check the English and Chinese READMEs, docs, share previews, `llms.txt`, [Docker Hub overview](DOCKERHUB.md), dashboard About (Simplified Chinese, Traditional Chinese and English), [demo About and welcome post](docs/demo/welcome.md), guides and distributed skills. Release notes should describe what actually changed.
 2. Run `pnpm check:positioning`. For site changes, build with `pnpm docs:build`, then run `pnpm test:e2e 10-docs.spec.ts`. Review narrow and wide layouts in both languages. Keep AI workflows visible before infrastructure details.
 3. Product tags (`v*`) must match the root package version. Website tags (`doc-*`) are independent. Keep published packages and tags intact. A copy-only docs release should not trigger an application update.
 4. After an authorized publication, run `pnpm check:positioning --live` to compare public descriptions, the bilingual site and the latest release with the repository. Check examples against the actual editor. Never change an author's personal posts as part of a product copy update.

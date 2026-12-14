@@ -14,5 +14,6 @@
     }
   },
   "github": "An open-source, self-hosted AI-native blog and headless CMS. Compare edits in the editor, manage posts and comments with VanBlog Agent, or connect your own AI tools via MCP.",
-  "dockerHub": "Self-hosted AI-native blog with a built-in agent for writing, publishing and managing comments."
+  "dockerHub": "Self-hosted AI-native blog with a built-in agent for writing, publishing and managing comments.",
+  "demo": "VanBlog · AI-Native Blog 演示站，体验 AI 协作写作与博客管理界面。"
 }

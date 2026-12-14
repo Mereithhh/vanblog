@@ -172,8 +172,8 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
               {isEn ? 'View demo' : '体验后台'} <ArrowUpRight size={17} />
             </a>
           </div>
-          <small>{isEn ? 'Sign in with demo / demo to explore the editor. The demo can’t save changes or run AI requests.'
-            : '账号和密码都是 demo。演示站可试写，不能保存或调用模型。'}</small>
+          <small>{isEn ? 'Sign in with demo / demo. Publishing and live AI are disabled. Keep personal details out of drafts.'
+            : '账号和密码都是 demo。不能发布或调用模型。草稿由访客共享，请勿填写私人内容。'}</small>
         </div>
         <div className="studio-illustration"><CoverArt variant="orbit" seed={0} /></div>
       </section>

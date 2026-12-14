@@ -43,7 +43,7 @@
 
 ## 从第一篇文章开始
 
-1. [体验后台](https://blog-demo.mereith.com/admin/user/login)。账号和密码都是 `demo`。演示站限制保存和模型调用，请别填私人信息。
+1. [体验后台](https://blog-demo.mereith.com/admin/user/login)。账号和密码都是 `demo`。演示站不能发布文章或调用模型。其他访客能看到草稿，请勿填写私人信息。
 2. [搭建自己的博客](https://vanblog.mereith.com/guide/get-started)。新站用一个 Docker 容器就能运行，文章存放在服务器上的 SQLite 文件里。已有的 MongoDB 站点可以沿用原数据库。
 3. [挑一套主题](https://vanblog.mereith.com/marketplace/themes)。12 套主题都能预览浅色和深色效果。更新软件会保留你选的主题。
 
