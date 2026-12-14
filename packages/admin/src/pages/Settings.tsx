@@ -1205,20 +1205,21 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                    <div className="text-muted-foreground">底层镜像版本</div>
-                    <div className="font-mono font-semibold mt-0.5">
-                      {otaStatus?.baseImageVersion || '—'} (ABI v{otaStatus?.otaAbi ?? 1})
+                    <div className="text-muted-foreground">底层镜像 / 依赖指纹</div>
+                    <div className="font-mono font-semibold mt-0.5 truncate">
+                      {otaStatus?.baseImageVersion || '—'} · ABI v{otaStatus?.otaAbi ?? 1}
+                      {otaStatus?.depsHash ? ` · ${otaStatus.depsHash.slice(0, 8)}` : ''}
                     </div>
                   </div>
                   <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                    <div className="text-muted-foreground">守护进程状态</div>
+                    <div className="text-muted-foreground">守护进程 / 数据卷可用空间</div>
                     <div className="font-semibold mt-0.5">
                       {otaStatus?.isDemo
                         ? '演示站已禁用'
                         : !otaStatus?.otaEnabled
                           ? '已通过环境变量关闭'
                           : otaStatus?.supervisorAvailable
-                            ? '就绪（支持一键热更与回滚）'
+                            ? `就绪${otaStatus?.dataDirFreeMiB != null ? ` · 可用 ${otaStatus.dataDirFreeMiB} MiB` : ''}`
                             : '非容器守护模式（仅支持检查）'}
                     </div>
                   </div>

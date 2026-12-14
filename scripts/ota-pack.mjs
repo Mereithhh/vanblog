@@ -13,7 +13,11 @@
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { computeOtaDepsHash } = require('./ota-deps-hash.js');
 
 function parseArgs(argv) {
   const args = {};
@@ -145,12 +149,14 @@ function main() {
       { region: 'global', label: 'GitHub Releases (Global)', url: ghReleaseUrl },
     ];
 
+    const depsHash = computeOtaDepsHash(rootDir);
     const payload = {
       schemaVersion: 1,
       version,
       publishedAt: new Date().toISOString(),
       minBaseImageVersion,
       abiVersion,
+      depsHash,
       notes,
       bundle: {
         filename,

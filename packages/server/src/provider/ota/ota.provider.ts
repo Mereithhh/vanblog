@@ -81,6 +81,9 @@ const DEFAULT_OTA_SETTINGS: OtaSettings = {
 };
 
 const MAX_BUNDLE_BYTES = 120 * 1024 * 1024; // 120 MiB hard cap
+const MIN_FREE_DISK_BYTES = 80 * 1024 * 1024; // 80 MiB minimum headroom for SD cards / NAS
+const DOWNLOAD_STALL_TIMEOUT_MS = 30_000; // Abort & switch mirror if 30s with 0 bytes received
+const DOWNLOAD_MAX_TOTAL_MS = 10 * 60 * 1000; // 10 min hard ceiling for slow edge links
 
 function raceFirstSuccess<T>(promises: Promise<T>[]): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -149,6 +152,47 @@ export class OtaProvider {
 
   getBaseAppDir(): string {
     return (process.env.VAN_BLOG_BASE_APP_DIR || '/app').trim();
+  }
+
+  getRuntimeDir(): string {
+    return (process.env.VAN_BLOG_RUNTIME_DIR || path.join(this.getBaseAppDir(), 'runtime')).trim();
+  }
+
+  getCurrentDepsHash(): string {
+    const fromEnv = (process.env.VAN_BLOG_DEPS_HASH || '').trim();
+    if (fromEnv) return fromEnv;
+    try {
+      const hashFile = path.join(this.getBaseAppDir(), 'ota-deps.hash');
+      if (fs.existsSync(hashFile)) {
+        return fs.readFileSync(hashFile, 'utf8').trim();
+      }
+    } catch {}
+    return '';
+  }
+
+  isRuntimeWritable(): boolean {
+    const dir = this.getRuntimeDir();
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const probe = path.join(dir, `.ota-write-probe-${process.pid}-${Date.now()}`);
+      fs.writeFileSync(probe, 'ok');
+      fs.unlinkSync(probe);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  getDataDirFreeBytes(): number | null {
+    const otaDir = this.getOtaDir();
+    const probeDir = fs.existsSync(otaDir) ? otaDir : path.dirname(otaDir);
+    try {
+      if (typeof fs.statfsSync === 'function' && fs.existsSync(probeDir)) {
+        const stats = fs.statfsSync(probeDir);
+        return Number(stats.bavail) * Number(stats.bsize);
+      }
+    } catch {}
+    return null;
   }
 
   getSupervisorPid(): number | null {
@@ -248,13 +292,17 @@ export class OtaProvider {
     const settings = await this.getSettings();
     const supervisorState = this.readSupervisorState();
     const supervisorPid = this.getSupervisorPid();
+    const freeBytes = this.getDataDirFreeBytes();
     return {
       version: this.getCurrentVersion(),
       baseImageVersion: supervisorState.baseImageVersion || this.getBaseImageVersion(),
       otaAbi: CURRENT_OTA_ABI_VERSION,
+      depsHash: this.getCurrentDepsHash() || null,
       otaEnabled: !this.isOtaDisabled(),
       isDemo: this.isDemoMode(),
       supervisorAvailable: Boolean(supervisorPid),
+      runtimeWritable: this.isRuntimeWritable(),
+      dataDirFreeMiB: freeBytes != null ? Math.round(freeBytes / 1024 / 1024) : null,
       activeSource: supervisorState.activeSource || 'base',
       previousVersion: supervisorState.previousVersion || null,
       lastError: supervisorState.lastError || null,
@@ -370,10 +418,23 @@ export class OtaProvider {
         incompatibilityReason: '当前非 VanBlog 容器守护模式运行，无法执行自动热重启，请使用 Docker 镜像更新',
       };
     }
+    if (!this.isRuntimeWritable()) {
+      return {
+        canHotUpdate: false,
+        incompatibilityReason: `运行时目录 ${this.getRuntimeDir()} 不可写（如 --read-only 只读根文件系统），请挂载可写卷或使用镜像升级`,
+      };
+    }
     if (Number(manifest.abiVersion || 1) > CURRENT_OTA_ABI_VERSION) {
       return {
         canHotUpdate: false,
         incompatibilityReason: `新版本需要底包 ABI v${manifest.abiVersion}（当前底包 ABI v${CURRENT_OTA_ABI_VERSION}），请拉取最新 Docker 镜像升级`,
+      };
+    }
+    const localDepsHash = this.getCurrentDepsHash();
+    if (manifest.depsHash && localDepsHash && manifest.depsHash !== localDepsHash) {
+      return {
+        canHotUpdate: false,
+        incompatibilityReason: `新版本包含新增或升级的底层 npm 依赖（depsHash ${localDepsHash} -> ${manifest.depsHash}），请拉取最新 Docker 镜像升级`,
       };
     }
     const baseVer = this.getBaseImageVersion();
@@ -385,6 +446,14 @@ export class OtaProvider {
       return {
         canHotUpdate: false,
         incompatibilityReason: `新版本要求底层镜像 >= ${manifest.minBaseImageVersion}（当前镜像 ${baseVer}），请拉取新 Docker 镜像升级`,
+      };
+    }
+    const freeBytes = this.getDataDirFreeBytes();
+    const requiredBytes = Math.max(Number(manifest.bundle?.size || 0) * 4, MIN_FREE_DISK_BYTES);
+    if (freeBytes != null && freeBytes < requiredBytes) {
+      return {
+        canHotUpdate: false,
+        incompatibilityReason: `数据卷剩余空间不足（可用 ${Math.round(freeBytes / 1024 / 1024)} MiB，至少需 ${Math.ceil(requiredBytes / 1024 / 1024)} MiB），请先清理磁盘后再热更`,
       };
     }
     return { canHotUpdate: true };
@@ -445,7 +514,19 @@ export class OtaProvider {
         });
 
         const ac = new AbortController();
-        const timer = setTimeout(() => ac.abort(), 120_000);
+        let stalled = false;
+        let stallTimer = setTimeout(() => {
+          stalled = true;
+          ac.abort();
+        }, DOWNLOAD_STALL_TIMEOUT_MS);
+        const totalTimer = setTimeout(() => ac.abort(), DOWNLOAD_MAX_TOTAL_MS);
+        const resetStallTimer = () => {
+          clearTimeout(stallTimer);
+          stallTimer = setTimeout(() => {
+            stalled = true;
+            ac.abort();
+          }, DOWNLOAD_STALL_TIMEOUT_MS);
+        };
         try {
           const res = await fetch(mirror.url, {
             method: 'GET',
@@ -453,6 +534,7 @@ export class OtaProvider {
             redirect: 'follow',
             signal: ac.signal,
           });
+          resetStallTimer();
           if (!res.ok || !res.body) {
             throw new Error(`HTTP ${res.status}`);
           }
@@ -469,6 +551,7 @@ export class OtaProvider {
             while (true) {
               const { value, done } = await reader.read();
               if (done) break;
+              resetStallTimer();
               downloaded += value.byteLength;
               if (downloaded > MAX_BUNDLE_BYTES) {
                 throw new Error('更新包下载体积超出安全上限');
@@ -501,8 +584,14 @@ export class OtaProvider {
 
           fs.renameSync(tmpFile, destPath);
           return { mirror, bytes: downloaded };
+        } catch (innerErr: any) {
+          if (innerErr?.name === 'AbortError' && stalled) {
+            throw new Error('下载停滞超时 (30s 无数据)');
+          }
+          throw innerErr;
         } finally {
-          clearTimeout(timer);
+          clearTimeout(stallTimer);
+          clearTimeout(totalTimer);
         }
       } catch (err: any) {
         try {
@@ -532,7 +621,15 @@ export class OtaProvider {
       const parent = path.dirname(dst);
       if (!fs.existsSync(parent)) continue;
       if (fs.existsSync(dst)) continue;
-      fs.symlinkSync(src, dst, 'dir');
+      try {
+        fs.symlinkSync(src, dst, 'dir');
+      } catch (err: any) {
+        // SMB / CIFS / NTFS NAS mounts may disallow symlinks (EPERM/EOPNOTSUPP);
+        // ota-supervisor injects NODE_PATH so module resolution still works cleanly!
+        this.logger.warn(
+          `Symlink skipped for ${dst} (${err?.code || err?.message}); falling back to NODE_PATH`,
+        );
+      }
     }
   }
 

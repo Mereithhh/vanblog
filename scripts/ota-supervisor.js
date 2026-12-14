@@ -64,8 +64,10 @@ function createOtaSupervisor(options = {}) {
   const logDir = options.logDir || process.env.VAN_BLOG_LOG || '/var/log';
   const baseVersion = options.baseVersion || process.env.VAN_BLOG_BASE_VERSION || process.env.VAN_BLOG_VERSION || 'dev';
   const healthUrl = options.healthUrl || process.env.VAN_BLOG_OTA_HEALTH_URL || 'http://127.0.0.1:3000/api/public/meta';
-  const healthTimeoutMs = Number(options.healthTimeoutMs || process.env.VAN_BLOG_OTA_HEALTH_TIMEOUT_MS || 30000);
+  // 60s default accommodates slow ARM SBCs (Raspberry Pi) and busy NAS disks; crashes still fail fast in <1s
+  const healthTimeoutMs = Number(options.healthTimeoutMs || process.env.VAN_BLOG_OTA_HEALTH_TIMEOUT_MS || 60000);
   const pollIntervalMs = Number(options.pollIntervalMs || 500);
+  const maxRetainedReleases = Number(options.maxRetainedReleases || 2);
   const otaDisabled = options.otaDisabled ?? (process.env.VAN_BLOG_DISABLE_OTA === 'true');
   const nodeBin = options.nodeBin || process.execPath || 'node';
   const writeLogs = options.writeLogs !== false;
@@ -77,8 +79,8 @@ function createOtaSupervisor(options = {}) {
 
   const stateFile = path.join(otaDir, 'state.json');
   const pendingFile = path.join(otaDir, 'pending.json');
-  const currentLink = path.join(otaDir, 'current');
   const releasesDir = path.join(otaDir, 'releases');
+  const tmpDir = path.join(otaDir, 'tmp');
   const runtimeAdminLink = path.join(runtimeDir, 'admin');
 
   function log(msg, isError = false) {
@@ -118,6 +120,43 @@ function createOtaSupervisor(options = {}) {
     }
   }
 
+  /**
+   * Sweep partial downloads, leftover tarballs, and interrupted staging folders
+   * (e.g. after power loss or OOM kill on Raspberry Pi / NAS).
+   */
+  function cleanupOrphans() {
+    try {
+      if (fs.existsSync(tmpDir)) {
+        for (const entry of fs.readdirSync(tmpDir)) {
+          fs.rmSync(path.join(tmpDir, entry), { recursive: true, force: true });
+        }
+      }
+    } catch {}
+    try {
+      if (fs.existsSync(releasesDir)) {
+        for (const entry of fs.readdirSync(releasesDir)) {
+          if (entry.includes('.staging-') || entry.endsWith('.tmp')) {
+            fs.rmSync(path.join(releasesDir, entry), { recursive: true, force: true });
+            log(`Cleaned orphaned staging directory: ${entry}`);
+          }
+        }
+      }
+    } catch {}
+  }
+
+  function wipeAllOtaReleases() {
+    try {
+      if (fs.existsSync(releasesDir)) {
+        for (const entry of fs.readdirSync(releasesDir)) {
+          fs.rmSync(path.join(releasesDir, entry), { recursive: true, force: true });
+        }
+      }
+      if (fs.existsSync(pendingFile)) {
+        fs.unlinkSync(pendingFile);
+      }
+    } catch {}
+  }
+
   function isValidReleaseDir(dir) {
     return (
       fs.existsSync(path.join(dir, 'server', 'main.js')) &&
@@ -149,20 +188,8 @@ function createOtaSupervisor(options = {}) {
     };
   }
 
-  function applySymlinks(target) {
-    if (target.source === 'ota' && target.releaseDir) {
-      try {
-        atomicSymlink(target.releaseDir, currentLink);
-      } catch (err) {
-        log(`failed to update current symlink: ${err.message}`, true);
-      }
-    } else {
-      try {
-        if (fs.existsSync(currentLink) || fs.lstatSync(currentLink).isSymbolicLink()) {
-          fs.unlinkSync(currentLink);
-        }
-      } catch {}
-    }
+  function applyRuntimeAdminLink(target) {
+    // Only symlink on container overlayfs (/app/runtime), never requiring symlinks inside /app/data (SMB/NTFS/NAS safe)
     if (fs.existsSync(target.adminDir)) {
       try {
         atomicSymlink(target.adminDir, runtimeAdminLink);
@@ -173,15 +200,18 @@ function createOtaSupervisor(options = {}) {
   }
 
   function resolveInitialTarget() {
+    cleanupOrphans();
     if (otaDisabled) {
       return resolveTarget('base');
     }
     const state = readState();
     const candidateVer = state.activeSource === 'ota' ? state.activeVersion : null;
     if (candidateVer) {
-      // If Docker base image was upgraded to >= OTA version, automatically prefer the fresh base image!
+      // If Docker base image was upgraded to >= OTA version, automatically prefer the fresh base image
+      // AND wipe stale OTA releases so disk stays 100% clean!
       if (baseVersion !== 'dev' && compareSemver(baseVersion, candidateVer) >= 0) {
-        log(`Base Docker image (${baseVersion}) >= previous OTA (${candidateVer}); switching to base image.`);
+        log(`Base Docker image (${baseVersion}) >= previous OTA (${candidateVer}); switching to base image and cleaning stale OTA releases.`);
+        wipeAllOtaReleases();
         return resolveTarget('base');
       }
       const resolved = resolveTarget(candidateVer);
@@ -200,7 +230,7 @@ function createOtaSupervisor(options = {}) {
         .filter((n) => /^v\d+\.\d+\.\d+/.test(n) && !n.includes('.staging-'))
         .sort((a, b) => compareSemver(b, a));
       const keep = new Set(keepSet.filter(Boolean));
-      for (const name of entries.slice(0, 3)) keep.add(name);
+      for (const name of entries.slice(0, maxRetainedReleases)) keep.add(name);
       for (const name of entries) {
         if (!keep.has(name)) {
           fs.rmSync(path.join(releasesDir, name), { recursive: true, force: true });
@@ -210,15 +240,33 @@ function createOtaSupervisor(options = {}) {
     } catch {}
   }
 
+  function buildNodePath(extraPaths) {
+    const existing = process.env.NODE_PATH ? process.env.NODE_PATH.split(path.delimiter) : [];
+    const merged = [...extraPaths.filter(Boolean), ...existing];
+    return Array.from(new Set(merged)).join(path.delimiter);
+  }
+
   function spawnChild(target) {
+    const serverNodeModules = path.join(baseAppDir, 'server', 'node_modules');
+    const websiteNodeModules = [
+      path.join(baseAppDir, 'website', 'node_modules'),
+      path.join(baseAppDir, 'website', 'packages', 'website', 'node_modules'),
+    ].filter((p) => fs.existsSync(p));
+
     const childEnv = {
       ...process.env,
       VAN_BLOG_VERSION: target.version,
       VAN_BLOG_BASE_VERSION: baseVersion,
       VAN_BLOG_WEBSITE_ROOT: target.websiteDir,
       VAN_BLOG_OTA_DIR: otaDir,
+      VAN_BLOG_RUNTIME_DIR: runtimeDir,
       VAN_BLOG_BASE_APP_DIR: baseAppDir,
       VAN_BLOG_OTA_SUPERVISOR_PID: String(process.pid),
+      // NODE_PATH guarantees module resolution works even on SMB/CIFS/NTFS mounts where symlinks fail!
+      NODE_PATH: buildNodePath([serverNodeModules]),
+      ...(websiteNodeModules.length
+        ? { VAN_BLOG_WEBSITE_NODE_PATH: websiteNodeModules.join(path.delimiter) }
+        : {}),
     };
     const proc = spawn(nodeBin, ['main.js'], {
       cwd: target.serverDir,
@@ -319,7 +367,7 @@ function createOtaSupervisor(options = {}) {
       await stopChild(child);
       child = null;
 
-      applySymlinks(nextTarget);
+      applyRuntimeAdminLink(nextTarget);
       const candidateProc = spawnChild(nextTarget);
       child = candidateProc;
 
@@ -337,14 +385,15 @@ function createOtaSupervisor(options = {}) {
           lastError: null,
           lastRolledBackFrom: null,
         });
-        pruneOldReleases([nextTarget.version, prevTarget.version]);
+        cleanupOrphans();
+        pruneOldReleases([nextTarget.version, prevTarget.source === 'ota' ? prevTarget.version : null]);
         log(`OTA switch succeeded! Active version: ${nextTarget.version} (${nextTarget.source})`);
       } else {
         log(`OTA health check FAILED for ${nextTarget.version}: ${check.reason}. Auto-rolling back to ${prevTarget.version}!`, true);
         await stopChild(candidateProc, 4000);
         child = null;
 
-        applySymlinks(prevTarget);
+        applyRuntimeAdminLink(prevTarget);
         const rollbackProc = spawnChild(prevTarget);
         child = rollbackProc;
         activeTarget = prevTarget;
@@ -360,7 +409,7 @@ function createOtaSupervisor(options = {}) {
           lastError: `升级 ${nextTarget.version} 失败并已自动回滚至 ${prevTarget.version}：${check.reason}`,
           lastRolledBackFrom: nextTarget.version,
         });
-        await waitForHealth(rollbackProc, Math.min(healthTimeoutMs, 15000));
+        await waitForHealth(rollbackProc, Math.min(healthTimeoutMs, 20000));
         log(`Auto-rollback restored ${prevTarget.version}`);
       }
     } finally {
@@ -370,18 +419,19 @@ function createOtaSupervisor(options = {}) {
 
   function start() {
     activeTarget = resolveInitialTarget();
-    applySymlinks(activeTarget);
+    applyRuntimeAdminLink(activeTarget);
     const prevState = readState();
     writeState({
       ...prevState,
       activeVersion: activeTarget.version,
+      previousVersion:
+        activeTarget.source === 'base' ? null : prevState.previousVersion || 'base',
       activeSource: activeTarget.source,
       baseImageVersion: baseVersion,
     });
     log(`Booting VanBlog ${activeTarget.version} (${activeTarget.source}) from ${activeTarget.serverDir}`);
     child = spawnChild(activeTarget);
 
-    // Watch pending.json periodically as fallback in case SIGUSR2 is missed
     pendingTimer = setInterval(() => {
       if (!switching && !shuttingDown && fs.existsSync(pendingFile)) {
         handlePendingSwitch().catch((err) => log(`Switch error: ${err.message}`, true));
@@ -419,7 +469,7 @@ function createOtaSupervisor(options = {}) {
     };
   }
 
-  return { start, resolveTarget, readState };
+  return { start, resolveTarget, readState, cleanupOrphans };
 }
 
 module.exports = {

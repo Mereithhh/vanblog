@@ -15,6 +15,7 @@ export interface OtaManifestPayload {
   publishedAt: string;
   minBaseImageVersion: string;
   abiVersion: number;
+  depsHash?: string;
   notes: string;
   bundle: {
     filename: string;

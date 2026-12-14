@@ -116,6 +116,9 @@ export class WebsiteProvider {
       this.ctx = spawn(cmd, args, {
         env: {
           ...process.env,
+          ...(process.env.VAN_BLOG_WEBSITE_NODE_PATH
+            ? { NODE_PATH: process.env.VAN_BLOG_WEBSITE_NODE_PATH }
+            : {}),
           HOSTNAME: '0.0.0.0',
           ...loadEnvs,
         },

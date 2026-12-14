@@ -96,26 +96,48 @@ describe('OTA Crypto & Hot-Update Provider', () => {
     expect(() => validateTarEntries(['server/../../escape.js'])).toThrow(/越权/);
   });
 
-  it('rejects incompatible base image / ABI version with Docker upgrade hint', async () => {
-    const provider = makeProvider();
-    process.env.VAN_BLOG_BASE_VERSION = 'v2.4.0';
-    process.env.VAN_BLOG_OTA_SUPERVISOR_PID = String(process.pid);
-    (config as any).demo = 'false';
+  it('rejects incompatible base image / ABI / depsHash with Docker upgrade hint', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vanblog-ota-compat-'));
+    try {
+      const provider = makeProvider();
+      process.env.VAN_BLOG_BASE_VERSION = 'v2.5.0';
+      process.env.VAN_BLOG_BASE_APP_DIR = tmp;
+      process.env.VAN_BLOG_RUNTIME_DIR = path.join(tmp, 'runtime');
+      process.env.VAN_BLOG_OTA_DIR = path.join(tmp, 'ota');
+      process.env.VAN_BLOG_DEPS_HASH = '1111222233334444';
+      process.env.VAN_BLOG_OTA_SUPERVISOR_PID = String(process.pid);
+      (config as any).demo = 'false';
 
-    const dummyManifest: OtaManifest = {
-      schemaVersion: 1,
-      version: 'v2.6.0',
-      publishedAt: '2026-12-15T00:00:00Z',
-      minBaseImageVersion: 'v2.5.0',
-      abiVersion: 2,
-      notes: 'Major Node upgrade',
-      bundle: { filename: 'x.tar.gz', size: 100, sha256: 'a'.repeat(64), urls: [] },
-      signature: 'sig',
-    };
+      const abiMismatch: OtaManifest = {
+        schemaVersion: 1,
+        version: 'v2.6.0',
+        publishedAt: '2026-12-15T00:00:00Z',
+        minBaseImageVersion: 'v2.5.0',
+        abiVersion: 2,
+        notes: 'Major Node upgrade',
+        bundle: { filename: 'x.tar.gz', size: 100, sha256: 'a'.repeat(64), urls: [] },
+        signature: 'sig',
+      };
+      expect(provider.evaluateCompatibility(abiMismatch).canHotUpdate).toBe(false);
+      expect(provider.evaluateCompatibility(abiMismatch).incompatibilityReason).toContain('ABI');
 
-    const compat = provider.evaluateCompatibility(dummyManifest);
-    expect(compat.canHotUpdate).toBe(false);
-    expect(compat.incompatibilityReason).toContain('ABI');
+      const depsMismatch: OtaManifest = {
+        ...abiMismatch,
+        abiVersion: 1,
+        depsHash: '9999888877776666',
+      };
+      const depsCompat = provider.evaluateCompatibility(depsMismatch);
+      expect(depsCompat.canHotUpdate).toBe(false);
+      expect(depsCompat.incompatibilityReason).toContain('depsHash');
+
+      const depsMatch: OtaManifest = {
+        ...depsMismatch,
+        depsHash: '1111222233334444',
+      };
+      expect(provider.evaluateCompatibility(depsMatch).canHotUpdate).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('falls back across broken/tampered mirror to valid mirror, verifies Ed25519 + SHA256, extracts and writes pending.json', async () => {

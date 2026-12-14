@@ -94,8 +94,10 @@ RUN ln -sfn /app/admin /app/runtime/admin
 WORKDIR /app
 COPY caddyTemplate.json /app/caddyTemplate.json
 COPY ./scripts/ota-supervisor.js ./
+COPY ./scripts/ota-deps-hash.js ./
 COPY ./scripts/start.js ./
 COPY ./entrypoint.sh ./
+RUN node -e "const crypto=require('node:crypto'),fs=require('node:fs');const s=(p)=>{const d=(JSON.parse(fs.readFileSync(p,'utf8')).dependencies||{});const o={};Object.keys(d).sort().forEach(k=>o[k]=d[k]);return o;};const h=crypto.createHash('sha256').update(JSON.stringify({server:s('/app/server/package.json'),website:s('/app/website/packages/website/package.json')})).digest('hex').slice(0,16);fs.writeFileSync('/app/ota-deps.hash',h+'\n');"
 
 ENV NODE_ENV=production
 ENV VAN_BLOG_SERVER_URL="http://127.0.0.1:3000"
