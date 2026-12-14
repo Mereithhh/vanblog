@@ -1,0 +1,28 @@
+# VanBlog
+
+> Self-hosted personal blog system & Headless CMS in a single Docker container. Created by Wang Lu (Mereith).
+
+## Highlights (v2.3.0)
+- **Single-container deployment**: Built-in SQLite (zero external DB) with automatic MongoDB compatibility, native Caddy HTTPS, and embedded WebP/S3/R2/RustFS image host.
+- **Dual-mode AI-native editor**: Lossless switch between CodeMirror 6 (Markdown source) and TipTap (rich block editor), slash commands, inline AI diff, and real-time SEO & GEO health checks.
+- **Native comments**: Built-in comments with moderation, forbidden-word filtering, reactions, and automatic legacy Waline migration.
+- **Theme Engine v2**: 12 built-in trilingual themes (`zh-CN` / `en` / `zh-TW`), 7 layout shells, and 12 built-in plugins.
+- **Headless CMS & Hexo Bridge**: `VAN_BLOG_CMS_ONLY=true`, CORS public APIs (`/api/public/cms/manifest`, `/api/public/cms/export`), rebuild webhooks, and `packages/hexo-bridge`.
+- **Full-stack AI & GEO**: Server MCP (`/api/mcp`), browser WebMCP, dynamic `/llms.txt` & `/llms-full.txt`, `/post/:slug.md` content negotiation, JSON-LD, JSON Feed, and AI crawler `robots.txt` presets.
+
+## Quick Start
+```bash
+curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
+```
+
+## Key Links
+- Official Website (ZH): https://vanblog.mereith.com/
+- Official Website (EN): https://vanblog.mereith.com/en/
+- Getting Started: https://vanblog.mereith.com/guide/get-started
+- Theme Marketplace: https://vanblog.mereith.com/marketplace/themes (JSON: https://vanblog.mereith.com/marketplace/themes.json)
+- Plugin Marketplace: https://vanblog.mereith.com/marketplace/plugins (JSON: https://vanblog.mereith.com/marketplace/plugins.json)
+- Live Demo: https://blog-demo.mereith.com/
+- GitHub Repository: https://github.com/Mereithhh/vanblog
+
+## Author
+- Wang Lu (Mereith): https://wanglu.cv/ · Blog: https://www.mereith.com/ · GitHub: https://github.com/Mereithhh

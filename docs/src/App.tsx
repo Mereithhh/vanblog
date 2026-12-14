@@ -71,18 +71,30 @@ function AppShell() {
       <footer className="border-t border-border bg-card/50 py-8 text-xs text-muted-foreground">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
-            VanBlog · {isEn ? 'Maintained by' : '维护者'}{' '}
+            VanBlog · {isEn ? 'Built by' : '作者'}{' '}
             <a
-              href="https://www.mereith.com"
+              href="https://wanglu.cv"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground font-medium hover:underline"
             >
               Mereith
             </a>{' '}
-            · GPL-3.0 License
+            (
+            <a
+              href="https://www.mereith.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground hover:underline"
+            >
+              {isEn ? 'Blog' : '博客'}
+            </a>
+            ) · GPL-3.0 License
           </div>
           <div className="flex items-center gap-4">
+            <a href="/llms.txt" className="hover:text-foreground">
+              llms.txt
+            </a>
             <a href="/marketplace/themes.json" className="hover:text-foreground">
               themes.json
             </a>
