@@ -35,4 +35,4 @@ Check for updates in Settings on your own blog. Save drafts and back up your fil
 
 Use **Feedback** in the editor to tell us which step you found awkward. Remove private details before posting.
 
-[Try the demo](https://blog-demo.mereith.com/) · [Editor guide](/en/features/editor) · [Changelog](/changelog)
+[See the sample post in Chinese](https://blog-demo.mereith.com/post/vanblog-2-6) · [Editor guide](/en/features/editor) · [Changelog](/changelog)

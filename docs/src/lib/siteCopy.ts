@@ -8,3 +8,19 @@ export const homepage = {
     description: 'VanBlog is open-source blogging software. Write posts, upload photos and reply to comments in one place. Connect your preferred AI service for editing suggestions.',
   },
 };
+
+export const siteOrigin = 'https://vanblog.mereith.com';
+
+export function pageTitle(title: string) {
+  return title.includes('VanBlog') ? title : title + ' · VanBlog';
+}
+
+export function shareCard(slug: string, version: string) {
+  const path = slug.replace(/^en\//, '');
+  const blog = path === 'blog' || path.startsWith('blog/');
+  const screenshot = blog ? 'admin-editor-light' : 'agent-split-editor-light';
+  return {
+    image: `${siteOrigin}/assets/v2/${screenshot}.webp?v=${version}`,
+    type: path.startsWith('blog/') ? 'article' : 'website',
+  };
+}

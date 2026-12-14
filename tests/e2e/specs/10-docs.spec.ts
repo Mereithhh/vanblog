@@ -28,6 +28,22 @@ test('the release, bilingual guides and marketplace listings agree', () => {
   }
 });
 
+test('blog links share the matching language, article and current screenshot without JavaScript', () => {
+  test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
+  for (const prefix of ['', 'en/']) {
+    for (const slug of ['blog', 'blog/vanblog-2-6']) {
+      const html = readFileSync(path.join(dist, prefix + slug, 'index.html'), 'utf8');
+      const url = 'https://vanblog.mereith.com/' + prefix + slug;
+      expect(html).toContain('<link rel="canonical" href="' + url + '"');
+      expect(html).toContain('property="og:image" content="https://vanblog.mereith.com/assets/v2/admin-editor-light.webp?v=' + version + '"');
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      expect(schema.url).toBe(url);
+      expect(schema['@type']).toBe(slug === 'blog' ? 'Blog' : 'BlogPosting');
+      expect(schema.headline).toContain(prefix ? 'VanBlog' : slug === 'blog' ? '官方博客' : '游记');
+    }
+  }
+});
+
 for (const width of [320, 360, 820, 1024, 1440]) {
   test('10 - bilingual docs, navigation, search and galleries at ' + width, async ({ page }) => {
     test.setTimeout(120000);

@@ -202,7 +202,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </div>
         <figure className="studio-preview">
           <a href={'https://' + currentStage.url} target="_blank" rel="noopener noreferrer">
-            <img src={currentStage.src} alt={currentStage.label} loading="lazy" />
+            <img src={currentStage.src + '?v=' + __VANBLOG_VERSION__} alt={currentStage.label} loading="lazy" />
           </a>
           <figcaption>
             <span>{currentStage.caption}</span>

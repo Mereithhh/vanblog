@@ -35,4 +35,4 @@ description: VanBlog 2.6 把 more 放回了工具栏。看看怎么控制首页�
 
 写作时遇到不顺手的地方，点编辑器底部的「反馈」，告诉我们当时用的是手机还是电脑、点了哪里、结果怎样。提交前请遮住私人信息。
 
-[打开演示站](https://blog-demo.mereith.com/) · [编辑器指南](/features/editor) · [所有版本变化](/changelog)
+[在演示站看这篇文章](https://blog-demo.mereith.com/post/vanblog-2-6) · [编辑器指南](/features/editor) · [所有版本变化](/changelog)

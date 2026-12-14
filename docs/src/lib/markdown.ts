@@ -21,6 +21,8 @@ function preprocessVuePressSyntax(md: string): string {
   // Rewrite relative ./assets/ or ../assets/ image links to /assets/
   out = out.replace(/\]\((?:\.\.?\/)+assets\//g, '](/assets/');
   out = out.replace(/src="(?:\.\.?\/)+assets\//g, 'src="/assets/');
+  // Existing readers may still have the previous release's screenshots cached.
+  out = out.replace(/(\/assets\/v2\/[\w-]+\.webp)(?=\)|")/g, '$1?v=' + __VANBLOG_VERSION__);
   // Remove VuePress [[toc]] macro
   out = out.replace(/\[\[toc\]\]/gi, '');
   return out;

@@ -1,8 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
-import { readFileSync } from 'node:fs';
-import { homepage } from './src/lib/siteCopy';
+import { readdirSync, readFileSync } from 'node:fs';
+import { stripFrontmatter } from './src/lib/frontmatter';
+import { homepage, pageTitle, shareCard, siteOrigin } from './src/lib/siteCopy';
 import { defineConfig, type Plugin } from 'vite';
 
 function emitBuildMeta(): Plugin {
@@ -21,30 +22,60 @@ function emitBuildMeta(): Plugin {
 
 const { version } = JSON.parse(readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
 
-function renderHome(html: string, locale: keyof typeof homepage) {
-  const { title, description } = homepage[locale];
+function renderPage(html: string, locale: keyof typeof homepage, slug = '', meta?: Record<string, string>) {
+  const title = meta ? pageTitle(meta.title) : homepage[locale].title;
+  const description = meta?.description || homepage[locale].description;
+  const url = siteOrigin + (locale === 'en' ? '/en/' : '/') + slug;
+  const card = shareCard(slug, version);
   const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
+  if (meta) {
+    const schema = {
+      '@context': 'https://schema.org', '@type': card.type === 'article' ? 'BlogPosting' : 'Blog',
+      headline: meta.title, description, url, image: card.image, inLanguage: locale,
+      author: { '@type': 'Person', name: 'Mereith' },
+    };
+    html = html.replace(/(<script type="application\/ld\+json">)[\s\S]*?<\/script>/,
+      (_, start) => start + json(schema) + '</script>');
+  }
   return html
     .replaceAll('__VANBLOG_VERSION__', version)
     .replaceAll('__SITE_LOCALE__', locale === 'zh' ? 'zh-CN' : 'en')
-    .replaceAll('__SITE_URL__', 'https://vanblog.mereith.com/' + (locale === 'zh' ? '' : 'en/'))
+    .replaceAll('__SITE_URL__', url)
+    .replaceAll('__ZH_URL__', siteOrigin + '/' + slug)
+    .replaceAll('__EN_URL__', siteOrigin + '/en/' + slug)
+    .replaceAll('__OG_TYPE__', card.type)
+    .replaceAll('__OG_IMAGE__', card.image)
     .replaceAll('__SITE_TITLE__', () => escape(title))
     .replaceAll('__SITE_DESCRIPTION__', () => escape(description))
-    .replaceAll('__JSON_DESCRIPTION__', () => JSON.stringify(description).replaceAll('<', '\\u003c'));
+    .replaceAll('__JSON_DESCRIPTION__', () => json(description));
 }
 
 function siteCopy(): Plugin {
-  let english = '';
+  let template = '';
   return {
     name: 'vanblog-site-copy',
     enforce: 'post',
     transformIndexHtml(html, ctx) {
-      // Share previews and search crawlers may not execute the client-side router.
-      if (ctx.bundle) english = renderHome(html, 'en');
-      return renderHome(html, ctx.originalUrl?.startsWith('/en/') ? 'en' : 'zh');
+      if (ctx.bundle) template = html;
+      return renderPage(html, ctx.originalUrl?.startsWith('/en/') ? 'en' : 'zh');
     },
     generateBundle() {
-      if (english) this.emitFile({ type: 'asset', fileName: 'en/index.html', source: english });
+      // Link previews fetch HTML before the client router runs.
+      if (!template) return;
+      this.emitFile({ type: 'asset', fileName: 'en/index.html', source: renderPage(template, 'en') });
+      for (const locale of ['zh', 'en'] as const) {
+        const prefix = locale === 'en' ? 'en/' : '';
+        const dir = path.resolve(__dirname, prefix + 'blog');
+        for (const file of readdirSync(dir).filter(name => name.endsWith('.md'))) {
+          const { meta } = stripFrontmatter(readFileSync(path.join(dir, file), 'utf8'));
+          const slug = file === 'README.md' ? 'blog' : 'blog/' + file.slice(0, -3);
+          this.emitFile({
+            type: 'asset', fileName: prefix + slug + '/index.html',
+            source: renderPage(template, locale, slug, meta),
+          });
+        }
+      }
     },
   };
 }

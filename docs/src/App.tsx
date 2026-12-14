@@ -7,7 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { PluginMarketplacePage } from './pages/PluginMarketplacePage';
 import { ThemeMarketplacePage } from './pages/ThemeMarketplacePage';
 
-import { homepage } from './lib/siteCopy';
+import { homepage, pageTitle, shareCard, siteOrigin } from './lib/siteCopy';
 import { findDocByPath } from './lib/docsRegistry';
 
 function AppShell() {
@@ -22,13 +22,20 @@ function AppShell() {
     document.documentElement.lang = isEn ? 'en' : 'zh-CN';
     const home = homepage[isEn ? 'en' : 'zh'];
     const page = findDocByPath(location.pathname);
-    const title = page ? page.title + ' · VanBlog' : home.title;
+    const title = page ? pageTitle(page.title) : home.title;
     const description = page?.description || home.description;
-    const url = 'https://vanblog.mereith.com/' + (page?.slug || (isEn ? 'en/' : ''));
+    const slug = page?.slug || (isEn ? 'en/' : '');
+    const url = siteOrigin + '/' + slug;
+    const card = shareCard(slug, __VANBLOG_VERSION__);
+    const path = slug.replace(/^en\//, '');
+    for (const lang of ['zh-CN', 'en']) {
+      const alternate = siteOrigin + (lang === 'en' ? '/en/' : '/') + path;
+      document.querySelector('link[hreflang="' + lang + '"]')?.setAttribute('href', alternate);
+    }
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
-    for (const [key, value] of Object.entries({ title, description, url })) {
+    for (const [key, value] of Object.entries({ title, description, url, ...card })) {
       document.querySelector('meta[property="og:' + key + '"]')?.setAttribute('content', value);
     }
   }, [isEn, location.pathname]);
