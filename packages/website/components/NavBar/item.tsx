@@ -64,8 +64,8 @@ function LinkItemWithChildren(props: { item: MenuItem; state: NavItemState }) {
             key={child.id}
             variant="fill"
             state={state.children?.[index] ?? describeNavItem(child, "", "fill")}
-            cls="flex items-center hover:bg-gray-100 dark:hover:bg-dark-2"
-            clsA="block w-full px-4 py-2"
+            cls="nav-child-item flex items-center"
+            clsA="nav-child-link block w-full px-3 py-2"
           />
         ))}
       </ul>

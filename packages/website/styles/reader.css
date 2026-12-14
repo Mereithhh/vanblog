@@ -128,7 +128,8 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 .dark .vanblog-sider { --rail-ink: #f2f3f7; --rail-sub: #bac3d2; }
 .author-panel {
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   max-height: calc(100vh - 136px);
   max-height: calc(100dvh - 136px);
   scrollbar-width: thin;
@@ -136,7 +137,7 @@ body { min-height: 100vh; min-height: 100dvh; }
   overflow-wrap: anywhere;
   padding-bottom: .5rem;
 }
-.author-art { height: 5.5rem; }
+.author-art { height: 5.5rem; overflow: hidden; }
 .author-art svg { width: 100%; height: 100%; }
 .author-intro { padding: 1.5rem 1.125rem 1.125rem; }
 .author-art + .author-intro { padding-top: 0; margin-top: -2rem; }

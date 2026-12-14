@@ -36,6 +36,7 @@
   scrollbar-width: thin;
 }
 #toc-container {
+  overflow-x: hidden;
   max-height: calc(100vh - 136px);
   max-height: calc(100dvh - 136px);
 }

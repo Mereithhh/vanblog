@@ -55,15 +55,14 @@ export default function (props: { item: SocialItem }) {
               arrowClassName="popover-arrow "
             >
               <div
-                className="card-shadow bg-white dark:bg-dark-2 dark:card-shadow-dark"
-                style={{ height: 280 }}
+                className="card-shadow bg-white dark:bg-dark-2 dark:card-shadow-dark rounded-xl overflow-hidden p-2"
               >
                 <ImageBox
                   alt="logo wechat qrcode"
                   src={weChatUrl}
                   width={200}
                   height={280}
-                  className={""}
+                  className={"rounded-lg overflow-hidden"}
                   lazyLoad={true}
                 />
               </div>

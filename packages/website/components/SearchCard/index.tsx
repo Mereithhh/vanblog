@@ -197,10 +197,10 @@ const SearchCard = forwardRef<
         aria-modal={props.visible}
         aria-label={SEARCH_DIALOG_LABEL}
         aria-hidden={!props.visible}
-        className="bg-white w-3/4  p-4 rounded-xl card-shadow dark:card-shadow-dark transition-all dark:bg-dark"
+        className="bg-white w-3/4 p-4 rounded-xl overflow-hidden card-shadow dark:card-shadow-dark transition-all dark:bg-dark"
         style={{
           minHeight: "280px",
-          minWidth: 360,
+          minWidth: "min(360px, calc(100vw - 2rem))",
           maxWidth: "710px",
           transform: props.visible ? "scale(100%)" : "scale(0)",
         }}

@@ -124,3 +124,10 @@ it("formats donation timestamps consistently through midnight and DST", () => {
   expect(format("2025-03-09T07:00:00Z")).toBe("2025-03-09 03:00:00");
   expect(siteDateFormatter("Asia/Shanghai", true)("2025-01-01T16:00:00Z")).toBe("2025-01-02 00:00:00");
 });
+
+it("keeps floating submenu items inset with matching radii and a hover bridge", () => {
+  const css = readFileSync(path.join(__dirname, "../styles/editions.css"), "utf8");
+  expect(css).toMatch(/\.nav-children\s*\{[\s\S]*padding:\s*0\.35rem[\s\S]*border-radius:\s*0\.75rem/);
+  expect(css).toMatch(/\.nav-children::before\s*\{[\s\S]*bottom:\s*100%/);
+  expect(css).toMatch(/\.nav-children\s*>\s*li\s*\{[\s\S]*border-radius:\s*0\.5rem[\s\S]*overflow:\s*hidden/);
+});
