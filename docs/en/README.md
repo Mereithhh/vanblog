@@ -2,9 +2,9 @@
 home: true
 icon: home
 index: false
-heroText: VanBlog v2.4
+heroText: VanBlog v2.5
 heroImage: /merge.png
-tagline: An AI-Native Self-Hosted Blog & Headless CMS — Built-in Studio Agent (⌘J) · 50 Native MCP Tools + Custom MCP · Full-Stack GEO · 12 Multi-Shell Themes · Single-Container SQLite
+tagline: An AI-Native Self-Hosted Blog & Headless CMS — Full-Screen & Resizable Split-Pane Agent (⌘J) · 50 Native Tools + Custom MCP · Signed Dual-Region OTA · Full-Stack GEO · ~165 MiB SQLite Container
 actions:
   - text: 🚀 Get Started
     link: /en/guide/get-started.html
@@ -27,15 +27,19 @@ actions:
     type: secondary
 
 features:
-  - title: Built-in Studio Agent (⌘J) + Custom External MCP
+  - title: Full-Screen & Resizable Split-Pane Agent (⌘J) + Custom MCP
     icon: robot
-    details: Connect DeepSeek, OpenAI, or Anthropic and chat across desktop wide drawer or mobile bottom sheet over 50 native tools (writing, PV/UV & health analytics, site/menu/link/theme/plugin config, moderation), plus custom Streamable HTTP MCP servers and custom skills.
+    details: Plug in DeepSeek, OpenAI, or Anthropic for a dedicated full-screen workspace or a non-blocking, drag-to-resize split pane right beside your editor and posts (sharing one live session). Calls 50 native tools + custom HTTP MCP servers with Approve/Reject write guardrails.
+
+  - title: Ed25519-Signed Dual-Region OTA Hot Updates
+    icon: cloud-arrow-up
+    details: Upgrade minor releases right from Admin Settings in ~5 seconds with zero Caddy/HTTPS downtime. Races China & Global mirrors, verifies Ed25519 signatures + SHA256, auto-rolls back within 30s on failure, and works symlink-free on NAS/SMB/edge devices.
 
   - title: Full-Stack GEO & AI Search Native
     icon: globe
     details: Dynamic /llms.txt, /llms-full.txt, /post/:slug.md & Accept: text/markdown content negotiation, SSR JSON-LD, JSON Feed, and AI crawler robots.txt presets out of the box.
 
-  - title: AI & External Agent Ecosystem (MCP · WebMCP · Skills)
+  - title: External AI & Agent Ecosystem (MCP · WebMCP · Skills)
     icon: code
     details: Native /api/mcp (50 tools), browser WebMCP (12 tools), and official skills via npx skills add Mereithhh/vanblog for Claude Code, Cursor, and Codex.
 
@@ -51,14 +55,24 @@ features:
     icon: database
     details: Spin up a complete blog with one Docker command and zero external database while keeping 100% seamless compatibility for existing MongoDB deployments.
 
-  - title: 100% Built-in Comment System
+  - title: 100% Built-in Comments & Native S3/R2 Media
     icon: comments
-    details: Nested replies, forbidden-word filters, spam moderation, emoji reactions, and SMTP/Webhook alerts — zero external Waline containers.
-
-  - title: Native S3 / R2 Image Hosting & Auto HTTPS
-    icon: image
-    details: Local or zero-dependency S3-compatible storage (R2 / S3 / MinIO / RustFS / OSS) with Sharp WebP/AVIF compression and automatic HTTPS.
+    details: Nested replies, forbidden-word filtering, moderation, and SMTP/Webhook alerts with zero external Waline container, plus local/S3/R2 WebP/AVIF media with lightbox pagination and Auto HTTPS.
 
 copyright: false
 footer: GPL-3.0 License | Copyright © 2022-present Mereith
 ---
+
+## Live Screenshots
+
+### Built-in VanBlog Agent: Full-Screen Studio & Non-Blocking Resizable Split Pane
+
+| Full-screen `/admin/agent`: parallel tool calls & write approval card | Non-blocking split pane (`⌘J`): edit posts left, drag-resize & chat right |
+| --- | --- |
+| ![VanBlog Agent Full-Screen Studio](/assets/v2/agent-fullscreen-light.webp) | ![Non-Blocking Resizable Split-Pane Agent beside Editor](/assets/v2/agent-split-editor-light.webp) |
+
+### Custom External MCP Tool Discovery & Ed25519-Signed Dual-Region OTA
+
+| AI presets + live Streamable HTTP MCP tool discovery | GEO crawler presets + signed dual-region OTA hot updates |
+| --- | --- |
+| ![AI & Custom External MCP Discovery](/assets/v2/admin-ai-mcp-settings-light.webp) | ![GEO & Signed Dual-Region OTA Hot Updates](/assets/v2/admin-ota-update-light.webp) |

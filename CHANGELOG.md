@@ -8,6 +8,7 @@
 - **Ed25519 验签 + SHA256 + 防越权解压**：镜像内置官方 Ed25519 公钥，严格校验 `ota-manifest.json` 签名与 `.tar.gz` 哈希，拦截 tar 路径穿越；支持 `minBaseImageVersion` 与 `abiVersion` 底包兼容性门禁。
 - **平滑热切 + 30 秒健康检查自动回滚**：升级 `scripts/start.js` 为 `ota-supervisor`，Caddy `/admin` 指向动态软链 `/app/runtime/admin`（热更期间 HTTPS 不中断），新版本 30 秒内健康检查失败自动回滚到上一版本；后台支持手动一键回滚，K8s/GitOps 用户可通过 `VAN_BLOG_DISABLE_OTA=true` 关闭。
 - **CI 自动打包签名发布**：新增 `scripts/ota-pack.mjs` 与 `scripts/ota-keygen.mjs`，`release.yml` 发版自动生成并签名 `vanblog-ota-v*.tar.gz` 与 `ota-manifest.json` 附带发布。
+- **VanBlog Agent 全屏工作台 & 无遮罩可拖拽分栏（`⌘J`）**：新增独立全屏工作台路由 `/admin/agent`（左侧常驻 Skills、50 原生工具 / 外接 MCP 状态与安全策略开关，宽屏展示 Markdown 表格与审批卡）；桌面端 `⌘J` 升级为**真分栏并排布局**（零遮罩、不阻断左侧编辑器/文章列表交互，支持拖拽分隔线自由调宽并持久化、双击还原，且与全屏模式共享同一实时会话）；移动端保持原生底部抽屉；审批卡超长参数自动限高滚动。
 - **图床管理与前台体验修复**：修复 `/admin/static/img` 缺失分页控件、搜索参数不匹配（`search` vs `keyword`）及孤立图清理 404（补全 `POST /api/admin/img/unused/cleanup`），新增分页器（24/48/96 每页）与点击放大灯箱预览（缩放、`←`/`→`/`Esc`、一键复制链接与 Markdown）；为 `vanblog-v2` 等主题首页补全阅读量、评论数与作者社交链接。
 - **全链路 3 轮走查与关键 Bug 修复**：
   - **认证安全**：修复初始化（`/admin/init`）、重置密码（`/admin/user/restore`）、修改密码及协作者创建/更新未对密码做前端 `encryptPwd` 哈希导致登录返回 401 的严重问题。

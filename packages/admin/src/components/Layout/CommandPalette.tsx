@@ -89,6 +89,13 @@ export function CommandPalette({
 
             <Command.Group heading="Quick Actions" className="px-1 py-1 text-[11px] font-semibold text-muted-foreground">
               <Command.Item
+                onSelect={() => go('/agent')}
+                className="flex items-center gap-2 rounded-md px-2.5 py-2 text-foreground aria-selected:bg-muted cursor-pointer"
+              >
+                <Sparkles className="h-4 w-4 text-[#3465ef]" />
+                <span>VanBlog Agent</span>
+              </Command.Item>
+              <Command.Item
                 onSelect={() => go('/article?new=1')}
                 className="flex items-center gap-2 rounded-md px-2.5 py-2 text-foreground aria-selected:bg-muted cursor-pointer"
               >

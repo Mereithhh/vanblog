@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>AI 时代的新博客 —— 一套真正 AI-Native 的自托管博客与 Headless CMS。</strong><br/>
-  后台内置对话式 Agent（<code>⌘J</code>）、全栈 GEO、MCP / WebMCP、12 套多骨架主题与原生评论图床，单容器 SQLite 开箱即用。
+  全屏 + 无遮罩可拖拽分栏对话式 Agent（<code>⌘J</code>）· 50 原生工具 &amp; 外接自定义 MCP · 全栈 GEO · Ed25519 签名国内外双线一键热更新 · 12 套多骨架主题 · 单容器 SQLite。
 </p>
 
 <p align="center">
@@ -34,21 +34,33 @@
 
 ## 为什么是 AI 时代的新博客
 
-- **后台内置对话式 Agent（`⌘J`）**：配好 DeepSeek、OpenAI、Anthropic 或任意 OpenAI 兼容模型，即可在 PC/移动端随时呼出 VanBlog Agent（桌面端可切换宽屏、移动端底部抽屉、Markdown 表格与思考过程直出）。直连全部 **50 个原生业务工具**（写稿润色、深度访客与内容分析、站点配置/菜单/友链/社交/自定义页/主题/插件修改、评论审核与违禁词），并支持在设置里**外接任意自定义 HTTP MCP Server 与自定义 Skills**；只读自动执行，写入默认弹审批卡（可选会话自动执行）。
-- **GEO 与 AI 检索原生友好**：开箱提供动态 `/llms.txt` 与 `/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `BlogPosting` / `FAQPage`）、`/feed.json` 及 AI 爬虫 `robots.txt` 预设。
-- **外部 AI / Agent 生态友好**：原生暴露 `/api/mcp`（50 个工具，涵盖写作、站点全量配置、主题插件与深度数据分析）与浏览器 WebMCP（12 个工具），配套 `npx skills add Mereithhh/vanblog` 官方技能包，直接交给你的 Claude Code / Codex 写稿、改配置、审评论、做运维。
-- **高度可定制 & 二次开发友好**：12 套三语主题运行在 7 套独立布局骨架上，支持 `.vbtheme.json` 导入导出、12 款内置与自定义插件、纯 Headless CMS 模式（`VAN_BLOG_CMS_ONLY=true`）与 `@vanblog/hexo-bridge` 桥接，同时兼容嵌入式 SQLite 和 MongoDB。
-- **基本功拉满**：约 165 MB 单容器一键部署，内置 CodeMirror 6 ↔ TipTap 双模式无损编辑器、划词逐行 Diff 润色、原生评论与违禁词过滤、原生 S3/R2/RustFS/本地 WebP 图床以及自动 HTTPS。
+- **内置对话式运营 Agent（全屏工作台 `/admin/agent` + 无遮罩可拖拽分栏 `⌘J`）**：配好 DeepSeek、OpenAI、Anthropic 或 Ollama 即可开箱对话。桌面端支持**并排不遮罩页面、拖拽左边缘自由调宽**（边写文章或看列表边让 Agent 干活，一键切换全屏工作台无缝继承同一会话），移动端自动切为原生底部抽屉。直连全部 **50 个原生业务工具**（写稿润色、PV/UV 与内容健康分析、站点/菜单/友链/社交/自定义页/主题/插件修改、评论治理与违禁词），并可在后台**外接任意 Streamable HTTP MCP Server 与自定义 Skills**；只读自动执行，写操作默认暂停弹审批卡逐项确认。
+- **GEO 与 AI 检索原生友好**：开箱提供动态 `/llms.txt` 与 `/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `BlogPosting` / `FAQPage`）、`/feed.json` 及 AI 爬虫 `robots.txt` 预设，让搜索引擎和大模型零噪声精准引用你的原创文章。
+- **外部 AI / Agent 生态全链路打通**：原生暴露 `/api/mcp`（50 个工具，与内置 Agent 能力一致）与浏览器 WebMCP（12 个工具），配套 `npx skills add Mereithhh/vanblog` 官方技能包，直接交给 Claude Code、Cursor、Codex 写稿、改配置、审评论与排障。
+- **Ed25519 签名国内外双线一键热更新（OTA）**：常规功能更新不再需要 SSH 重建容器——后台一键并发探测国内镜像与 GitHub Releases，Ed25519 验签 + SHA256 校验，5 秒平滑热切（Caddy/HTTPS 不中断），30 秒健康检查失败自动回滚；零软链 `NODE_PATH` 加载兼容群晖/威联通 NAS 与树莓派等边缘设备。
+- **高度可定制 & 极简基本功**：约 165 MiB 单容器 + 嵌入式 SQLite（100% 兼容旧站 MongoDB），12 套三语主题运行在 7 套独立布局骨架上（支持 `.vbtheme.json` 导入导出）、12 款插件、纯 Headless CMS 模式与 `@vanblog/hexo-bridge`、CodeMirror 6 ↔ TipTap 双模式无损编辑器、原生评论与原生 S3/R2/WebP 图床。
 
 ## 从这里开始
 
-- **先体验后台与 Agent**。打开[演示后台](https://blog-demo.mereith.com/admin/user/login)（账号密码均为 `demo`），试试 Markdown ↔ 富文本无损切换，或按 `⌘J` 预览内置 VanBlog Agent 侧栏（公开演示站已禁用写入与外部模型调用）。
-- **一分钟自托管**。按[部署指南](https://vanblog.mereith.com/guide/get-started)启动单容器，打开 `/admin` 创建管理员。新站默认嵌入式 SQLite，老站 MongoDB 无缝升级。
+- **先体验后台与 Agent**。打开[演示后台](https://blog-demo.mereith.com/admin/user/login)（账号密码均为 `demo`），进入 **VanBlog Agent** 全屏工作台或按 `⌘J` 体验无遮罩可拖拽分栏（公开演示站已禁用写入与外部模型调用）。
+- **一分钟自托管**。按[部署指南](https://vanblog.mereith.com/guide/get-started)启动单容器，打开 `/admin` 创建管理员。新站默认嵌入式 SQLite，老站 MongoDB 无缝升级，后续小版本直接在后台一键热更新。
 - **挑一套布局或当 Headless CMS**。技术笔记可选 Terminal、学术主页可选 Research Folio、长文阅读可选 Editorial；已有 Hexo 站点可直接用 [Hexo 桥接工具](https://vanblog.mereith.com/features/headless-cms-hexo)拉取内容并自动触发重建。
 
-## 预览图
+## 真实场景实拍
 
-### 管理后台与双模式编辑器
+### 内置 VanBlog Agent：全屏工作台 & 无遮罩可拖拽分栏（`⌘J`）
+
+| 全屏工作台 `/admin/agent`：并行调用工具、思考过程与写操作审批卡 | 编辑器无遮罩分栏 `⌘J`：左编正文、右拖宽对话、自动感知当前文章 |
+| --- | --- |
+| ![VanBlog Agent 全屏工作台](docs/public/assets/v2/agent-fullscreen-light.webp) | ![编辑器无遮罩可拖拽分栏 Agent](docs/public/assets/v2/agent-split-editor-light.webp) |
+
+### 外接自定义 MCP 工具发现 & 签名双线一键热更新（OTA）
+
+| AI 预设 + 外接 Streamable HTTP MCP 实时发现工具 | GEO AI 爬虫策略 + Ed25519 签名双线热更新（失败自动回滚） |
+| --- | --- |
+| ![AI 模型与外接 MCP 工具发现](docs/public/assets/v2/admin-ai-mcp-settings-light.webp) | ![GEO 策略与签名双线 OTA 热更新](docs/public/assets/v2/admin-ota-update-light.webp) |
+
+### 管理后台仪表盘与双模式编辑器
 
 | 仪表盘：访问统计、草稿与站点状态 | 双模式编辑器：源码 / 富文本互切与实时 SEO & GEO 体检 |
 | --- | --- |
@@ -75,12 +87,13 @@
 
 ## 内置运营 Agent、MCP、WebMCP 与 GEO
 
-### 1. 后台内置对话式 Agent（`⌘J` / `Ctrl+J`）与外接自定义 MCP
-进入后台「系统设置 → AI 助手 & MCP」，一键套用 **DeepSeek / OpenAI / Anthropic / OpenRouter / Ollama** 预设并保存，即可在 PC 或移动端随时呼出 VanBlog Agent（桌面端右侧抽屉支持宽屏切换，移动端自动切为圆角底部抽屉）：
+### 1. 后台内置对话式 Agent（全屏 `/admin/agent` + 无遮罩可拖拽分栏 `⌘J`）与外接自定义 MCP
+进入后台「系统设置 → AI 助手 & MCP」，一键套用 **DeepSeek / OpenAI / Anthropic / OpenRouter / Ollama** 预设并保存，即可使用两种无缝共享同一会话的交互形态：
 
-- **直连 50 个原生业务工具**：支持写稿润色、PV/UV 流量与内容健康深度分析（无标签文章、大小写重复标签、评论积压）、修改站点配置/多级菜单/友链/社交/关于页/自定义页面/自定义 CSS-JS-Head、切换与调优主题、启停与配置插件、审评与违禁词治理。
-- **支持外接任意自定义 MCP Server**：在设置里添加任意 Streamable HTTP MCP Server（搜索、GitHub、Notion、Fetch 或自建服务），一键「测试并发现工具」，内置 Agent 会自动合并调用外部工具。
-- **5 套内置 Skills + 自定义 Skills + 安全护栏**：只读工具自动执行并做 `<tool_output untrusted="true">` 防注入隔离；写操作默认暂停弹出「批准/拒绝」审批卡（支持按会话手动切换自动执行），并原生支持 DeepSeek 思考过程折叠与 Markdown 表格渲染。
+- **全屏工作台（`/admin/agent`）**：左侧常驻技能切换、50 原生工具 / 外接 MCP 状态与安全护栏开关，主画布宽屏呈现 Markdown 数据表格、深度思考过程与审批卡片。
+- **无遮罩可拖拽分栏（`⌘J` / `Ctrl+J`）**：桌面端直接与文章列表、双模式编辑器、评论、设置页并排显示（**零遮罩、不阻断左侧任何操作**），拖动分隔线自由调宽（双击还原默认），编辑文章时自动感知当前文章/草稿 ID；移动端自动切为圆角底部抽屉。
+- **直连 50 个原生工具 + 外接任意自定义 MCP Server**：写稿润色、PV/UV 流量与内容健康分析、修改站点/多级菜单/友链/社交/自定义页/主题/插件、审评与违禁词治理一步到位；在设置里添加任意 Streamable HTTP MCP Server 并点击「测试并发现工具」，内置 Agent 即自动合并调用。
+- **人机协作安全护栏**：只读工具自动执行并做 `<tool_output untrusted="true">` 防注入隔离；写操作默认暂停弹出「批准/拒绝」审批卡并展示完整 JSON 参数（支持按会话切换自动执行）。
 
 ### 2. 编辑器内划词 Diff 润色
 在 Markdown / 富文本编辑器中划词即可改写、纠错、精简、翻译或生成摘要。替换正文前会自动保存历史版本，支持逐行 Diff 对比。

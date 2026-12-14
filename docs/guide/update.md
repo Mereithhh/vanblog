@@ -13,6 +13,8 @@ order: -3
 - **平滑切换 + 30 秒自动回滚**：原子切换软链并平滑重启应用进程（Caddy 与 HTTPS 证书不中断）；新版本若在 30 秒内未通过健康检查，守护进程会自动回滚至上一稳定版本，后台也支持随时手动一键回滚。
 - **底包边界清晰**：当新版本涉及 Node 主版本或原生 C++ 依赖升级时，后台会自动识别 ABI / `minBaseImageVersion` 并提示使用下方 Docker 镜像升级；K8s / GitOps 用户可通过环境变量 `VAN_BLOG_DISABLE_OTA=true` 关闭容器内热更。
 
+![GEO 策略与 Ed25519 签名双线一键热更新面板](/assets/v2/admin-ota-update-light.webp)
+
 ---
 
 ## 升级提示（Docker / 脚本全量镜像升级）

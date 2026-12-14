@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AppShell } from '@/components/Layout/AppShell';
+import { AgentProvider } from '@/lib/agentContext';
 import { api, getToken } from '@/lib/api';
 import { applyThemeMode, getStoredTheme } from '@/lib/theme';
 import { mountAdminWebMcp } from '@/lib/webmcp';
+import AgentPage from '@/pages/Agent';
 import ArticlesPage from '@/pages/Articles';
 import CommentsPage from '@/pages/Comments';
 import Dashboard from '@/pages/Dashboard';
@@ -95,27 +97,30 @@ function AdminRoutes() {
           ) : !isAuth ? (
             <Navigate to="/user/login" replace />
           ) : (
-            <AppShell meta={meta}>
-              <Routes>
-                <Route path="/welcome" element={<Dashboard meta={meta} />} />
-                <Route path="/article" element={<ArticlesPage />} />
-                <Route path="/draft" element={<DraftsPage />} />
-                <Route path="/editor" element={<EditorPage />} />
-                <Route path="/static/img" element={<MediaPage />} />
-                <Route path="/site/comment" element={<CommentsPage />} />
-                <Route path="/site/theme" element={<ThemesPage />} />
-                <Route path="/site/plugin" element={<PluginsPage />} />
-                <Route path="/site/setting" element={<SettingsPage />} />
-                <Route path="/site/data" element={<DataManagePage />} />
-                <Route path="/site/template" element={<TemplatesPage />} />
-                <Route path="/site/customPage" element={<CustomPagesPage />} />
-                <Route path="/site/pipeline" element={<PipelinesPage />} />
-                <Route path="/site/log" element={<LogsPage />} />
-                <Route path="/about" element={<AboutPage meta={meta} />} />
-                <Route path="/" element={<Navigate to="/welcome" replace />} />
-                <Route path="*" element={<Navigate to="/welcome" replace />} />
-              </Routes>
-            </AppShell>
+            <AgentProvider>
+              <AppShell meta={meta}>
+                <Routes>
+                  <Route path="/welcome" element={<Dashboard meta={meta} />} />
+                  <Route path="/agent" element={<AgentPage />} />
+                  <Route path="/article" element={<ArticlesPage />} />
+                  <Route path="/draft" element={<DraftsPage />} />
+                  <Route path="/editor" element={<EditorPage />} />
+                  <Route path="/static/img" element={<MediaPage />} />
+                  <Route path="/site/comment" element={<CommentsPage />} />
+                  <Route path="/site/theme" element={<ThemesPage />} />
+                  <Route path="/site/plugin" element={<PluginsPage />} />
+                  <Route path="/site/setting" element={<SettingsPage />} />
+                  <Route path="/site/data" element={<DataManagePage />} />
+                  <Route path="/site/template" element={<TemplatesPage />} />
+                  <Route path="/site/customPage" element={<CustomPagesPage />} />
+                  <Route path="/site/pipeline" element={<PipelinesPage />} />
+                  <Route path="/site/log" element={<LogsPage />} />
+                  <Route path="/about" element={<AboutPage meta={meta} />} />
+                  <Route path="/" element={<Navigate to="/welcome" replace />} />
+                  <Route path="*" element={<Navigate to="/welcome" replace />} />
+                </Routes>
+              </AppShell>
+            </AgentProvider>
           )
         }
       />

@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>An AI-native self-hosted blog built for the AI era.</strong><br/>
-  Built-in interactive Agent (`⌘J`), full-stack GEO, MCP/WebMCP &amp; Agent Skills, 12 multi-shell themes, Headless CMS — all in one ~165 MB Docker container with SQLite.
+  <strong>An AI-native self-hosted blog &amp; Headless CMS built for the AI era.</strong><br/>
+  Full-screen + non-blocking resizable split-pane Agent (<code>⌘J</code>) · 50 native MCP tools &amp; custom HTTP MCP · Full-stack GEO · Ed25519-signed dual-region OTA hot updates · 12 multi-shell themes · ~165 MiB SQLite container.
 </p>
 
 <p align="center">
@@ -34,19 +34,31 @@
 
 ## What makes VanBlog AI-native
 
-- **Built-in interactive Agent (`⌘J`).** Connect DeepSeek, OpenAI, Anthropic, or any OpenAI-compatible API key and open the studio Agent drawer (desktop drawer with wide mode + mobile bottom sheet) right inside `/admin`. It runs a zero-bloat tool-calling harness over all **50 VanBlog native tools** (articles, drafts, comments, site settings, menus, friend links, socials, custom pages, themes, plugins, deep PV/UV & content-health analytics), supports **custom external HTTP MCP servers**, and ships with 5 built-in skills plus custom skills. Read-only queries run automatically, while writes pause for one-click approval (or optional per-session auto-approve).
-- **GEO-friendly out of the box.** Dynamic `/llms.txt` and `/llms-full.txt`, clean Markdown at `/post/:slug.md` and `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `BlogPosting`, `FAQPage`), JSON Feed (`/feed.json`), and AI crawler presets in `robots.txt`.
-- **AI & external agent friendly.** Expose `/api/mcp` (50 MCP tools covering full content, site config, themes/plugins, and deep analytics) and browser-native WebMCP (12 tools), plus official skills via `npx skills add Mereithhh/vanblog` so Claude Code, Codex, or your own agent can operate your blog cleanly.
-- **Highly customizable & developer friendly.** 12 trilingual themes across 7 distinct layout shells, `.vbtheme.json` import/export, 12 built-in + custom plugins, pure Headless CMS mode (`VAN_BLOG_CMS_ONLY=true`) with `@vanblog/hexo-bridge`, and zero-dependency SQLite (with automatic MongoDB compatibility).
-- **Zero-compromise core blogging.** Dual-mode editor (CodeMirror 6 Markdown ↔ TipTap rich text), line-by-line Inline AI diff, native built-in comments with forbidden-word filtering, native S3/R2/RustFS/local WebP image hosting, and automatic HTTPS in a single Docker container.
+- **Built-in Studio Agent (Full-Screen `/admin/agent` + Non-Blocking Resizable Split Pane `⌘J`).** Plug in DeepSeek, OpenAI, Anthropic, or Ollama and work side-by-side with zero backdrop dimming — drag the divider to resize while editing posts or browsing articles, jump to the full-screen Studio without losing live session state, or swipe on mobile via the native bottom sheet. Runs over **50 native operational tools** (writing, PV/UV & content-health analytics, site/menu/link/social/theme/plugin config, moderation) plus **custom external Streamable HTTP MCP servers** and custom skills, with automatic read-only execution and human-in-the-loop **Approve / Reject** cards for writes.
+- **GEO-friendly out of the box.** Dynamic `/llms.txt` and `/llms-full.txt`, clean Markdown at `/post/:slug.md` and `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `BlogPosting`, `FAQPage`), JSON Feed (`/feed.json`), and AI crawler `robots.txt` presets so search engines and LLMs cite your work accurately.
+- **First-class external Agent ecosystem.** Expose `/api/mcp` (the exact same 50 tools) and browser-native WebMCP (12 tools), plus official skills via `npx skills add Mereithhh/vanblog` so Claude Code, Cursor, or Codex can draft, configure, moderate, and troubleshoot cleanly.
+- **Ed25519-signed dual-region OTA hot updates.** Upgrade minor releases right from Admin Settings in ~5 seconds with zero Caddy/HTTPS downtime — racing China & Global mirrors, verifying Ed25519 signatures + SHA256 hashes, auto-rolling back if health checks fail within 30 seconds, and using symlink-free `NODE_PATH` loading for NAS/SMB/edge devices.
+- **Zero-compromise core blogging.** ~165 MiB single container with embedded SQLite (100% compatible with existing MongoDB sites), 12 trilingual themes across 7 distinct layout shells (`.vbtheme.json`), 12 plugins, Headless CMS + `@vanblog/hexo-bridge`, lossless CodeMirror 6 ↔ TipTap editor, built-in comments, and native S3/R2/WebP media hosting.
 
 ## Start here
 
-- **Try the studio & Agent.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) (`demo` / `demo`), switch between Markdown and rich text, or press `⌘J` to preview the built-in VanBlog Agent drawer. (The public demo disables writes and live LLM calls.)
-- **Self-host in one minute.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB deployments upgrade seamlessly.
+- **Try the Studio & Agent.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) (`demo` / `demo`), open **VanBlog Agent** full-screen or press `⌘J` for the non-blocking split pane. (The public demo disables writes and live LLM calls.)
+- **Self-host in one minute.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB deployments upgrade seamlessly, and routine updates happen in-place via signed OTA.
 - **Pick a layout shell or go Headless.** Try Terminal for technical notes, Research Folio for an academic homepage, Editorial for long-form essays, or [pull public posts into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo) with webhook rebuilds.
 
-## Preview
+## Live Screenshots
+
+### Built-in VanBlog Agent: Full-Screen Studio & Non-Blocking Resizable Split Pane (`⌘J`)
+
+| Full-screen `/admin/agent`: parallel tool calls, reasoning & write approval card | Side-by-side split pane (`⌘J`): edit posts on the left, resize & chat on the right |
+| --- | --- |
+| ![VanBlog Agent Full-Screen Studio](docs/public/assets/v2/agent-fullscreen-light.webp) | ![Non-Blocking Resizable Split-Pane Agent beside Editor](docs/public/assets/v2/agent-split-editor-light.webp) |
+
+### Custom External MCP Tool Discovery & Ed25519 Signed Dual-Region OTA
+
+| AI presets + live Streamable HTTP MCP tool discovery | GEO crawler presets + Ed25519 signed dual-region OTA hot updates |
+| --- | --- |
+| ![AI & Custom External MCP Discovery](docs/public/assets/v2/admin-ai-mcp-settings-light.webp) | ![GEO & Signed Dual-Region OTA Hot Updates](docs/public/assets/v2/admin-ota-update-light.webp) |
 
 ### Admin studio and dual-mode editor
 
@@ -75,12 +87,13 @@
 
 ## Built-in Studio Agent, MCP, WebMCP & GEO
 
-### 1. Built-in Interactive Studio Agent (`⌘J` / `Ctrl+J`) & Custom MCP
-Open **Settings → AI Assistant & MCP**, pick a one-click preset (**DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, or **Ollama**), and press `⌘J` anywhere in `/admin` (desktop drawer with wide mode + mobile bottom sheet):
+### 1. Built-in Studio Agent (Full-Screen `/admin/agent` + Resizable Split Pane `⌘J`) & Custom MCP
+Open **Settings → AI Assistant & MCP**, pick a one-click preset (**DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, or **Ollama**), and use two seamless views sharing one live conversation session:
 
-- **50 native operational tools**: Draft/polish posts, analyze PV/UV traffic & content health (untagged posts, duplicate tags, comment backlog), edit site info, header menus, friend links, socials, `/about`, custom pages, custom CSS/JS/head, switch/configure themes, toggle plugins, and moderate comments.
-- **Attach any external custom MCP server**: Add Streamable HTTP MCP servers (search, GitHub, Notion, Fetch, or your own internal tools) right in Settings with live **Test & Discover Tools** — the built-in Agent automatically discovers and calls them alongside VanBlog's 50 native tools.
-- **5 built-in skills + custom skills & safety guardrails**: Read-only tools auto-run inside an `<tool_output untrusted="true">` prompt-injection boundary; write/config/publish/delete calls default to one-click **Approve / Reject** cards (with an optional per-session auto-approve toggle). DeepSeek `reasoning_content` streams into a collapsible thinking trace.
+- **Full-Screen Studio (`/admin/agent`)**: Dedicated sidebar for Skills, 50 native tools / external MCP status, and safety toggles, paired with a spacious central canvas for Markdown tables, collapsible DeepSeek reasoning, and write approval cards.
+- **Non-Blocking Resizable Split Pane (`⌘J` / `Ctrl+J`)**: Docks cleanly beside Articles, Editor, Comments, or Settings with **zero backdrop dimming** — drag the divider to resize (double-click to reset), automatically inherits active post/draft context in the editor, and adapts to a native bottom sheet on mobile.
+- **50 native operational tools + custom external MCP**: Draft/polish posts, inspect PV/UV & content health, manage site settings, menus, links, socials, themes, plugins, and comments; attach any Streamable HTTP MCP server with live **Test & Discover Tools**.
+- **Human-in-the-loop guardrails**: Read-only tools auto-run inside an `<tool_output untrusted="true">` prompt-injection boundary; write/config/publish/delete calls pause for one-click **Approve / Reject** review with full JSON args.
 
 ### 2. In-editor Inline AI Diff & Polish
 Inside the Markdown/rich-text editor, proofread drafts, rewrite selections with line-by-line inline diffs, shorten paragraphs, translate text, or generate summaries. A revision snapshot is saved automatically before replacing text.

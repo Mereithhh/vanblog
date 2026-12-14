@@ -15,6 +15,7 @@ import {
   Monitor,
   Moon,
   Palette,
+  PanelRight,
   Plug,
   ScrollText,
   Search,
@@ -33,6 +34,8 @@ import { api, setToken } from '@/lib/api';
 import { ADMIN_LOCALES, useAdminLocale } from '@/lib/i18n';
 import { useAdminTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { AgentSplitDock } from '@/components/Agent/AgentWorkspace';
+import { useAgentSession } from '@/lib/agentContext';
 import { CommandPalette } from './CommandPalette';
 import { AgentDrawer } from './AgentDrawer';
 
@@ -48,7 +51,7 @@ export function AppShell({ meta, children }: AppShellProps) {
   const { mode, cycleMode } = useAdminTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [agentOpen, setAgentOpen] = useState(false);
+  const { dockOpen, setDockOpen, dockToSide } = useAgentSession();
 
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const desktop = useMediaQuery('(min-width: 64rem)');
@@ -87,7 +90,10 @@ export function AppShell({ meta, children }: AppShellProps) {
       label: t('navWorkspace'),
       items: [
         ...(!isCollaborator
-          ? [{ to: '/welcome', label: t('dashboard'), icon: LayoutDashboard }]
+          ? [
+              { to: '/welcome', label: t('dashboard'), icon: LayoutDashboard },
+              { to: '/agent', label: 'VanBlog Agent', icon: Sparkles },
+            ]
           : []),
         { to: '/article', label: t('articles'), icon: FileText },
         { to: '/draft', label: t('drafts'), icon: FileEdit },
@@ -193,15 +199,37 @@ export function AppShell({ meta, children }: AppShellProps) {
           data-testid="agent-drawer-trigger"
           onClick={() => {
             setMobileOpen(false);
-            setAgentOpen(true);
+            if (location.pathname.startsWith('/agent')) {
+              dockToSide();
+            } else {
+              setDockOpen(!dockOpen);
+            }
           }}
-          className="flex w-full min-h-11 lg:min-h-9 items-center justify-between rounded-lg border border-[#3465ef]/30 bg-[#3465ef]/8 px-3 py-2 text-[13px] font-medium text-[#275adb] dark:border-[#729aff]/30 dark:bg-[#729aff]/12 dark:text-[#a8c0ff] hover:bg-[#3465ef]/14 transition cursor-pointer"
+          className={cn(
+            'flex w-full min-h-11 lg:min-h-9 items-center justify-between rounded-lg border px-3 py-2 text-[13px] font-medium transition cursor-pointer',
+            dockOpen && !location.pathname.startsWith('/agent')
+              ? 'border-[#3465ef] bg-[#3465ef] text-white dark:border-[#729aff] dark:bg-[#729aff] dark:text-slate-950'
+              : 'border-[#3465ef]/30 bg-[#3465ef]/8 text-[#275adb] dark:border-[#729aff]/30 dark:bg-[#729aff]/12 dark:text-[#a8c0ff] hover:bg-[#3465ef]/14',
+          )}
         >
           <span className="flex items-center gap-1.5 truncate">
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">VanBlog Agent</span>
+            <PanelRight className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              {locale === 'en'
+                ? 'Split Agent'
+                : locale === 'zh-TW'
+                  ? '分欄 Agent'
+                  : '分栏对话 Agent'}
+            </span>
           </span>
-          <kbd className="hidden lg:block rounded border border-[#3465ef]/30 bg-card/80 px-1.5 py-0.5 font-mono text-[10px]">
+          <kbd
+            className={cn(
+              'hidden lg:block rounded border px-1.5 py-0.5 font-mono text-[10px]',
+              dockOpen && !location.pathname.startsWith('/agent')
+                ? 'border-white/30 bg-white/15 text-white dark:border-slate-950/30 dark:bg-slate-950/15 dark:text-slate-950'
+                : 'border-[#3465ef]/30 bg-card/80',
+            )}
+          >
             ⌘J
           </kbd>
         </button>
@@ -296,8 +324,12 @@ export function AppShell({ meta, children }: AppShellProps) {
     </div>
   );
 
-  // Editor page gets a clean full-bleed layout without sidebar clutter on small viewports
-  const isEditorRoute = location.pathname.startsWith('/editor') || location.pathname.startsWith('/code');
+  // Editor and Full-Screen Agent routes get a clean full-bleed viewport layout
+  const isAgentRoute = location.pathname.startsWith('/agent');
+  const isFullBleedRoute =
+    location.pathname.startsWith('/editor') ||
+    location.pathname.startsWith('/code') ||
+    isAgentRoute;
 
   return (
     <div className="flex min-h-dvh bg-background text-foreground">
@@ -333,7 +365,7 @@ export function AppShell({ meta, children }: AppShellProps) {
       <div
         className={cn(
           'flex-1 flex flex-col min-w-0',
-          isEditorRoute && 'h-dvh overflow-hidden',
+          isFullBleedRoute && 'h-dvh overflow-hidden',
         )}
       >
         {/* Mobile Header */}
@@ -360,7 +392,10 @@ export function AppShell({ meta, children }: AppShellProps) {
             <button
               type="button"
               data-testid="agent-drawer-trigger-mobile"
-              onClick={() => setAgentOpen(true)}
+              onClick={() => {
+                if (isAgentRoute) dockToSide();
+                else setDockOpen(true);
+              }}
               className="grid size-11 place-items-center rounded-lg text-[#275adb] dark:text-[#a8c0ff] hover:bg-muted cursor-pointer"
               aria-label="VanBlog Agent"
             >
@@ -380,7 +415,7 @@ export function AppShell({ meta, children }: AppShellProps) {
         <main
           className={cn(
             'flex-1 min-w-0',
-            isEditorRoute
+            isFullBleedRoute
               ? 'p-0 min-h-0 overflow-hidden'
               : 'p-4 md:p-6 lg:p-8 max-w-[1360px] w-full mx-auto',
           )}
@@ -389,8 +424,15 @@ export function AppShell({ meta, children }: AppShellProps) {
         </main>
       </div>
 
+      {/* Desktop non-blocking resizable split pane (no backdrop overlay!) */}
+      {desktop && dockOpen && !isAgentRoute && <AgentSplitDock />}
+
+      {/* Mobile bottom-sheet drawer */}
+      {!desktop && !isAgentRoute && (
+        <AgentDrawer open={dockOpen} onOpenChange={setDockOpen} />
+      )}
+
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
-      <AgentDrawer open={agentOpen} onOpenChange={setAgentOpen} />
     </div>
   );
 }

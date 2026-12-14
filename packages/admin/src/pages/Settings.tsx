@@ -1867,7 +1867,7 @@ export default function SettingsPage() {
                 <h3 className="text-sm font-semibold">增量静态渲染 (ISR)</h3>
                 <div className="flex flex-wrap items-center gap-3">
                   <NativeSelect
-                    className="w-48"
+                    className="w-56"
                     value={isrMode}
                     onChange={async (e) => {
                       const prev = isrMode;

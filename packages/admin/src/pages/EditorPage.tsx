@@ -267,16 +267,19 @@ export default function EditorPage() {
     <div className="flex h-full min-h-0 flex-col bg-background">
       {/* Minimal Studio Top Bar */}
       <header className="vb-editor-header flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="flex items-center gap-2 min-w-[220px] flex-1">
           <Button
             size="sm"
             variant="ghost"
+            className="shrink-0"
             onClick={() => navigate(type === 'draft' ? '/draft' : '/article')}
           >
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">{t('editorBack')}</span>
           </Button>
-          <Badge variant="secondary">{type === 'draft' ? '草稿' : type === 'about' ? '关于' : '文章'}</Badge>
+          <Badge variant="secondary" className="shrink-0">
+            {type === 'draft' ? '草稿' : type === 'about' ? '关于' : '文章'}
+          </Badge>
           <Input
             data-testid="editor-title-input"
             value={title}
@@ -286,9 +289,9 @@ export default function EditorPage() {
               setMeta((m) => ({ ...m, title: e.target.value }));
             }}
             placeholder="输入文章标题…"
-            className="min-w-0 max-w-md border-transparent bg-transparent font-semibold text-sm hover:border-border focus-visible:border-border h-8"
+            className="flex-1 min-w-0 max-w-md border-transparent bg-transparent font-semibold text-sm hover:border-border focus-visible:border-border h-8"
           />
-          <span className="hidden xl:inline text-xs text-muted-foreground tabular-nums">
+          <span className="hidden xl:inline shrink-0 text-xs text-muted-foreground tabular-nums">
             {wordCount} 字
           </span>
         </div>
