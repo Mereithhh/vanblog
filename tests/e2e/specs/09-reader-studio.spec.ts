@@ -89,7 +89,17 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
                 await menu.click();
                 await expect(menu).toHaveAttribute('aria-expanded', 'true');
                 await expect(page.locator('#nav-mobile a[href="/timeline"]').first()).toBeVisible();
+                const panel = page.locator('#nav-mobile');
+                await expect(panel).toHaveJSProperty('open', true);
+                await expect(panel.locator('.vb-drawer-close')).toBeFocused();
+                await expect(panel.locator('a[aria-current="page"]').first()).toBeVisible();
+                await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+                await page.keyboard.press('Shift+Tab');
+                await expect(panel.locator('a').last()).toBeFocused();
+                await page.keyboard.press('Tab');
+                await expect(panel.locator('.vb-drawer-close')).toBeFocused();
                 await page.keyboard.press('Escape');
+                await expect(menu).toBeFocused();
                 await expect(menu).toHaveAttribute('aria-expanded', 'false');
               }
             } else {
@@ -140,6 +150,8 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
               const overflow = await page.locator('html').evaluate(el => el.style.overflow);
               await page.locator('[data-toc-fab]').click();
               await expect(page.locator('[data-toc-drawer]')).toBeVisible();
+              await expect(page.locator('[data-toc-drawer] .title-anchor.active')).toHaveCount(1);
+              await expect(page.locator('[data-toc-drawer] .vb-drawer-close')).toBeFocused();
               await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
               await page.keyboard.press('Escape');
               await expect.poll(() => page.locator('html').evaluate(el => el.style.overflow)).toBe(overflow);
@@ -157,6 +169,36 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
       expect(errors).toEqual([]);
     });
   }
+
+  test('Mobile drawers dismiss and follow a deep section without losing the reading position', async ({ page, request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(postUrl);
+    const menu = page.locator('[aria-controls="nav-mobile"]');
+    const panel = page.locator('#nav-mobile');
+    await menu.click();
+    await expect(panel).toBeVisible();
+    await page.mouse.click(334, 300);
+    await expect(menu).toBeFocused();
+    await menu.click();
+    await expect(panel).toHaveJSProperty('open', true);
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect(panel).toHaveJSProperty('open', false);
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    await page.setViewportSize({ width: 360, height: 640 });
+    const fab = page.locator('[data-toc-fab]');
+    await fab.click();
+    const section = page.locator('[data-toc-drawer] .title-anchor').nth(23);
+    await section.click();
+    await expect(fab).toBeFocused();
+    await expect.poll(() => page.locator('.post-content h2').nth(23).evaluate(el =>
+      Math.abs(el.getBoundingClientRect().top - 56))).toBeLessThan(10);
+    await fab.click();
+    await expect(section).toHaveAttribute('aria-current', 'true');
+    await expect(section).toBeInViewport();
+    await page.locator('[data-toc-drawer] .vb-drawer-close').click();
+    await expect(fab).toBeFocused();
+  });
 
   test('Studio fits a site name and ten mixed menu links on desktop without an orphan row', async ({ page, request }) => {
     await activate(request, await getAdminToken(request), 'vanblog-v2');

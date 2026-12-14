@@ -218,7 +218,9 @@ export default function (props: {
           isOpen={isOpen}
           setIsOpen={setIsOpen}
           showAdminButton={props.option.showAdminButton}
-          showFriends={props.option.showFriends}
+          siteName={props.option.siteName}
+          logo={props.option.logo}
+          logoDark={props.option.logoDark}
           showRSS={props.option.showRSS}
           menus={props.option.menus}
         />

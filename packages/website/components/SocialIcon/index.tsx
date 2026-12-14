@@ -30,29 +30,11 @@ export default function (props: { item: SocialItem }) {
     }
   }, [theme]);
   const [show, setShow] = useState(false);
-  const iconSize = 20;
-  const iconStyle = { marginLeft: "12px" };
-  const iconClass =
-    "fill-gray-500 dark:text-dark dark:group-hover:text-dark-r transition-all ";
+  const iconSize = 18;
   const label = getSocialLabel(props.item);
   const icon = getIcon(props.item.type, iconSize, props.item.icon);
-  if (props.item.type == "email") {
-    return (
-      <a
-        style={{
-          display: "inline-flex",
-          width: "100%",
-          justifyContent: "start",
-        }}
-        href={getSocialHref(props.item)}
-      >
-        <span className={iconClass} style={iconStyle}>
-          {icon}
-        </span>
-        <span className="inline-flex items-center ml-1">{label}</span>
-      </a>
-    );
-  } else if (isQrSocialType(props.item.type)) {
+  const content = <><span aria-hidden="true">{icon}</span><span>{label}</span></>;
+  if (isQrSocialType(props.item.type)) {
     return (
       <Popover
         isOpen={show}
@@ -89,40 +71,17 @@ export default function (props: { item: SocialItem }) {
           );
         }}
       >
-        <a
-          target={"_blank"}
-          style={{
-            display: "inline-flex",
-            width: "100%",
-            justifyContent: "start",
-          }}
-          onClick={() => {
-            setShow(!show);
-          }}
-        >
-          <span style={iconStyle} className={iconClass}>
-            {icon}
-          </span>
-          <span className="inline-flex items-center ml-1">{label}</span>
-        </a>
+        <button type="button" aria-expanded={show} onClick={() => setShow(!show)}
+          onKeyDown={event => { if (event.key === "Escape") setShow(false); }}>
+          {content}
+        </button>
       </Popover>
     );
-  } else {
-    return (
-      <a
-        style={{
-          display: "inline-flex",
-          width: "100%",
-          justifyContent: "start",
-        }}
-        href={getSocialHref(props.item)}
-        target="_blank"
-      >
-        <span style={iconStyle} className={iconClass}>
-          {icon}
-        </span>
-        <span className="inline-flex items-center ml-1">{label}</span>
-      </a>
-    );
   }
+  return (
+    <a href={getSocialHref(props.item)} rel="noopener noreferrer"
+      target={props.item.type === "email" ? undefined : "_blank"}>
+      {content}
+    </a>
+  );
 }

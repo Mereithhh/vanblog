@@ -1,123 +1,102 @@
-import { usePageScrollLock } from "../../utils/pageScrollLock";
-import { slide as Menu } from "react-burger-menu";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useCallback, useEffect } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { MenuItem } from "../../api/getAllData";
-import { describeNavItem, describeNavMenu, withNavCurrentClass } from "../NavBar/active";
+import { showDrawer } from "../../utils/drawer";
 import { useLocale } from "../../utils/localeContext";
-export default function (props: {
+import { usePageScrollLock } from "../../utils/pageScrollLock";
+import { ThemeContext } from "../../utils/themeContext";
+import { ProfileImage } from "../ImageBox/ResilientImage";
+import { describeNavMenu, isExternalNavHref, NavItemState, withNavCurrentClass } from "../NavBar/active";
+
+const paths: Record<string, string> = {
+  "/": "M3 10 12 3l9 7v10H15v-7H9v7H3Z",
+  "/tag": "M3 3h9l10 10-9 9L3 12Z M8 8h.1",
+  "/category": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  "/timeline": "M3 11a9 9 0 1 1 2 7M3 5v6h5M12 7v5l3 2",
+  "/link": "M9 15l6-6m-4-2 2-2a4.25 4.25 0 0 1 6 6l-2 2m-4 4-2 2a4.25 4.25 0 0 1-6-6l2-2",
+  "/about": "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0",
+  "/feed.xml": "M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+  "/admin": "M13 4H4v16h16v-9M10 14l4-1 8-8-3-3-8 8Z",
+  external: "M6 18 18 6M7 6h11v11",
+  page: "M5 3h9l5 5v13H5ZM14 3v5h5M9 12h6M9 16h4",
+};
+
+function Icon({ href }: { href: string }) {
+  const path = isExternalNavHref(href) ? "/link" : href.split(/[?#]/)[0];
+  return (
+    <svg aria-hidden="true" className={href === "external" ? "vb-external" : undefined}
+      viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d={paths[path] || paths.page} />
+    </svg>
+  );
+}
+
+export default function NavBarMobile(props: {
   isOpen: boolean;
   setIsOpen: (i: boolean) => void;
+  siteName: string;
+  logo: string;
+  logoDark: string;
   showRSS: "true" | "false";
-  showFriends: "true" | "false";
   showAdminButton: "true" | "false";
   menus: MenuItem[];
 }) {
   const { asPath } = useRouter();
   const { t, translateMenu } = useLocale();
+  const { theme } = useContext(ThemeContext);
   const { isOpen, setIsOpen } = props;
+  const ref = useRef<HTMLDialogElement>(null);
   usePageScrollLock(isOpen);
   useEffect(() => {
-    if (!isOpen) return;
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => { if (desktop.matches) setIsOpen(false); };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
+    if (isOpen && ref.current) return showDrawer(ref.current, () => setIsOpen(false));
   }, [isOpen, setIsOpen]);
 
-  const renderItem = useCallback(
-    (item: MenuItem, state: ReturnType<typeof describeNavItem>, isSub?: boolean) => {
-      const cls = withNavCurrentClass(
-        "side-bar-item dark:border-dark-2 dark:hover:bg-dark-2",
-        state.current,
-        "sidebar"
-      );
-      if (item.value.includes("http")) {
-        return (
-          <li className={cls} key={item.id}>
-            <a
-              className={`w-full inline-block  ${isSub ? "px-6" : "px-4"}`}
-              target="_blank"
-              href={item.value}
-            >
-              {translateMenu(item.name)}
-            </a>
-          </li>
-        );
-      } else {
-        return (
-          <li className={cls} key={item.id}>
-            <Link href={item.value} aria-current={state.ariaCurrent}>
-              <div className={`w-full inline-block  ${isSub ? "px-8" : "px-4"}`}>
-                {translateMenu(item.name)}
-              </div>
-            </Link>
-          </li>
-        );
-      }
-    },
-    [translateMenu]
-  );
-  const renderLinks = useCallback(() => {
-    const arr: any[] = [];
-    const states = describeNavMenu(props.menus, asPath, "sidebar");
-    props.menus.forEach((item, index) => {
-      const state = states[index];
-      arr.push(renderItem(item, state));
-      if (item.children && item.children.length > 0) {
-        item.children.forEach((i, childIndex) => {
-          arr.push(
-            renderItem(
-              i,
-              state.children?.[childIndex] ??
-                describeNavItem(i, asPath, "sidebar"),
-              true
-            )
+  function renderItems(items: NavItemState[], nested = false) {
+    return (
+      <ul>
+        {items.map((state, i) => {
+          const external = isExternalNavHref(state.href);
+          const Tag = external ? "a" : Link;
+          return (
+            <li key={i}>
+              <Tag href={state.href} aria-current={state.ariaCurrent}
+                className={withNavCurrentClass("vb-drawer-link", state.current, "sidebar")}
+                target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
+                onClick={() => setIsOpen(false)}>
+                {!nested && <Icon href={state.href} />}
+                {translateMenu(state.name)}
+                {external && <Icon href="external" />}
+              </Tag>
+              {!!state.children?.length && renderItems(state.children, true)}
+            </li>
           );
-        });
-      }
-    });
-    return arr;
-  }, [props, asPath, renderItem]);
+        })}
+      </ul>
+    );
+  }
+
   return (
-    <>
-      <div>
-        <Menu
-          id="nav-mobile"
-          disableAutoFocus={true}
-          customCrossIcon={false}
-          customBurgerIcon={false}
-          isOpen={props.isOpen}
-          onStateChange={(state) => setIsOpen(state.isOpen)}
-        >
-          <ul
-            onClick={() => setIsOpen(false)}
-            className=" block text-sm text-gray-600 divide-y divide-dashed dark:text-dark "
-          >
-            {renderLinks()}
-            {props.showRSS === "true" && (
-              <li className="side-bar-item dark:border-dark-2">
-                <a className="block px-4" href="/feed.xml">RSS</a>
-              </li>
-            )}
-            {props.showAdminButton == "true" && (
-              <li
-                className="side-bar-item dark:border-dark-2 dark:hover:bg-dark-2"
-                key={"rss-phone-nav-btn"}
-              >
-                <a
-                  className="w-full inline-block px-4 "
-                  target="_blank"
-                  href={"/admin"}
-                >
-                  {t("admin")}
-                </a>
-              </li>
-            )}
-          </ul>
-        </Menu>
+    <dialog ref={ref} id="nav-mobile" className="vb-drawer" aria-label={t("menu")}>
+      <div className="vb-drawer-head">
+        <ProfileImage name={props.siteName} size={36} className="vb-drawer-logo"
+          src={(theme.includes("dark") && props.logoDark) || props.logo} fallbackSrc={props.logo} />
+        <strong>{props.siteName}</strong>
+        <button type="button" className="vb-drawer-close" aria-label={t("closeMenu")} onClick={() => setIsOpen(false)} />
       </div>
-    </>
+      <nav className="vb-drawer-scroll">
+        {renderItems(describeNavMenu(props.menus, asPath, "sidebar"))}
+      </nav>
+      {(props.showRSS === "true" || props.showAdminButton === "true") && (
+        <div className="vb-drawer-foot">
+          {props.showRSS === "true" && <a className="vb-drawer-link" href="/feed.xml" onClick={() => setIsOpen(false)}>
+            <Icon href="/feed.xml" />RSS
+          </a>}
+          {props.showAdminButton === "true" && <a className="vb-drawer-link" href="/admin" target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)}>
+            <Icon href="/admin" />{t("admin")}
+          </a>}
+        </div>
+      )}
+    </dialog>
   );
 }

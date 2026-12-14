@@ -20,6 +20,7 @@ function emitBuildMeta(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), emitBuildMeta()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@': path.resolve(__dirname, './src'),
     },

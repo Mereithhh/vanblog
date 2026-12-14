@@ -15,7 +15,10 @@ export interface ActiveConfig {
 @Injectable()
 export class ISRProvider {
   urlList = ['/', '/category', '/tag', '/timeline', '/about', '/link'];
-  base = 'http://127.0.0.1:3001/api/revalidate?path=';
+  // A separately started website (including the E2E runner) can use another loopback port.
+  private readonly websitePort =
+    process.env.VANBLOG_DISABLE_WEBSITE === 'true' && Number(process.env.VANBLOG_WEBSITE_PORT);
+  base = 'http://127.0.0.1:' + (this.websitePort || 3001) + '/api/revalidate?path=';
   logger = new Logger(ISRProvider.name);
   timer = null;
   constructor(

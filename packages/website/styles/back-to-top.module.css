@@ -5,6 +5,7 @@
   position: fixed;
   right: 1rem;
   bottom: 2rem;
+  bottom: calc(2rem + env(safe-area-inset-bottom));
   width: 42px;
   height: 42px;
   background-color: #fff;
@@ -12,5 +13,5 @@
   z-index: 90;
   cursor: pointer;
   text-align: center;
-  box-shadow: 2px 2px 10px 0 rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 12px #11182716, 0 0 0 1px #8794a533;
 }

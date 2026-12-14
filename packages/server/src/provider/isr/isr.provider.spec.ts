@@ -91,3 +91,15 @@ describe('ISRProvider', () => {
     expect(revalidated).toEqual(expect.arrayContaining(['/post/30', '/post/gitea']));
   });
 });
+
+it('revalidates the separately started frontend on its configured port', () => {
+  const env = process.env;
+  try {
+    process.env = { ...env, VANBLOG_DISABLE_WEBSITE: 'true', VANBLOG_WEBSITE_PORT: '13001' };
+    expect(createProvider([]).provider.base).toBe('http://127.0.0.1:13001/api/revalidate?path=');
+    process.env.VANBLOG_DISABLE_WEBSITE = 'false';
+    expect(createProvider([]).provider.base).toBe('http://127.0.0.1:3001/api/revalidate?path=');
+  } finally {
+    process.env = env;
+  }
+});

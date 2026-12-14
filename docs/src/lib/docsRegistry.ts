@@ -13,7 +13,6 @@ export interface DocEntry {
   description: string;
   body: string;
   plainText: string;
-  headings: DocHeading[];
 }
 
 export interface SidebarGroup {
@@ -75,28 +74,6 @@ export function slugifyHeading(text: string): string {
     .replace(/\s+/g, '-');
 }
 
-function extractHeadings(body: string): DocHeading[] {
-  const headings: DocHeading[] = [];
-  let inFence = false;
-  for (const line of body.split(/\r?\n/)) {
-    if (/^```/.test(line.trim())) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    const m = line.match(/^(#{2,3})\s+(.+)$/);
-    if (m) {
-      const text = m[2].replace(/\s+#+$/, '').trim();
-      headings.push({
-        level: m[1].length,
-        text,
-        id: slugifyHeading(text),
-      });
-    }
-  }
-  return headings;
-}
-
 function normalizePathToSlug(rawKey: string): string {
   let s = rawKey.replace(/^\.\.\/\.\.\//, '').replace(/\.md$/i, '');
   if (s === 'README') return '';
@@ -128,7 +105,6 @@ for (const [key, raw] of Object.entries(rawModules)) {
     description,
     body,
     plainText,
-    headings: extractHeadings(body),
   });
 }
 

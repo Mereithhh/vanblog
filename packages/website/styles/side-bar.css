@@ -1,72 +1,165 @@
-/* Position and sizing of burger button */
-.bm-burger-button {
+/* One mobile surface for the site menu, reading outline and documentation. */
+.vb-drawer {
+  --drawer-ink: #192333;
+  --drawer-sub: #57657a;
+  --drawer-line: #17202d19;
+  --drawer-paper: #fff;
+  --drawer-accent: var(--vanblog-accent, var(--vb-accent, #315fdf));
+  --slide: -100%;
   position: fixed;
-  width: 36px;
-  height: 30px;
-  left: 36px;
-  top: 36px;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(22rem, 88vw);
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--drawer-paper);
+  color: var(--drawer-ink);
+  border: 0;
+  border-radius: 0 24px 24px 0;
+  box-shadow: 0 12px 60px #0a14312b;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-
-/* Color/shape of burger icon bars */
-.bm-burger-bars {
-  background: #373a47;
+.vb-drawer[data-side="right"] {
+  --slide: 100%;
+  inset: 0 0 0 auto;
+  padding-inline: 0 env(safe-area-inset-right);
+  border-radius: 24px 0 0 24px;
 }
-
-/* Color/shape of burger icon bars on hover*/
-.bm-burger-bars-hover {
-  background: #a90000;
+.dark .vb-drawer {
+  --drawer-paper: #191c23;
+  --drawer-ink: #f2f3f7;
+  --drawer-sub: #b4bece;
+  --drawer-line: #ffffff1f;
 }
-
-/* Position and sizing of clickable cross button */
-.bm-cross-button {
-  height: 24px;
-  width: 24px;
+.vb-drawer[open] { display: flex; flex-direction: column; }
+.vb-drawer::backdrop { background: rgb(9 16 30 / .36); backdrop-filter: blur(4px); }
+.dark .vb-drawer::backdrop { background: rgb(0 3 10 / .6); }
+@media (prefers-reduced-motion: no-preference) {
+  .vb-drawer {
+    transform: translateX(var(--slide));
+    transition: transform .24s cubic-bezier(.22,.8,.24,1), display .24s allow-discrete, overlay .24s allow-discrete;
+  }
+  .vb-drawer::backdrop {
+    opacity: 0;
+    transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete;
+  }
+  .vb-drawer[open] { transform: translateX(0); }
+  .vb-drawer[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .vb-drawer[open] { transform: translateX(var(--slide)); }
+    .vb-drawer[open]::backdrop { opacity: 0; }
+  }
 }
-
-/* Color/shape of close button cross */
-.bm-cross {
-  background: #bdc3c7;
+.vb-drawer-head, .vb-drawer-foot {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: .75rem;
+  margin: 0 1.25rem;
+  padding-block: 1rem;
 }
-
-/*
-Sidebar wrapper styles
-Note: Beware of modifying this element as it can break the animations - you should not need to touch it in most cases
-*/
-.bm-menu-wrap {
-  position: fixed;
-  height: 100%;
+.vb-drawer-head { border-bottom: 1px solid var(--drawer-line); }
+.vb-drawer-head > strong {
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-
-/* General sidebar styles */
-.bm-menu {
-  background: #fff;
-  padding: 0.5em 0;
-  font-size: 1.15em;
-  width: 250px;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
-  z-index: 110;
+.vb-drawer-logo { flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 50%; }
+.vb-drawer-close {
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+  color: var(--drawer-sub);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  cursor: pointer;
 }
-.dark .bm-menu {
-  background: #26282c;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+.vb-drawer-close::before, .vb-drawer-close::after {
+  content: "";
+  grid-area: 1/1;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
 }
-
-/* Morph shape necessary with bubble or elastic */
-.bm-morph-shape {
-  fill: #373a47;
+.vb-drawer-close::after { transform: rotate(-45deg); }
+.vb-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem .875rem;
+  scrollbar-width: thin;
 }
-
-/* Wrapper for item list */
-.bm-item-list {
-  color: #b8b7ad;
+.vb-drawer .vb-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  min-height: 48px;
+  padding: .625rem .875rem;
+  margin: .125rem 0;
+  font-size: .975rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: inherit;
+  border-radius: 12px;
+  text-decoration: none;
+  word-break: normal;
+  transition: background-color .16s;
 }
-
-/* Individual item */
-.bm-item {
-  display: inline-block;
+.vb-drawer-link svg { width: 20px; height: 20px; flex: none; color: var(--drawer-sub); }
+.vb-drawer-link .vb-external { width: 16px; height: 16px; margin-left: auto; }
+.vb-drawer-link:hover, .vb-drawer-close:hover { background: var(--drawer-line); }
+.vb-drawer .vb-drawer-link:is(.side-bar-item-current,[aria-current="page"]) {
+  background: color-mix(in srgb, var(--drawer-accent) 11%, transparent);
+  color: color-mix(in srgb, var(--drawer-accent) 62%, var(--drawer-ink));
+  font-weight: 650;
 }
-
-/* Styling of overlay */
-.bm-overlay {
-  background: #00000026 !important;
+.vb-drawer-link[aria-current="page"] svg { color: inherit; }
+.vb-drawer-link[aria-current="page"]::after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: currentColor;
+  border-radius: 50%;
+}
+.vb-drawer-scroll ul { list-style: none; }
+.vb-drawer-scroll ul ul {
+  margin-inline-start: 1.45rem;
+  padding-inline-start: .6rem;
+  border-inline-start: 1px solid var(--drawer-line);
+  color: var(--drawer-sub);
+}
+.vb-drawer-foot { border-top: 1px solid var(--drawer-line); }
+.vb-drawer-foot .vb-drawer-link {
+  flex: 1;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem;
+  color: var(--drawer-sub);
+  font-size: .875rem;
+  border: 1px solid var(--drawer-line);
+}
+.vb-drawer :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (max-height: 420px) {
+  .vb-drawer-head, .vb-drawer-foot { padding-block: .25rem; }
+  .vb-drawer-scroll { padding-block: .375rem; }
 }

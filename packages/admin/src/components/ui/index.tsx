@@ -245,24 +245,25 @@ export function Drawer({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]" />
+        <DialogPrimitive.Overlay className="admin-scrim fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm dark:bg-black/60" />
         <DialogPrimitive.Content
+          aria-describedby={undefined}
           className={cn(
-            'fixed right-0 top-0 bottom-0 z-50 w-[94vw] border-l border-border bg-card shadow-2xl flex flex-col',
+            'admin-drawer admin-detail fixed right-0 top-0 h-dvh z-50 w-[94vw] rounded-l-3xl overflow-hidden border-l border-border bg-card shadow-2xl flex flex-col',
             width,
           )}
         >
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-            <DialogPrimitive.Title className="text-base font-semibold text-foreground">
+          <div className="flex shrink-0 gap-3 items-center justify-between px-5 py-3 border-b border-border">
+            <DialogPrimitive.Title className="min-w-0 text-base font-semibold text-foreground wrap-anywhere">
               {title}
             </DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <button
                 type="button"
                 aria-label="Close drawer"
-                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                className="grid size-11 place-items-center shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X className="size-5" />
               </button>
             </DialogPrimitive.Close>
           </div>

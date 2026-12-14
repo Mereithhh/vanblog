@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/common';
 import { marked } from 'marked';
-import { slugifyHeading } from './docsRegistry';
+import { slugifyHeading, type DocHeading } from './docsRegistry';
 
 function preprocessVuePressSyntax(md: string): string {
   // Convert VuePress ::: tip / warning / info / danger / note containers into callout HTML
@@ -26,14 +26,21 @@ function preprocessVuePressSyntax(md: string): string {
   return out;
 }
 
-export function renderDocMarkdown(rawBody: string): string {
+export function renderDocMarkdown(rawBody: string) {
+  const headings: DocHeading[] = [];
+  const ids = new Set<string>();
   const prepared = preprocessVuePressSyntax(rawBody);
   const renderer = new marked.Renderer();
 
   renderer.heading = ({ tokens, depth }) => {
     const html = marked.Parser.parseInline(tokens);
-    const text = html.replace(/<[^>]+>/g, '');
-    const id = slugifyHeading(text);
+    const text = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    const base = slugifyHeading(text) || 'section';
+    let id = base;
+    let suffix = 1;
+    while (ids.has(id)) id = base + '-' + suffix++;
+    ids.add(id);
+    if (depth === 2 || depth === 3) headings.push({ id, text, level: depth });
     return `<h${depth} id="${id}">${html}</h${depth}>`;
   };
 
@@ -68,7 +75,8 @@ export function renderDocMarkdown(rawBody: string): string {
   };
 
   const rawHtml = marked.parse(prepared, { gfm: true, breaks: false, renderer }) as string;
-  return DOMPurify.sanitize(rawHtml, {
+  const html = DOMPurify.sanitize(rawHtml, {
     ADD_ATTR: ['target', 'rel', 'id', 'class'],
   });
+  return { html, headings };
 }

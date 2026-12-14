@@ -189,3 +189,48 @@ main, [role="dialog"] { overflow-wrap: anywhere; }
 @media (max-height: 32rem) {
   .vb-editor-header, [data-testid="editor-toolbar"] { max-height: 23dvh; overflow-y: auto; overscroll-behavior: contain; }
 }
+
+.admin-nav-footer :is(button, a) { min-width: 36px; min-height: 36px; }
+.admin-nav :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.admin-drawer {
+  --from: -100%;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+.admin-drawer.admin-detail {
+  --from: 100%;
+  padding-inline: 0 env(safe-area-inset-right);
+}
+.admin-drawer .admin-nav-footer :is(button,a) { min-width: 44px; min-height: 44px; }
+@media (max-height: 460px) {
+  .admin-drawer .admin-nav { padding-block: .25rem; }
+  .admin-drawer .admin-nav > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-bottom: .25rem;
+  }
+  .admin-drawer .admin-nav > div:first-child > div { flex: 1; margin: 0; }
+  .admin-drawer .admin-nav [data-menu-close] { order: -1; margin-left: -.75rem; }
+  .admin-drawer .admin-nav [data-testid="cmd-k-trigger"] {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .admin-drawer .admin-nav [data-testid="cmd-k-trigger"] span span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .admin-drawer .admin-nav [data-testid="cmd-k-trigger"] svg { width: 18px; height: 18px; }
+  .admin-drawer .admin-nav-footer { padding-top: .25rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-drawer[data-state="open"] { animation: panel-slide .24s cubic-bezier(.22,.8,.24,1); }
+  .admin-drawer[data-state="closed"] { animation: panel-slide .17s ease-in reverse; }
+  .admin-scrim[data-state="open"] { animation: scrim-fade .2s; }
+  .admin-scrim[data-state="closed"] { animation: scrim-fade .17s reverse; }
+}
+@keyframes panel-slide { from { transform: translateX(var(--from)); } to { transform: translateX(0); } }
+@keyframes scrim-fade { from { opacity: 0; } to { opacity: 1; } }

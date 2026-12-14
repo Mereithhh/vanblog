@@ -77,6 +77,24 @@ test.describe('05 - Full i18n, 12 Themes, 12 Plugins & Marketplaces', () => {
     await expect(page.locator('body')).toContainText('Image Zoom Lightbox');
     await expect(page.locator('body')).toContainText('Top Announcement Banner');
 
+    await expect(page.locator('.admin-sidebar nav a[aria-current]')).toHaveAttribute('href', /site\/plugin$/);
+    await page.setViewportSize({ width: 360, height: 610 });
+    const trigger = page.locator('[aria-controls="admin-menu"]');
+    await trigger.click();
+    const drawer = page.locator('#admin-menu');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('button').first()).toBeFocused();
+    await expect(drawer.locator('nav a[aria-current]')).toBeInViewport();
+    await drawer.locator('nav').evaluate(node => { node.scrollTop = node.scrollHeight; });
+    await expect(drawer.locator('button').first()).toBeInViewport();
+    await expect(drawer.locator('.admin-nav-footer')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await drawer.locator('nav a[href$="/site/theme"]').click();
+    await expect(drawer).toBeHidden();
+    await expect(page).toHaveURL(/site\/theme$/);
+
     // Reset admin locale back to default zh-CN
     await page.evaluate(() => window.localStorage.setItem('vanblog_admin_locale', 'zh-CN'));
   });

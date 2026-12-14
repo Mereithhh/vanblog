@@ -26,7 +26,7 @@ interface ThemeItem {
   customCss?: string;
 }
 
-export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
+export function ThemeMarketplacePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
   const hasPreview = import.meta.env.VITE_THEME_PREVIEWS === '1';
   const previewUrl = (id?: string) => {
     const params = new URLSearchParams();
@@ -40,7 +40,8 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
-  const [previewDark, setPreviewDark] = useState(false);
+  const [modeOverride, setPreviewDark] = useState<boolean>();
+  const previewDark = modeOverride ?? dark;
   const [selected, setSelected] = useState<ThemeItem | null>(null);
   const [modalView, setModalView] = useState<'split' | 'light' | 'dark' | 'css'>('split');
   const [splitPos, setSplitPos] = useState(50);
@@ -77,7 +78,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
   };
 
   const getPreviewSrc = (t: ThemeItem, mode: 'light' | 'dark') =>
-    `/assets/themes/${t.themeId}-${mode}.webp?v=2.2.0`;
+    `/assets/themes/${t.themeId}-${mode}.webp?v=2.3.0`;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -136,15 +137,15 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
   return (
     <div
       data-testid="official-theme-marketplace"
-      className="mx-auto max-w-[1280px] px-4 sm:px-8 py-12 space-y-8"
+      className="mx-auto studio-market max-w-[1200px] px-5 sm:px-6 py-10 lg:py-14 space-y-7"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1.5">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-border pb-6">
+        <div className="space-y-2.5">
+          <div className="font-semibold text-[13px] text-accent">
             {isEn ? 'VANBLOG THEME GALLERY' : 'VANBLOG 官方主题市场'}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
             {isEn ? `${themes.length} Themes` : `${themes.length} 套原创多语言主题`}
           </h1>
           <p className="text-[14px] text-muted-foreground max-w-[64ch]">
@@ -157,21 +158,22 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
         <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {hasPreview && (
             <a href={previewUrl()} target="_blank" rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 bg-foreground px-3 text-xs text-background hover:opacity-90">
+              className="inline-flex min-h-10 rounded-xl items-center gap-1 rounded-xl bg-[#2e60e3] px-3 text-xs text-white hover:opacity-90">
               {isEn ? 'Compare layouts' : '并排对比主题'}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           )}
           <div
             data-testid="theme-preview-mode-toggle"
-            className="inline-flex border border-border bg-card p-0.5 text-xs"
+            className="inline-flex rounded-xl border border-border bg-card p-0.5 text-sm"
           >
             <button
               type="button"
+              aria-pressed={!previewDark}
               onClick={() => setPreviewDark(false)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
+              className={`inline-flex rounded-lg items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
                 !previewDark
-                  ? 'bg-foreground text-background font-semibold'
+                  ? 'bg-accent/10 text-accent font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -180,10 +182,11 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
             </button>
             <button
               type="button"
+              aria-pressed={previewDark}
               onClick={() => setPreviewDark(true)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
+              className={`inline-flex rounded-lg items-center gap-1.5 px-2.5 py-1.5 transition cursor-pointer ${
                 previewDark
-                  ? 'bg-foreground text-background font-semibold'
+                  ? 'bg-accent/10 text-accent font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -195,7 +198,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
             href="/marketplace/themes.json"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-1 border border-border bg-card px-3 font-mono text-[11px] text-muted-foreground hover:text-foreground transition"
+            className="inline-flex min-h-10 rounded-xl items-center gap-1 border border-border bg-card px-3 font-mono text-[11px] text-muted-foreground hover:text-foreground transition"
           >
             <span>themes.json</span>
             <ArrowUpRight className="h-3 w-3" />
@@ -204,16 +207,17 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
+              aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
-              className={`px-3 py-1.5 text-xs font-mono transition cursor-pointer ${
+              className={`rounded-xl px-3.5 py-2.5 text-sm transition cursor-pointer ${
                 category === cat
-                  ? 'bg-foreground text-background font-semibold'
+                  ? 'bg-accent/10 text-accent font-semibold'
                   : 'border border-border bg-card text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -223,12 +227,12 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isEn ? 'Filter themes...' : '搜索主题名称或 ID…'}
-            className="w-full border border-border bg-card pl-8 pr-3 py-1.5 text-xs outline-none focus:border-foreground"
+            className="w-full rounded-xl border border-border bg-card pl-9 pr-3 py-2.5 text-sm outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -250,23 +254,14 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
               <div
                 key={th.themeId}
                 data-theme-card={th.themeId}
-                className="group border border-border bg-card flex flex-col transition hover:border-foreground/40"
+                className="group overflow-hidden rounded-2xl min-w-0 border border-border bg-card flex flex-col transition hover:border-foreground/40"
               >
-                {/* Real Storefront Screenshot inside Browser Chrome */}
+                {/* Theme preview */}
                 <button
                   type="button"
                   onClick={() => openModal(th)}
                   className="text-left block w-full cursor-pointer"
                 >
-                  <div className="flex items-center justify-between border-b border-border px-3 py-1.5 bg-muted/50 text-[11px] font-mono text-muted-foreground">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full border border-border" />
-                      <span className="h-2 w-2 rounded-full border border-border" />
-                      <span className="h-2 w-2 rounded-full border border-border" />
-                    </div>
-                    <span className="truncate">{th.themeId}</span>
-                    <span className="uppercase text-[10px] text-accent">shell:{shell}</span>
-                  </div>
                   <div className="relative overflow-hidden bg-muted">
                     <img
                       src={getPreviewSrc(th, mode)}
@@ -275,7 +270,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                       className="w-full aspect-[16/10] object-cover object-top block transition duration-300 group-hover:scale-[1.02]"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
-                      <span className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-1.5 bg-foreground px-3 py-1.5 text-[11px] font-semibold text-background">
+                      <span className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-1.5 rounded-xl bg-[#2e60e3] px-3 py-2 text-sm font-semibold text-white">
                         <Eye className="h-3.5 w-3.5" />
                         <span>{isEn ? 'Split Light / Dark Preview' : '大图与明暗对比'}</span>
                       </span>
@@ -285,21 +280,19 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
 
                 {/* Metadata */}
                 <div className="p-4 flex-1 flex flex-col justify-between gap-4 border-t border-border">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-semibold tracking-tight flex items-center gap-2">
-                        <span>{loc.name}</span>
-                        {isFlagship && (
-                          <span className="border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] text-accent">
-                            {isEn ? 'Default' : '新站默认'}
-                          </span>
-                        )}
-                      </h3>
-                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {shell} · v{th.version}
-                      </span>
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span>{th.themeId} · {shell} · v{th.version}</span>
+                      {isFlagship && (
+                        <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-medium text-accent">
+                          {isEn ? 'Default' : '新站默认'}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-[12.5px] text-muted-foreground leading-relaxed line-clamp-2">
+                    <h3 className="text-base font-semibold tracking-tight">
+                      {isFlagship ? 'VanBlog Studio 2.0' : loc.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
                       {loc.description}
                     </p>
                   </div>
@@ -312,7 +305,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                       <button
                         type="button"
                         onClick={() => copyText(th.themeId, th.themeId)}
-                        className="inline-flex items-center gap-1 border border-border px-2 py-1 font-mono text-[11px] hover:bg-muted transition cursor-pointer"
+                        className="inline-flex rounded-xl min-h-9 items-center gap-1.5 border border-border px-3 py-1 text-xs hover:bg-muted transition cursor-pointer"
                       >
                         {copiedId === th.themeId ? (
                           <Check className="h-3 w-3 text-accent" />
@@ -324,7 +317,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                       <button
                         type="button"
                         onClick={() => openModal(th)}
-                        className="bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background hover:opacity-90 transition cursor-pointer"
+                        className="rounded-xl bg-[#2e60e3] px-3 min-h-9 py-1 text-xs font-semibold text-white hover:opacity-90 transition cursor-pointer"
                       >
                         {isEn ? 'Preview' : '实时对比'}
                       </button>
@@ -347,7 +340,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
             data-testid="theme-preview-modal"
             role="dialog"
             aria-label={getLocalized(selected).name}
-            className="w-full max-w-5xl max-h-[92dvh] overflow-y-auto overscroll-contain border border-border bg-card shadow-2xl"
+            className="w-full max-w-5xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -368,7 +361,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
               </div>
 
               <div className="flex w-full sm:w-auto items-center gap-2">
-                <div className="flex w-full border border-border bg-muted/40 p-0.5 text-xs">
+                <div className="flex w-full rounded-lg overflow-hidden border border-border bg-muted/40 p-0.5 text-xs">
                   {[
                     { id: 'split' as const, label: isEn ? 'Compare' : '明暗对比', icon: Columns2 },
                     { id: 'light' as const, label: isEn ? 'Light' : '亮色', icon: Sun },
@@ -382,7 +375,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                       aria-pressed={modalView === id}
                       className={`inline-flex flex-1 items-center justify-center whitespace-nowrap gap-1 px-1 py-2 sm:px-2.5 sm:py-1 transition cursor-pointer ${
                         modalView === id
-                          ? 'bg-foreground text-background font-semibold'
+                          ? 'bg-accent/10 text-accent font-semibold'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -395,7 +388,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                   type="button"
                   onClick={closeModal}
                   aria-label="Close"
-                  className="absolute right-2 top-2 sm:static p-2 sm:p-1.5 border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                  className="absolute right-2 top-2 sm:static p-2 sm:p-1.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -457,7 +450,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
               )}
 
               {modalView === 'light' && (
-                <div className="border border-border overflow-hidden">
+                <div className="rounded-xl border border-border overflow-hidden">
                   <img
                     src={getPreviewSrc(selected, 'light')}
                     alt={`${selected.themeId} light`}
@@ -467,7 +460,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
               )}
 
               {modalView === 'dark' && (
-                <div className="border border-border overflow-hidden">
+                <div className="rounded-xl border border-border overflow-hidden">
                   <img
                     src={getPreviewSrc(selected, 'dark')}
                     alt={`${selected.themeId} dark`}
@@ -525,7 +518,7 @@ export function ThemeMarketplacePage({ isEn }: { isEn: boolean }) {
                     href={hasPreview ? previewUrl(selected.themeId) : getPreviewSrc(selected, modalView === 'dark' ? 'dark' : 'light')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 bg-foreground px-3.5 py-1.5 text-[11px] font-semibold text-background hover:opacity-90"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#2e60e3] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:opacity-90"
                   >
                     <span>{hasPreview ? (isEn ? 'Full preview' : '全屏预览') : (isEn ? 'View image' : '查看大图')}</span>
                     <ArrowUpRight className="h-3 w-3" />

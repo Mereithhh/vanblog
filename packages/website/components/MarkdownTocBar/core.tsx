@@ -33,6 +33,7 @@ export default function (props: {
   items: NavItem[];
   headingOffset: number;
   mobile?: boolean;
+  onClose?: () => void;
   onNavigate?: (item: NavItem) => void;
 }) {
   const { items } = props;
@@ -50,7 +51,6 @@ export default function (props: {
   // The sticky rail stays mounted on small screens. Let it track the document
   // once, even while its mobile counterpart is open.
   useEffect(() => {
-    if (props.mobile) return;
     // Build one ordered heading list per rendered article. Querying all
     // matching elements again for each item on every scroll is quadratic.
     const selector = ".post-content :is(h1,h2,h3,h4,h5,h6)[data-id]";
@@ -69,6 +69,7 @@ export default function (props: {
       if (active) setCurrIndex(active.index);
     }, 100);
     handleScroll();
+    if (props.mobile) return;
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       handleScroll.cancel();
@@ -77,13 +78,13 @@ export default function (props: {
   }, [items, props.mobile, props.headingOffset]);
 
   useEffect(() => {
-    if (props.mobile) return;
-    const container = document.getElementById("toc-container");
+    const container = document.getElementById(props.mobile ? "mobile-toc-container" : "toc-container");
     const link = container?.querySelector(".title-anchor.active");
     if (!container || !link) return;
     const row = link.getBoundingClientRect();
     const box = container.getBoundingClientRect();
-    if (row.top < box.top || row.bottom > box.bottom) {
+    const header = container.querySelector(".toc-heading")?.clientHeight ?? 0;
+    if (row.top < box.top + header || row.bottom > box.bottom) {
       container.scrollTop += row.top - box.top - (box.height - row.height) / 2;
     }
   }, [currIndex, props.mobile]);
@@ -123,6 +124,7 @@ export default function (props: {
     props.onNavigate?.(each);
   };
 
+  const base = items.reduce((level, item) => Math.min(level, item.level), 6);
   const res = [];
   for (const each of items) {
     const cls = `title-anchor title-level${each.level} ${
@@ -133,6 +135,7 @@ export default function (props: {
       <a
         key={each.index}
         className={cls}
+        style={{ paddingInlineStart: 1 + Math.min(4, each.level - base) * .8 + "rem" }}
         data-id={each.text}
         href={headingHashHref(each.text)}
         aria-current={currIndex == each.index ? "true" : undefined}
@@ -158,37 +161,28 @@ export default function (props: {
 
   return (
     <>
-      <div className="relative" style={{ position: "relative" }}>
+      <div className="toc-heading">
         {props.mobile ? (
-          <>
-            <h2
-              style={{ fontWeight: 600, fontSize: "1.5em", marginBottom: 4 }}
-              className="text-gray-700 dark:text-dark "
-            >
-              {t("toc")}
-            </h2>
-          </>
+          <strong>{t("toc")}</strong>
         ) : (
-          <button
-            type="button"
-            className="block w-full text-center text-lg font-medium mt-4 text-gray-700 dark:text-dark cursor-pointer"
-            onClick={() => {
-              scrollTo(window, {
-                top: 0,
-                easing: "ease-in-out",
-                duration: 800,
-              });
-            }}
-          >
+          <button type="button" onClick={() => {
+            scrollTo(window, {
+              top: 0,
+              easing: "ease-in-out",
+              duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500,
+            });
+          }}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 6h.5M3 12h.5M3 18h.5M8 6h13M8 12h13M8 18h9" />
+            </svg>
             {t("toc")}
           </button>
         )}
-
-        <div className="markdown-navigation" style={{ position: "relative" }}>
-          {res}
-        </div>
-        <div style={{ marginBottom: 10, marginTop: -2 }} />
+        <small>{Math.max(1, currIndex + 1)} / {items.length}</small>
+        {props.mobile && <button type="button" className="vb-drawer-close" aria-label={t("closeToc")} onClick={props.onClose} />}
+        <i aria-hidden="true" style={{ width: 100 * Math.max(1, currIndex + 1) / Math.max(1, items.length) + "%" }} />
       </div>
+      <nav className="markdown-navigation" aria-label={t("toc")}>{res}</nav>
     </>
   );
 }

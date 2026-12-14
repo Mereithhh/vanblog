@@ -24,7 +24,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -48,10 +48,35 @@ export function AppShell({ meta, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
 
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const desktop = useMediaQuery('(min-width: 64rem)');
   useEffect(() => {
     if (desktop || cmdOpen) setMobileOpen(false);
   }, [desktop, cmdOpen]);
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const panel = mobileOpen ? '#admin-menu' : '.admin-sidebar';
+    const follow = () => {
+      const current = document.querySelector<HTMLElement>(panel + ' nav [aria-current]');
+      if (!current) return;
+      const area = current.closest('nav')!;
+      const rect = current.getBoundingClientRect();
+      const box = area.getBoundingClientRect();
+      if (rect.bottom > box.bottom || rect.top < box.top) {
+        area.scrollTop += rect.top - box.top - (box.height - rect.height) / 2;
+      }
+    };
+    // Wait for the mobile portal to mount before measuring its scroll area.
+    const frame = requestAnimationFrame(follow);
+    window.addEventListener('resize', follow);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', follow);
+    };
+  }, [mobileOpen, desktop, location.pathname, location.search]);
   const isCollaborator = meta?.user?.type === 'collaborator';
   const version = meta?.version || 'v2.0.0';
 
@@ -124,25 +149,25 @@ export function AppShell({ meta, children }: AppShellProps) {
   const currentLocaleObj = ADMIN_LOCALES.find((l) => l.code === locale) || ADMIN_LOCALES[0];
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-card px-3 py-3">
-      <div className="flex-1 min-h-0 space-y-3 overflow-y-auto overscroll-contain pr-0.5">
-        <div className="flex items-center justify-between px-2">
-          <Link to={isCollaborator ? '/article' : '/welcome'} className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
-              V
-            </div>
-            <div>
-              <div className="text-sm font-semibold tracking-tight leading-none">VanBlog</div>
-              <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{version}</div>
-            </div>
+    <div className="admin-nav flex h-full flex-col bg-card px-4 py-3 lg:px-3">
+      <div className="shrink-0 space-y-3 pb-3">
+        <div className="flex min-h-11 items-center justify-between pl-2">
+          <Link to={isCollaborator ? '/article' : '/welcome'} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 36 36" width="28" height="28">
+              <path d="M1 4h10l8 19-5 10z" fill="#3465ef" />
+              <path d="M15 4h9l-5 12zm13 0h7L23 31h-7z" fill="currentColor" />
+            </svg>
+            <span className="text-lg font-semibold tracking-tight">VanBlog</span>
+            <span className="text-[11px] text-muted-foreground">{version}</span>
           </Link>
           <button
             type="button"
             aria-label={t('closeMenu')}
-            className="lg:hidden rounded-md p-1 text-muted-foreground hover:bg-muted"
+            data-menu-close
+            className="lg:hidden grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted"
             onClick={() => setMobileOpen(false)}
           >
-            <X className="h-4 w-4" />
+            <X className="size-5" />
           </button>
         </div>
 
@@ -150,51 +175,50 @@ export function AppShell({ meta, children }: AppShellProps) {
           type="button"
           data-testid="cmd-k-trigger"
           onClick={() => setCmdOpen(true)}
-          className="flex w-full items-center justify-between rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-muted transition cursor-pointer"
+          className="flex w-full min-h-11 lg:min-h-9 items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-[13px] text-muted-foreground hover:bg-muted transition cursor-pointer"
         >
           <span className="flex items-center gap-1.5 truncate">
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{t('searchPlaceholder')}</span>
           </span>
-          <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">
+          <kbd className="hidden lg:block rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">
             ⌘K
           </kbd>
         </button>
-
-        <nav className="space-y-3 pb-2">
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {group.label}
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.to);
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 lg:py-1 text-[13px] transition-colors',
-                        active
-                          ? 'bg-primary text-primary-foreground font-medium'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
       </div>
-
-      <div className="border-t border-border pt-3 space-y-1">
+      <nav className="flex-1 min-h-0 space-y-5 overflow-y-auto overscroll-contain py-2">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {group.label}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center min-h-11 lg:min-h-9 gap-3 rounded-lg px-3 py-2 text-[15px] lg:text-[13.5px] transition-colors',
+                      active
+                        ? 'bg-[#3465ef]/10 text-[#275adb] dark:bg-[#729aff]/15 dark:text-[#a8c0ff] font-semibold'
+                        : 'text-foreground/75 hover:bg-muted hover:text-foreground',
+                    )}
+                  >
+                    <Icon className="size-[18px] lg:size-4 shrink-0" />
+                    <span className="min-w-0 text-pretty">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="admin-nav-footer shrink-0 border-t border-border pt-2">
         <div className="grid grid-cols-2 gap-1">
           <a
             href="/"
@@ -258,15 +282,27 @@ export function AppShell({ meta, children }: AppShellProps) {
   return (
     <div className="flex min-h-dvh bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 border-r border-border sticky top-0 h-dvh">
+      <aside className="admin-sidebar hidden lg:block w-60 shrink-0 border-r border-border sticky top-0 h-dvh">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
       <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 max-w-[88vw] border-r border-border shadow-2xl">
+          <Dialog.Overlay className="admin-scrim fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm dark:bg-black/60" />
+          <Dialog.Content
+            id="admin-menu"
+            aria-describedby={undefined}
+            onOpenAutoFocus={event => {
+              event.preventDefault();
+              document.querySelector<HTMLButtonElement>('#admin-menu [data-menu-close]')?.focus({ preventScroll: true });
+            }}
+            onCloseAutoFocus={event => {
+              event.preventDefault();
+              if (!desktop && !cmdOpen) menuTrigger.current?.focus({ preventScroll: true });
+            }}
+            className="admin-drawer fixed top-0 left-0 z-50 h-dvh w-[22rem] max-w-[88vw] rounded-r-3xl overflow-hidden bg-card shadow-2xl"
+          >
             <Dialog.Title className="sr-only">VanBlog Studio</Dialog.Title>
             {sidebarContent}
           </Dialog.Content>
@@ -281,12 +317,13 @@ export function AppShell({ meta, children }: AppShellProps) {
         )}
       >
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-border bg-card/90 backdrop-blur px-3">
+        <header className="lg:hidden sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-border bg-card/90 backdrop-blur px-3">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
-            aria-label="Menu" aria-expanded={mobileOpen}
+            className="grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+            ref={menuTrigger}
+            aria-label="Menu" aria-controls="admin-menu" aria-expanded={mobileOpen}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -296,14 +333,14 @@ export function AppShell({ meta, children }: AppShellProps) {
               type="button"
               data-vanblog-admin-locale-mobile={locale}
               onClick={cycleLocale}
-              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted"
+              className="min-h-11 min-w-11 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:bg-muted"
             >
               {currentLocaleObj.shortLabel}
             </button>
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
               aria-label="Search"
             >
               <Search className="h-4 w-4" />

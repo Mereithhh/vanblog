@@ -6,6 +6,17 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.3.0](https://github.com/Mereithhh/vanblog/compare/v2.2.2...v2.3.0) (2026-12-14)
+
+### 导航与阅读体验 · Navigation and reading
+
+- 博客和文档站共用新的手机导航抽屉。支持侧滑、点按遮罩和键盘关闭，展开时可看清当前页面，长菜单能独立滚动。
+- 桌面作者卡片重新排版，主题封面、作者信息和社交入口层次更清楚。文章目录会标出当前章节，手机上重新打开时也能回到阅读位置。
+- 优化管理后台侧栏和手机抽屉。固定站点与常用操作，扩大触控区域，支持减少动态效果。
+- 官网、文档和市场页面对齐 Studio 的导航、配色和排版。文档新增手机目录，重复标题支持独立跳转。
+
+The blog and documentation now share accessible mobile drawers. The reading outline follows the current section, and the author panel adapts to the theme. Admin navigation keeps essential controls visible on small screens. The official site and marketplaces now use Studio styling.
+
 ## [2.2.2](https://github.com/Mereithhh/vanblog/compare/v2.2.1...v2.2.2) (2026-12-14)
 
 ### Studio 页头 · Studio navigation

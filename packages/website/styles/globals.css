@@ -34,11 +34,8 @@
   .nav-item-current-fill {
     @apply bg-gray-200 font-medium text-gray-900 dark:bg-dark-2 dark:text-dark-hover;
   }
-  .side-bar-item {
-    @apply text-base leading-9 w-full hover:bg-gray-100 cursor-pointer;
-  }
   .side-bar-item-current {
-    @apply bg-gray-100 font-medium text-gray-900 dark:bg-dark-2 dark:text-dark-hover;
+    @apply font-medium;
   }
   .dark-border-hover {
     @apply dark:hover:text-gray-300 dark:hover:border-gray-300;

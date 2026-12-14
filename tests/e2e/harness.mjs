@@ -103,6 +103,7 @@ const serverProc = spawn('node', [serverEntry], {
     VAN_BLOG_CODERUNNER_PATH: codeRunnerPath,
     VAN_BLOG_PLUGINRUNNER_PATH: codeRunnerPath,
     VANBLOG_DISABLE_WEBSITE: 'true',
+    VANBLOG_WEBSITE_PORT: String(WEBSITE_PORT),
     VANBLOG_ENABLE_ISR: 'true',
     VAN_BLOG_VERSION: 'dev',
     VAN_BLOG_SERVER_HOST: '127.0.0.1',

@@ -6,6 +6,7 @@ export default function (props: {
   content: string;
   headingOffset?: number;
   mobile?: boolean;
+  onClose?: () => void;
   onNavigate?: (item: NavItem) => void;
 }) {
   const navData = useMemo(() => {
@@ -15,6 +16,7 @@ export default function (props: {
     <Core
       items={navData}
       mobile={props.mobile}
+      onClose={props.onClose}
       headingOffset={props.headingOffset || 0}
       onNavigate={props.onNavigate}
     />

@@ -20,10 +20,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 .dark .profile-initial { background: #343947; color: #e3e7ee; }
 /* Content and heading share one inset. The card paints the only paper surface. */
-.vanblog-main-grid:has(:is([data-post-type="article"], [data-post-type="about"])) .vanblog-sider {
-  width: clamp(14rem, 21vw, 17rem);
-  padding-inline-start: 0.5rem;
-}
+
 :is([data-post-type="article"], [data-post-type="about"]) {
   --reader-x: clamp(1.125rem, 4.5vw, 3.5rem);
   --reader-y: clamp(1.5rem, 3.5vw, 3rem);
@@ -87,8 +84,6 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 #nav[data-header="classic"] .nav-action { flex-shrink: 0; }
 #nav[data-header="classic"] .nav-bar-leading button { min-width: 2.5rem; min-height: 2.75rem; }
-.bm-menu { overscroll-behavior: contain; }
-.bm-menu .side-bar-item { line-height: 2.75rem; }
 @media (max-width: 767px) {
   #nav[data-header="classic"] .nav-bar-leading { margin-inline: .5rem; }
   #nav[data-header="classic"] .nav-content, #nav[data-header="classic"] .nav-action { position: static; }
@@ -108,4 +103,62 @@ body { min-height: 100vh; min-height: 100dvh; }
     visibility: hidden;
     pointer-events: none;
   }
+}
+
+/* Keep the author profile within its rail, even with long bios and custom labels. */
+.vanblog-sider:not(:empty) {
+  width: clamp(14rem, 21vw, 17rem);
+  padding-inline-start: 1rem;
+  --rail-ink: #17202d;
+  --rail-sub: #536174;
+  --rail-border: #8292a536;
+}
+.dark .vanblog-sider { --rail-ink: #f2f3f7; --rail-sub: #bac3d2; }
+.author-panel {
+  overflow: auto;
+  max-height: calc(100vh - 136px);
+  max-height: calc(100dvh - 136px);
+  scrollbar-width: thin;
+  color: var(--rail-ink);
+  overflow-wrap: anywhere;
+  padding-bottom: .5rem;
+}
+.author-art { height: 5.5rem; }
+.author-art svg { width: 100%; height: 100%; }
+.author-intro { padding: 1.5rem 1.125rem 1.125rem; }
+.author-art + .author-intro { padding-top: 0; margin-top: -2rem; }
+.author-avatar {
+  position: relative;
+  border-radius: 50%;
+  object-fit: cover;
+  width: 68px;
+  height: 68px;
+  box-shadow: 0 0 0 4px white;
+  background: white;
+}
+.dark .author-avatar { background: #303544; box-shadow: 0 0 0 4px #111113; }
+.author-intro strong { font-weight: 650; display: block; margin-top: .85rem; font-size: 1.15rem; letter-spacing: -.02em; }
+.author-intro p { margin-top: .3rem; font-size: .875rem; line-height: 1.65; color: var(--rail-sub); }
+.author-stats, .author-social { border-top: 1px solid var(--rail-border); margin-inline: .875rem; padding-block: .65rem; }
+.author-stats, .author-social > div { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+.author-stats a, .author-social :is(a,button) {
+  color: var(--rail-sub);
+  font-size: .81rem;
+  padding: .3rem;
+  border-radius: .6rem;
+  word-break: normal;
+}
+.author-stats a { text-align: center; }
+.author-stats b { display: block; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--rail-ink); }
+.author-social :is(a,button) {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: .45rem;
+  text-align: left;
+}
+.author-social [aria-hidden] { flex: none; fill: currentColor; }
+.author-panel :is(a,button):is(:hover,:focus-visible) {
+  color: var(--rail-ink);
+  background: color-mix(in srgb, var(--vanblog-accent, #315fdf) 10%, transparent);
 }

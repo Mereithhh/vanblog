@@ -1,3 +1,4 @@
+import { ProfileImage } from "../ImageBox/ResilientImage";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { ThemeLayoutBlueprint } from "../../utils/getLayoutProps";
@@ -79,7 +80,7 @@ export function EditionHeader(props: HeaderProps) {
     <div className="edition-identity">
       <Heading>
         <Link className="edition-brand" href="/">
-          {logo ? <img src={logo} alt="" /> : <Mark variant={variant} />}
+          {logo ? <ProfileImage name={name} size={30} src={logo} /> : <Mark variant={variant} />}
           <span className={home && variant === "studio" ? "sr-only md:not-sr-only" : undefined}>
             {name}
           </span>

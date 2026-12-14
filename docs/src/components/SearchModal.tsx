@@ -19,6 +19,7 @@ export function SearchModal({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]:not(.vb-drawer), [data-testid="theme-preview-modal"]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         onOpenChange(!open);
@@ -41,6 +42,14 @@ export function SearchModal({
       .catch(() => {});
   }, [open, themes.length]);
 
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = previous; };
+  }, [open]);
+
   if (!open) return null;
 
   const go = (to: string) => {
@@ -55,7 +64,8 @@ export function SearchModal({
     >
       <div
         data-testid="docs-search-modal"
-        className="w-full max-w-2xl border border-border bg-card shadow-2xl overflow-hidden"
+        role="dialog" aria-modal="true" aria-label={isEn ? 'Search' : '搜索'}
+        className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="Search VanBlog Docs" className="w-full">
@@ -66,9 +76,10 @@ export function SearchModal({
               placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、12 款官方主题、12 款官方插件…'}
               className="h-12 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
-            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-              ESC
-            </kbd>
+            <button type="button" aria-label={isEn ? 'Close' : '关闭'} onClick={() => onOpenChange(false)}
+              className="cursor-pointer whitespace-nowrap rounded-lg border border-border bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">
+              {isEn ? 'Close' : '关闭'}
+            </button>
           </div>
           <Command.List className="max-h-[60dvh] overflow-y-auto overscroll-contain p-2 text-sm">
             <Command.Empty className="py-10 text-center text-xs text-muted-foreground">

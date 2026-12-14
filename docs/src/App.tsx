@@ -19,6 +19,10 @@ function AppShell() {
     document.documentElement.lang = isEn ? 'en' : 'zh-CN';
   }, [isEn]);
 
+  useEffect(() => {
+    if (!location.hash) window.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
   const toggleDark = () => {
     const next = !dark;
     setDark(next);
@@ -41,17 +45,17 @@ function AppShell() {
 
       <main className="min-w-0 flex-1">
         <Routes>
-          <Route path="/" element={<HomePage isEn={false} />} />
-          <Route path="/index.html" element={<HomePage isEn={false} />} />
-          <Route path="/en" element={<HomePage isEn={true} />} />
-          <Route path="/en/" element={<HomePage isEn={true} />} />
-          <Route path="/en/index.html" element={<HomePage isEn={true} />} />
+          <Route path="/" element={<HomePage dark={dark} isEn={false} />} />
+          <Route path="/index.html" element={<HomePage dark={dark} isEn={false} />} />
+          <Route path="/en" element={<HomePage dark={dark} isEn={true} />} />
+          <Route path="/en/" element={<HomePage dark={dark} isEn={true} />} />
+          <Route path="/en/index.html" element={<HomePage dark={dark} isEn={true} />} />
 
           {/* Interactive Official Theme Marketplace (including legacy .html routes) */}
-          <Route path="/marketplace/themes" element={<ThemeMarketplacePage isEn={false} />} />
-          <Route path="/marketplace/themes.html" element={<ThemeMarketplacePage isEn={false} />} />
-          <Route path="/en/marketplace/themes" element={<ThemeMarketplacePage isEn={true} />} />
-          <Route path="/en/marketplace/themes.html" element={<ThemeMarketplacePage isEn={true} />} />
+          <Route path="/marketplace/themes" element={<ThemeMarketplacePage dark={dark} isEn={false} />} />
+          <Route path="/marketplace/themes.html" element={<ThemeMarketplacePage dark={dark} isEn={false} />} />
+          <Route path="/en/marketplace/themes" element={<ThemeMarketplacePage dark={dark} isEn={true} />} />
+          <Route path="/en/marketplace/themes.html" element={<ThemeMarketplacePage dark={dark} isEn={true} />} />
 
           {/* Interactive Official Plugin Marketplace (including legacy .html routes) */}
           <Route path="/marketplace/plugins" element={<PluginMarketplacePage isEn={false} />} />
@@ -65,7 +69,7 @@ function AppShell() {
       </main>
 
       <footer className="border-t border-border bg-card/50 py-8 text-xs text-muted-foreground">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
             VanBlog · {isEn ? 'Maintained by' : '维护者'}{' '}
             <a

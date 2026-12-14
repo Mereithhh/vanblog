@@ -111,19 +111,20 @@ describe("mobile TOC drawer markup", () => {
   });
 
   it("uses a native FAB above back-to-top and a right-side dialog", () => {
-    expect(drawer).toContain(`aria-label={TOC_DRAWER_OPEN_LABEL}`);
+    expect(drawer).toContain(`aria-label={t("openToc")}`);
     expect(drawer).toContain(`type="button"`);
     expect(drawer).toContain("data-toc-fab");
     expect(drawer).toContain("data-toc-drawer");
-    expect(drawer).toContain("data-toc-drawer-overlay");
+    expect(drawer).toContain("showDrawer(ref.current");
+    expect(drawer).toContain('data-side="right"');
     expect(drawer).toContain("TOC_DRAWER_ROOT_CLASS");
     expect(drawer).toContain("lg:hidden");
     expect(TOC_DRAWER_FAB_ATTR).toBe("data-toc-fab");
     expect(TOC_DRAWER_PANEL_ATTR).toBe("data-toc-drawer");
     expect(TOC_DRAWER_OVERLAY_ATTR).toBe("data-toc-drawer-overlay");
     expect(TOC_DRAWER_ROOT_CLASS).toBe("toc-drawer-root");
-    expect(drawer).toContain('role="dialog"');
-    expect(drawer).toContain(`aria-label={TOC_DRAWER_TITLE}`);
+    expect(drawer).toContain("<dialog");
+    expect(drawer).toContain(`aria-label={t("toc")}`);
     expect(TOC_DRAWER_OPEN_LABEL).toBe("打开目录");
     expect(TOC_DRAWER_CLOSE_LABEL).toBe("关闭目录");
     expect(TOC_DRAWER_TITLE).toBe("目录");
@@ -148,7 +149,7 @@ describe("mobile TOC drawer markup", () => {
     expect(drawer).toMatch(/dark:nav-shadow-dark/);
   });
 
-  it("does not change the desktop sticky TOC card", () => {
+  it("keeps the desktop sticky TOC separate", () => {
     expect(desktopToc).toMatch(/id="toc-card"/);
     expect(desktopToc).toMatch(/id="toc-container"/);
     expect(desktopToc).toMatch(/<MarkdownTocBar content=\{props\.content\} headingOffset=\{56\} \/>/);
