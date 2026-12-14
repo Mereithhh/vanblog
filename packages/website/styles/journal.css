@@ -38,6 +38,8 @@
 .journal-stats, .journal-links, .journal-meta { color: var(--muted); font-size: .82rem; line-height: 1.6; }
 .journal-meta time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .journal-meta strong { color: var(--ink); }
+.journal-metric { display: inline-flex; align-items: center; gap: .28rem; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.journal-metric svg { flex-shrink: 0; opacity: .78; }
 .journal-stats { margin-top: .2rem; gap: .3rem .75rem; }
 .journal-topics { margin-top: 1.75rem; padding-block: .9rem; border-block: 1px solid var(--line); font-size: .9rem; gap: .7rem 1.5rem; }
 .journal-stream { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap); margin-block: var(--gap); }

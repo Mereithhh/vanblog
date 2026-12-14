@@ -12,6 +12,8 @@ import { AcademicHome } from "./AcademicHome";
 import { resolveHeader } from "../NavBar/EditionHeader";
 import { ProfileImage, ResilientImage } from "../ImageBox/ResilientImage";
 import { CoverArt } from "./CoverArt";
+import PostViewer from "../PostViewer";
+import { COUNT_LOADING_PLACEHOLDER } from "../../utils/countPlaceholder";
 
 import { useSiteDate } from "../../utils/siteDate";
 
@@ -125,7 +127,8 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
     const lead = currPage === 1 && index === 0 && (shell === "studio" || shell === "bento");
     const cover = !art.private && normalizeArticleCover(art.cover);
     const visual = !!cover || (!bp.brutalist && (shell === "bento" || (lead && header !== "glacier")));
-    const href = `/post/${getArticlePath(art)}`;
+    const articlePath = getArticlePath(art);
+    const href = `/post/${articlePath}`;
     const date = fmtDate(art.createdAt);
     const summary = art.private ? t("privatePost") :
       articleSummary(art.content, shell === "next-rail" ? 260 : lead ? 175 : 120);
@@ -144,6 +147,23 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
             {art.top ? <strong>{t("pinnedPost")}</strong> : lead && <strong>{t("latestPost")}</strong>}
             {date && <time dateTime={date}>{date}</time>}
             {art.category && <Link href={`/category/${encodeURIComponent(art.category)}`}>{art.category}</Link>}
+            <span className="journal-metric">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <PostViewer shouldAddViewer={false} id={articlePath} />
+            </span>
+            {site.enableComment !== "false" && (
+              <span className="journal-metric">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span className="waline-comment-count" data-path={href}>
+                  {COUNT_LOADING_PLACEHOLDER}
+                </span>
+              </span>
+            )}
           </div>
           <h2><Link href={href} target={target}>{art.title}</Link></h2>
           {summary && <p>{summary}</p>}

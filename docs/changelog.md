@@ -13,6 +13,7 @@ redirectFrom: /ref/changelog.html
 - **国内外双线友好**：支持 `自动双线择优`（并发探测国内镜像与 GitHub Releases 并自动回退）、`国内优先`（官网国内镜像 / GHFast / GHProxy）、`海外优先` 及自定义内网/私有镜像源。
 - **零信任加密安全与底包门禁**：内置官方 Ed25519 公钥验签 + SHA256 校验 + 防 tar 路径穿越；`minBaseImageVersion` / `abiVersion` 门禁防止不兼容底包覆盖。
 - **平滑热切与 30 秒自动回滚**：Caddy `/admin` 动态软链零中断切换，新版本 30 秒内健康检查失败自动回滚到上一版本，支持后台手动一键回滚与 `VAN_BLOG_DISABLE_OTA=true`（K8s/GitOps 友好）。
+- **图床管理与前台体验修复**：为 `/admin/static/img` 补齐分页（24/48/96 每页）、修复关键词搜索并新增点击放大灯箱预览；为 `vanblog-v2` 等主题首页卡片补齐阅读量与评论数展示。
 
 ## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
 

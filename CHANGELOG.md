@@ -8,6 +8,7 @@
 - **Ed25519 验签 + SHA256 + 防越权解压**：镜像内置官方 Ed25519 公钥，严格校验 `ota-manifest.json` 签名与 `.tar.gz` 哈希，拦截 tar 路径穿越；支持 `minBaseImageVersion` 与 `abiVersion` 底包兼容性门禁。
 - **平滑热切 + 30 秒健康检查自动回滚**：升级 `scripts/start.js` 为 `ota-supervisor`，Caddy `/admin` 指向动态软链 `/app/runtime/admin`（热更期间 HTTPS 不中断），新版本 30 秒内健康检查失败自动回滚到上一版本；后台支持手动一键回滚，K8s/GitOps 用户可通过 `VAN_BLOG_DISABLE_OTA=true` 关闭。
 - **CI 自动打包签名发布**：新增 `scripts/ota-pack.mjs` 与 `scripts/ota-keygen.mjs`，`release.yml` 发版自动生成并签名 `vanblog-ota-v*.tar.gz` 与 `ota-manifest.json` 附带发布。
+- **图床管理与前台体验修复**：修复 `/admin/static/img` 缺失分页控件与搜索参数不匹配（`search` vs `keyword`）的问题，新增分页器（24/48/96 每页）、点击放大灯箱预览（支持缩放、`←`/`→`/`Esc` 切换、一键复制链接与 Markdown）；为 `vanblog-v2`（Studio 2.0）及其他主题首页文章卡片补全阅读量与评论数展示。
 
 Introduced signed in-container OTA hot updates (`v2.5.0`) with dual-region (China + Global) multi-mirror racing/fallback, Ed25519 manifest signature + SHA256 verification, tar path-traversal protection, base-image ABI gating, atomic `/app/runtime/admin` symlink swaps (zero Caddy/HTTPS interruption), 30-second health-check auto-rollback supervisor, one-click manual rollback, and `VAN_BLOG_DISABLE_OTA=true` opt-out.
 

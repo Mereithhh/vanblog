@@ -214,6 +214,7 @@ export class ImgController {
     @Query('page') page: number,
     @Query('pageSize') pageSize = 5,
     @Query('keyword') keyword?: string,
+    @Query('search') search?: string,
     @Query('storageType') storageType?: any,
   ) {
     const paging = sanitizePagination(page, pageSize);
@@ -222,7 +223,7 @@ export class ImgController {
       pageSize: paging.pageSize,
       staticType: 'img',
       view: 'public',
-      keyword,
+      keyword: keyword || search,
       storageType,
     };
     const data = await this.staticProvider.getByOption(option);

@@ -42,8 +42,13 @@ describe.each(themes.filter(theme => theme.manifest.layout.shell !== "classic"))
       if (page === 2) expect(html).not.toContain("data-lead");
     }
   });
-  it("has an empty state and localized password hint", () => {
+  it("has an empty state, localized password hint, and view/comment metrics", () => {
     expect(render(1, [], "en")).toContain("No public posts yet.");
     expect(render(1, posts, "zh-TW")).toContain("輸入密碼後可閱讀");
+    const html = render(1, posts, "zh-CN");
+    if (theme.manifest.layout.shell !== "academic") {
+      expect(html).toContain("data-article-viewer");
+      expect(html).toContain('class="waline-comment-count" data-path="/post/coast-to-coast"');
+    }
   });
 });

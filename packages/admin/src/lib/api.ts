@@ -199,8 +199,8 @@ export const api = {
   migrateWaline: () => apiFetch('/api/admin/comment/migrate-waline', { method: 'POST' }),
 
   // Images / Media
-  getImgs: (page = 1, pageSize = 24, search = '') => {
-    const q = search ? `&search=${encodeURIComponent(search)}` : '';
+  getImgs: (page = 1, pageSize = 24, keyword = '') => {
+    const q = keyword ? `&keyword=${encodeURIComponent(keyword)}` : '';
     return apiFetch(`/api/admin/img?page=${page}&pageSize=${pageSize}${q}`);
   },
   uploadImg: async (file: File, withWaterMark = false) => {
