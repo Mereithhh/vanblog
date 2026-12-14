@@ -98,6 +98,8 @@ export default function ArticlesPage() {
     if (res?.statusCode === 200) {
       setArticles((prev) => prev.map((a) => (a.id === art.id ? { ...a, hidden } : a)));
       toast.success(hidden ? '已设为隐藏' : '已取消隐藏');
+    } else {
+      toast.error(res?.message || '更新失败');
     }
   };
 
@@ -106,7 +108,11 @@ export default function ArticlesPage() {
     const res = await api.deleteArticle(art.id);
     if (res?.statusCode === 200) {
       toast.success('文章已删除');
-      load(page);
+      const nextPage = articles.length <= 1 && page > 1 ? page - 1 : page;
+      if (nextPage !== page) setPage(nextPage);
+      else load(nextPage);
+    } else {
+      toast.error(res?.message || '删除失败');
     }
   };
 

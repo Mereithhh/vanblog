@@ -10,7 +10,7 @@ export default function (props: {
   id: number | string;
 }) {
   const [viewer, setViewer] = useState<number | null>(null);
-  const { current } = useRef({ hasInit: false });
+  const lastFetchedRef = useRef<string>("");
   const fetchViewer = useCallback(async () => {
     const res = await getArticleViewer(props.id);
     const noViewer = localStorage?.getItem("noViewer") === "true";
@@ -22,11 +22,13 @@ export default function (props: {
     );
   }, [props.id, props.shouldAddViewer]);
   useEffect(() => {
-    if (!current.hasInit) {
-      current.hasInit = true;
+    const key = `${props.id}:${props.shouldAddViewer}`;
+    if (lastFetchedRef.current !== key) {
+      lastFetchedRef.current = key;
+      setViewer(null);
       fetchViewer();
     }
-  }, [fetchViewer, current]);
+  }, [fetchViewer, props.id, props.shouldAddViewer]);
 
   return (
     <span data-article-viewer aria-busy={viewer === null}>

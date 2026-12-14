@@ -95,6 +95,22 @@ export class ImgController {
     return { statusCode: 200, data };
   }
 
+  @Post('unused/cleanup')
+  async cleanupUnusedImages() {
+    if (config.demo && config.demo == 'true') {
+      return { statusCode: 401, message: '演示站禁止修改此项！' };
+    }
+    const drafts = await this.draftProvider.getAll();
+    const meta = await this.metaProvider.getAll();
+    const draftContents = (drafts || []).map((d: any) => d.content || '');
+    const extraRefs = [JSON.stringify(meta || {})];
+    const unused: any = await this.staticProvider.findUnusedImages(draftContents, extraRefs);
+    const list = Array.isArray(unused) ? unused : unused?.unused || [];
+    const signs = list.map((item: any) => item.sign).filter(Boolean);
+    const data = await this.staticProvider.batchDeleteBySigns(signs);
+    return { statusCode: 200, data: { ...data, scanned: signs.length } };
+  }
+
   @Post('batch-delete')
   async batchDelete(@Body() body: { signs: string[] }) {
     if (config.demo && config.demo == 'true') {

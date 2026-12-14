@@ -77,6 +77,7 @@ export default function EditorPage() {
         if (type === 'about') {
           const res = await api.getAbout();
           if (active) {
+            if (res?.statusCode && res.statusCode !== 200) toast.error(res.message || '加载关于页失败');
             setTitle('关于');
             setContent(res?.data?.content || '');
           }
@@ -97,6 +98,8 @@ export default function EditorPage() {
               private: Boolean(d.private),
               password: d.password || '',
             });
+          } else if (active && res?.statusCode && res.statusCode !== 200) {
+            toast.error(res.message || '加载草稿失败');
           }
         } else if (id) {
           const res = await api.getArticleById(id);
@@ -115,6 +118,8 @@ export default function EditorPage() {
               private: Boolean(a.private),
               password: a.password || '',
             });
+          } else if (active && res?.statusCode && res.statusCode !== 200) {
+            toast.error(res.message || '加载文章失败');
           }
         }
       } finally {
@@ -442,10 +447,8 @@ export default function EditorPage() {
         values={{ ...meta, title }}
         categories={categories}
         onSave={async (next) => {
-          setTitle(next.title);
-          setMeta(next);
           if (type === 'article' && id) {
-            await api.updateArticle(id, {
+            const res = await api.updateArticle(id, {
               title: next.title,
               category: next.category,
               tags: next.tags,
@@ -456,16 +459,31 @@ export default function EditorPage() {
               private: next.private,
               ...(next.private ? { password: next.password } : {}),
             });
-            toast.success('文章信息已保存');
+            if (res?.statusCode === 200) {
+              setTitle(next.title);
+              setMeta(next);
+              toast.success('文章信息已保存');
+            } else {
+              toast.error(res?.message || '保存失败');
+            }
           } else if (type === 'draft' && id) {
-            await api.updateDraft(id, {
+            const res = await api.updateDraft(id, {
               title: next.title,
               category: next.category,
               tags: next.tags,
               cover: next.cover,
               pathname: next.pathname,
             });
-            toast.success('草稿信息已保存');
+            if (res?.statusCode === 200) {
+              setTitle(next.title);
+              setMeta(next);
+              toast.success('草稿信息已保存');
+            } else {
+              toast.error(res?.message || '保存失败');
+            }
+          } else {
+            setTitle(next.title);
+            setMeta(next);
           }
         }}
       />

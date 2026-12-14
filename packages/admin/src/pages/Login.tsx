@@ -43,7 +43,7 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      <div className="fixed top-4 right-5">
+      <div className="fixed top-4 left-5">
         <Button
           size="sm"
           variant="outline"

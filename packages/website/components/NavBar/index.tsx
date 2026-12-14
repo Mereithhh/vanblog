@@ -64,7 +64,11 @@ export default function (props: {
     headroom.current = instance;
     instance.init();
     return () => {
-      instance.destroy();
+      try {
+        instance.destroy();
+      } catch {
+        // Ignore Headroom destroy errors if detached
+      }
       headroom.current = null;
     };
   }, [header]);

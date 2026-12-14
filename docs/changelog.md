@@ -13,7 +13,8 @@ redirectFrom: /ref/changelog.html
 - **国内外双线友好**：支持 `自动双线择优`（并发探测国内镜像与 GitHub Releases 并自动回退）、`国内优先`（官网国内镜像 / GHFast / GHProxy）、`海外优先` 及自定义内网/私有镜像源。
 - **零信任加密安全与底包门禁**：内置官方 Ed25519 公钥验签 + SHA256 校验 + 防 tar 路径穿越；`minBaseImageVersion` / `abiVersion` 门禁防止不兼容底包覆盖。
 - **平滑热切与 30 秒自动回滚**：Caddy `/admin` 动态软链零中断切换，新版本 30 秒内健康检查失败自动回滚到上一版本，支持后台手动一键回滚与 `VAN_BLOG_DISABLE_OTA=true`（K8s/GitOps 友好）。
-- **图床管理与前台体验修复**：为 `/admin/static/img` 补齐分页（24/48/96 每页）、修复关键词搜索并新增点击放大灯箱预览；为 `vanblog-v2` 等主题首页卡片补齐阅读量与评论数展示。
+- **图床管理与前台体验修复**：为 `/admin/static/img` 补齐分页（24/48/96 每页）、修复关键词搜索与孤立图清理 404 并新增点击放大灯箱预览；为 `vanblog-v2` 等主题首页卡片补齐阅读量、评论数与作者社交链接。
+- **全链路深度走查与稳定性修复**：修复初始化/重置密码/协作者创建未做前端密码哈希导致无法登录的问题；修复文章详情页目录 `useStickySidebar` 的 Headroom 崩溃及客户端切页时评论/阅读量不刷新；修复后台 S3 图床 `s3Config`、评论 `smtp.*` 键名与违禁词、分类 `hidden` 开关、插件 JSON 编辑器、Dashboard 总数截断，补全站点 `siteInfo` 全部开关、导航菜单/社交/协作者管理与评论/草稿/日志分页搜索。
 
 ## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
 

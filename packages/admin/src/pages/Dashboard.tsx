@@ -35,7 +35,9 @@ export default function Dashboard({ meta }: { meta?: any }) {
   const [overview, setOverview] = useState<any>(null);
   const [recentArticles, setRecentArticles] = useState<any[]>([]);
   const [recentDrafts, setRecentDrafts] = useState<any[]>([]);
+  const [draftsTotal, setDraftsTotal] = useState(0);
   const [pendingComments, setPendingComments] = useState<any[]>([]);
+  const [pendingCommentsTotal, setPendingCommentsTotal] = useState(0);
   const [themes, setThemes] = useState<any[]>([]);
   const [plugins, setPlugins] = useState<any[]>([]);
 
@@ -50,8 +52,12 @@ export default function Dashboard({ meta }: { meta?: any }) {
     ]);
     if (ovRes?.data) setOverview(ovRes.data);
     setRecentArticles(artRes?.data?.articles || []);
-    setRecentDrafts(drRes?.data?.drafts || []);
-    setPendingComments(comRes?.data?.data || comRes?.data?.items || comRes?.data?.comments || []);
+    const draftList = drRes?.data?.drafts || [];
+    setRecentDrafts(draftList);
+    setDraftsTotal(Number(drRes?.data?.total ?? draftList.length));
+    const commentList = comRes?.data?.data || comRes?.data?.items || comRes?.data?.comments || [];
+    setPendingComments(commentList);
+    setPendingCommentsTotal(Number(comRes?.data?.total ?? commentList.length));
     setThemes(Array.isArray(thRes?.data) ? thRes.data : []);
     setPlugins(Array.isArray(plRes?.data) ? plRes.data : []);
   };
@@ -78,6 +84,9 @@ export default function Dashboard({ meta }: { meta?: any }) {
     if (res?.statusCode === 200) {
       toast.success('评论已通过审核');
       setPendingComments((prev) => prev.filter((c) => c.id !== id));
+      setPendingCommentsTotal((n) => Math.max(0, n - 1));
+    } else {
+      toast.error(res?.message || '审核失败');
     }
   };
 
@@ -102,8 +111,8 @@ export default function Dashboard({ meta }: { meta?: any }) {
             {t('welcomeBack')}，{authorName}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {pendingComments.length > 0
-              ? `当前有 ${pendingComments.length} 条待审核评论 · 站点运行健康`
+            {pendingCommentsTotal > 0
+              ? `当前有 ${pendingCommentsTotal} 条待审核评论 · 站点运行健康`
               : '所有内容与 AI 协议运行正常，随时开始新的创作。'}
           </p>
         </div>
@@ -125,7 +134,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
           {
             label: t('kpiArticles'),
             value: overview?.total?.articleNum ?? 0,
-            sub: `${recentDrafts.length} 草稿`,
+            sub: `${draftsTotal} 草稿`,
             Icon: FileText,
           },
           {
@@ -335,7 +344,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
           <Card data-testid="bento-ecosystem-card" className="p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold">{t('ecosystemStatus')}</h2>
-              <Badge variant="success">v2.0 Ready</Badge>
+              <Badge variant="success">{meta?.version || 'v2.5.0'}</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
@@ -376,7 +385,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
                   <Cpu className="h-3.5 w-3.5" />
                   <span>{t('mcpStatusLabel')}</span>
                 </div>
-                <div className="mt-1.5 text-xs font-semibold">23 + 6 Tools</div>
+                <div className="mt-1.5 text-xs font-semibold">50 MCP + WebMCP</div>
               </Link>
 
               <a

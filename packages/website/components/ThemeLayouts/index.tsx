@@ -11,6 +11,7 @@ import { getTarget } from "../Link/tools";
 import { AcademicHome } from "./AcademicHome";
 import { resolveHeader } from "../NavBar/EditionHeader";
 import { ProfileImage, ResilientImage } from "../ImageBox/ResilientImage";
+import SocialCard from "../SocialCard";
 import { CoverArt } from "./CoverArt";
 import PostViewer from "../PostViewer";
 import { COUNT_LOADING_PLACEHOLDER } from "../../utils/countPlaceholder";
@@ -104,6 +105,11 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
           <Link href="/category">{author.catelogNum} {t("categories")}</Link>
           <Link href="/tag">{author.tagNum} {t("tags")}</Link>
         </div>
+        {author.socials && author.socials.length > 0 && (
+          <div className="journal-socials">
+            <SocialCard socials={author.socials} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -147,13 +153,15 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
             {art.top ? <strong>{t("pinnedPost")}</strong> : lead && <strong>{t("latestPost")}</strong>}
             {date && <time dateTime={date}>{date}</time>}
             {art.category && <Link href={`/category/${encodeURIComponent(art.category)}`}>{art.category}</Link>}
-            <span className="journal-metric">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <PostViewer shouldAddViewer={false} id={articlePath} />
-            </span>
+            {site.showViewCount !== "false" && (
+              <span className="journal-metric">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <PostViewer shouldAddViewer={false} id={articlePath} />
+              </span>
+            )}
             {site.enableComment !== "false" && (
               <span className="journal-metric">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -98,10 +98,34 @@ export const api = {
     }),
   logout: () => apiFetch('/api/admin/auth/logout', { method: 'POST', skipAuthRedirect: true }),
   restore: (data: { name: string; password: string; key: string }) =>
-    apiFetch('/api/admin/auth/restore', { method: 'POST', body: data, skipAuthRedirect: true }),
-  updateUser: (body: any) => apiFetch('/api/admin/auth', { method: 'PUT', body }),
+    apiFetch('/api/admin/auth/restore', {
+      method: 'POST',
+      body: { ...data, password: encryptPwd(data.name, data.password) },
+      skipAuthRedirect: true,
+    }),
+  updateUser: (body: any) =>
+    apiFetch('/api/admin/auth', {
+      method: 'PUT',
+      body:
+        body?.name && body?.password
+          ? { ...body, password: encryptPwd(body.name, body.password) }
+          : body,
+    }),
   initSystem: (body: any) =>
-    apiFetch('/api/admin/init', { method: 'POST', body, skipAuthRedirect: true }),
+    apiFetch('/api/admin/init', {
+      method: 'POST',
+      body:
+        body?.user?.username && body?.user?.password
+          ? {
+              ...body,
+              user: {
+                ...body.user,
+                password: encryptPwd(body.user.username, body.user.password),
+              },
+            }
+          : body,
+      skipAuthRedirect: true,
+    }),
 
   // Analysis / Dashboard
   getWelcomeData: (tab: 'overview' | 'viewer' | 'article', num = 14) =>
@@ -220,6 +244,7 @@ export const api = {
     apiFetch(`/api/admin/img/${encodeURIComponent(sign)}`, { method: 'DELETE' }),
   scanUnusedImgs: () => apiFetch('/api/admin/img/unused'),
   cleanupUnusedImgs: () => apiFetch('/api/admin/img/unused/cleanup', { method: 'POST' }),
+  testS3: (body: any) => apiFetch('/api/admin/img/test-s3', { method: 'POST', body }),
   transferRemoteImages: (body: { content?: string; markdown?: string }) =>
     apiFetch('/api/admin/img/transfer-remote', { method: 'POST', body }),
   getStaticSetting: () => apiFetch('/api/admin/setting/static'),
@@ -306,8 +331,22 @@ export const api = {
 
   // Collaborators & Tokens
   getCollaborators: () => apiFetch('/api/admin/collaborator'),
-  createCollaborator: (body: any) => apiFetch('/api/admin/collaborator', { method: 'POST', body }),
-  updateCollaborator: (body: any) => apiFetch('/api/admin/collaborator', { method: 'PUT', body }),
+  createCollaborator: (body: any) =>
+    apiFetch('/api/admin/collaborator', {
+      method: 'POST',
+      body:
+        body?.name && body?.password
+          ? { ...body, password: encryptPwd(body.name, body.password) }
+          : body,
+    }),
+  updateCollaborator: (body: any) =>
+    apiFetch('/api/admin/collaborator', {
+      method: 'PUT',
+      body:
+        body?.name && body?.password
+          ? { ...body, password: encryptPwd(body.name, body.password) }
+          : body,
+    }),
   deleteCollaborator: (id: number | string) =>
     apiFetch(`/api/admin/collaborator/${id}`, { method: 'DELETE' }),
 

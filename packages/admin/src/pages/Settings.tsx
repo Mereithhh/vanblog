@@ -67,6 +67,8 @@ export default function SettingsPage() {
   const [tokens, setTokens] = useState<any[]>([]);
   const [newTokenName, setNewTokenName] = useState('');
   const [collaborators, setCollaborators] = useState<any[]>([]);
+  const [newCollab, setNewCollab] = useState({ name: '', nickname: '', password: '' });
+  const [testingS3, setTestingS3] = useState(false);
   const [httpsRedirect, setHttpsRedirect] = useState(false);
   const [isrMode, setIsrMode] = useState('onDemand');
   const [testingAi, setTestingAi] = useState(false);
@@ -229,6 +231,13 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div>
+                  <Label>作者简介 (authorDesc)</Label>
+                  <Input
+                    value={siteInfo.authorDesc || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, authorDesc: e.target.value })}
+                  />
+                </div>
+                <div>
                   <Label>前台默认语言 (i18n)</Label>
                   <NativeSelect
                     value={siteInfo.siteLanguage || 'zh-CN'}
@@ -239,11 +248,62 @@ export default function SettingsPage() {
                     <option value="zh-TW">繁體中文 (zh-TW)</option>
                   </NativeSelect>
                 </div>
+                <div>
+                  <Label>默认明暗模式</Label>
+                  <NativeSelect
+                    value={siteInfo.defaultTheme || 'auto'}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, defaultTheme: e.target.value })}
+                  >
+                    <option value="auto">跟随系统 (auto)</option>
+                    <option value="light">浅色 (light)</option>
+                    <option value="dark">暗色 (dark)</option>
+                  </NativeSelect>
+                </div>
                 <div className="sm:col-span-2">
                   <Label>站点描述 (siteDesc)</Label>
                   <Input
                     value={siteInfo.siteDesc || ''}
                     onChange={(e) => setSiteInfo({ ...siteInfo, siteDesc: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>站点 Logo URL</Label>
+                  <Input
+                    placeholder="https://..."
+                    value={siteInfo.siteLogo || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, siteLogo: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>站点暗色 Logo URL（可选）</Label>
+                  <Input
+                    placeholder="https://..."
+                    value={siteInfo.siteLogoDark || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, siteLogoDark: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>作者头像 URL (authorLogo)</Label>
+                  <Input
+                    placeholder="https://..."
+                    value={siteInfo.authorLogo || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, authorLogo: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>浏览器图标 URL (favicon)</Label>
+                  <Input
+                    placeholder="https://..."
+                    value={siteInfo.favicon || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, favicon: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>建站日期 (since)</Label>
+                  <Input
+                    placeholder="2024-01-01"
+                    value={siteInfo.since || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, since: e.target.value })}
                   />
                 </div>
                 <div>
@@ -269,19 +329,128 @@ export default function SettingsPage() {
                     }
                   />
                 </div>
-                <div className="sm:col-span-2 flex items-center justify-between rounded-lg border border-border p-3">
-                  <div>
-                    <div className="text-xs font-medium">分类页默认展开全部分类</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      开启后访问 /category 将自动展开每个分类下的文章列表
-                    </div>
-                  </div>
-                  <Switch
-                    checked={String(siteInfo.defaultExpandAllCategories) === 'true'}
-                    onCheckedChange={(v) =>
-                      setSiteInfo({ ...siteInfo, defaultExpandAllCategories: v ? 'true' : 'false' })
-                    }
+                <div>
+                  <Label>ICP 备案号（可选）</Label>
+                  <Input
+                    value={siteInfo.beianNumber || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, beianNumber: e.target.value })}
                   />
+                </div>
+                <div>
+                  <Label>Google Analytics ID（可选）</Label>
+                  <Input
+                    placeholder="G-XXXXXXXXXX"
+                    value={siteInfo.gaAnalysisId || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, gaAnalysisId: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>百度统计 ID（可选）</Label>
+                  <Input
+                    value={siteInfo.baiduAnalysisId || ''}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, baiduAnalysisId: e.target.value })}
+                  />
+                </div>
+
+                {/* Feature & Display Toggles */}
+                <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {[
+                    {
+                      key: 'showAdminButton',
+                      label: '导航栏显示「进入后台」按钮',
+                      desc: '在前台右上角/移动端菜单展示 /admin 入口',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showEditButton',
+                      label: '文章旁显示「编辑」按钮',
+                      desc: '已登录博主在前台文章标题旁可直接跳转编辑',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'enableComment',
+                      label: '开启全站评论功能',
+                      desc: '控制前台文章/友链/关于页评论区与评论数展示',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showRSS',
+                      label: '导航栏显示 RSS 订阅按钮',
+                      desc: '展示 /feed.xml 与 /atom.xml 订阅入口',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showCopyRight',
+                      label: '文章底部显示版权声明',
+                      desc: '展示原创/转载协议与原文链接',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showDonateButton',
+                      label: '文章底部显示赞赏按钮',
+                      desc: '在文章末尾展示赞赏 / 打赏二维码入口',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showDonateInfo',
+                      label: '关于页显示捐赠列表',
+                      desc: '在关于页展示已录入的捐赠人列表',
+                      defaultOn: false,
+                    },
+                    {
+                      key: 'showViewCount',
+                      label: '文章展示阅读量计数',
+                      desc: '在首页与文章详情页展示访问阅读数',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showExpirationReminder',
+                      label: '显示文章时效过期提醒',
+                      desc: '超过设定天数未更新的文章顶部显示提示条',
+                      defaultOn: true,
+                    },
+                    {
+                      key: 'showSubMenu',
+                      label: '顶部显示分类二级导航栏',
+                      desc: '在导航栏下方固定一行分类快捷入口',
+                      defaultOn: false,
+                    },
+                    {
+                      key: 'openArticleLinksInNewWindow',
+                      label: '新标签页打开文章链接',
+                      desc: '从首页或列表点击文章时在新窗口打开',
+                      defaultOn: false,
+                    },
+                    {
+                      key: 'defaultExpandAllCategories',
+                      label: '分类页默认展开全部分类',
+                      desc: '访问 /category 时自动展开每个分类下的文章',
+                      defaultOn: false,
+                    },
+                  ].map((item) => {
+                    const val = siteInfo[item.key];
+                    const checked =
+                      val === undefined || val === null || val === ''
+                        ? item.defaultOn
+                        : String(val) === 'true';
+                    return (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium">{item.label}</div>
+                          <div className="text-[11px] text-muted-foreground">{item.desc}</div>
+                        </div>
+                        <Switch
+                          checked={checked}
+                          onCheckedChange={(v) =>
+                            setSiteInfo({ ...siteInfo, [item.key]: v ? 'true' : 'false' })
+                          }
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
               <div className="flex justify-end">
@@ -326,6 +495,16 @@ export default function SettingsPage() {
                   className="font-mono text-xs"
                   value={layoutCfg.html || ''}
                   onChange={(e) => setLayoutCfg({ ...layoutCfg, html: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>自定义 Head HTML（注入到 &lt;head&gt; 内）</Label>
+                <Textarea
+                  rows={4}
+                  className="font-mono text-xs"
+                  placeholder='<meta name="verify" content="..." />'
+                  value={layoutCfg.head || ''}
+                  onChange={(e) => setLayoutCfg({ ...layoutCfg, head: e.target.value })}
                 />
               </div>
               <div className="flex justify-end">
@@ -770,7 +949,7 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2">
                     <Cpu className="h-4 w-4" />
                     <h3 className="text-sm font-semibold">
-                      浏览器原生 WebMCP (`document.modelContext`)
+                      浏览器原生 WebMCP (<code className="font-mono text-xs">document.modelContext</code>)
                     </h3>
                   </div>
                   <Badge variant={webmcpSupported ? 'success' : 'secondary'}>
@@ -797,7 +976,9 @@ export default function SettingsPage() {
 
               <Card className="p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">服务端 MCP Server (`/api/mcp` · 50 Tools)</h3>
+                  <h3 className="text-sm font-semibold">
+                    服务端 MCP Server (<code className="font-mono text-xs">/api/mcp</code> · 50 Tools)
+                  </h3>
                   <Button
                     size="sm"
                     variant="outline"
@@ -838,16 +1019,89 @@ export default function SettingsPage() {
                     onCheckedChange={(v) => setWalineCfg({ ...walineCfg, requireEmail: v })}
                   />
                 </div>
-                <div>
-                  <Label>SMTP Host</Label>
-                  <Input
-                    value={walineCfg.smtp?.host || ''}
+                <div className="flex items-center justify-between border border-border rounded-lg p-3">
+                  <span className="text-xs font-medium">仅登录用户可评论</span>
+                  <Switch
+                    checked={Boolean(walineCfg.forceLoginComment)}
+                    onCheckedChange={(v) => setWalineCfg({ ...walineCfg, forceLoginComment: v })}
+                  />
+                </div>
+                <div className="flex items-center justify-between border border-border rounded-lg p-3">
+                  <span className="text-xs font-medium">启用文章表情回应 (Reaction)</span>
+                  <Switch
+                    checked={walineCfg.enableReaction !== false && walineCfg.enableReaction !== 'false'}
+                    onCheckedChange={(v) => setWalineCfg({ ...walineCfg, enableReaction: v })}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <Label>评论违禁词（每行一个或用逗号分隔）</Label>
+                  <Textarea
+                    rows={3}
+                    placeholder="广告词1, 违禁词2"
+                    value={
+                      Array.isArray(walineCfg.forbiddenWords)
+                        ? walineCfg.forbiddenWords.join(', ')
+                        : walineCfg.forbiddenWords || ''
+                    }
                     onChange={(e) =>
                       setWalineCfg({
                         ...walineCfg,
-                        smtp: { ...(walineCfg.smtp || {}), host: e.target.value },
+                        forbiddenWords: e.target.value,
                       })
                     }
+                  />
+                </div>
+                <div className="flex items-center justify-between border border-border rounded-lg p-3 sm:col-span-2">
+                  <span className="text-xs font-medium">启用 SMTP 邮件通知</span>
+                  <Switch
+                    checked={Boolean(walineCfg['smtp.enabled'] === true || walineCfg['smtp.enabled'] === 'true')}
+                    onCheckedChange={(v) => setWalineCfg({ ...walineCfg, 'smtp.enabled': v })}
+                  />
+                </div>
+                <div>
+                  <Label>SMTP Host</Label>
+                  <Input
+                    placeholder="smtp.resend.com"
+                    value={walineCfg['smtp.host'] ?? walineCfg.smtp?.host ?? ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.host': e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>SMTP Port</Label>
+                  <Input
+                    type="number"
+                    placeholder="465"
+                    value={walineCfg['smtp.port'] ?? 465}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.port': Number(e.target.value) || 465 })}
+                  />
+                </div>
+                <div>
+                  <Label>SMTP User</Label>
+                  <Input
+                    value={walineCfg['smtp.user'] || ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.user': e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>SMTP Password</Label>
+                  <Input
+                    type="password"
+                    value={walineCfg['smtp.password'] || ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.password': e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>发件人名称 (sender.name)</Label>
+                  <Input
+                    value={walineCfg['sender.name'] || ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'sender.name': e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>发件人邮箱 (sender.email)</Label>
+                  <Input
+                    value={walineCfg['sender.email'] || ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, 'sender.email': e.target.value })}
                   />
                 </div>
                 <div>
@@ -857,11 +1111,25 @@ export default function SettingsPage() {
                     onChange={(e) => setWalineCfg({ ...walineCfg, authorEmail: e.target.value })}
                   />
                 </div>
+                <div>
+                  <Label>评论通知 Webhook（可选）</Label>
+                  <Input
+                    placeholder="https://..."
+                    value={walineCfg.webhook || ''}
+                    onChange={(e) => setWalineCfg({ ...walineCfg, webhook: e.target.value })}
+                  />
+                </div>
               </div>
               <div className="flex justify-end">
                 <Button
                   onClick={async () => {
-                    const res = await api.updateWalineConfig(walineCfg);
+                    const forbiddenWords = Array.isArray(walineCfg.forbiddenWords)
+                      ? walineCfg.forbiddenWords
+                      : String(walineCfg.forbiddenWords || '')
+                          .split(/[\n,，]/)
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                    const res = await api.updateWalineConfig({ ...walineCfg, forbiddenWords });
                     if (res?.statusCode === 200) toast.success('评论配置已保存');
                     else toast.error(res?.message || '保存失败');
                   }}
@@ -911,28 +1179,78 @@ export default function SettingsPage() {
                     onCheckedChange={(v) => setStaticCfg({ ...staticCfg, enableWaterMark: v })}
                   />
                 </div>
+                {staticCfg.enableWaterMark && (
+                  <div className="sm:col-span-2">
+                    <Label>水印文字 (waterMarkText)</Label>
+                    <Input
+                      placeholder="例如：@Mereith"
+                      value={staticCfg.waterMarkText || ''}
+                      onChange={(e) => setStaticCfg({ ...staticCfg, waterMarkText: e.target.value })}
+                    />
+                  </div>
+                )}
                 {staticCfg.storageType === 's3' && (
                   <>
                     <div>
                       <Label>S3 Endpoint</Label>
                       <Input
-                        value={staticCfg.s3Endpoint || ''}
-                        onChange={(e) => setStaticCfg({ ...staticCfg, s3Endpoint: e.target.value })}
+                        placeholder="https://<account>.r2.cloudflarestorage.com"
+                        value={staticCfg.s3Config?.endpoint || ''}
+                        onChange={(e) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), endpoint: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label>S3 Region</Label>
+                      <Input
+                        placeholder="auto / us-east-1"
+                        value={staticCfg.s3Config?.region || ''}
+                        onChange={(e) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), region: e.target.value },
+                          })
+                        }
                       />
                     </div>
                     <div>
                       <Label>S3 Bucket</Label>
                       <Input
-                        value={staticCfg.s3Bucket || ''}
-                        onChange={(e) => setStaticCfg({ ...staticCfg, s3Bucket: e.target.value })}
+                        value={staticCfg.s3Config?.bucket || ''}
+                        onChange={(e) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), bucket: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label>公开访问前缀 URL (publicBaseUrl，可选)</Label>
+                      <Input
+                        placeholder="https://cdn.example.com"
+                        value={staticCfg.s3Config?.publicBaseUrl || ''}
+                        onChange={(e) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), publicBaseUrl: e.target.value },
+                          })
+                        }
                       />
                     </div>
                     <div>
                       <Label>Access Key ID</Label>
                       <Input
-                        value={staticCfg.s3AccessKeyId || ''}
+                        value={staticCfg.s3Config?.accessKeyId || ''}
                         onChange={(e) =>
-                          setStaticCfg({ ...staticCfg, s3AccessKeyId: e.target.value })
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), accessKeyId: e.target.value },
+                          })
                         }
                       />
                     </div>
@@ -940,16 +1258,65 @@ export default function SettingsPage() {
                       <Label>Secret Access Key</Label>
                       <Input
                         type="password"
-                        value={staticCfg.s3SecretAccessKey || ''}
+                        value={staticCfg.s3Config?.secretAccessKey || ''}
                         onChange={(e) =>
-                          setStaticCfg({ ...staticCfg, s3SecretAccessKey: e.target.value })
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), secretAccessKey: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label>路径前缀 (pathPrefix，可选)</Label>
+                      <Input
+                        placeholder="blog/img"
+                        value={staticCfg.s3Config?.pathPrefix || ''}
+                        onChange={(e) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), pathPrefix: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center justify-between border border-border rounded-lg p-3">
+                      <span className="text-xs font-medium">Path-Style 访问 (forcePathStyle)</span>
+                      <Switch
+                        checked={staticCfg.s3Config?.forcePathStyle !== false}
+                        onCheckedChange={(v) =>
+                          setStaticCfg({
+                            ...staticCfg,
+                            s3Config: { ...(staticCfg.s3Config || {}), forcePathStyle: v },
+                          })
                         }
                       />
                     </div>
                   </>
                 )}
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2">
+                {staticCfg.storageType === 's3' && (
+                  <Button
+                    variant="outline"
+                    disabled={testingS3}
+                    onClick={async () => {
+                      setTestingS3(true);
+                      try {
+                        const res = await api.testS3({ s3Config: staticCfg.s3Config });
+                        if (res?.statusCode === 200 && res?.data?.ok !== false) {
+                          toast.success('S3 存储连接测试通过');
+                        } else {
+                          toast.error(res?.data?.message || res?.message || 'S3 连接失败');
+                        }
+                      } finally {
+                        setTestingS3(false);
+                      }
+                    }}
+                  >
+                    {testingS3 ? '测试中…' : '测试 S3 连接'}
+                  </Button>
+                )}
                 <Button
                   onClick={async () => {
                     const res = await api.updateStaticSetting(staticCfg);
@@ -981,6 +1348,8 @@ export default function SettingsPage() {
                       toast.success('Token 已创建');
                       const list = await api.getTokens();
                       setTokens(Array.isArray(list?.data) ? list.data : []);
+                    } else {
+                      toast.error(res?.message || '创建 Token 失败');
                     }
                   }}
                 >
@@ -1010,9 +1379,13 @@ export default function SettingsPage() {
                         size="sm"
                         variant="ghost"
                         onClick={async () => {
-                          await api.deleteToken(tk._id || tk.id);
-                          setTokens((prev) => prev.filter((x) => (x._id || x.id) !== (tk._id || tk.id)));
-                          toast.success('已删除 Token');
+                          const res = await api.deleteToken(tk._id || tk.id);
+                          if (res?.statusCode === 200) {
+                            setTokens((prev) => prev.filter((x) => (x._id || x.id) !== (tk._id || tk.id)));
+                            toast.success('已删除 Token');
+                          } else {
+                            toast.error(res?.message || '删除 Token 失败');
+                          }
                         }}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-red-500" />
@@ -1025,8 +1398,51 @@ export default function SettingsPage() {
           )}
 
           {tab === 'user' && (
-            <Card className="p-5 space-y-3">
+            <Card className="p-5 space-y-4">
               <h2 className="text-sm font-semibold">协作者管理</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <Input
+                  placeholder="用户名 *"
+                  value={newCollab.name}
+                  onChange={(e) => setNewCollab({ ...newCollab, name: e.target.value })}
+                />
+                <Input
+                  placeholder="显示昵称"
+                  value={newCollab.nickname}
+                  onChange={(e) => setNewCollab({ ...newCollab, nickname: e.target.value })}
+                />
+                <Input
+                  type="password"
+                  placeholder="登录密码 *"
+                  value={newCollab.password}
+                  onChange={(e) => setNewCollab({ ...newCollab, password: e.target.value })}
+                />
+                <Button
+                  onClick={async () => {
+                    if (!newCollab.name.trim() || !newCollab.password) {
+                      toast.error('请填写协作者用户名和密码');
+                      return;
+                    }
+                    const res = await api.createCollaborator({
+                      name: newCollab.name.trim(),
+                      nickname: newCollab.nickname.trim() || newCollab.name.trim(),
+                      password: newCollab.password,
+                      permission: ['all'],
+                    });
+                    if (res?.statusCode === 200) {
+                      setNewCollab({ name: '', nickname: '', password: '' });
+                      toast.success('协作者已添加');
+                      const list = await api.getCollaborators();
+                      setCollaborators(Array.isArray(list?.data) ? list.data : []);
+                    } else {
+                      toast.error(res?.message || '添加协作者失败');
+                    }
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  添加协作者
+                </Button>
+              </div>
               {collaborators.length === 0 ? (
                 <div className="text-xs text-muted-foreground py-4">暂无协作者</div>
               ) : (
@@ -1040,9 +1456,14 @@ export default function SettingsPage() {
                         size="sm"
                         variant="ghost"
                         onClick={async () => {
-                          await api.deleteCollaborator(c.id);
-                          setCollaborators((prev) => prev.filter((x) => x.id !== c.id));
-                          toast.success('已移除协作者');
+                          if (!window.confirm(`确定移除协作者 ${c.name}？`)) return;
+                          const res = await api.deleteCollaborator(c.id);
+                          if (res?.statusCode === 200) {
+                            setCollaborators((prev) => prev.filter((x) => x.id !== c.id));
+                            toast.success('已移除协作者');
+                          } else {
+                            toast.error(res?.message || '移除失败');
+                          }
                         }}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-red-500" />
@@ -1065,9 +1486,14 @@ export default function SettingsPage() {
                 <Switch
                   checked={httpsRedirect}
                   onCheckedChange={async (v) => {
+                    const prev = httpsRedirect;
                     setHttpsRedirect(v);
-                    await api.setHttpsConfig({ redirect: v });
-                    toast.success('HTTPS 配置已更新');
+                    const res = await api.setHttpsConfig({ redirect: v });
+                    if (res?.statusCode === 200) toast.success('HTTPS 配置已更新');
+                    else {
+                      setHttpsRedirect(prev);
+                      toast.error(res?.message || '更新失败');
+                    }
                   }}
                 />
               </div>
@@ -1118,7 +1544,7 @@ export default function SettingsPage() {
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   <Globe className="h-4 w-4" />
-                  GEO &amp; AI 爬虫策略 (`robots.txt` + `llms.txt`)
+                  GEO &amp; AI 爬虫策略 (<code className="font-mono text-xs">robots.txt</code> + <code className="font-mono text-xs">llms.txt</code>)
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
@@ -1242,13 +1668,13 @@ export default function SettingsPage() {
                         setOtaSettings({ ...otaSettings, region: e.target.value })
                       }
                     >
-                      <option value="auto">自动双线择优（国内 + 海外并发探测）</option>
-                      <option value="cn">国内优先（官网镜像 / GHFast / GHProxy）</option>
+                      <option value="auto">自动双线择优（国内 + 海外）</option>
+                      <option value="cn">国内优先（官网 / 镜像加速）</option>
                       <option value="global">海外优先（GitHub Releases）</option>
                     </NativeSelect>
                   </div>
                   <div>
-                    <Label>自定义 Manifest URL（可选，内网/私有源）</Label>
+                    <Label>自定义 Manifest URL（可选）</Label>
                     <Input
                       placeholder="留空使用官方国内外多源自动回退"
                       value={otaSettings.customManifestUrl || ''}
@@ -1444,9 +1870,14 @@ export default function SettingsPage() {
                     className="w-48"
                     value={isrMode}
                     onChange={async (e) => {
+                      const prev = isrMode;
                       setIsrMode(e.target.value);
-                      await api.updateISRConfig({ mode: e.target.value });
-                      toast.success('ISR 模式已更新');
+                      const res = await api.updateISRConfig({ mode: e.target.value });
+                      if (res?.statusCode === 200) toast.success('ISR 模式已更新');
+                      else {
+                        setIsrMode(prev);
+                        toast.error(res?.message || 'ISR 模式更新失败');
+                      }
                     }}
                   >
                     <option value="onDemand">按需实时渲染 (onDemand)</option>
@@ -1455,8 +1886,9 @@ export default function SettingsPage() {
                   <Button
                     variant="outline"
                     onClick={async () => {
-                      await api.activeISR();
-                      toast.success('已触发全站增量渲染');
+                      const res = await api.activeISR();
+                      if (res?.statusCode === 200) toast.success('已触发全站增量渲染');
+                      else toast.error(res?.message || '触发渲染失败');
                     }}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />

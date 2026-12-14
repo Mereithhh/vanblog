@@ -134,12 +134,20 @@ export default function MediaPage() {
       toast.success('已删除');
       setPreviewIdx(null);
       setZoomed(false);
-      load(page, pageSize, appliedSearch);
+      const nextPage = imgs.length <= 1 && page > 1 ? page - 1 : page;
+      if (nextPage !== page) setPage(nextPage);
+      else load(nextPage, pageSize, appliedSearch);
+    } else {
+      toast.error(res?.message || '删除失败');
     }
   };
 
   const handleScanUnused = async () => {
     const res = await api.scanUnusedImgs();
+    if (res?.statusCode !== 200) {
+      toast.error(res?.message || '扫描失败');
+      return;
+    }
     const list = res?.data?.unused || res?.data || [];
     setUnusedCount(Array.isArray(list) ? list.length : 0);
     toast.success(`扫描完成：发现 ${Array.isArray(list) ? list.length : 0} 张未引用图片`);
@@ -153,6 +161,8 @@ export default function MediaPage() {
       setUnusedCount(0);
       setPage(1);
       load(1, pageSize, appliedSearch);
+    } else {
+      toast.error(res?.message || '清理失败');
     }
   };
 

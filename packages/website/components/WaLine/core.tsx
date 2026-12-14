@@ -1,3 +1,4 @@
+import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocale } from "../../utils/localeContext";
@@ -157,8 +158,11 @@ export default function BuiltinComment(props: {
   const [authDisplayName, setAuthDisplayName] = useState("");
   const [authSiteUrl, setAuthSiteUrl] = useState("");
 
-  const currentPath =
-    typeof window !== "undefined" ? window.location.pathname : "/";
+  const router = useRouter();
+  const currentPath = (
+    router?.asPath ||
+    (typeof window !== "undefined" ? window.location.pathname : "/")
+  ).split(/[?#]/)[0] || "/";
 
   // Restore saved guest profile
   useEffect(() => {
@@ -231,8 +235,12 @@ export default function BuiltinComment(props: {
 
   useEffect(() => {
     if (!props.enable || props.enable === "false") return;
-    populateCommentCounts();
-    if (!props.visible) return;
+    const raf = window.requestAnimationFrame(() => {
+      populateCommentCounts();
+    });
+    if (!props.visible) {
+      return () => window.cancelAnimationFrame(raf);
+    }
 
     fetch("/api/comment/config")
       .then((r) => r.json())
@@ -246,6 +254,7 @@ export default function BuiltinComment(props: {
     loadAuthUser();
     loadReactions();
     loadComments(1, sortBy);
+    return () => window.cancelAnimationFrame(raf);
   }, [props.enable, props.visible, currentPath]);
 
   const handleSubmit = async (e: React.FormEvent) => {

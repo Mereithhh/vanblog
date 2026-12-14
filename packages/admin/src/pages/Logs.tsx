@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button, Card, Tabs, TabsList, TabsTrigger } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -8,22 +8,29 @@ import { escapeLogHtml } from '@/lib/utils';
 export default function LogsPage() {
   const { t } = useAdminLocale();
   const [logType, setLogType] = useState('login');
+  const [page, setPage] = useState(1);
+  const pageSize = 50;
+  const [total, setTotal] = useState(0);
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const load = async (type = logType) => {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  const load = async (type = logType, p = page) => {
     setLoading(true);
     try {
-      const res = await api.getLog(type, 1, 50);
-      setRows(Array.isArray(res?.data?.data) ? res.data.data : []);
+      const res = await api.getLog(type, p, pageSize);
+      const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+      setRows(list);
+      setTotal(Number(res?.data?.total ?? list.length));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    load(logType);
-  }, [logType]);
+    load(logType, page);
+  }, [logType, page]);
 
   return (
     <div className="space-y-4">
@@ -31,16 +38,22 @@ export default function LogsPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('logs')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            查看登录记录、站点事件和流水线运行结果。
+            查看登录记录、站点事件和流水线运行结果（共 {total} 条）。
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => load(logType)}>
+        <Button size="sm" variant="outline" onClick={() => load(logType, page)}>
           <RefreshCw className="h-3.5 w-3.5" />
           刷新
         </Button>
       </div>
 
-      <Tabs value={logType} onValueChange={setLogType}>
+      <Tabs
+        value={logType}
+        onValueChange={(v) => {
+          setLogType(v);
+          setPage(1);
+        }}
+      >
         <TabsList>
           <TabsTrigger value="login">登录日志</TabsTrigger>
           <TabsTrigger value="system">系统日志</TabsTrigger>
@@ -67,6 +80,34 @@ export default function LogsPage() {
           />
         )}
       </Card>
+
+      {total > pageSize && (
+        <Card className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">
+            第 {page} / {totalPages} 页 · 共 {total} 条日志
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              上一页
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              下一页
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

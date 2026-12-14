@@ -27,6 +27,7 @@ export default function PluginsPage() {
   const [category, setCategory] = useState('all');
   const [editing, setEditing] = useState<any>(null);
   const [editConfig, setEditConfig] = useState<Record<string, any>>({});
+  const [editConfigRaw, setEditConfigRaw] = useState('{}');
   const [editScript, setEditScript] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
@@ -83,13 +84,25 @@ export default function PluginsPage() {
 
   const openEdit = (plugin: any) => {
     setEditing(plugin);
-    setEditConfig({ ...(plugin.config || {}) });
+    const cfg = { ...(plugin.config || {}) };
+    setEditConfig(cfg);
+    setEditConfigRaw(JSON.stringify(cfg, null, 2));
     setEditScript(plugin.script || '');
   };
 
   const handleSaveEdit = async () => {
+    let configPayload = editConfig;
+    const hasSchema = Array.isArray(editing?.manifest?.configSchema) && editing.manifest.configSchema.length > 0;
+    if (!hasSchema) {
+      try {
+        configPayload = editConfigRaw.trim() ? JSON.parse(editConfigRaw) : {};
+      } catch {
+        toast.error('配置 JSON 格式无效，请检查语法');
+        return;
+      }
+    }
     const res = await api.updatePlugin(editing.pluginId, {
-      config: editConfig,
+      config: configPayload,
       script: editScript,
     });
     if (res?.statusCode === 200) {
@@ -187,6 +200,8 @@ export default function PluginsPage() {
                   if (res?.statusCode === 200) {
                     toast.success('已从官方市场安装插件');
                     loadPlugins();
+                  } else {
+                    toast.error(res?.message || '安装失败');
                   }
                 }}
               >
@@ -210,6 +225,8 @@ export default function PluginsPage() {
                 if (res?.statusCode === 200) {
                   toast.success('已卸载');
                   loadPlugins();
+                } else {
+                  toast.error(res?.message || '卸载失败');
                 }
               }}
             >
@@ -341,14 +358,8 @@ export default function PluginsPage() {
               <Textarea
                 rows={6}
                 className="font-mono text-xs"
-                value={JSON.stringify(editConfig, null, 2)}
-                onChange={(e) => {
-                  try {
-                    setEditConfig(JSON.parse(e.target.value));
-                  } catch {
-                    // keep typing
-                  }
-                }}
+                value={editConfigRaw}
+                onChange={(e) => setEditConfigRaw(e.target.value)}
               />
             </div>
           )}

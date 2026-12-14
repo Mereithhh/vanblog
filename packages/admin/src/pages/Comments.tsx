@@ -1,7 +1,16 @@
-import { Check, MessageSquareReply, Pin, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MessageSquareReply,
+  Pin,
+  Search,
+  ShieldAlert,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Badge, Button, Card, Modal, Textarea } from '@/components/ui';
+import { Badge, Button, Card, Input, Modal, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils';
@@ -9,28 +18,42 @@ import { formatDate } from '@/lib/utils';
 export default function CommentsPage() {
   const { t } = useAdminLocale();
   const [status, setStatus] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
+  const [total, setTotal] = useState(0);
   const [items, setItems] = useState<any[]>([]);
   const [stats, setStats] = useState({ total: 0, approved: 0, waiting: 0, spam: 0 });
   const [replyTarget, setReplyTarget] = useState<any>(null);
   const [replyText, setReplyText] = useState('');
   const [migrating, setMigrating] = useState(false);
 
-  const load = async (s = status) => {
-    const res = await api.getComments({ status: s || undefined, page: 1, pageSize: 50 });
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  const load = async (s = status, p = page, kw = appliedKeyword) => {
+    const res = await api.getComments({
+      status: s || undefined,
+      keyword: kw || undefined,
+      page: p,
+      pageSize,
+    });
     const data = res?.data || {};
-    setItems(data.data || data.items || data.comments || []);
+    const list = data.data || data.items || data.comments || [];
+    setItems(list);
+    setTotal(Number(data.total ?? list.length));
     if (data.stats) setStats(data.stats);
   };
 
   useEffect(() => {
-    load(status);
-  }, [status]);
+    load(status, page, appliedKeyword);
+  }, [status, page, appliedKeyword]);
 
   const handleUpdate = async (id: number, patch: any, msg = '操作成功') => {
     const res = await api.updateComment(id, patch);
     if (res?.statusCode === 200) {
       toast.success(msg);
-      load(status);
+      load(status, page, appliedKeyword);
     } else {
       toast.error(res?.message || '操作失败');
     }
@@ -43,7 +66,7 @@ export default function CommentsPage() {
       toast.success('回复已发布');
       setReplyTarget(null);
       setReplyText('');
-      load(status);
+      load(status, page, appliedKeyword);
     } else {
       toast.error(res?.message || '回复失败');
     }
@@ -54,7 +77,11 @@ export default function CommentsPage() {
     const res = await api.deleteComment(id);
     if (res?.statusCode === 200) {
       toast.success('评论已删除');
-      load(status);
+      const nextPage = items.length <= 1 && page > 1 ? page - 1 : page;
+      if (nextPage !== page) setPage(nextPage);
+      else load(status, nextPage, appliedKeyword);
+    } else {
+      toast.error(res?.message || '删除失败');
     }
   };
 
@@ -64,13 +91,21 @@ export default function CommentsPage() {
       const res = await api.migrateWaline();
       if (res?.statusCode === 200) {
         toast.success(`迁移完成：导入 ${res.data?.imported || 0} 条，跳过 ${res.data?.skipped || 0} 条`);
-        load(status);
+        setPage(1);
+        load(status, 1, appliedKeyword);
       } else {
         toast.error(res?.message || '迁移失败');
       }
     } finally {
       setMigrating(false);
     }
+  };
+
+  const triggerSearch = () => {
+    const kw = keyword.trim();
+    setPage(1);
+    if (kw === appliedKeyword) load(status, 1, kw);
+    else setAppliedKeyword(kw);
   };
 
   return (
@@ -87,22 +122,44 @@ export default function CommentsPage() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {[
-          { key: '', label: `全部 (${stats.total})` },
-          { key: 'approved', label: `已通过 (${stats.approved})` },
-          { key: 'waiting', label: `待审核 (${stats.waiting})` },
-          { key: 'spam', label: `垃圾 (${stats.spam})` },
-        ].map((tab) => (
-          <Button
-            key={tab.key || 'all'}
-            size="sm"
-            variant={status === tab.key ? 'default' : 'outline'}
-            onClick={() => setStatus(tab.key)}
-          >
-            {tab.label}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { key: '', label: `全部 (${stats.total})` },
+            { key: 'approved', label: `已通过 (${stats.approved})` },
+            { key: 'waiting', label: `待审核 (${stats.waiting})` },
+            { key: 'spam', label: `垃圾 (${stats.spam})` },
+          ].map((tab) => (
+            <Button
+              key={tab.key || 'all'}
+              size="sm"
+              variant={status === tab.key ? 'default' : 'outline'}
+              onClick={() => {
+                setStatus(tab.key);
+                setPage(1);
+              }}
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative w-52">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              placeholder="搜昵称、邮箱或评论内容…"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') triggerSearch();
+              }}
+              className="pl-8 h-8 text-xs"
+            />
+          </div>
+          <Button size="sm" variant="secondary" onClick={triggerSearch}>
+            搜索
           </Button>
-        ))}
+        </div>
       </div>
 
       <Card className="divide-y divide-border">
@@ -127,7 +184,16 @@ export default function CommentsPage() {
                     {c.status}
                   </Badge>
                   {c.sticky && <Badge variant="warning">置顶</Badge>}
-                  <span className="text-muted-foreground">{c.url}</span>
+                  {c.url && (
+                    <a
+                      href={c.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:underline"
+                    >
+                      {c.url}
+                    </a>
+                  )}
                   <span className="text-muted-foreground">{formatDate(c.createdAt)}</span>
                 </div>
                 <div className="text-sm text-foreground break-words">
@@ -176,10 +242,44 @@ export default function CommentsPage() {
         )}
       </Card>
 
+      {total > pageSize && (
+        <Card className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">
+            第 {page} / {totalPages} 页 · 共 {total} 条评论
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => {
+                setPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              上一页
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages}
+              onClick={() => {
+                setPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              下一页
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </Card>
+      )}
+
       <Modal
         open={Boolean(replyTarget)}
         onOpenChange={(v) => !v && setReplyTarget(null)}
-        title={`以博主身份回复 @${replyTarget?.nick || ''}`}
+        title={`回复 @${replyTarget?.nick || ''}`}
         footer={
           <>
             <Button variant="outline" onClick={() => setReplyTarget(null)}>
@@ -189,12 +289,17 @@ export default function CommentsPage() {
           </>
         }
       >
-        <Textarea
-          rows={4}
-          placeholder="输入回复内容（支持 Markdown）…"
-          value={replyText}
-          onChange={(e) => setReplyText(e.target.value)}
-        />
+        <div className="space-y-3">
+          <div className="rounded-md bg-muted p-2.5 text-xs text-muted-foreground">
+            {replyTarget?.rawComment || replyTarget?.comment}
+          </div>
+          <Textarea
+            rows={4}
+            placeholder="输入博主回复（支持 Markdown）…"
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+          />
+        </div>
       </Modal>
     </div>
   );
