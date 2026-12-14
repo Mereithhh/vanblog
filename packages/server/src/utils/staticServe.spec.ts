@@ -17,8 +17,12 @@ describe('upload static serving', () => {
   beforeAll(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vanblog-static-'));
     fs.mkdirSync(path.join(tmp, 'img'));
+    fs.mkdirSync(path.join(tmp, 'backups'));
+    fs.mkdirSync(path.join(tmp, 'export'));
     fs.mkdirSync(path.join(tmp, 'customPage', 'door'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'img', 'cover.png'), PNG_1X1);
+    fs.writeFileSync(path.join(tmp, 'backups', 'auto-backup-2026-12-15.json'), '{"secret":"leak"}');
+    fs.writeFileSync(path.join(tmp, 'export', 'all.json'), '{"secret":"leak"}');
     fs.writeFileSync(path.join(tmp, 'img', 'old.html'), '<html><body>marker-html</body></html>');
     fs.writeFileSync(
       path.join(tmp, 'img', 'old.svg'),
@@ -53,6 +57,20 @@ describe('upload static serving', () => {
       expect(res.status).toBe(404);
       expect(String(res.headers['content-type'] || '')).not.toMatch(/text\/html|image\/svg/);
       expect(res.text).not.toContain('marker-html');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    }
+  });
+
+  it('never serves private backups or export archives publicly', async () => {
+    for (const url of [
+      '/static/backups/auto-backup-2026-12-15.json',
+      '/static/%62ackups/auto-backup-2026-12-15.json',
+      '/static/BACKUPS/auto-backup-2026-12-15.json',
+      '/static/export/all.json',
+    ]) {
+      const res = await request(app).get(url);
+      expect(res.status).toBe(404);
+      expect(res.text).not.toContain('leak');
       expect(res.headers['x-content-type-options']).toBe('nosniff');
     }
   });

@@ -97,8 +97,14 @@ function denyUpload(res: HeaderResponse) {
   res.end?.();
 }
 
+function isPrivateStaticPath(pathname: string): boolean {
+  const lower = pathname.toLowerCase();
+  return /^\/static\/(backups|export)(\/|$)/.test(lower);
+}
+
 /**
  * Image upload directories only respond for a single image file.
+ * Private directories (backups, export) are never served publicly.
  * Anything else, including html and svg, is not served.
  */
 export function guardUploadStatic(req: { originalUrl?: string; url?: string }, res: HeaderResponse, next: () => void) {
@@ -106,11 +112,20 @@ export function guardUploadStatic(req: { originalUrl?: string; url?: string }, r
   const pathname = decodePathname(raw);
   if (pathname == null) {
     const lower = raw.toLowerCase();
-    if (lower.startsWith('/static/img') || lower.startsWith('/static/tmp')) {
+    if (
+      lower.startsWith('/static/img') ||
+      lower.startsWith('/static/tmp') ||
+      lower.startsWith('/static/backups') ||
+      lower.startsWith('/static/export')
+    ) {
       denyUpload(res);
       return;
     }
     next();
+    return;
+  }
+  if (isPrivateStaticPath(pathname)) {
+    denyUpload(res);
     return;
   }
   const rel = uploadRelative(pathname);

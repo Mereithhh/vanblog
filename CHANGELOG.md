@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
+
+### 内置 VanBlog Agent 与安全加固 · Built-in Studio Agent & security hardening
+
+- **后台内置对话式 Agent（`⌘J`）**：新增零重依赖的内置 Agent Harness（`AgentHarnessProvider`），原生复用全部 23 个业务工具，内置 4 组预设技能（全能站务 / 写作润色 / 评论巡检 / SEO & GEO 体检），支持 OpenAI 兼容与 Anthropic 原生流式 Tool Calling，并自动感知当前编辑器文章/草稿上下文。
+- **人机协作安全护栏**：只读工具自动执行并做不可信数据边界包裹（防评论/内容 Prompt Injection），所有写/删/发布操作强制挂起并在前端弹出审批确认卡，由博主一键批准或拒绝；不暴露任何宿主机 shell 或文件系统工具；演示站自动屏蔽外部模型调用与写入。
+- **静态目录安全修复**：在 `guardUploadStatic` 中默认拦截 `/static/backups` 与 `/static/export` 的公网访问（含大小写与 URL 编码变体），防止自动备份归档被公网读取，并补齐单元测试。
+- **品牌定位升级**：同步更新中英文 README 与官网首页，聚焦「AI-Native Blog / AI 时代的新博客」定位。
+
+Added the built-in interactive Studio Agent (`⌘J`) powered by a zero-bloat streaming tool-calling harness over all 23 VanBlog tools with 4 built-in skills, OpenAI-compatible & Anthropic streaming support, untrusted tool-output isolation, and mandatory one-click approval cards for all write/delete/publish actions. Hardened `guardUploadStatic` to block public access to `/static/backups` and `/static/export`, and updated bilingual README & docs positioning to AI-Native Blog.
+
 ## [2.3.1](https://github.com/Mereithhh/vanblog/compare/v2.3.0...v2.3.1) (2026-12-15)
 
 ### 代码块样式修复 · Code block styling

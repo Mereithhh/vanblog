@@ -1,8 +1,15 @@
-import { Body, Controller, Get, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Request, Response } from 'express';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
 import { AiPolishAction, AiProvider } from 'src/provider/ai/ai.provider';
+import {
+  AgentChatMessage,
+  AgentHarnessProvider,
+  AgentPageContext,
+  AgentSkillId,
+} from 'src/provider/ai/agent.harness';
 import { config } from 'src/config';
 
 @ApiTags('admin-ai')
@@ -10,7 +17,10 @@ import { config } from 'src/config';
 @ApiToken
 @Controller('/api/admin/ai')
 export class AiController {
-  constructor(private readonly aiProvider: AiProvider) {}
+  constructor(
+    private readonly aiProvider: AiProvider,
+    private readonly agentHarness: AgentHarnessProvider,
+  ) {}
 
   @Get('setting')
   async getSetting() {
@@ -45,5 +55,90 @@ export class AiController {
   ) {
     const data = await this.aiProvider.polish(body);
     return { statusCode: 200, data };
+  }
+
+  @Get('agent/meta')
+  async getAgentMeta() {
+    const data = await this.agentHarness.getMeta();
+    return { statusCode: 200, data };
+  }
+
+  @Post('agent/chat')
+  async agentChat(
+    @Body()
+    body: {
+      messages: AgentChatMessage[];
+      skillId?: AgentSkillId;
+      pageContext?: AgentPageContext;
+    },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    this.initSseHeaders(res);
+    const ac = new AbortController();
+    req.on('close', () => ac.abort());
+
+    try {
+      await this.agentHarness.runChat(
+        body,
+        (req as any).user,
+        (event) => {
+          if (!res.writableEnded) {
+            res.write(`data: ${JSON.stringify(event)}\n\n`);
+          }
+        },
+        ac.signal,
+      );
+    } catch (err: any) {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ type: 'error', message: err?.message || 'Agent 执行异常' })}\n\n`);
+      }
+    } finally {
+      if (!res.writableEnded) {
+        res.end();
+      }
+    }
+  }
+
+  @Post('agent/approve')
+  async agentApprove(
+    @Body() body: { approvalId: string; approved: boolean },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    this.initSseHeaders(res);
+    const ac = new AbortController();
+    req.on('close', () => ac.abort());
+
+    try {
+      await this.agentHarness.resolveApproval(
+        String(body?.approvalId || ''),
+        Boolean(body?.approved),
+        (req as any).user,
+        (event) => {
+          if (!res.writableEnded) {
+            res.write(`data: ${JSON.stringify(event)}\n\n`);
+          }
+        },
+        ac.signal,
+      );
+    } catch (err: any) {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ type: 'error', message: err?.message || '审批执行异常' })}\n\n`);
+      }
+    } finally {
+      if (!res.writableEnded) {
+        res.end();
+      }
+    }
+  }
+
+  private initSseHeaders(res: Response) {
+    res.status(200);
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
   }
 }

@@ -513,7 +513,7 @@ export class McpProvider {
     }
   }
 
-  private async executeTool(name: string, args: Record<string, any>, user: any): Promise<any> {
+  async executeTool(name: string, args: Record<string, any>, user: any): Promise<any> {
     switch (name) {
       case 'list_articles':
         return this.articleProvider.getByOption(

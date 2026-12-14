@@ -82,6 +82,7 @@ import { AdminCmsController, PublicCmsController } from './controller/cms/cms.co
 import { PluginProvider } from './provider/plugin/plugin.provider';
 import { AdminPluginController, PublicPluginController } from './controller/plugin/plugin.controller';
 import { AiProvider } from './provider/ai/ai.provider';
+import { AgentHarnessProvider } from './provider/ai/agent.harness';
 import { AiController } from './controller/ai/ai.controller';
 import { RevisionProvider } from './provider/revision/revision.provider';
 import { RevisionController } from './controller/revision/revision.controller';
@@ -180,6 +181,7 @@ import { initJwt } from './utils/initJwt';
     ThemeProvider,
     PluginProvider,
     AiProvider,
+    AgentHarnessProvider,
     RevisionProvider,
     TemplateProvider,
     McpProvider,

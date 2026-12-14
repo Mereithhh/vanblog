@@ -9,16 +9,16 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>Write, publish and answer comments on your own server.</strong><br/>
-  Run one Docker container. Write in Markdown or rich text, keep your posts, images and comments with you, and expose clean interfaces for AI agents out of the box.
+  <strong>An AI-native self-hosted blog built for the AI era.</strong><br/>
+  Built-in interactive Agent (`⌘J`), full-stack GEO, MCP/WebMCP &amp; Agent Skills, 12 multi-shell themes, Headless CMS — all in one ~165 MB Docker container with SQLite.
 </p>
 
 <p align="center">
   <a href="https://github.com/Mereithhh/vanblog/releases"><img src="https://img.shields.io/github/v/release/Mereithhh/vanblog?display_name=tag&color=2563eb" alt="Latest release" /></a>
   <a href="https://hub.docker.com/r/mereith/van-blog"><img src="https://img.shields.io/docker/pulls/mereith/van-blog?color=0ea5e9" alt="Docker pulls" /></a>
   <a href="https://github.com/Mereithhh/vanblog/stargazers"><img src="https://img.shields.io/github/stars/Mereithhh/vanblog?color=f59e0b" alt="GitHub stars" /></a>
-  <a href="https://github.com/Mereithhh/vanblog/issues"><img src="https://img.shields.io/github/issues/Mereithhh/vanblog" alt="GitHub issues" /></a>
-  <a href="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Mereithhh/vanblog/release.yml?label=release" alt="Release workflow" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/issues"><img src="https://img.shields.io/github/issues/Mereithhh/vanblog?color=ef4444" alt="GitHub issues" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml"><img src="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml/badge.svg" alt="Release workflow" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-yellow.svg" alt="GPL v3 license" /></a>
 </p>
 
@@ -32,12 +32,19 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ Why v2 (Author's Note)</strong></a>
 </p>
 
+## What makes VanBlog AI-native
+
+- **Built-in interactive Agent (`⌘J`).** Connect any OpenAI-compatible or Anthropic API key and open the studio Agent drawer right inside `/admin`. It runs a lightweight tool-calling harness over all 23 VanBlog tools with 4 built-in skills (Writing & Editing, Comment Moderation, SEO & GEO Audit, General Ops): read-only queries run automatically, while write/delete/publish calls pause for your explicit one-click approval.
+- **GEO-friendly out of the box.** Dynamic `/llms.txt` and `/llms-full.txt`, clean Markdown at `/post/:slug.md` and `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `BlogPosting`, `FAQPage`), JSON Feed (`/feed.json`), and AI crawler presets in `robots.txt`.
+- **AI & external agent friendly.** Expose `/api/mcp` (23 MCP tools) and browser-native WebMCP (12 tools), plus official skills via `npx skills add Mereithhh/vanblog` so Claude Code, Codex, or your own agent can read, draft, and maintain your blog cleanly.
+- **Highly customizable & developer friendly.** 12 trilingual themes across 7 distinct layout shells, `.vbtheme.json` import/export, 12 built-in + custom plugins, pure Headless CMS mode (`VAN_BLOG_CMS_ONLY=true`) with `@vanblog/hexo-bridge`, and zero-dependency SQLite (with automatic MongoDB compatibility).
+- **Zero-compromise core blogging.** Dual-mode editor (CodeMirror 6 Markdown ↔ TipTap rich text), line-by-line Inline AI diff, native built-in comments with forbidden-word filtering, native S3/R2/RustFS/local WebP image hosting, and automatic HTTPS in a single Docker container.
+
 ## Start here
 
-- **Try the editor.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) with `demo` for both username and password. Switch seamlessly between Markdown source and rich text, then preview mobile drawers and outlines. The demo is public and some write actions are disabled — keep personal details out of it.
-- **Host a blog.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB sites can keep their database unchanged.
-- **Choose a structural layout.** 12 built-in themes run across 7 distinct layout shells: try Terminal for technical notes, Research Folio for an academic homepage, Editorial for essays, or Atelier Bento for a portfolio. Switching themes leaves your posts intact, and upgrading preserves your active theme.
-- **Keep your Hexo site.** Use VanBlog as a headless CMS for posts and images, and [pull public content into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo) with automatic webhook rebuilds.
+- **Try the studio & Agent.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) (`demo` / `demo`), switch between Markdown and rich text, or press `⌘J` to preview the built-in VanBlog Agent drawer. (The public demo disables writes and live LLM calls.)
+- **Self-host in one minute.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB deployments upgrade seamlessly.
+- **Pick a layout shell or go Headless.** Try Terminal for technical notes, Research Folio for an academic homepage, Editorial for long-form essays, or [pull public posts into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo) with webhook rebuilds.
 
 ## Preview
 

@@ -34,6 +34,7 @@ import { ADMIN_LOCALES, useAdminLocale } from '@/lib/i18n';
 import { useAdminTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from './CommandPalette';
+import { AgentDrawer } from './AgentDrawer';
 
 export interface AppShellProps {
   meta?: any;
@@ -47,6 +48,7 @@ export function AppShell({ meta, children }: AppShellProps) {
   const { mode, cycleMode } = useAdminTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
 
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const desktop = useMediaQuery('(min-width: 64rem)');
@@ -183,6 +185,24 @@ export function AppShell({ meta, children }: AppShellProps) {
           </span>
           <kbd className="hidden lg:block rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">
             ⌘K
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          data-testid="agent-drawer-trigger"
+          onClick={() => {
+            setMobileOpen(false);
+            setAgentOpen(true);
+          }}
+          className="flex w-full min-h-11 lg:min-h-9 items-center justify-between rounded-lg border border-[#3465ef]/30 bg-[#3465ef]/8 px-3 py-2 text-[13px] font-medium text-[#275adb] dark:border-[#729aff]/30 dark:bg-[#729aff]/12 dark:text-[#a8c0ff] hover:bg-[#3465ef]/14 transition cursor-pointer"
+        >
+          <span className="flex items-center gap-1.5 truncate">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">VanBlog Agent</span>
+          </span>
+          <kbd className="hidden lg:block rounded border border-[#3465ef]/30 bg-card/80 px-1.5 py-0.5 font-mono text-[10px]">
+            ⌘J
           </kbd>
         </button>
       </div>
@@ -339,6 +359,14 @@ export function AppShell({ meta, children }: AppShellProps) {
             </button>
             <button
               type="button"
+              onClick={() => setAgentOpen(true)}
+              className="grid size-11 place-items-center rounded-lg text-[#275adb] dark:text-[#a8c0ff] hover:bg-muted"
+              aria-label="VanBlog Agent"
+            >
+              <Sparkles className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => setCmdOpen(true)}
               className="grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
               aria-label="Search"
@@ -361,6 +389,7 @@ export function AppShell({ meta, children }: AppShellProps) {
       </div>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
+      <AgentDrawer open={agentOpen} onOpenChange={setAgentOpen} />
     </div>
   );
 }

@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>在自己的服务器上写博客、发照片、回评论。</strong><br/>
-  一个 Docker 容器就能启动。用 Markdown 或富文本写作，文章、图片和评论都由你保管，同时对 AI Agent 开箱友好。
+  <strong>AI 时代的新博客 —— 一套真正 AI-Native 的自托管博客与 Headless CMS。</strong><br/>
+  后台内置对话式 Agent（<code>⌘J</code>）、全栈 GEO、MCP / WebMCP、12 套多骨架主题与原生评论图床，单容器 SQLite 开箱即用。
 </p>
 
 <p align="center">
@@ -32,12 +32,19 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ v2 重启手记</strong></a>
 </p>
 
+## 为什么是 AI 时代的新博客
+
+- **后台内置对话式 Agent（`⌘J`）**：配好任意 OpenAI 兼容或 Anthropic API Key，即可在后台随时呼出 VanBlog Agent。内置轻量 Agent Harness、4 组预设技能（写作润色 / 评论巡检 / SEO & GEO 体检 / 全能站务）并直连全部 23 个业务工具——只读查数自动完成，写/删/发布操作强制弹出确认卡由你一键放行，无宿主机执行风险。
+- **GEO 与 AI 检索原生友好**：开箱提供动态 `/llms.txt` 与 `/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `BlogPosting` / `FAQPage`）、`/feed.json` 及 AI 爬虫 `robots.txt` 预设。
+- **外部 AI / Agent 生态友好**：原生暴露 `/api/mcp`（23 个工具）与浏览器 WebMCP（12 个工具），配套 `npx skills add Mereithhh/vanblog` 官方技能包，直接交给你的 Claude Code / Codex 写稿、审评论、做运维。
+- **高度可定制 & 二次开发友好**：12 套三语主题运行在 7 套独立布局骨架上，支持 `.vbtheme.json` 导入导出、12 款内置与自定义插件、纯 Headless CMS 模式（`VAN_BLOG_CMS_ONLY=true`）与 `@vanblog/hexo-bridge` 桥接，同时兼容嵌入式 SQLite 和 MongoDB。
+- **基本功拉满**：约 165 MB 单容器一键部署，内置 CodeMirror 6 ↔ TipTap 双模式无损编辑器、划词逐行 Diff 润色、原生评论与违禁词过滤、原生 S3/R2/RustFS/本地 WebP 图床以及自动 HTTPS。
+
 ## 从这里开始
 
-- **先试写一篇**。打开[演示后台](https://blog-demo.mereith.com/admin/user/login)，用户名和密码都是 `demo`。试试在源码和富文本之间无损切换，再查看手机上的抽屉目录与阅读效果。演示环境公开共享，部分保存操作已关闭，请勿填写私人信息。
-- **搭建自己的站点**。按[部署指南](https://vanblog.mereith.com/guide/get-started)启动容器，打开 `/admin` 创建管理员。新站默认使用嵌入式 SQLite，已有 MongoDB 站点可以继续使用原数据库。
-- **选一种阅读布局**。内置 12 套主题运行在 7 套独立布局骨架上：技术笔记可以试试 Terminal，学术主页可以用 Research Folio，长文阅读可以用 Editorial，作品集可以用 Atelier Bento。切换主题不会改写文章，老站升级保持原有外观不变。
-- **已有 Hexo 站点**。保留自己的前端，在 VanBlog 里管理文章和图片，用 [Hexo 桥接工具](https://vanblog.mereith.com/features/headless-cms-hexo)拉取公开内容并自动触发重新构建。
+- **先体验后台与 Agent**。打开[演示后台](https://blog-demo.mereith.com/admin/user/login)（账号密码均为 `demo`），试试 Markdown ↔ 富文本无损切换，或按 `⌘J` 预览内置 VanBlog Agent 侧栏（公开演示站已禁用写入与外部模型调用）。
+- **一分钟自托管**。按[部署指南](https://vanblog.mereith.com/guide/get-started)启动单容器，打开 `/admin` 创建管理员。新站默认嵌入式 SQLite，老站 MongoDB 无缝升级。
+- **挑一套布局或当 Headless CMS**。技术笔记可选 Terminal、学术主页可选 Research Folio、长文阅读可选 Editorial；已有 Hexo 站点可直接用 [Hexo 桥接工具](https://vanblog.mereith.com/features/headless-cms-hexo)拉取内容并自动触发重建。
 
 ## 预览图
 

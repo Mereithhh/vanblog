@@ -69,40 +69,52 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
   const specCells = [
     {
-      icon: History,
-      title: isEn ? 'Pick up a draft' : '接着写上次的草稿',
-      body: isEn ? 'Open a draft from the dashboard. Use revision history to recover a paragraph you cut.' : '从工作台打开草稿。上次删掉的段落，可以在历史版本里找回来。',
-      to: `${prefix}/features/editor`,
-    },
-    {
-      icon: FilePenLine,
-      title: isEn ? 'Check a tutorial before publishing' : '先看看读者会看到什么',
-      body: isEn ? 'Preview code, equations and diagrams. Switch between Markdown and rich text as you write.' : '边写边看代码、公式和流程图的排版。习惯用鼠标排版时，可以切到富文本。',
-      to: `${prefix}/features/editor`,
-    },
-    {
       icon: WandSparkles,
-      title: isEn ? 'Review AI suggestions line by line' : '逐行检查 AI 改动',
-      body: isEn ? 'Connect a model, select a passage and compare the proposed edits with the original before saving.' : '接入自己的模型，选中一段话让它精简或纠错。对比原文后，再决定是否采用。',
+      title: isEn ? 'Built-in Agent copilot (⌘J)' : '后台内置对话式 Agent（⌘J）',
+      body: isEn
+        ? 'Chat inside the studio to draft, polish, moderate comments, and audit SEO/GEO across 23 tools — read-only runs automatically, writes wait for your click.'
+        : '在后台直接用自然语言写文章、去 AI 味润色、分拣垃圾评论或做 SEO 体检。23 个业务工具只读自动跑，写/删/发布操作弹出确认卡由你拍板。',
       to: `${prefix}/features/ai-mcp`,
     },
     {
       icon: Rss,
-      title: isEn ? 'Share public posts with other tools' : '让其他工具读取公开文章',
-      body: isEn ? 'Readers can subscribe by RSS. Tools can fetch a Markdown version of a public post by adding .md to its URL.' : '读者可以订阅 RSS。给公开文章的地址加上 .md，其他工具就能获取 Markdown 原文。',
+      title: isEn ? 'GEO & AI-search native' : 'GEO 与 AI 检索原生友好',
+      body: isEn
+        ? 'Ship /llms.txt, /llms-full.txt, /post/:slug.md, Accept: text/markdown, SSR JSON-LD, JSON Feed, and AI crawler robots.txt presets out of the box.'
+        : '开箱提供 /llms.txt、/llms-full.txt、文章 .md 直出、SSR JSON-LD、JSON Feed 与 AI 爬虫预设，让搜索引擎和 AI 助手准确引用你的内容。',
       to: `${prefix}/features/webmcp-geo`,
     },
     {
-      icon: Archive,
-      title: isEn ? 'Keep your data on your server' : '自己保管文章、评论和图片',
-      body: isEn ? 'SQLite stores posts and comments in one file. Keep uploads on disk or use S3-compatible storage.' : 'SQLite 把文章和评论保存在一个数据库文件里。图片可以放在本机，也可以放到 S3 兼容的对象存储。',
-      to: `${prefix}/features/sqlite`,
+      icon: FilePenLine,
+      title: isEn ? 'Dual-mode AI editor' : '双模式无损编辑器',
+      body: isEn
+        ? 'Switch losslessly between CodeMirror 6 Markdown and TipTap rich text, with live code/KaTeX/Mermaid preview and line-by-line Inline AI diffs.'
+        : 'CodeMirror 6 源码与 TipTap 富文本一键无损互切，实时预览代码、公式和流程图，划词即可逐行 Diff 润色。',
+      to: `${prefix}/features/editor`,
     },
     {
       icon: Braces,
-      title: isEn ? 'Keep your Hexo theme' : '继续使用喜欢的 Hexo 主题',
-      body: isEn ? 'Write in VanBlog and pull published posts into Hexo. A webhook can trigger a site rebuild after each change.' : '在 VanBlog 写作，把公开文章同步到 Hexo。发布后可以用 Webhook 通知站点重新构建。',
+      title: isEn ? 'MCP, WebMCP & Agent Skills' : 'AI 友好：MCP + WebMCP + Skills',
+      body: isEn
+        ? 'Expose /api/mcp and browser WebMCP tools, plus npx skills add Mereithhh/vanblog so Claude Code or Codex can operate your blog natively.'
+        : '同时提供服务端 /api/mcp、浏览器 WebMCP 和官方 Agent Skill，方便外部 Coding Agent 无缝接管写作与站点维护。',
+      to: `${prefix}/features/agent-skill`,
+    },
+    {
+      icon: History,
+      title: isEn ? 'Customizable & Headless CMS' : '高度可定制，二次开发友好',
+      body: isEn
+        ? '12 trilingual themes across 7 shells, .vbtheme.json bundles, 12 plugins, pure Headless CMS APIs, and @vanblog/hexo-bridge with webhook rebuilds.'
+        : '12 套多骨架主题、.vbtheme.json 导入导出、12 款插件以及纯 Headless CMS / Hexo 桥接，既能开箱用也方便深度二开。',
       to: `${prefix}/features/headless-cms-hexo`,
+    },
+    {
+      icon: Archive,
+      title: isEn ? 'One container, zero lock-in' : '单容器自托管，数据完全归你',
+      body: isEn
+        ? 'Built-in SQLite (or existing MongoDB), native comments with forbidden-word filters, S3/R2/WebP image hosting, and automatic HTTPS in ~165 MB.'
+        : '约 165 MB 单容器内置 SQLite（兼容 MongoDB）、原生评论防垃圾、S3/R2/WebP 图床和自动 HTTPS，所有数据稳稳留在自己服务器上。',
+      to: `${prefix}/features/sqlite`,
     },
   ];
 
@@ -111,13 +123,13 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
       <section className="studio-intro">
         <div>
           <Link to="/changelog" className="studio-release">
-            VanBlog 2.3.0 <span>·</span> {isEn ? 'What’s new' : '更新日志'} <ArrowRight size={15} />
+            VanBlog 2.4.0 <span>·</span> {isEn ? 'What’s new' : '更新日志'} <ArrowRight size={15} />
           </Link>
-          <h1>{isEn ? <>Your own blog.<br /><em>Your own server.</em></> :
-            <>写自己的博客，<br /><em>用自己的服务器。</em></>}</h1>
+          <h1>{isEn ? <>An AI-native blog.<br /><em>Built for the AI era.</em></> :
+            <>AI 时代的新博客，<br /><em>跑在自己的服务器上。</em></>}</h1>
           <p>{isEn
-            ? 'Run VanBlog in one Docker container. Write, share photos and reply to comments from your browser. SQLite is built in.'
-            : '一个 Docker 容器就能启动。打开浏览器，写文章、发照片、回复评论。文章和评论都保存在自己的服务器上。'}</p>
+            ? 'Built-in studio Agent (⌘J), full-stack GEO, MCP/WebMCP, 12 multi-shell themes, and Headless CMS — all in one Docker container with SQLite.'
+            : '内置对话式 Agent（⌘J）、全栈 GEO、MCP / WebMCP、12 套多骨架主题与 Headless CMS。一个 Docker 容器就能启动，写稿、润色、审评论全部开箱即用。'}</p>
           <div className="flex flex-wrap gap-3 mt-7">
             <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
               {isEn ? 'Get started' : '开始部署'} <ArrowRight size={17} />
