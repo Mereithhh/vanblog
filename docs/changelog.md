@@ -6,6 +6,12 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [Unreleased]
+
+### Bug Fixes
+
+- 修复 Studio 页头在 1120px 桌面宽度下站名和 10 个菜单链接折成两行的问题，窄屏上的站名也保持单行。 / Keep the Studio site name and ten menu links on one line at a 1120px desktop width, and keep the site name on one line on narrow screens.
+
 ## [2.2.2](https://github.com/Mereithhh/vanblog/compare/v2.2.1...v2.2.2) (2026-12-14)
 
 ### Studio 页头 · Studio navigation
