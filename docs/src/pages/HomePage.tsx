@@ -72,8 +72,8 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
       icon: WandSparkles,
       title: isEn ? 'Built-in Agent copilot (⌘J)' : '后台内置对话式 Agent（⌘J）',
       body: isEn
-        ? 'Chat inside the studio to draft, polish, moderate comments, and audit SEO/GEO across 23 tools — read-only runs automatically, writes wait for your click.'
-        : '在后台直接用自然语言写文章、去 AI 味润色、分拣垃圾评论或做 SEO 体检。23 个业务工具只读自动跑，写/删/发布操作弹出确认卡由你拍板。',
+        ? 'Chat inside the studio (desktop drawer + mobile sheet) to draft, analyze PV/UV traffic, edit site/theme/plugin config, and attach custom external MCP servers across 50 native tools.'
+        : '在后台随时对话写稿、润色、做 PV/UV 流量与内容健康分析、直接修改站点配置/菜单/友链/主题/插件，还支持外接任意自定义 MCP Server 与自定义 Skills。',
       to: `${prefix}/features/ai-mcp`,
     },
     {

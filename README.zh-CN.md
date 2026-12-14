@@ -34,9 +34,9 @@
 
 ## 为什么是 AI 时代的新博客
 
-- **后台内置对话式 Agent（`⌘J`）**：配好任意 OpenAI 兼容或 Anthropic API Key，即可在后台随时呼出 VanBlog Agent。内置轻量 Agent Harness、4 组预设技能（写作润色 / 评论巡检 / SEO & GEO 体检 / 全能站务）并直连全部 23 个业务工具——只读查数自动完成，写/删/发布操作强制弹出确认卡由你一键放行，无宿主机执行风险。
+- **后台内置对话式 Agent（`⌘J`）**：配好 DeepSeek、OpenAI、Anthropic 或任意 OpenAI 兼容模型，即可在 PC/移动端随时呼出 VanBlog Agent（桌面端可切换宽屏、移动端底部抽屉、Markdown 表格与思考过程直出）。直连全部 **50 个原生业务工具**（写稿润色、深度访客与内容分析、站点配置/菜单/友链/社交/自定义页/主题/插件修改、评论审核与违禁词），并支持在设置里**外接任意自定义 HTTP MCP Server 与自定义 Skills**；只读自动执行，写入默认弹审批卡（可选会话自动执行）。
 - **GEO 与 AI 检索原生友好**：开箱提供动态 `/llms.txt` 与 `/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `BlogPosting` / `FAQPage`）、`/feed.json` 及 AI 爬虫 `robots.txt` 预设。
-- **外部 AI / Agent 生态友好**：原生暴露 `/api/mcp`（23 个工具）与浏览器 WebMCP（12 个工具），配套 `npx skills add Mereithhh/vanblog` 官方技能包，直接交给你的 Claude Code / Codex 写稿、审评论、做运维。
+- **外部 AI / Agent 生态友好**：原生暴露 `/api/mcp`（50 个工具，涵盖写作、站点全量配置、主题插件与深度数据分析）与浏览器 WebMCP（12 个工具），配套 `npx skills add Mereithhh/vanblog` 官方技能包，直接交给你的 Claude Code / Codex 写稿、改配置、审评论、做运维。
 - **高度可定制 & 二次开发友好**：12 套三语主题运行在 7 套独立布局骨架上，支持 `.vbtheme.json` 导入导出、12 款内置与自定义插件、纯 Headless CMS 模式（`VAN_BLOG_CMS_ONLY=true`）与 `@vanblog/hexo-bridge` 桥接，同时兼容嵌入式 SQLite 和 MongoDB。
 - **基本功拉满**：约 165 MB 单容器一键部署，内置 CodeMirror 6 ↔ TipTap 双模式无损编辑器、划词逐行 Diff 润色、原生评论与违禁词过滤、原生 S3/R2/RustFS/本地 WebP 图床以及自动 HTTPS。
 

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ArticleProvider } from '../article/article.provider';
 import { DraftProvider } from '../draft/draft.provider';
 import { CategoryProvider } from '../category/category.provider';
@@ -12,6 +12,8 @@ import { RevisionProvider } from '../revision/revision.provider';
 import { ThemeProvider } from '../theme/theme.provider';
 import { PluginProvider } from '../plugin/plugin.provider';
 import { AiProvider } from '../ai/ai.provider';
+import { SettingProvider } from '../setting/setting.provider';
+import { CustomPageProvider } from '../customPage/customPage.provider';
 import { version } from 'src/utils/loadConfig';
 
 export interface JsonRpcRequest {
@@ -28,9 +30,40 @@ export interface JsonRpcResponse {
   error?: { code: number; message: string; data?: any };
 }
 
+export interface McpToolDefinition {
+  name: string;
+  description: string;
+  inputSchema: Record<string, any>;
+}
+
 const MCP_PROTOCOL_VERSION = '2025-03-26';
 
-export const MCP_TOOLS = [
+export const MCP_READ_ONLY_TOOLS = new Set<string>([
+  'list_articles',
+  'get_article',
+  'list_drafts',
+  'get_draft',
+  'list_categories',
+  'list_tags',
+  'list_comments',
+  'get_comment_settings',
+  'list_images',
+  'get_site_info',
+  'get_menus',
+  'list_friend_links',
+  'list_socials',
+  'get_about',
+  'list_custom_pages',
+  'get_layout_config',
+  'list_themes',
+  'list_plugins',
+  'get_analytics',
+  'list_revisions',
+  'polish_article',
+]);
+
+export const MCP_TOOLS: McpToolDefinition[] = [
+  // --- Articles ---
   {
     name: 'list_articles',
     description: '列出或搜索 VanBlog 文章列表（支持分页、分类、标签、关键词过滤）。',
@@ -110,6 +143,7 @@ export const MCP_TOOLS = [
       },
     },
   },
+  // --- Drafts ---
   {
     name: 'list_drafts',
     description: '列出 VanBlog 草稿列表。',
@@ -120,6 +154,17 @@ export const MCP_TOOLS = [
         pageSize: { type: 'number' },
         category: { type: 'string' },
         title: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'get_draft',
+    description: '获取单篇草稿的完整内容与元信息。',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'number', description: '草稿 ID' },
       },
     },
   },
@@ -170,9 +215,10 @@ export const MCP_TOOLS = [
       },
     },
   },
+  // --- Categories & Tags ---
   {
     name: 'list_categories',
-    description: '获取站点所有分类列表。',
+    description: '获取站点所有分类列表（含排序、隐藏、加密属性）。',
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -185,10 +231,48 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: 'update_category',
+    description: '重命名分类或更新分类属性（隐藏/加密/排序，改名会自动同步所有文章和草稿）。',
+    inputSchema: {
+      type: 'object',
+      required: ['name'],
+      properties: {
+        name: { type: 'string', description: '原分类名称' },
+        newName: { type: 'string', description: '新分类名称（可选）' },
+        hidden: { type: 'boolean', description: '是否在前台隐藏该分类' },
+        private: { type: 'boolean', description: '是否加密分类' },
+        password: { type: 'string', description: '加密密码' },
+        order: { type: 'number', description: '排序权重' },
+      },
+    },
+  },
+  {
+    name: 'delete_category',
+    description: '删除空分类（若该分类下仍有文章则会报错保护）。',
+    inputSchema: {
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string', description: '要删除的分类名称' } },
+    },
+  },
+  {
     name: 'list_tags',
     description: '获取站点所有文章标签。',
     inputSchema: { type: 'object', properties: {} },
   },
+  {
+    name: 'rename_tag',
+    description: '全局重命名或合并标签（自动批量更新所有带该标签的文章，若目标标签已存在则合并去重）。',
+    inputSchema: {
+      type: 'object',
+      required: ['oldName', 'newName'],
+      properties: {
+        oldName: { type: 'string', description: '旧标签名' },
+        newName: { type: 'string', description: '新标签名' },
+      },
+    },
+  },
+  // --- Comments & Moderation ---
   {
     name: 'list_comments',
     description: '查询站点评论列表（可按状态 approved/waiting/spam 或关键词筛选）。',
@@ -238,6 +322,29 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: 'get_comment_settings',
+    description: '读取站点评论/Waline 配置（含违禁词、审核开关、登录要求等，自动脱敏密钥）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_comment_settings',
+    description: '更新站点评论/Waline 配置（如违禁词列表 forbiddenWords、forceLoginComment、otherConfig 等）。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        forbiddenWords: {
+          type: 'array',
+          items: { type: 'string' },
+          description: '违禁词数组',
+        },
+        forceLoginComment: { type: 'boolean', description: '是否强制登录后评论' },
+        otherConfig: { type: 'string', description: '附加配置 JSON 字符串（如 COMMENT_AUDIT 等）' },
+        email: { type: 'string', description: '博主通知邮箱' },
+      },
+    },
+  },
+  // --- Media ---
+  {
     name: 'list_images',
     description: '列出图床中已上传的图片资源。',
     inputSchema: {
@@ -248,21 +355,264 @@ export const MCP_TOOLS = [
       },
     },
   },
+  // --- Site Info, Navigation, Links, Socials, Pages, Layout ---
   {
     name: 'get_site_info',
-    description: '获取站点基本信息（站点名、描述、URL、作者等）和活跃主题/插件概览。',
+    description: '获取站点完整配置（站点名、描述、URL、作者、功能开关、备案、分页、友链说明）以及活跃主题/插件与导航概览。',
     inputSchema: { type: 'object', properties: {} },
   },
   {
-    name: 'get_analytics',
-    description: '获取站点近期访客统计与文章阅读概览。',
+    name: 'update_site_info',
+    description: '修改站点核心配置（站点名、描述、作者、Logo、Favicon、BaseURL、评论/捐赠/RSS/友链/后台入口开关、分页数等），自动触发 ISR。',
     inputSchema: {
       type: 'object',
       properties: {
-        overviewPageSize: { type: 'number', description: '排行文章数量，默认 10' },
+        siteName: { type: 'string' },
+        siteDesc: { type: 'string' },
+        author: { type: 'string' },
+        authorDesc: { type: 'string' },
+        authorLogo: { type: 'string' },
+        authorLogoDark: { type: 'string' },
+        siteLogo: { type: 'string' },
+        siteLogoDark: { type: 'string' },
+        favicon: { type: 'string' },
+        baseUrl: { type: 'string' },
+        since: { type: 'string' },
+        beianNumber: { type: 'string' },
+        beianUrl: { type: 'string' },
+        gaAnalysisId: { type: 'string' },
+        baiduAnalysisId: { type: 'string' },
+        enableComment: { type: 'string', enum: ['true', 'false'] },
+        showSubMenu: { type: 'string', enum: ['true', 'false'] },
+        showAdminButton: { type: 'string', enum: ['true', 'false'] },
+        showFriends: { type: 'string', enum: ['true', 'false'] },
+        showCopyRight: { type: 'string', enum: ['true', 'false'] },
+        showDonateInfo: { type: 'string', enum: ['true', 'false'] },
+        showDonateButton: { type: 'string', enum: ['true', 'false'] },
+        showRSS: { type: 'string', enum: ['true', 'false'] },
+        showEditButton: { type: 'string', enum: ['true', 'false'] },
+        showExpirationReminder: { type: 'string', enum: ['true', 'false'] },
+        openArticleLinksInNewWindow: { type: 'string', enum: ['true', 'false'] },
+        defaultTheme: { type: 'string', enum: ['auto', 'light', 'dark'] },
+        articlesPerPage: { type: 'number' },
+        friendLinkIntro: { type: 'string' },
+        friendLinkApplyContent: { type: 'string' },
+        aboutTitle: { type: 'string' },
       },
     },
   },
+  {
+    name: 'get_menus',
+    description: '获取站点顶部导航栏菜单配置（支持多级下拉菜单）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_menus',
+    description: '更新站点顶部导航栏菜单列表（传入完整 menus 数组，支持 children 下拉子菜单），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'array',
+          description: '菜单项数组，每项包含 id, name, value (路径或URL), level (0), 可选 children 子菜单数组',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number' },
+              name: { type: 'string' },
+              value: { type: 'string' },
+              level: { type: 'number' },
+              children: { type: 'array', items: { type: 'object' } },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
+    name: 'list_friend_links',
+    description: '列出所有友情链接。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'upsert_friend_link',
+    description: '新增或更新一条友情链接（通过 name 或 oldName 匹配更新），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['name', 'url'],
+      properties: {
+        name: { type: 'string', description: '站点名称' },
+        url: { type: 'string', description: '站点链接' },
+        desc: { type: 'string', description: '站点简介' },
+        logo: { type: 'string', description: '头像/Logo URL' },
+        oldName: { type: 'string', description: '修改名称时传原名称' },
+      },
+    },
+  },
+  {
+    name: 'delete_friend_link',
+    description: '按名称删除一条友情链接，自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string', description: '友链名称' } },
+    },
+  },
+  {
+    name: 'list_socials',
+    description: '列出站点所有社交链接（GitHub、邮箱、B站、微信或自定义社交方式）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'upsert_social',
+    description: '新增或更新一条社交链接（type 支持 github/bilibili/email/gitee/wechat/wechat-dark/custom），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['type', 'value'],
+      properties: {
+        type: { type: 'string' },
+        value: { type: 'string' },
+        id: { type: 'string', description: 'custom 社交项唯一 ID（可选）' },
+        label: { type: 'string', description: 'custom 社交项展示名' },
+        icon: { type: 'string', description: 'custom 社交项图标名或 URL' },
+      },
+    },
+  },
+  {
+    name: 'delete_social',
+    description: '删除一条社交链接（内置传 type，自定义传 id）。',
+    inputSchema: {
+      type: 'object',
+      required: ['type'],
+      properties: { type: { type: 'string', description: '社交类型或自定义 ID' } },
+    },
+  },
+  {
+    name: 'get_about',
+    description: '读取站点「关于我」(/about) 页面的 Markdown 正文。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_about',
+    description: '更新站点「关于我」(/about) 页面的 Markdown 内容，自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['content'],
+      properties: { content: { type: 'string', description: 'Markdown 内容' } },
+    },
+  },
+  {
+    name: 'list_custom_pages',
+    description: '列出所有自定义页面（/c/<path>）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'upsert_custom_page',
+    description: '创建或更新自定义页面（path 如 /resume，支持 file/folder 类型和 HTML 内容）。',
+    inputSchema: {
+      type: 'object',
+      required: ['name', 'path'],
+      properties: {
+        name: { type: 'string', description: '页面名称' },
+        path: { type: 'string', description: '路由路径，如 /resume' },
+        type: { type: 'string', enum: ['file', 'folder'], default: 'file' },
+        html: { type: 'string', description: 'HTML 内容' },
+      },
+    },
+  },
+  {
+    name: 'delete_custom_page',
+    description: '按路径删除一个自定义页面。',
+    inputSchema: {
+      type: 'object',
+      required: ['path'],
+      properties: { path: { type: 'string', description: '页面路径，如 /resume' } },
+    },
+  },
+  {
+    name: 'get_layout_config',
+    description: '读取站点全局自定义注入代码（自定义 CSS、Script、HTML、Head 标签）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_layout_config',
+    description: '更新站点全局自定义注入代码（css / script / html / head），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        css: { type: 'string', description: '自定义 CSS' },
+        script: { type: 'string', description: '自定义 JS' },
+        html: { type: 'string', description: '自定义 HTML' },
+        head: { type: 'string', description: '自定义 <head> 标签片段' },
+      },
+    },
+  },
+  // --- Themes & Plugins ---
+  {
+    name: 'list_themes',
+    description: '列出所有已安装主题（含启用状态、描述、当前配置及可配 schema）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'activate_theme',
+    description: '切换并激活指定 themeId 的前台主题，自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['themeId'],
+      properties: { themeId: { type: 'string', description: '主题 ID，如 default / vanblog-v2 / atelier-bento' } },
+    },
+  },
+  {
+    name: 'update_theme_config',
+    description: '修改指定主题的配置项（如 accentColor、codeTheme、centeredLayout、customCss/Head/Script），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['themeId'],
+      properties: {
+        themeId: { type: 'string', description: '主题 ID' },
+        config: { type: 'object', description: '主题配置对象（与现有配置合并）' },
+        customCss: { type: 'string' },
+        customHead: { type: 'string' },
+        customScript: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'list_plugins',
+    description: '列出所有已安装插件（含启停状态、当前配置及可配 schema）。',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_plugin',
+    description: '启用/停用指定插件，或修改插件配置项（如阅读进度条颜色、SEO JSON-LD 开关等），自动触发 ISR。',
+    inputSchema: {
+      type: 'object',
+      required: ['pluginId'],
+      properties: {
+        pluginId: { type: 'string', description: '插件 ID' },
+        enabled: { type: 'boolean', description: '是否启用' },
+        config: { type: 'object', description: '插件配置对象（与现有配置合并）' },
+      },
+    },
+  },
+  // --- Deep Analytics & Health ---
+  {
+    name: 'get_analytics',
+    description: '深度分析站点用户访问与内容健康数据：支持 overview（总览与每日趋势）、viewer（总 PV/UV、热门阅读榜、最近访问）、article（分类占比与高频标签）、health（无标签文章、缺摘要文章、重复大小写标签、评论状态分布）或 all（全量报告）。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        scope: {
+          type: 'string',
+          enum: ['all', 'overview', 'viewer', 'article', 'health'],
+          description: '分析维度，默认 all 返回综合深度报告',
+        },
+        overviewPageSize: { type: 'number', description: '排行榜与趋势返回数量，默认 10' },
+      },
+    },
+  },
+  // --- Revisions, AI Polish, ISR ---
   {
     name: 'list_revisions',
     description: '查看某篇文章或草稿的历史版本快照。',
@@ -308,6 +658,17 @@ export const MCP_TOOLS = [
   },
 ];
 
+function sanitizeWalineSetting(raw: any): Record<string, any> {
+  if (!raw || typeof raw !== 'object') return {};
+  const clone: Record<string, any> = { ...raw };
+  for (const key of Object.keys(clone)) {
+    if (/pass|secret|token|key/i.test(key) && clone[key]) {
+      clone[key] = '********';
+    }
+  }
+  return clone;
+}
+
 @Injectable()
 export class McpProvider {
   private readonly logger = new Logger(McpProvider.name);
@@ -326,6 +687,8 @@ export class McpProvider {
     private readonly themeProvider: ThemeProvider,
     private readonly pluginProvider: PluginProvider,
     private readonly aiProvider: AiProvider,
+    @Optional() private readonly settingProvider?: SettingProvider,
+    @Optional() private readonly customPageProvider?: CustomPageProvider,
   ) {}
 
   async handleRpc(req: JsonRpcRequest, user: any): Promise<JsonRpcResponse | null> {
@@ -348,7 +711,7 @@ export class McpProvider {
               },
               serverInfo: {
                 name: 'vanblog-mcp-server',
-                version: version || '1.0.0',
+                version: version || '2.4.0',
               },
             },
           };
@@ -404,6 +767,12 @@ export class McpProvider {
                   mimeType: 'application/json',
                   description: 'Recent published articles list',
                 },
+                {
+                  uri: 'vanblog://analytics',
+                  name: 'VanBlog Deep Analytics',
+                  mimeType: 'application/json',
+                  description: 'Traffic overview, top posts, taxonomy stats, and content health',
+                },
               ],
             },
           };
@@ -417,6 +786,8 @@ export class McpProvider {
             payload = await this.categoryProvider.getAllCategories(true);
           } else if (uri === 'vanblog://articles') {
             payload = await this.articleProvider.getByOption({ page: 1, pageSize: 20 } as any, false);
+          } else if (uri === 'vanblog://analytics') {
+            payload = await this.buildDeepAnalytics('all', 10);
           } else {
             return {
               jsonrpc: '2.0',
@@ -448,6 +819,11 @@ export class McpProvider {
                   name: 'polish_post',
                   description: '读取指定文章 ID 并润色排版后更新',
                   arguments: [{ name: 'articleId', description: '文章 ID', required: true }],
+                },
+                {
+                  name: 'site_health_audit',
+                  description: '分析站点流量、热门文章、评论与分类标签健康度并给出优化方案',
+                  arguments: [],
                 },
               ],
             },
@@ -490,6 +866,23 @@ export class McpProvider {
               },
             };
           }
+          if (name === 'site_health_audit') {
+            return {
+              jsonrpc: '2.0',
+              id,
+              result: {
+                messages: [
+                  {
+                    role: 'user',
+                    content: {
+                      type: 'text',
+                      text: '请调用 get_analytics(scope="all") 和 get_site_info，全面分析站点访客趋势、热门文章、无标签/缺摘要文章与评论积压情况，输出按优先级排序的可执行优化清单。',
+                    },
+                  },
+                ],
+              },
+            };
+          }
           return { jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown prompt: ${name}` } };
         }
 
@@ -511,6 +904,94 @@ export class McpProvider {
         },
       };
     }
+  }
+
+  private async buildContentHealth() {
+    const allArticles: any[] = (await this.articleProvider.getAll?.('list', true)) || [];
+    const untagged: Array<{ id: number; title: string; category: string }> = [];
+    const hiddenCount = allArticles.filter((a) => a.hidden).length;
+    const privateCount = allArticles.filter((a) => a.private).length;
+    const topCount = allArticles.filter((a) => Number(a.top) > 0).length;
+
+    const tagFreq = new Map<string, number>();
+    for (const a of allArticles) {
+      const tags = Array.isArray(a.tags) ? a.tags.filter(Boolean) : [];
+      if (tags.length === 0 && !a.hidden) {
+        untagged.push({ id: a.id, title: a.title, category: a.category });
+      }
+      for (const t of tags) {
+        tagFreq.set(t, (tagFreq.get(t) || 0) + 1);
+      }
+    }
+
+    // Detect case-variant duplicate tags (e.g. "docker" vs "Docker")
+    const lowerGroups = new Map<string, string[]>();
+    for (const tag of tagFreq.keys()) {
+      const key = tag.toLowerCase();
+      const arr = lowerGroups.get(key) || [];
+      arr.push(tag);
+      lowerGroups.set(key, arr);
+    }
+    const caseDuplicateTags = Array.from(lowerGroups.values()).filter((g) => g.length > 1);
+    const singleUseTagsCount = Array.from(tagFreq.values()).filter((n) => n === 1).length;
+
+    // Comment breakdown (best-effort if commentProvider supports listAdminComments)
+    let commentsSummary: Record<string, number> | null = null;
+    if (typeof this.commentProvider?.listAdminComments === 'function') {
+      try {
+        const [approved, waiting, spam] = await Promise.all([
+          this.commentProvider.listAdminComments({ page: 1, pageSize: 1, status: 'approved' }),
+          this.commentProvider.listAdminComments({ page: 1, pageSize: 1, status: 'waiting' }),
+          this.commentProvider.listAdminComments({ page: 1, pageSize: 1, status: 'spam' }),
+        ]);
+        commentsSummary = {
+          approved: Number((approved as any)?.total || 0),
+          waiting: Number((waiting as any)?.total || 0),
+          spam: Number((spam as any)?.total || 0),
+        };
+      } catch {
+        commentsSummary = null;
+      }
+    }
+
+    return {
+      totalArticles: allArticles.length,
+      publicArticles: allArticles.length - hiddenCount,
+      hiddenArticles: hiddenCount,
+      privateArticles: privateCount,
+      pinnedArticles: topCount,
+      untaggedPublicCount: untagged.length,
+      untaggedSample: untagged.slice(0, 20),
+      uniqueTagsCount: tagFreq.size,
+      singleUseTagsCount,
+      caseDuplicateTags,
+      commentsSummary,
+    };
+  }
+
+  private async buildDeepAnalytics(scope: string, n: number) {
+    const safeScope = ['all', 'overview', 'viewer', 'article', 'health'].includes(scope)
+      ? scope
+      : 'all';
+    if (safeScope === 'overview') {
+      return this.analysisProvider.getWelcomePageData('overview', n, n, n);
+    }
+    if (safeScope === 'viewer') {
+      return this.analysisProvider.getWelcomePageData('viewer', n, n, n);
+    }
+    if (safeScope === 'article') {
+      return this.analysisProvider.getWelcomePageData('article', n, n, n);
+    }
+    if (safeScope === 'health') {
+      return this.buildContentHealth();
+    }
+    const [overview, viewer, article, health] = await Promise.all([
+      this.analysisProvider.getWelcomePageData('overview', n, n, n),
+      this.analysisProvider.getWelcomePageData('viewer', n, n, n),
+      this.analysisProvider.getWelcomePageData('article', n, n, n),
+      this.buildContentHealth(),
+    ]);
+    return { overview, viewer, article, health };
   }
 
   async executeTool(name: string, args: Record<string, any>, user: any): Promise<any> {
@@ -594,6 +1075,9 @@ export class McpProvider {
           title: args.title,
         } as any);
 
+      case 'get_draft':
+        return this.draftProvider.findById(Number(args.id));
+
       case 'create_draft': {
         const cat = String(args.category || '').trim() || '默认分类';
         const existingCats = (await this.categoryProvider.getAllCategories(false)) as string[];
@@ -641,11 +1125,44 @@ export class McpProvider {
       case 'list_categories':
         return this.categoryProvider.getAllCategories(true);
 
-      case 'create_category':
-        return this.categoryProvider.addOne(String(args.name || '').trim());
+      case 'create_category': {
+        const name = String(args.name || '').trim();
+        await this.categoryProvider.addOne(name);
+        this.isrProvider.activeAll('MCP 新建分类触发增量渲染');
+        return { created: name };
+      }
+
+      case 'update_category': {
+        const name = String(args.name || '').trim();
+        const patch: Record<string, any> = {};
+        if (args.newName) patch.name = String(args.newName).trim();
+        if (args.hidden !== undefined) patch.hidden = Boolean(args.hidden);
+        if (args.private !== undefined) patch.private = Boolean(args.private);
+        if (args.password !== undefined) patch.password = String(args.password);
+        if (args.order !== undefined) patch.order = Number(args.order);
+        await this.categoryProvider.updateCategoryByName(name, patch as any);
+        this.isrProvider.activeAll('MCP 更新分类触发增量渲染');
+        return { updated: true, name, patch };
+      }
+
+      case 'delete_category': {
+        const name = String(args.name || '').trim();
+        await this.categoryProvider.deleteOne(name);
+        this.isrProvider.activeAll('MCP 删除分类触发增量渲染');
+        return { deleted: name };
+      }
 
       case 'list_tags':
         return this.tagProvider.getAllTags(true);
+
+      case 'rename_tag': {
+        const oldName = String(args.oldName || '').trim();
+        const newName = String(args.newName || '').trim();
+        if (!oldName || !newName) throw new Error('oldName 和 newName 不能为空');
+        const res = await this.tagProvider.updateTagByName(oldName, newName);
+        this.isrProvider.activeAll('MCP 重命名标签触发增量渲染');
+        return res;
+      }
 
       case 'list_comments':
         return this.commentProvider.listAdminComments(args);
@@ -662,6 +1179,24 @@ export class McpProvider {
       case 'delete_comment':
         return this.commentProvider.deleteComment(Number(args.id));
 
+      case 'get_comment_settings': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        const raw = await this.settingProvider.getWalineSetting();
+        return sanitizeWalineSetting(raw);
+      }
+
+      case 'update_comment_settings': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        const patch: Record<string, any> = {};
+        if (Array.isArray(args.forbiddenWords)) patch.forbiddenWords = args.forbiddenWords;
+        if (args.forceLoginComment !== undefined) patch.forceLoginComment = Boolean(args.forceLoginComment);
+        if (args.otherConfig !== undefined) patch.otherConfig = String(args.otherConfig);
+        if (args.email !== undefined) patch.email = String(args.email);
+        await this.settingProvider.updateWalineSetting(patch as any);
+        const next = await this.settingProvider.getWalineSetting();
+        return sanitizeWalineSetting(next);
+      }
+
       case 'list_images':
         return this.staticProvider.getByOption({
           page: Number(args.page) || 1,
@@ -671,21 +1206,206 @@ export class McpProvider {
         });
 
       case 'get_site_info': {
-        const [siteInfo, activeTheme, plugins] = await Promise.all([
+        const [siteInfo, activeTheme, plugins, menus] = await Promise.all([
           this.metaProvider.getSiteInfo(),
           this.themeProvider.getActiveTheme(),
           this.pluginProvider.listPlugins(),
+          this.settingProvider ? this.settingProvider.getMenuSetting() : Promise.resolve(null),
         ]);
         return {
           siteInfo,
-          activeTheme: activeTheme ? { themeId: activeTheme.themeId, name: activeTheme.name } : null,
+          activeTheme: activeTheme
+            ? { themeId: activeTheme.themeId, name: activeTheme.name, config: activeTheme.config }
+            : null,
           enabledPlugins: plugins.filter((p) => p.enabled).map((p) => p.pluginId),
+          menus: menus?.data || [],
+        };
+      }
+
+      case 'update_site_info': {
+        const { name: _n, password: _p, ...safePatch } = args || {};
+        await this.metaProvider.updateSiteInfo(safePatch as any);
+        this.isrProvider.activeAll('MCP 更新站点信息触发增量渲染');
+        return this.metaProvider.getSiteInfo();
+      }
+
+      case 'get_menus': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        return (await this.settingProvider.getMenuSetting()) || { data: [] };
+      }
+
+      case 'update_menus': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        if (!Array.isArray(args.data)) throw new Error('data 必须是菜单数组');
+        await this.settingProvider.updateMenuSetting({ data: args.data } as any);
+        this.isrProvider.activeAll('MCP 更新导航菜单触发增量渲染');
+        return this.settingProvider.getMenuSetting();
+      }
+
+      case 'list_friend_links':
+        return (await this.metaProvider.getLinks()) || [];
+
+      case 'upsert_friend_link': {
+        await this.metaProvider.addOrUpdateLink({
+          name: String(args.name || '').trim(),
+          url: String(args.url || '').trim(),
+          desc: args.desc !== undefined ? String(args.desc) : '',
+          logo: args.logo !== undefined ? String(args.logo) : '',
+          oldName: args.oldName ? String(args.oldName) : undefined,
+        });
+        this.isrProvider.activeAll('MCP 更新友链触发增量渲染');
+        return this.metaProvider.getLinks();
+      }
+
+      case 'delete_friend_link': {
+        await this.metaProvider.deleteLink(String(args.name || '').trim());
+        this.isrProvider.activeAll('MCP 删除友链触发增量渲染');
+        return this.metaProvider.getLinks();
+      }
+
+      case 'list_socials':
+        return (await this.metaProvider.getSocials()) || [];
+
+      case 'upsert_social': {
+        await this.metaProvider.addOrUpdateSocial({
+          type: String(args.type || '').trim() as any,
+          value: String(args.value ?? ''),
+          id: args.id ? String(args.id) : undefined,
+          label: args.label ? String(args.label) : undefined,
+          icon: args.icon ? String(args.icon) : undefined,
+        });
+        this.isrProvider.activeAll('MCP 更新社交链接触发增量渲染');
+        return this.metaProvider.getSocials();
+      }
+
+      case 'delete_social': {
+        await this.metaProvider.deleteSocial(String(args.type || '').trim() as any);
+        this.isrProvider.activeAll('MCP 删除社交链接触发增量渲染');
+        return this.metaProvider.getSocials();
+      }
+
+      case 'get_about':
+        return (await this.metaProvider.getAbout()) || { content: '' };
+
+      case 'update_about': {
+        await this.metaProvider.updateAbout(String(args.content ?? ''));
+        this.isrProvider.activeAll('MCP 更新关于页面触发增量渲染');
+        return this.metaProvider.getAbout();
+      }
+
+      case 'list_custom_pages': {
+        if (!this.customPageProvider) throw new Error('CustomPageProvider 不可用');
+        return this.customPageProvider.getAll();
+      }
+
+      case 'upsert_custom_page': {
+        if (!this.customPageProvider) throw new Error('CustomPageProvider 不可用');
+        const path = String(args.path || '').trim();
+        const existing = await this.customPageProvider.getCustomPageByPath(path);
+        const dto: any = {
+          name: String(args.name || '').trim(),
+          path,
+          type: args.type === 'folder' ? 'folder' : 'file',
+          html: args.html !== undefined ? String(args.html) : existing?.html || '',
+        };
+        if (existing) {
+          await this.customPageProvider.updateCustomPage({ ...dto, _id: (existing as any)._id });
+        } else {
+          await this.customPageProvider.createCustomPage(dto);
+        }
+        this.isrProvider.activeAll('MCP 更新自定义页面触发增量渲染');
+        return this.customPageProvider.getCustomPageByPath(path);
+      }
+
+      case 'delete_custom_page': {
+        if (!this.customPageProvider) throw new Error('CustomPageProvider 不可用');
+        const path = String(args.path || '').trim();
+        await this.customPageProvider.deleteByPath(path);
+        this.isrProvider.activeAll('MCP 删除自定义页面触发增量渲染');
+        return { deleted: path };
+      }
+
+      case 'get_layout_config': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        return (await this.settingProvider.getLayoutSetting()) || { css: '', script: '', html: '', head: '' };
+      }
+
+      case 'update_layout_config': {
+        if (!this.settingProvider) throw new Error('SettingProvider 不可用');
+        const patch: Record<string, any> = {};
+        if (args.css !== undefined) patch.css = String(args.css);
+        if (args.script !== undefined) patch.script = String(args.script);
+        if (args.html !== undefined) patch.html = String(args.html);
+        if (args.head !== undefined) patch.head = String(args.head);
+        await this.settingProvider.updateLayoutSetting(patch as any);
+        this.isrProvider.activeAll('MCP 更新自定义布局代码触发增量渲染');
+        return this.settingProvider.getLayoutSetting();
+      }
+
+      case 'list_themes': {
+        const themes = await this.themeProvider.listThemes();
+        return themes.map((t: any) => ({
+          themeId: t.themeId,
+          name: t.name,
+          description: t.description,
+          active: Boolean(t.active),
+          builtin: Boolean(t.builtin),
+          config: t.config || {},
+          configSchema: t.manifest?.configSchema || [],
+        }));
+      }
+
+      case 'activate_theme': {
+        const theme = await this.themeProvider.activateTheme(String(args.themeId || '').trim());
+        return { themeId: theme?.themeId, name: theme?.name, active: true };
+      }
+
+      case 'update_theme_config': {
+        const themeId = String(args.themeId || '').trim();
+        const updated = await this.themeProvider.updateTheme(themeId, {
+          config: args.config,
+          customCss: args.customCss,
+          customHead: args.customHead,
+          customScript: args.customScript,
+        });
+        return {
+          themeId: updated?.themeId,
+          name: updated?.name,
+          config: updated?.config,
+        };
+      }
+
+      case 'list_plugins': {
+        const plugins = await this.pluginProvider.listPlugins();
+        return plugins.map((p: any) => ({
+          pluginId: p.pluginId,
+          name: p.name,
+          description: p.description,
+          enabled: Boolean(p.enabled),
+          builtin: Boolean(p.builtin),
+          config: p.config || {},
+          configSchema: p.manifest?.configSchema || [],
+        }));
+      }
+
+      case 'update_plugin': {
+        const pluginId = String(args.pluginId || '').trim();
+        const updated = await this.pluginProvider.updatePlugin(pluginId, {
+          enabled: typeof args.enabled === 'boolean' ? args.enabled : undefined,
+          config: args.config,
+        });
+        return {
+          pluginId: updated?.pluginId,
+          name: updated?.name,
+          enabled: Boolean(updated?.enabled),
+          config: updated?.config,
         };
       }
 
       case 'get_analytics': {
         const n = Number(args.overviewPageSize) || 10;
-        return this.analysisProvider.getWelcomePageData('overview', n, n, n);
+        const scope = String(args.scope || 'all');
+        return this.buildDeepAnalytics(scope, n);
       }
 
       case 'list_revisions':

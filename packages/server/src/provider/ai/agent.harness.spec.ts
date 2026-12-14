@@ -1,3 +1,4 @@
+import * as http from 'node:http';
 import {
   AgentEvent,
   AgentHarnessProvider,
@@ -189,7 +190,160 @@ describe('AgentHarnessProvider', () => {
   it('classifies write tools outside READ_ONLY_TOOLS and wraps untrusted output', () => {
     expect(READ_ONLY_TOOLS.has('delete_article')).toBe(false);
     expect(READ_ONLY_TOOLS.has('delete_comment')).toBe(false);
+    expect(READ_ONLY_TOOLS.has('update_site_info')).toBe(false);
+    expect(READ_ONLY_TOOLS.has('activate_theme')).toBe(false);
     expect(READ_ONLY_TOOLS.has('list_articles')).toBe(true);
+    expect(READ_ONLY_TOOLS.has('get_analytics')).toBe(true);
     expect(wrapUntrustedToolOutput('list_articles', 'hello')).toContain('untrusted="true"');
+  });
+
+  it('discovers and executes custom external HTTP MCP server tools', async () => {
+    (config as any).demo = 'false';
+    const mockMcp = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        const rpc = JSON.parse(body || '{}');
+        res.setHeader('Content-Type', 'application/json');
+        if (rpc.method === 'initialize') {
+          res.end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: rpc.id,
+              result: {
+                protocolVersion: '2025-03-26',
+                serverInfo: { name: 'demo-ext-mcp', version: '1.0.0' },
+                capabilities: { tools: {} },
+              },
+            }),
+          );
+          return;
+        }
+        if (rpc.method === 'notifications/initialized') {
+          res.statusCode = 202;
+          res.end();
+          return;
+        }
+        if (rpc.method === 'tools/list') {
+          res.end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: rpc.id,
+              result: {
+                tools: [
+                  {
+                    name: 'lookup_weather',
+                    description: 'Query city weather',
+                    inputSchema: {
+                      type: 'object',
+                      properties: { city: { type: 'string' } },
+                      required: ['city'],
+                    },
+                  },
+                ],
+              },
+            }),
+          );
+          return;
+        }
+        if (rpc.method === 'tools/call') {
+          res.end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: rpc.id,
+              result: {
+                content: [
+                  {
+                    type: 'text',
+                    text: JSON.stringify({ city: rpc.params?.arguments?.city, tempC: 29 }),
+                  },
+                ],
+              },
+            }),
+          );
+          return;
+        }
+        res.statusCode = 404;
+        res.end();
+      });
+    });
+
+    await new Promise<void>((resolve) => mockMcp.listen(0, '127.0.0.1', resolve));
+    const addr = mockMcp.address() as any;
+    const mcpUrl = `http://127.0.0.1:${addr.port}/mcp`;
+
+    try {
+      const { harness } = makeHarness({
+        aiSetting: {
+          enabled: true,
+          baseUrl: 'https://api.deepseek.com/v1',
+          apiKey: 'sk-test',
+          model: 'deepseek-chat',
+          temperature: 0.4,
+          mcpServers: [
+            {
+              id: 'weather',
+              name: 'Weather MCP',
+              url: mcpUrl,
+              enabled: true,
+              readOnly: true,
+            },
+          ],
+        },
+      });
+
+      const testDiscovery = await harness.testExternalMcpServer({
+        id: 'weather',
+        name: 'Weather MCP',
+        url: mcpUrl,
+      });
+      expect(testDiscovery.ok).toBe(true);
+      expect(testDiscovery.tools.map((t) => t.name)).toEqual(['lookup_weather']);
+
+      let seenToolNames: string[] = [];
+      let turn = 0;
+      harness.setLlmInvokerForTest(async (_cfg, _messages, tools, onDelta) => {
+        seenToolNames = tools.map((t) => t.name);
+        turn++;
+        if (turn === 1) {
+          return {
+            content: '',
+            toolCalls: [
+              {
+                id: 'call_ext_1',
+                type: 'function',
+                function: {
+                  name: 'mcp__weather__lookup_weather',
+                  arguments: '{"city":"Singapore"}',
+                },
+              },
+            ],
+          };
+        }
+        onDelta('新加坡当前 29°C。');
+        return { content: '新加坡当前 29°C。', toolCalls: [] };
+      });
+
+      const events: AgentEvent[] = [];
+      await harness.runChat(
+        { messages: [{ role: 'user', content: '查一下新加坡天气' }] },
+        { id: 0, name: 'mereith' },
+        (e) => events.push(e),
+      );
+
+      expect(seenToolNames).toContain('mcp__weather__lookup_weather');
+      expect(
+        events.some(
+          (e) =>
+            e.type === 'tool_result' &&
+            e.name === 'mcp__weather__lookup_weather' &&
+            e.ok === true &&
+            e.summary.includes('29'),
+        ),
+      ).toBe(true);
+      expect(events.some((e) => e.type === 'done')).toBe(true);
+    } finally {
+      await new Promise<void>((resolve) => mockMcp.close(() => resolve()));
+    }
   });
 });

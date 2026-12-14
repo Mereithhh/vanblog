@@ -1,34 +1,44 @@
 import * as Dialog from '@radix-ui/react-dialog';
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
 import {
   Bot,
+  Brain,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Loader2,
+  Maximize2,
+  Minimize2,
+  Plug,
   Send,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
   Wrench,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { apiFetch, getToken } from '@/lib/api';
 import { AdminLocale, useAdminLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-type SkillId = 'general' | 'writer' | 'moderator' | 'seo_geo';
+type SkillId = string;
 
 interface AgentSkillMeta {
   id: SkillId;
   name: Record<AdminLocale, string>;
   description: Record<AdminLocale, string>;
   suggestions: Record<AdminLocale, string[]>;
+  custom?: boolean;
 }
 
 interface AgentMeta {
@@ -38,11 +48,13 @@ interface AgentMeta {
   model: string;
   skills: AgentSkillMeta[];
   tools: Array<{ name: string; description: string; readOnly: boolean }>;
+  externalMcpServers?: Array<{ id: string; name: string; url: string; readOnly?: boolean }>;
 }
 
 interface ToolTrace {
   id: string;
   name: string;
+  source?: string;
   args: Record<string, any>;
   readOnly: boolean;
   status: 'running' | 'ok' | 'error' | 'pending_approval' | 'rejected';
@@ -54,6 +66,7 @@ interface ApprovalPrompt {
   toolCalls: Array<{
     id: string;
     name: string;
+    source?: string;
     args: Record<string, any>;
     description: string;
   }>;
@@ -64,10 +77,14 @@ interface ChatTurn {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  thinking?: string;
   traces?: ToolTrace[];
   approval?: ApprovalPrompt;
+  statusNote?: string;
   error?: string;
 }
+
+const SESSION_STORAGE_KEY = 'vanblog_studio_agent_session_v1';
 
 const COPY: Record<
   AdminLocale,
@@ -82,6 +99,8 @@ const COPY: Record<
     send: string;
     stop: string;
     readOnlyAuto: string;
+    autoApproveOn: string;
+    autoApproveOff: string;
     approvalTitle: string;
     approvalHint: string;
     approve: string;
@@ -91,42 +110,56 @@ const COPY: Record<
     contextDraft: string;
     contextArticle: string;
     toolsBadge: string;
+    externalMcp: string;
+    thinkingLabel: string;
+    wideMode: string;
+    normalMode: string;
+    mutatedToast: string;
     hintFooter: string;
   }
 > = {
   'zh-CN': {
     title: 'VanBlog Agent',
-    subtitle: '内置写作、润色、评论审核与站点运维助手',
+    subtitle: '写作润色 · 数据分析 · 站点配置 · 外接 MCP',
     demoBanner: '演示站模式：已禁用写入与外部模型调用，自部署配置 API Key 后即可完整使用。',
-    notConfigured: '尚未配置 AI 模型，配好 OpenAI 兼容或 Anthropic API Key 即可开箱对话。',
+    notConfigured: '尚未配置 AI 模型，配好 DeepSeek / OpenAI / Anthropic API Key 即可开箱对话。',
     goConfigure: '去配置模型',
     clearChat: '清空对话',
-    inputPlaceholder: '输入指令，如「帮我润色当前草稿」或「检查待审核评论」…',
+    inputPlaceholder: '输入指令：分析流量、改配置、写稿或调 MCP…',
     send: '发送',
     stop: '停止',
-    readOnlyAuto: '只读自动 · 写入需确认',
+    readOnlyAuto: '只读自动',
+    autoApproveOn: '写入自动执行',
+    autoApproveOff: '写入需确认',
     approvalTitle: '需要你确认写操作',
-    approvalHint: '以下操作会修改站点数据，请核对参数后放行：',
+    approvalHint: '以下操作会修改站点数据或调用外部写工具，请核对参数后放行：',
     approve: '批准执行',
     reject: '拒绝',
     approved: '已批准执行',
     rejected: '已拒绝',
     contextDraft: '当前草稿',
     contextArticle: '当前文章',
-    toolsBadge: '个业务工具',
+    toolsBadge: '内置工具',
+    externalMcp: '外部 MCP',
+    thinkingLabel: '思考过程',
+    wideMode: '宽屏模式',
+    normalMode: '默认宽度',
+    mutatedToast: 'Agent 已完成站点变更',
     hintFooter: 'Enter 发送 · Shift+Enter 换行 · ⌘J 开关面板',
   },
   en: {
     title: 'VanBlog Agent',
-    subtitle: 'Built-in copilot for writing, moderation & site ops',
+    subtitle: 'Writing · Analytics · Site Config · Custom MCP',
     demoBanner: 'Demo mode: live LLM calls and writes are disabled. Self-host and add an API key to unlock.',
-    notConfigured: 'No AI model configured yet. Add an OpenAI-compatible or Anthropic API key to start.',
+    notConfigured: 'No AI model configured yet. Add a DeepSeek, OpenAI, or Anthropic key to start.',
     goConfigure: 'Configure AI',
     clearChat: 'Clear',
-    inputPlaceholder: 'Ask to polish a draft, review comments, or audit SEO/GEO…',
+    inputPlaceholder: 'Analyze traffic, update site/theme/plugins, draft a post, or run MCP tools…',
     send: 'Send',
     stop: 'Stop',
-    readOnlyAuto: 'Read auto · Writes require approval',
+    readOnlyAuto: 'Read auto',
+    autoApproveOn: 'Auto-run writes',
+    autoApproveOff: 'Approve writes',
     approvalTitle: 'Approval required',
     approvalHint: 'Review the write tool call(s) before applying changes:',
     approve: 'Approve & run',
@@ -136,19 +169,26 @@ const COPY: Record<
     contextDraft: 'Draft',
     contextArticle: 'Post',
     toolsBadge: 'tools',
+    externalMcp: 'ext MCP',
+    thinkingLabel: 'Reasoning',
+    wideMode: 'Wide view',
+    normalMode: 'Compact view',
+    mutatedToast: 'Agent applied site changes',
     hintFooter: 'Enter to send · Shift+Enter newline · ⌘J toggle',
   },
   'zh-TW': {
     title: 'VanBlog Agent',
-    subtitle: '內建寫作、潤飾、評論審核與站點維運助手',
+    subtitle: '寫作潤飾 · 資料分析 · 站點設定 · 外接 MCP',
     demoBanner: '展示站模式：已停用寫入與外部模型呼叫，自架設定 API Key 後即可完整使用。',
-    notConfigured: '尚未設定 AI 模型，填寫 OpenAI 相容或 Anthropic API Key 即可開始對話。',
+    notConfigured: '尚未設定 AI 模型，填寫 DeepSeek / OpenAI / Anthropic API Key 即可開始對話。',
     goConfigure: '前往設定',
     clearChat: '清空對話',
-    inputPlaceholder: '輸入指令，如「幫我潤飾目前草稿」或「檢查待審核評論」…',
+    inputPlaceholder: '輸入指令：分析流量、改設定、寫稿或調 MCP…',
     send: '發送',
     stop: '停止',
-    readOnlyAuto: '唯讀自動 · 寫入需確認',
+    readOnlyAuto: '唯讀自動',
+    autoApproveOn: '寫入自動執行',
+    autoApproveOff: '寫入需確認',
     approvalTitle: '需要你確認寫入操作',
     approvalHint: '以下操作會修改站點資料，請核對參數後放行：',
     approve: '批准執行',
@@ -157,19 +197,66 @@ const COPY: Record<
     rejected: '已拒絕',
     contextDraft: '目前草稿',
     contextArticle: '目前文章',
-    toolsBadge: '個業務工具',
+    toolsBadge: '內建工具',
+    externalMcp: '外部 MCP',
+    thinkingLabel: '思考過程',
+    wideMode: '寬螢幕模式',
+    normalMode: '預設寬度',
+    mutatedToast: 'Agent 已完成站點變更',
     hintFooter: 'Enter 發送 · Shift+Enter 換行 · ⌘J 開關面板',
   },
 };
 
+function renderSafeMarkdown(md: string): string {
+  const rawHtml = marked.parse(md || '', { async: false, gfm: true, breaks: true }) as string;
+  return DOMPurify.sanitize(rawHtml, {
+    ADD_ATTR: ['target', 'rel'],
+  });
+}
+
+function AgentMarkdown({ content }: { content: string }) {
+  const html = useMemo(() => renderSafeMarkdown(content), [content]);
+  return (
+    <div
+      className="agent-md text-[13px] leading-relaxed text-foreground break-words [&_p]:my-1.5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_h1]:text-base [&_h1]:font-semibold [&_h1]:mt-3 [&_h1]:mb-1.5 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:mt-2.5 [&_h2]:mb-1 [&_h3]:text-[13px] [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:my-1.5 [&_li]:my-0.5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11.5px] [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border/70 [&_pre]:bg-card [&_pre]:p-2.5 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-2 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_table]:block [&_table]:overflow-x-auto [&_th]:border [&_th]:border-border [&_th]:bg-muted/70 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_blockquote]:border-l-2 [&_blockquote]:border-[#3465ef]/50 [&_blockquote]:pl-2.5 [&_blockquote]:text-muted-foreground [&_a]:text-[#275adb] [&_a]:underline dark:[&_a]:text-[#8eb0ff]"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
+function ThinkingBlock({ text, label }: { text: string; label: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-lg border border-border/70 bg-muted/25 px-2.5 py-1.5 text-xs">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-1.5 text-left text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        <Brain className="size-3.5 shrink-0 text-indigo-500" />
+        <span className="font-medium text-[11px]">{label}</span>
+        <span className="ml-auto">
+          {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+        </span>
+      </button>
+      {open && (
+        <div className="mt-1.5 border-t border-border/60 pt-1.5 text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
+          {text}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ToolTraceRow({ trace }: { trace: ToolTrace }) {
   const [expanded, setExpanded] = useState(false);
+  const isExternal = trace.source && trace.source !== 'vanblog';
   return (
     <div className="rounded-lg border border-border/80 bg-muted/40 px-2.5 py-1.5 text-xs">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-1.5 text-left cursor-pointer"
+        className="flex w-full items-center gap-1.5 text-left cursor-pointer min-h-[26px]"
       >
         {trace.status === 'running' ? (
           <Loader2 className="size-3.5 shrink-0 animate-spin text-blue-500" />
@@ -180,8 +267,15 @@ function ToolTraceRow({ trace }: { trace: ToolTrace }) {
         ) : (
           <XCircle className="size-3.5 shrink-0 text-red-500" />
         )}
-        <span className="font-mono text-[11px] font-medium text-foreground">{trace.name}</span>
-        <span className="ml-auto text-muted-foreground">
+        <span className="font-mono text-[11px] font-medium text-foreground truncate">
+          {trace.name}
+        </span>
+        {isExternal && (
+          <span className="shrink-0 rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:text-indigo-300">
+            MCP: {trace.source}
+          </span>
+        )}
+        <span className="ml-auto shrink-0 text-muted-foreground">
           {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
         </span>
       </button>
@@ -197,6 +291,20 @@ function ToolTraceRow({ trace }: { trace: ToolTrace }) {
   );
 }
 
+function loadSavedSession(): { skillId: SkillId; turns: ChatTurn[] } {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return { skillId: 'general', turns: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      skillId: typeof parsed?.skillId === 'string' ? parsed.skillId : 'general',
+      turns: Array.isArray(parsed?.turns) ? parsed.turns.slice(-30) : [],
+    };
+  } catch {
+    return { skillId: 'general', turns: [] };
+  }
+}
+
 export interface AgentDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -208,14 +316,31 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const initialSession = useMemo(() => loadSavedSession(), []);
   const [meta, setMeta] = useState<AgentMeta | null>(null);
-  const [skillId, setSkillId] = useState<SkillId>('general');
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [skillId, setSkillId] = useState<SkillId>(initialSession.skillId);
+  const [turns, setTurns] = useState<ChatTurn[]>(initialSession.turns);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [autoApprove, setAutoApprove] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Persist session in localStorage
+  useEffect(() => {
+    try {
+      const compact = turns.slice(-30).map((t) => ({
+        ...t,
+        // Drop unresolved pending approvals on reload since server memory expires
+        approval: t.approval?.resolved ? t.approval : undefined,
+      }));
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ skillId, turns: compact }));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [skillId, turns]);
 
   // Global ⌘J / Ctrl+J toggle
   useEffect(() => {
@@ -229,7 +354,7 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onOpenChange]);
 
-  // Load agent readiness & skills whenever drawer opens
+  // Load agent readiness, skills & external MCP servers whenever drawer opens
   useEffect(() => {
     if (!open) return;
     apiFetch<AgentMeta>('/api/admin/ai/agent/meta')
@@ -241,11 +366,15 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
       .catch(() => {});
   }, [open]);
 
-  // Auto-scroll to bottom on new output
+  // Auto-scroll to bottom on open and new streamed output
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [turns, streaming]);
+    if (!open) return;
+    const id = requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open, turns, streaming]);
 
   // Detect current editor / page context
   const pageContext = useMemo(() => {
@@ -313,22 +442,40 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
             continue;
           }
 
+          if (ev.type === 'done' && Array.isArray(ev.mutatedTools) && ev.mutatedTools.length > 0) {
+            window.dispatchEvent(
+              new CustomEvent('vanblog:agent-mutated', { detail: { tools: ev.mutatedTools } }),
+            );
+            toast.success(`${copy.mutatedToast} (${ev.mutatedTools.join(', ')})`);
+          }
+
           setTurns((prev) =>
             prev.map((turn) => {
               if (turn.id !== assistantTurnId) return turn;
               const traces = [...(turn.traces || [])];
+              if (ev.type === 'thinking_delta') {
+                return { ...turn, thinking: (turn.thinking || '') + String(ev.delta || '') };
+              }
               if (ev.type === 'text_delta') {
                 return { ...turn, content: turn.content + String(ev.delta || '') };
+              }
+              if (ev.type === 'status') {
+                return { ...turn, statusNote: String(ev.message || '') };
               }
               if (ev.type === 'tool_call') {
                 traces.push({
                   id: ev.id,
                   name: ev.name,
+                  source: ev.source,
                   args: ev.args || {},
                   readOnly: Boolean(ev.readOnly),
-                  status: ev.readOnly ? 'running' : 'pending_approval',
+                  status: ev.readOnly || autoApprove ? 'running' : 'pending_approval',
                 });
-                return { ...turn, traces };
+                const paddedContent =
+                  turn.content && !turn.content.endsWith('\n\n')
+                    ? `${turn.content.replace(/\n+$/, '')}\n\n`
+                    : turn.content;
+                return { ...turn, content: paddedContent, traces };
               }
               if (ev.type === 'tool_result') {
                 const idx = traces.findIndex((t) => t.id === ev.id);
@@ -339,6 +486,7 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                   traces.push({
                     id: ev.id,
                     name: ev.name,
+                    source: ev.source,
                     args: {},
                     readOnly: false,
                     status: nextStatus,
@@ -407,7 +555,7 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
     setTurns((prev) => [...prev, userTurn, assistantTurn]);
     await consumeSseStream(
       '/api/admin/ai/agent/chat',
-      { messages: historyMessages, skillId, pageContext },
+      { messages: historyMessages, skillId, pageContext, autoApprove },
       assistantTurn.id,
     );
   };
@@ -431,6 +579,8 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
     abortRef.current?.abort();
   };
 
+  const extMcpCount = meta?.externalMcpServers?.length || 0;
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -438,19 +588,31 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
         <Dialog.Content
           id="vanblog-agent-drawer"
           aria-describedby={undefined}
-          className="fixed top-0 right-0 z-50 flex h-dvh w-[28rem] max-w-[95vw] flex-col border-l border-border bg-card shadow-2xl outline-none"
+          className={cn(
+            'fixed z-50 flex flex-col bg-card shadow-2xl outline-none transition-[width] duration-200',
+            // Mobile: native bottom sheet
+            'inset-x-0 bottom-0 h-[92dvh] rounded-t-2xl border-t border-border',
+            // Tablet & Desktop: right-hand docked drawer
+            'sm:inset-x-auto sm:top-0 sm:right-0 sm:bottom-0 sm:h-dvh sm:rounded-none sm:border-t-0 sm:border-l',
+            wide ? 'sm:w-[44rem] sm:max-w-[92vw]' : 'sm:w-[30rem] sm:max-w-[92vw]',
+          )}
         >
+          {/* Mobile sheet grabber */}
+          <div className="sm:hidden flex justify-center pt-2 pb-0.5 shrink-0">
+            <div className="h-1 w-10 rounded-full bg-border" />
+          </div>
+
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-3.5 sm:px-4 py-2.5 sm:py-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#3465ef]/12 text-[#275adb] dark:bg-[#729aff]/15 dark:text-[#a8c0ff]">
                 <Sparkles className="size-4" />
               </div>
               <div className="min-w-0">
                 <Dialog.Title className="flex items-center gap-2 text-sm font-semibold">
-                  <span>{copy.title}</span>
+                  <span className="shrink-0">{copy.title}</span>
                   {meta?.model && !meta.isDemo && (
-                    <span className="truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground max-w-[140px]">
+                    <span className="hidden sm:inline-block truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground max-w-[140px]">
                       {meta.model}
                     </span>
                   )}
@@ -458,7 +620,26 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                 <p className="truncate text-[11px] text-muted-foreground">{copy.subtitle}</p>
               </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setWide((v) => !v)}
+                title={wide ? copy.normalMode : copy.wideMode}
+                className="hidden sm:grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              >
+                {wide ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenChange(false);
+                  navigate('/site/setting?tab=ai');
+                }}
+                title={copy.goConfigure}
+                className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              >
+                <Settings className="size-3.5" />
+              </button>
               {turns.length > 0 && (
                 <button
                   type="button"
@@ -481,17 +662,17 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
             </div>
           </div>
 
-          {/* Skill selector & Context strip */}
-          <div className="shrink-0 space-y-2 border-b border-border bg-muted/25 px-4 py-2.5">
+          {/* Skill selector & Capabilities strip */}
+          <div className="shrink-0 space-y-2 border-b border-border bg-muted/25 px-3.5 sm:px-4 py-2">
             {meta?.skills && meta.skills.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
                 {meta.skills.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setSkillId(s.id)}
                     className={cn(
-                      'rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer',
+                      'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer',
                       skillId === s.id
                         ? 'bg-[#3465ef] text-white dark:bg-[#729aff] dark:text-slate-950'
                         : 'border border-border bg-card text-muted-foreground hover:text-foreground',
@@ -504,19 +685,50 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <Wrench className="size-3" />
-                <span>
-                  {meta?.tools?.length ?? 23} {copy.toolsBadge} · {copy.readOnlyAuto}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1">
+                  <Wrench className="size-3" />
+                  <span>
+                    {meta?.tools?.length ?? 50} {copy.toolsBadge}
+                  </span>
                 </span>
-              </span>
-              {(pageContext.draftId || pageContext.articleId) && (
-                <span className="rounded bg-[#3465ef]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#275adb] dark:text-[#a8c0ff]">
-                  {pageContext.draftId
-                    ? `${copy.contextDraft} #${pageContext.draftId}`
-                    : `${copy.contextArticle} #${pageContext.articleId}`}
-                </span>
-              )}
+                {extMcpCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:text-indigo-300">
+                    <Plug className="size-2.5" />
+                    +{extMcpCount} {copy.externalMcp}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {!meta?.isDemo && (
+                  <button
+                    type="button"
+                    data-testid="agent-auto-approve-toggle"
+                    onClick={() => setAutoApprove((v) => !v)}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium border transition cursor-pointer',
+                      autoApprove
+                        ? 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                        : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {autoApprove ? (
+                      <Zap className="size-2.5" />
+                    ) : (
+                      <ShieldCheck className="size-2.5" />
+                    )}
+                    <span>{autoApprove ? copy.autoApproveOn : copy.autoApproveOff}</span>
+                  </button>
+                )}
+                {(pageContext.draftId || pageContext.articleId) && (
+                  <span className="rounded bg-[#3465ef]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#275adb] dark:text-[#a8c0ff]">
+                    {pageContext.draftId
+                      ? `${copy.contextDraft} #${pageContext.draftId}`
+                      : `${copy.contextArticle} #${pageContext.articleId}`}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -546,10 +758,10 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
           {/* Conversation Body */}
           <div
             ref={scrollRef}
-            className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+            className="flex-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-4"
           >
             {turns.length === 0 ? (
-              <div className="space-y-3 pt-4">
+              <div className="space-y-3 pt-2 sm:pt-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <Bot className="size-4 text-[#3465ef] dark:text-[#729aff]" />
                   <span>{activeSkill?.name[locale] || copy.title}</span>
@@ -566,7 +778,7 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                         key={promptText}
                         type="button"
                         onClick={() => sendMessage(promptText)}
-                        className="block w-full rounded-xl border border-border bg-muted/35 px-3 py-2.5 text-left text-xs text-foreground/90 hover:border-[#3465ef]/50 hover:bg-muted/70 transition cursor-pointer"
+                        className="block w-full rounded-xl border border-border bg-muted/35 px-3.5 py-2.5 text-left text-xs text-foreground/90 hover:border-[#3465ef]/50 hover:bg-muted/70 transition cursor-pointer"
                       >
                         {promptText}
                       </button>
@@ -584,11 +796,21 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                   )}
                 >
                   {turn.role === 'user' ? (
-                    <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#3465ef] px-3.5 py-2 text-[13px] leading-relaxed text-white whitespace-pre-wrap break-words">
+                    <div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#3465ef] px-3.5 py-2 text-[13px] leading-relaxed text-white whitespace-pre-wrap break-words">
                       {turn.content}
                     </div>
                   ) : (
-                    <div className="w-full space-y-2">
+                    <div className="w-full space-y-2 min-w-0">
+                      {turn.statusNote && (
+                        <div className="rounded-md bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-800 dark:text-amber-300">
+                          {turn.statusNote}
+                        </div>
+                      )}
+
+                      {turn.thinking && (
+                        <ThinkingBlock text={turn.thinking} label={copy.thinkingLabel} />
+                      )}
+
                       {turn.traces && turn.traces.length > 0 && (
                         <div className="space-y-1.5">
                           {turn.traces.map((tr) => (
@@ -598,13 +820,16 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                       )}
 
                       {turn.content && (
-                        <div className="rounded-2xl rounded-bl-sm border border-border bg-muted/35 px-3.5 py-2.5 text-[13px] leading-relaxed text-foreground whitespace-pre-wrap break-words">
-                          {turn.content}
+                        <div className="rounded-2xl rounded-bl-sm border border-border bg-muted/35 px-3.5 py-2.5 overflow-hidden">
+                          <AgentMarkdown content={turn.content} />
                         </div>
                       )}
 
                       {turn.approval && (
-                        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2.5">
+                        <div
+                          data-testid="agent-approval-card"
+                          className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2.5"
+                        >
                           <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
                             <ShieldAlert className="size-4 shrink-0" />
                             <span>{copy.approvalTitle}</span>
@@ -616,8 +841,15 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                                 key={tc.id}
                                 className="rounded-lg border border-border/70 bg-card/90 p-2 text-[11px]"
                               >
-                                <div className="font-mono font-semibold text-foreground">
-                                  {tc.name}
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono font-semibold text-foreground">
+                                    {tc.name}
+                                  </span>
+                                  {tc.source && tc.source !== 'vanblog' && (
+                                    <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] text-indigo-700 dark:text-indigo-300">
+                                      MCP: {tc.source}
+                                    </span>
+                                  )}
                                 </div>
                                 <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
                                   {JSON.stringify(tc.args, null, 2)}
@@ -635,22 +867,24 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                             <div className="flex items-center gap-2 pt-0.5">
                               <button
                                 type="button"
+                                data-testid="agent-approve-btn"
                                 disabled={streaming}
                                 onClick={() =>
                                   handleApproval(turn.id, turn.approval!.approvalId, true)
                                 }
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#3465ef] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#3465ef] px-3.5 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
                               >
                                 <Check className="size-3.5" />
                                 <span>{copy.approve}</span>
                               </button>
                               <button
                                 type="button"
+                                data-testid="agent-reject-btn"
                                 disabled={streaming}
                                 onClick={() =>
                                   handleApproval(turn.id, turn.approval!.approvalId, false)
                                 }
-                                className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50 cursor-pointer"
                               >
                                 <X className="size-3.5" />
                                 <span>{copy.reject}</span>
@@ -684,10 +918,11 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
           </div>
 
           {/* Input Footer */}
-          <div className="shrink-0 border-t border-border bg-card p-3 space-y-1.5">
+          <div className="shrink-0 border-t border-border bg-card px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-1.5">
             <div className="flex items-end gap-2">
               <textarea
                 rows={2}
+                data-testid="agent-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -697,30 +932,33 @@ export function AgentDrawer({ open, onOpenChange }: AgentDrawerProps) {
                   }
                 }}
                 placeholder={copy.inputPlaceholder}
-                className="min-h-[44px] max-h-32 flex-1 resize-none rounded-xl border border-border bg-muted/40 px-3 py-2 text-[13px] outline-none focus:border-[#3465ef]"
+                className="min-h-[44px] max-h-32 flex-1 resize-none rounded-xl border border-border bg-muted/40 px-3 py-2 text-[14px] sm:text-[13px] outline-none focus:border-[#3465ef]"
               />
               {streaming ? (
                 <button
                   type="button"
                   onClick={stopStream}
                   title={copy.stop}
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-red-500 text-white hover:opacity-90 cursor-pointer"
+                  className="grid size-11 sm:size-10 shrink-0 place-items-center rounded-xl bg-red-500 text-white hover:opacity-90 cursor-pointer"
                 >
                   <Square className="size-4 fill-current" />
                 </button>
               ) : (
                 <button
                   type="button"
+                  data-testid="agent-send-btn"
                   onClick={() => sendMessage()}
                   disabled={!input.trim()}
                   title={copy.send}
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#3465ef] text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                  className="grid size-11 sm:size-10 shrink-0 place-items-center rounded-xl bg-[#3465ef] text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
                 >
                   <Send className="size-4" />
                 </button>
               )}
             </div>
-            <div className="text-[10px] text-muted-foreground text-center">{copy.hintFooter}</div>
+            <div className="hidden sm:block text-[10px] text-muted-foreground text-center">
+              {copy.hintFooter}
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

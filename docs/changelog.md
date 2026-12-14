@@ -10,7 +10,7 @@ redirectFrom: /ref/changelog.html
 
 ### 内置 VanBlog Agent 与安全加固 · Built-in Studio Agent & security hardening
 
-- **后台内置对话式 Agent（`⌘J`）**：新增零重依赖的内置 Agent Harness，原生复用全部 23 个业务工具，内置 4 组预设技能（全能站务 / 写作润色 / 评论巡检 / SEO & GEO 体检），支持 OpenAI 兼容与 Anthropic 原生流式 Tool Calling，并自动感知当前编辑器文章/草稿上下文。
+- **后台内置对话式 Agent（`⌘J`）+ 外接自定义 MCP**：新增零重依赖内置 Agent Harness，支持外接自定义 Streamable HTTP MCP Server 与自定义 Skills，原生直连扩展后的 **50 个 VanBlog MCP 工具**（覆盖站点配置、导航菜单、友链、社交、自定义页面、主题、插件、深度 PV/UV 与内容健康分析等全量操作），支持 DeepSeek 思考过程与多端响应式交互。
 - **人机协作安全护栏**：只读工具自动执行并做不可信数据边界包裹（防评论/内容 Prompt Injection），所有写/删/发布操作强制挂起并在前端弹出审批确认卡，由博主一键批准或拒绝；不暴露任何宿主机 shell 或文件系统工具。
 - **静态目录安全修复**：默认拦截 `/static/backups` 与 `/static/export` 的公网访问，防止自动备份归档被公网读取。
 

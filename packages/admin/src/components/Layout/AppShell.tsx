@@ -359,8 +359,9 @@ export function AppShell({ meta, children }: AppShellProps) {
             </button>
             <button
               type="button"
+              data-testid="agent-drawer-trigger-mobile"
               onClick={() => setAgentOpen(true)}
-              className="grid size-11 place-items-center rounded-lg text-[#275adb] dark:text-[#a8c0ff] hover:bg-muted"
+              className="grid size-11 place-items-center rounded-lg text-[#275adb] dark:text-[#a8c0ff] hover:bg-muted cursor-pointer"
               aria-label="VanBlog Agent"
             >
               <Sparkles className="h-4 w-4" />

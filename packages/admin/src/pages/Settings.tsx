@@ -1,4 +1,4 @@
-import { Copy, Cpu, Download, Globe, Plus, RefreshCw, Shield, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -58,6 +58,10 @@ export default function SettingsPage() {
   const [siteInfo, setSiteInfo] = useState<any>({});
   const [layoutCfg, setLayoutCfg] = useState<any>({});
   const [aiCfg, setAiCfg] = useState<any>({});
+  const [testingMcpId, setTestingMcpId] = useState<string | null>(null);
+  const [mcpProbeMap, setMcpProbeMap] = useState<Record<string, any>>({});
+  const [newMcp, setNewMcp] = useState({ name: '', url: '', authHeader: '', readOnly: false });
+  const [newSkill, setNewSkill] = useState({ name: '', description: '', prompt: '' });
   const [walineCfg, setWalineCfg] = useState<any>({});
   const [staticCfg, setStaticCfg] = useState<any>({});
   const [tokens, setTokens] = useState<any[]>([]);
@@ -327,18 +331,45 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-indigo-500" />
-                    AI 写作模型配置（OpenAI 兼容）
+                    AI 模型与内置运营 Agent 配置（OpenAI 兼容 / Anthropic / DeepSeek）
                   </h2>
                   <Switch
                     checked={Boolean(aiCfg.enabled)}
                     onCheckedChange={(v) => setAiCfg({ ...aiCfg, enabled: v })}
                   />
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="text-muted-foreground mr-1">快捷预设:</span>
+                  {[
+                    { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+                    { label: 'DeepSeek R1', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-reasoner' },
+                    { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+                    { label: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5' },
+                    { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek/deepseek-chat' },
+                    { label: 'Ollama', baseUrl: 'http://127.0.0.1:11434/v1', model: 'qwen2.5:14b' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        setAiCfg({
+                          ...aiCfg,
+                          enabled: true,
+                          baseUrl: preset.baseUrl,
+                          model: preset.model,
+                        })
+                      }
+                      className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] text-foreground/85 hover:border-[#3465ef]/50 hover:bg-muted cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <Label>API Base URL</Label>
                     <Input
-                      placeholder="https://api.openai.com/v1"
+                      placeholder="https://api.deepseek.com/v1"
                       value={aiCfg.baseUrl || ''}
                       onChange={(e) => setAiCfg({ ...aiCfg, baseUrl: e.target.value })}
                     />
@@ -346,7 +377,7 @@ export default function SettingsPage() {
                   <div>
                     <Label>模型名称 (Model)</Label>
                     <Input
-                      placeholder="gpt-4o-mini / deepseek-chat"
+                      placeholder="deepseek-chat / gpt-4o-mini / claude-sonnet-4-5"
                       value={aiCfg.model || ''}
                       onChange={(e) => setAiCfg({ ...aiCfg, model: e.target.value })}
                     />
@@ -360,6 +391,15 @@ export default function SettingsPage() {
                       onChange={(e) => setAiCfg({ ...aiCfg, apiKey: e.target.value })}
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <Label>站点自定义系统提示词（可选）</Label>
+                    <Textarea
+                      rows={2}
+                      placeholder="例如：我的博客偏向云原生与工程实战，写文章避免空泛套话，优先使用中文…"
+                      value={aiCfg.systemPrompt || ''}
+                      onChange={(e) => setAiCfg({ ...aiCfg, systemPrompt: e.target.value })}
+                    />
+                  </div>
                 </div>
                 <div className="flex justify-end gap-2">
                   <Button
@@ -368,9 +408,12 @@ export default function SettingsPage() {
                     onClick={async () => {
                       setTestingAi(true);
                       try {
-                        const res = await api.testAiConnection({});
-                        if (res?.data?.ok) toast.success('AI 接口连通正常');
-                        else toast.error(res?.data?.message || res?.message || '连接失败');
+                        const res = await api.testAiConnection(aiCfg);
+                        if (res?.data?.ok) {
+                          toast.success(`AI 接口连通正常 (${res.data.latencyMs ?? 0}ms)`);
+                        } else {
+                          toast.error(res?.data?.message || res?.message || '连接失败');
+                        }
                       } finally {
                         setTestingAi(false);
                       }
@@ -381,11 +424,326 @@ export default function SettingsPage() {
                   <Button
                     onClick={async () => {
                       const res = await api.updateAiSetting(aiCfg);
-                      if (res?.statusCode === 200) toast.success('AI 配置已保存');
-                      else toast.error(res?.message || '保存失败');
+                      if (res?.statusCode === 200) {
+                        if (res.data) setAiCfg(res.data);
+                        toast.success('AI 配置已保存');
+                      } else {
+                        toast.error(res?.message || '保存失败');
+                      }
                     }}
                   >
                     {t('save')}
+                  </Button>
+                </div>
+              </Card>
+
+              <Card data-testid="external-mcp-card" className="p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Plug className="h-4 w-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold">
+                      外接自定义 MCP Server（供内置 Studio Agent 调用）
+                    </h3>
+                  </div>
+                  <Badge variant="secondary">
+                    {(aiCfg.mcpServers || []).filter((s: any) => s.enabled !== false).length} Active
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  接入任意 Streamable HTTP JSON-RPC 2.0 MCP Server（如搜索、GitHub、Notion、Fetch 或自建服务），保存后按 ⌘J 唤出内置 Agent 即可自动发现并调用外部工具。
+                </p>
+
+                {(aiCfg.mcpServers || []).length > 0 && (
+                  <div className="space-y-2.5">
+                    {(aiCfg.mcpServers || []).map((srv: any, idx: number) => {
+                      const probe = mcpProbeMap[srv.id || idx];
+                      return (
+                        <div
+                          key={srv.id || idx}
+                          className="rounded-lg border border-border bg-muted/25 p-3 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-semibold">{srv.name || srv.id}</span>
+                                <span className="font-mono text-[10px] text-muted-foreground">
+                                  id: {srv.id}
+                                </span>
+                                {srv.readOnly && <Badge variant="secondary">只读自动</Badge>}
+                              </div>
+                              <div className="font-mono text-[11px] text-muted-foreground truncate">
+                                {srv.url}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Switch
+                                checked={srv.enabled !== false}
+                                onCheckedChange={(checked) => {
+                                  const next = [...(aiCfg.mcpServers || [])];
+                                  next[idx] = { ...srv, enabled: checked };
+                                  setAiCfg({ ...aiCfg, mcpServers: next });
+                                }}
+                              />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={testingMcpId === (srv.id || String(idx))}
+                                onClick={async () => {
+                                  const key = srv.id || String(idx);
+                                  setTestingMcpId(key);
+                                  try {
+                                    const res = await api.testExternalMcp(srv);
+                                    const d = res?.data;
+                                    setMcpProbeMap((prev) => ({ ...prev, [key]: d }));
+                                    if (d?.ok) {
+                                      toast.success(
+                                        `连接成功：发现 ${d.tools?.length || 0} 个工具 (${d.latencyMs}ms)`,
+                                      );
+                                    } else {
+                                      toast.error(d?.error || res?.message || 'MCP 连接失败');
+                                    }
+                                  } finally {
+                                    setTestingMcpId(null);
+                                  }
+                                }}
+                              >
+                                测试并发现工具
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  const next = (aiCfg.mcpServers || []).filter(
+                                    (_: any, i: number) => i !== idx,
+                                  );
+                                  setAiCfg({ ...aiCfg, mcpServers: next });
+                                }}
+                              >
+                                <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                              </Button>
+                            </div>
+                          </div>
+                          {probe && (
+                            <div className="text-[11px] border-t border-border/60 pt-2">
+                              {probe.ok ? (
+                                <div className="space-y-1">
+                                  <div className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                    ✓ {probe.serverInfo?.name || srv.name} · {probe.tools?.length || 0} tools · {probe.latencyMs}ms
+                                  </div>
+                                  {probe.tools?.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                      {probe.tools.slice(0, 12).map((t: any) => (
+                                        <span
+                                          key={t.name}
+                                          className="rounded bg-card border border-border px-1.5 py-0.5 font-mono text-[10px]"
+                                        >
+                                          {t.name}
+                                        </span>
+                                      ))}
+                                      {probe.tools.length > 12 && (
+                                        <span className="text-muted-foreground">
+                                          +{probe.tools.length - 12} more
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="text-red-500">✕ {probe.error || '连接失败'}</div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-dashed border-border p-3 space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <Label>名称</Label>
+                      <Input
+                        placeholder="例如：Exa Search / GitHub MCP"
+                        value={newMcp.name}
+                        onChange={(e) => setNewMcp({ ...newMcp, name: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Streamable HTTP URL</Label>
+                      <Input
+                        placeholder="https://example.com/mcp"
+                        value={newMcp.url}
+                        onChange={(e) => setNewMcp({ ...newMcp, url: e.target.value })}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Authorization Header（可选，如 Bearer xxx）</Label>
+                      <Input
+                        type="password"
+                        placeholder="Bearer your-token"
+                        value={newMcp.authHeader}
+                        onChange={(e) => setNewMcp({ ...newMcp, authHeader: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                      <Switch
+                        checked={newMcp.readOnly}
+                        onCheckedChange={(v) => setNewMcp({ ...newMcp, readOnly: v })}
+                      />
+                      <span>标记为只读工具（免审批自动执行）</span>
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const name = newMcp.name.trim();
+                          const url = newMcp.url.trim();
+                          if (!name || !url) {
+                            toast.error('请填写名称和 MCP URL');
+                            return;
+                          }
+                          const id = name
+                            .toLowerCase()
+                            .replace(/[^a-z0-9_-]+/g, '_')
+                            .replace(/^_+|_+$/g, '')
+                            .slice(0, 20) || `mcp_${Date.now().toString(36)}`;
+                          const headers: Record<string, string> = {};
+                          if (newMcp.authHeader.trim()) {
+                            headers.Authorization = newMcp.authHeader.trim();
+                          }
+                          const next = [
+                            ...(aiCfg.mcpServers || []),
+                            { id, name, url, enabled: true, readOnly: newMcp.readOnly, headers },
+                          ];
+                          setAiCfg({ ...aiCfg, mcpServers: next });
+                          setNewMcp({ name: '', url: '', authHeader: '', readOnly: false });
+                          toast.info('已添加到列表，请点击下方保存生效');
+                        }}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        添加 MCP
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={async () => {
+                          const res = await api.updateAiSetting(aiCfg);
+                          if (res?.statusCode === 200) {
+                            if (res.data) setAiCfg(res.data);
+                            toast.success('外部 MCP 配置已保存');
+                          } else {
+                            toast.error(res?.message || '保存失败');
+                          }
+                        }}
+                      >
+                        保存 MCP 配置
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">自定义 Agent Skills（可选）</h3>
+                  <Badge variant="secondary">{(aiCfg.customSkills || []).length} Custom</Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  除内置 5 套运营 Skills 外，可为特定专栏、周报模板或审核口径添加自定义 Skill，立即出现在 ⌘J 面板中。
+                </p>
+                {(aiCfg.customSkills || []).length > 0 && (
+                  <div className="space-y-2">
+                    {(aiCfg.customSkills || []).map((sk: any, idx: number) => (
+                      <div
+                        key={sk.id || idx}
+                        className="flex items-start justify-between gap-2 rounded-lg border border-border bg-muted/25 p-2.5 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold">{sk.name}</div>
+                          {sk.description && (
+                            <div className="text-[11px] text-muted-foreground">{sk.description}</div>
+                          )}
+                          <div className="mt-1 text-[11px] text-foreground/80 line-clamp-2">
+                            {sk.prompt}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            const next = (aiCfg.customSkills || []).filter(
+                              (_: any, i: number) => i !== idx,
+                            );
+                            setAiCfg({ ...aiCfg, customSkills: next });
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <Input
+                    placeholder="Skill 名称（如：周报整理）"
+                    value={newSkill.name}
+                    onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
+                  />
+                  <Input
+                    placeholder="一句话说明（可选）"
+                    value={newSkill.description}
+                    onChange={(e) => setNewSkill({ ...newSkill, description: e.target.value })}
+                  />
+                  <div className="sm:col-span-2">
+                    <Textarea
+                      rows={2}
+                      placeholder="Skill 系统提示词，例如：汇总本周发布的文章和评论，输出一篇结构化周报草稿…"
+                      value={newSkill.prompt}
+                      onChange={(e) => setNewSkill({ ...newSkill, prompt: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      if (!newSkill.name.trim() || !newSkill.prompt.trim()) {
+                        toast.error('请填写 Skill 名称和提示词');
+                        return;
+                      }
+                      const next = [
+                        ...(aiCfg.customSkills || []),
+                        {
+                          id: `custom_${Date.now().toString(36)}`,
+                          name: newSkill.name.trim(),
+                          description: newSkill.description.trim(),
+                          prompt: newSkill.prompt.trim(),
+                        },
+                      ];
+                      setAiCfg({ ...aiCfg, customSkills: next });
+                      setNewSkill({ name: '', description: '', prompt: '' });
+                    }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    添加 Skill
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      const res = await api.updateAiSetting(aiCfg);
+                      if (res?.statusCode === 200) {
+                        if (res.data) setAiCfg(res.data);
+                        toast.success('自定义 Skills 已保存');
+                      } else {
+                        toast.error(res?.message || '保存失败');
+                      }
+                    }}
+                  >
+                    保存 Skills
                   </Button>
                 </div>
               </Card>
@@ -422,7 +780,7 @@ export default function SettingsPage() {
 
               <Card className="p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">服务端 MCP Server (`/api/mcp` · 23 Tools)</h3>
+                  <h3 className="text-sm font-semibold">服务端 MCP Server (`/api/mcp` · 50 Tools)</h3>
                   <Button
                     size="sm"
                     variant="outline"
@@ -435,6 +793,9 @@ export default function SettingsPage() {
                     复制配置
                   </Button>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  覆盖文章/草稿/版本、分类/标签、评论与违禁词、站点配置/菜单/友链/社交/关于/自定义页面/自定义代码、主题/插件、深度访客与内容健康分析、图床与 ISR 全链路。
+                </p>
                 <pre className="rounded-lg bg-muted p-3 font-mono text-xs overflow-x-auto">
                   {mcpSnippet}
                 </pre>

@@ -4,6 +4,22 @@ import { Model } from 'mongoose';
 import axios from 'axios';
 import { SettingDocument } from 'src/scheme/setting.schema';
 
+export interface ExternalMcpServerConfig {
+  id: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+  headers?: Record<string, string>;
+  readOnly?: boolean;
+}
+
+export interface CustomAgentSkill {
+  id: string;
+  name: string;
+  description?: string;
+  prompt: string;
+}
+
 export interface AiSetting {
   enabled: boolean;
   baseUrl: string;
@@ -11,6 +27,8 @@ export interface AiSetting {
   model: string;
   temperature: number;
   systemPrompt?: string;
+  mcpServers?: ExternalMcpServerConfig[];
+  customSkills?: CustomAgentSkill[];
 }
 
 export type AiPolishAction =
@@ -33,7 +51,100 @@ const DEFAULT_AI_SETTING: AiSetting = {
   model: 'gpt-4o-mini',
   temperature: 0.4,
   systemPrompt: '',
+  mcpServers: [],
+  customSkills: [],
 };
+
+const SENSITIVE_HEADER_RE = /^(authorization|x-api-key|api-key|token|cookie|x-auth-token)$/i;
+
+function maskMcpServers(servers: ExternalMcpServerConfig[] = []): ExternalMcpServerConfig[] {
+  return servers.map((s) => {
+    const maskedHeaders: Record<string, string> = {};
+    for (const [k, v] of Object.entries(s.headers || {})) {
+      if (SENSITIVE_HEADER_RE.test(k) && v) {
+        maskedHeaders[k] =
+          v.length > 12 ? `${v.slice(0, 6)}${MASKED_PLACEHOLDER}${v.slice(-4)}` : MASKED_PLACEHOLDER;
+      } else {
+        maskedHeaders[k] = v;
+      }
+    }
+    return { ...s, headers: maskedHeaders };
+  });
+}
+
+function sanitizeMcpServers(
+  incoming: ExternalMcpServerConfig[] | undefined,
+  existing: ExternalMcpServerConfig[] = [],
+): ExternalMcpServerConfig[] {
+  if (!Array.isArray(incoming)) return existing;
+  const prevById = new Map(existing.map((s) => [s.id, s]));
+  const seen = new Set<string>();
+  const out: ExternalMcpServerConfig[] = [];
+  for (let i = 0; i < incoming.length && out.length < 20; i++) {
+    const item = incoming[i];
+    if (!item || !String(item.url || '').trim()) continue;
+    const rawId = String(item.id || item.name || `mcp_${i + 1}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 24);
+    let id = rawId || `mcp_${i + 1}`;
+    while (seen.has(id)) id = `${id}_${i + 1}`.slice(0, 24);
+    seen.add(id);
+
+    const prev = prevById.get(id);
+    const mergedHeaders: Record<string, string> = {};
+    if (item.headers && typeof item.headers === 'object') {
+      for (const [hk, hv] of Object.entries(item.headers)) {
+        const key = String(hk || '').trim();
+        const val = String(hv ?? '').trim();
+        if (!key || !val) continue;
+        if (val.includes(MASKED_PLACEHOLDER) && prev?.headers?.[key]) {
+          mergedHeaders[key] = prev.headers[key];
+        } else {
+          mergedHeaders[key] = val;
+        }
+      }
+    }
+
+    out.push({
+      id,
+      name: String(item.name || id).trim().slice(0, 48),
+      url: String(item.url).trim(),
+      enabled: item.enabled !== false,
+      headers: mergedHeaders,
+      readOnly: Boolean(item.readOnly),
+    });
+  }
+  return out;
+}
+
+function sanitizeCustomSkills(
+  incoming: CustomAgentSkill[] | undefined,
+  existing: CustomAgentSkill[] = [],
+): CustomAgentSkill[] {
+  if (!Array.isArray(incoming)) return existing;
+  const seen = new Set<string>();
+  const out: CustomAgentSkill[] = [];
+  for (let i = 0; i < incoming.length && out.length < 20; i++) {
+    const item = incoming[i];
+    if (!item || !String(item.name || '').trim() || !String(item.prompt || '').trim()) continue;
+    const rawId = String(item.id || `custom_${i + 1}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '_')
+      .slice(0, 32);
+    let id = rawId.startsWith('custom_') ? rawId : `custom_${rawId || i + 1}`;
+    while (seen.has(id)) id = `${id}_${i + 1}`.slice(0, 32);
+    seen.add(id);
+    out.push({
+      id,
+      name: String(item.name).trim().slice(0, 40),
+      description: String(item.description || '').trim().slice(0, 160),
+      prompt: String(item.prompt).trim().slice(0, 4000),
+    });
+  }
+  return out;
+}
 
 const ACTION_PROMPTS: Record<AiPolishAction, string> = {
   polish:
@@ -67,14 +178,22 @@ export class AiProvider {
     const merged: AiSetting = {
       ...DEFAULT_AI_SETTING,
       ...((doc?.value as any) || {}),
+      mcpServers: Array.isArray((doc?.value as any)?.mcpServers)
+        ? (doc?.value as any).mcpServers
+        : [],
+      customSkills: Array.isArray((doc?.value as any)?.customSkills)
+        ? (doc?.value as any).customSkills
+        : [],
     };
-    if (maskKey && merged.apiKey) {
+    if (maskKey) {
       return {
         ...merged,
-        apiKey:
-          merged.apiKey.length > 8
+        apiKey: merged.apiKey
+          ? merged.apiKey.length > 8
             ? `${merged.apiKey.slice(0, 4)}${MASKED_PLACEHOLDER}${merged.apiKey.slice(-4)}`
-            : MASKED_PLACEHOLDER,
+            : MASKED_PLACEHOLDER
+          : '',
+        mcpServers: maskMcpServers(merged.mcpServers),
       };
     }
     return merged;
@@ -98,6 +217,8 @@ export class AiProvider {
           : current.temperature,
       systemPrompt:
         input.systemPrompt !== undefined ? String(input.systemPrompt) : current.systemPrompt || '',
+      mcpServers: sanitizeMcpServers(input.mcpServers, current.mcpServers || []),
+      customSkills: sanitizeCustomSkills(input.customSkills, current.customSkills || []),
     };
 
     const existing = await this.settingModel.findOne({ type: 'ai' }).exec();
@@ -112,6 +233,14 @@ export class AiProvider {
   private resolveEndpoint(baseUrl: string): string {
     const clean = (baseUrl || DEFAULT_AI_SETTING.baseUrl).replace(/\/+$/, '');
     if (clean.endsWith('/chat/completions')) return clean;
+    try {
+      const parsed = new URL(clean);
+      if (!parsed.pathname || parsed.pathname === '/') {
+        return `${clean}/v1/chat/completions`;
+      }
+    } catch {
+      // fall through
+    }
     return `${clean}/chat/completions`;
   }
 
@@ -130,29 +259,45 @@ export class AiProvider {
     }
     const url = this.resolveEndpoint(cfg.baseUrl);
     const started = Date.now();
-    const res = await axios.post(
-      url,
-      {
-        model: cfg.model,
-        messages: [{ role: 'user', content: 'Reply with OK only.' }],
-        max_tokens: 16,
-        temperature: 0,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${cfg.apiKey}`,
-          'Content-Type': 'application/json',
+    try {
+      const res = await axios.post(
+        url,
+        {
+          model: cfg.model,
+          messages: [{ role: 'user', content: 'Reply with OK only.' }],
+          max_tokens: 16,
+          temperature: 0,
         },
-        timeout: 15000,
-      },
-    );
-    const reply = res.data?.choices?.[0]?.message?.content || '';
-    return {
-      ok: true,
-      model: cfg.model,
-      latencyMs: Date.now() - started,
-      reply: String(reply).trim(),
-    };
+        {
+          headers: {
+            Authorization: `Bearer ${cfg.apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 15000,
+        },
+      );
+      const reply = res.data?.choices?.[0]?.message?.content || '';
+      return {
+        ok: true,
+        model: cfg.model,
+        latencyMs: Date.now() - started,
+        reply: String(reply).trim(),
+      };
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const upstream =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        (typeof err?.response?.data === 'string' ? err.response.data.slice(0, 180) : '') ||
+        err?.message ||
+        '连接失败';
+      return {
+        ok: false,
+        model: cfg.model,
+        latencyMs: Date.now() - started,
+        message: status ? `HTTP ${status}: ${upstream}` : String(upstream),
+      };
+    }
   }
 
   async polish(params: {

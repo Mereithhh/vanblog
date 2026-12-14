@@ -3,9 +3,9 @@
 > An AI-native self-hosted blog and Headless CMS built for the AI era. Created by Wang Lu (Mereith).
 
 ## Highlights (v2.4.0)
-- **Built-in Studio Agent (`⌘J`)**: Lightweight zero-bloat tool-calling harness over all 23 VanBlog business tools with 4 built-in skills (General Ops, Writer & Editor, Comment Moderator, SEO & GEO Auditor). Read-only tools execute automatically; write/delete/publish actions require explicit one-click user approval. Supports OpenAI-compatible and Anthropic streaming APIs.
+- **Built-in Studio Agent (`⌘J`)**: Zero-bloat tool-calling harness over all 50 native VanBlog tools (writing, deep PV/UV & content-health analytics, full site/menu/link/social/theme/plugin/layout/comment config) plus custom external Streamable HTTP MCP servers and custom skills. Read-only tools execute automatically; writes default to one-click approval (optional per-session auto-approve). Supports DeepSeek (with reasoning display), OpenAI-compatible, and Anthropic streaming APIs on desktop and mobile.
 - **Full-stack GEO & AI search readiness**: Dynamic `/llms.txt` & `/llms-full.txt`, `/post/:slug.md` & `Accept: text/markdown` content negotiation, SSR JSON-LD, JSON Feed, and AI crawler `robots.txt` presets.
-- **External AI / Agent ecosystem**: Server MCP (`/api/mcp`, 23 tools), browser WebMCP (12 tools), and official Agent Skills (`npx skills add Mereithhh/vanblog`).
+- **External AI / Agent ecosystem**: Server MCP (`/api/mcp`, 50 tools), browser WebMCP (12 tools), and official Agent Skills (`npx skills add Mereithhh/vanblog`).
 - **Highly customizable & developer friendly**: 12 trilingual themes across 7 layout shells, `.vbtheme.json` import/export, 12 built-in + custom plugins, pure Headless CMS mode (`VAN_BLOG_CMS_ONLY=true`), and `@vanblog/hexo-bridge`.
 - **Single-container core**: Embedded SQLite (with automatic MongoDB compatibility), dual-mode editor (CodeMirror 6 ↔ TipTap), native comments, native S3/R2/RustFS/WebP image host, and Caddy auto HTTPS in ~165 MB.
 

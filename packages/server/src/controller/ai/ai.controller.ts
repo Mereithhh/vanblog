@@ -5,7 +5,6 @@ import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
 import { AiPolishAction, AiProvider } from 'src/provider/ai/ai.provider';
 import {
-  AgentChatMessage,
   AgentHarnessProvider,
   AgentPageContext,
   AgentSkillId,
@@ -57,6 +56,15 @@ export class AiController {
     return { statusCode: 200, data };
   }
 
+  @Post('mcp/test')
+  async testExternalMcp(@Body() body: any) {
+    if (config.demo && config.demo == 'true') {
+      return { statusCode: 401, message: '演示站禁止测试外部 MCP 服务！' };
+    }
+    const data = await this.agentHarness.testExternalMcpServer(body || {});
+    return { statusCode: 200, data };
+  }
+
   @Get('agent/meta')
   async getAgentMeta() {
     const data = await this.agentHarness.getMeta();
@@ -67,9 +75,10 @@ export class AiController {
   async agentChat(
     @Body()
     body: {
-      messages: AgentChatMessage[];
+      messages: Array<{ role: 'user' | 'assistant'; content: string }>;
       skillId?: AgentSkillId;
       pageContext?: AgentPageContext;
+      autoApprove?: boolean;
     },
     @Req() req: Request,
     @Res() res: Response,

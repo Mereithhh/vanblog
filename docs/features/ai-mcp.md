@@ -4,7 +4,7 @@ icon: robot
 order: 1
 ---
 
-VanBlog 作为 **AI 时代的新博客（AI-Native Blog）**，不仅内置了标准 **MCP Server（`/api/mcp`）** 与编辑器 **AI 润色抽屉**，更在 `v2.4.0` 推出了后台内置的 **交互式运营 Agent（`⌘J` / `Ctrl+J`）**——无需外接 IDE，直接在后台通过对话调用 23 个 MCP 工具和内置 Skills 完成写作、润色、评论审核、SEO/GEO 优化与站点巡检。
+VanBlog 作为 **AI 时代的新博客（AI-Native Blog）**，不仅内置了标准 **MCP Server（`/api/mcp` · 50 工具）** 与编辑器 **AI 润色抽屉**，更在 `v2.4.0` 推出了后台内置的 **交互式运营 Agent（`⌘J` / `Ctrl+J`）**——无需外接 IDE，直接在后台通过对话调用 50 个原生 MCP 工具、外接任意自定义 HTTP MCP Server 与自定义 Skills，完成写作润色、深度访客与内容分析、站点全量配置修改、主题插件切换与评论治理。
 
 <!-- more -->
 
@@ -13,15 +13,17 @@ VanBlog 作为 **AI 时代的新博客（AI-Native Blog）**，不仅内置了�
 在后台任意页面按 **`⌘J` / `Ctrl+J`** 或点击侧边栏 **VanBlog Agent** 即可唤出内置对话式运营面板：
 
 - **复用现有 AI 配置**：直接复用 **站点管理 → 系统设置 → AI 助手 & MCP** 中配置的 OpenAI 兼容或 Anthropic 模型，无需额外 Sidecar 或本地脚本；
-- **4 套内置 Skills**：
-  - `综合运营`：全能博客运营，兼顾内容、评论、数据与站点状态；
-  - `写作与润色`：起草草稿、续写、润色、归类、补标签与摘要，并自动感知当前正在编辑的草稿/文章 ID；
-  - `评论审核`：拉取待审/最近评论，识别广告灌水并按博主风格拟定回复；
-  - `SEO / GEO 诊断`：抽查文章摘要、标题、标签、分类结构，提出面向搜索引擎与 AI 引用的优化方案；
-- **读写分层与人工审批护栏**：
-  - 所有**只读工具**（文章/草稿/评论/分类/标签/历史版本/图床/站点概览/访客统计）自动执行，返回内容经 untrusted 隔离边界包装以防范评论/正文中的 Prompt Injection；
-  - 所有**写操作 / 发布 / 审核 / 删除工具**均自动暂停，展示参数预览卡片，必须由你在界面点击 **「确认执行」** 后才落库；
-  - 严格限定在 VanBlog 的 23 个业务工具沙箱内，不暴露宿主机 Shell 或文件系统；演示模式（`VAN_BLOG_DEMO=true`）自动禁用执行。
+- **5 套内置 Skills + 自定义 Skills**：
+  - `全能站务助手`：全能博客运营，兼顾内容、数据分析、站点配置与评论治理；
+  - `数据分析与配置`：读取全量 PV/UV 趋势、热门阅读榜、内容健康度并直接调整站点信息/菜单/友链/主题/插件；
+  - `写作与润色编辑`：起草草稿、续写、润色、归类、补标签与摘要，并自动感知当前正在编辑的草稿/文章 ID；
+  - `评论巡检与回复`：拉取待审/最近评论与违禁词配置，识别广告灌水并按博主风格拟定回复；
+  - `SEO & GEO 体检`：抽查文章摘要、标题、标签、分类结构，提出并执行面向搜索引擎与 AI 引用的优化方案；
+  - 支持在「系统设置 → AI 助手 & MCP」中自由添加**外接自定义 Streamable HTTP MCP Server**（一键测试并发现工具）和**自定义 Agent Skills**；
+- **读写分层与多端交互**：
+  - 所有**只读工具**自动执行并经 `untrusted` 隔离边界包装，防范 Prompt Injection；
+  - 所有**写操作 / 配置修改 / 发布 / 删除工具**默认暂停弹出审批卡片确认（也支持在当前会话手动开启自动执行）；
+  - 桌面端支持右侧宽屏切换，移动端自动切换为原生底部抽屉，支持 Markdown 表格与 DeepSeek 思考过程折叠展示；演示模式（`VAN_BLOG_DEMO=true`）自动禁用执行。
 
 ---
 
@@ -75,16 +77,16 @@ VanBlog 实现了标准的 **Model Context Protocol（Streamable HTTP JSON-RPC 2
 
 > 鉴权同时兼容 `Authorization: Bearer <TOKEN>` 与 `token: <TOKEN>` 两种请求头；`GET /api/mcp` 可直接查看当前站点的 MCP 能力清单。
 
-### 3. 内置 23 个 MCP 工具一览
+### 3. 内置 50 个 MCP 工具一览
 
 | 类别 | 工具名 | 说明 |
 | --- | --- | --- |
-| **文章管理** | `list_articles` / `get_article` / `create_article` / `update_article` / `delete_article` | 列表检索、读取、发布、更新（自动存历史版本 + 触发 ISR）、软删除 |
-| **草稿管理** | `list_drafts` / `create_draft` / `update_draft` / `publish_draft` | 创建/编辑草稿，并一键将草稿发布为正式文章 |
-| **分类与标签** | `list_categories` / `create_category` / `list_tags` | 查询或创建分类与标签 |
-| **原生评论** | `list_comments` / `reply_comment` / `moderate_comment` / `delete_comment` | 筛选评论、以博主身份回复、审核/置顶/标垃圾、删除 |
-| **历史版本** | `list_revisions` / `restore_revision` | 查看文章/草稿历史版本并一键恢复 |
-| **AI 辅助** | `polish_article` | 调用站点已配置的 AI 模型进行润色/摘要/纠错/翻译 |
-| **站点与媒体** | `list_images` / `get_site_info` / `get_analytics` / `trigger_isr` | 查看图床、站点与主题插件概览、访客统计与手动触发全站 ISR |
+| **文章与草稿** | `list_articles` / `get_article` / `create_article` / `update_article` / `delete_article` / `list_drafts` / `get_draft` / `create_draft` / `update_draft` / `publish_draft` | 列表检索、读取、发布、更新（自动存历史版本 + 触发 ISR）、草稿管理与软删除 |
+| **分类与标签** | `list_categories` / `create_category` / `update_category` / `delete_category` / `list_tags` / `rename_tag` | 查询、创建、重命名、合并标签与分类治理 |
+| **评论与反垃圾** | `list_comments` / `reply_comment` / `moderate_comment` / `delete_comment` / `get_comment_settings` / `update_comment_settings` | 筛选评论、博主回复、审核/置顶/删除、查看和修改违禁词等评论配置 |
+| **站点全量配置** | `get_site_info` / `update_site_info` / `get_menus` / `update_menus` / `list_friend_links` / `upsert_friend_link` / `delete_friend_link` / `list_socials` / `upsert_social` / `delete_social` / `get_about` / `update_about` / `list_custom_pages` / `upsert_custom_page` / `delete_custom_page` / `get_layout_config` / `update_layout_config` | 读写站点元数据、多级导航菜单、友链、社交链接、关于页、自定义页面与自定义 CSS/JS/Head |
+| **主题与插件** | `list_themes` / `activate_theme` / `update_theme_config` / `list_plugins` / `update_plugin` | 切换前台主题、调整主题样式/参数、启停与配置内置/自定义插件 |
+| **深度数据分析** | `get_analytics`（`all` / `overview` / `viewer` / `article` / `health`） | 访客 PV/UV 趋势、热门阅读榜、分类/标签分布、无标签与大小写重复标签体检、评论状态统计 |
+| **版本、图床与运维** | `list_revisions` / `restore_revision` / `list_images` / `polish_article` / `trigger_isr` | 历史版本回滚、图床查询、AI 润色与全站 ISR 刷新 |
 
 同时暴露站点只读 Resources（文章列表、站点元信息、活跃主题与插件）及常用写作 Prompts（技术博客润色、周报整理、摘要生成）。

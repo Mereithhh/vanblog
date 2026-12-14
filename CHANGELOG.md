@@ -4,12 +4,12 @@
 
 ### 内置 VanBlog Agent 与安全加固 · Built-in Studio Agent & security hardening
 
-- **后台内置对话式 Agent（`⌘J`）**：新增零重依赖的内置 Agent Harness（`AgentHarnessProvider`），原生复用全部 23 个业务工具，内置 4 组预设技能（全能站务 / 写作润色 / 评论巡检 / SEO & GEO 体检），支持 OpenAI 兼容与 Anthropic 原生流式 Tool Calling，并自动感知当前编辑器文章/草稿上下文。
+- **后台内置对话式 Agent（`⌘J`）+ 外接自定义 MCP**：新增零重依赖的内置 Agent Harness（`AgentHarnessProvider`），支持挂载任意自定义 Streamable HTTP MCP Server（带一键测试与工具发现）与自定义 Skills，原生直连扩展后的 **50 个 VanBlog MCP 工具**（新增站点配置、导航菜单、友链、社交、关于、自定义页面、自定义代码、主题切换与配置、插件启停与配置、评论违禁词、标签/分类重命名、深度 PV/UV 与内容健康分析），支持 DeepSeek 思考过程流式渲染、Markdown 表格排版、桌面宽屏与移动端底部抽屉多端交互。
 - **人机协作安全护栏**：只读工具自动执行并做不可信数据边界包裹（防评论/内容 Prompt Injection），所有写/删/发布操作强制挂起并在前端弹出审批确认卡，由博主一键批准或拒绝；不暴露任何宿主机 shell 或文件系统工具；演示站自动屏蔽外部模型调用与写入。
 - **静态目录安全修复**：在 `guardUploadStatic` 中默认拦截 `/static/backups` 与 `/static/export` 的公网访问（含大小写与 URL 编码变体），防止自动备份归档被公网读取，并补齐单元测试。
 - **品牌定位升级**：同步更新中英文 README 与官网首页，聚焦「AI-Native Blog / AI 时代的新博客」定位。
 
-Added the built-in interactive Studio Agent (`⌘J`) powered by a zero-bloat streaming tool-calling harness over all 23 VanBlog tools with 4 built-in skills, OpenAI-compatible & Anthropic streaming support, untrusted tool-output isolation, and mandatory one-click approval cards for all write/delete/publish actions. Hardened `guardUploadStatic` to block public access to `/static/backups` and `/static/export`, and updated bilingual README & docs positioning to AI-Native Blog.
+Added the built-in interactive Studio Agent (`⌘J`, desktop drawer with wide mode + mobile bottom sheet, Markdown tables & DeepSeek reasoning display) powered by a zero-bloat streaming tool-calling harness over **50 expanded native VanBlog MCP tools** (full site/menu/link/social/about/custom-page/layout/theme/plugin/comment-settings configuration and deep PV/UV + content-health analytics), plus **custom external Streamable HTTP MCP server** discovery/execution and custom user skills. Hardened `guardUploadStatic` to block public access to `/static/backups` and `/static/export`, and updated bilingual README & docs positioning to AI-Native Blog.
 
 ## [2.3.1](https://github.com/Mereithhh/vanblog/compare/v2.3.0...v2.3.1) (2026-12-15)
 
