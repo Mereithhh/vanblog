@@ -4,13 +4,13 @@ icon: home
 index: false
 heroText: VanBlog
 heroImage: /assets/v2/agent-split-editor-light.webp
-tagline: 一个开源的个人博客，运行在你自己的服务器上。 写文章、放照片、回评论。想听听修改建议时，再接入自己常用的 AI。
+tagline: AI 时代的新博客（AI-Native Blog），开源、自托管。 让 AI 和你一起改稿，也让内置的 VanBlog Agent 帮你找旧文、整理标签、管理评论。
 actions:
   - text: 💡 快速上手
     link: /guide/get-started.html
     type: primary
 
-  - text: 用 AI 帮忙写作
+  - text: 用 VanBlog Agent 写作和管理博客
     link: /features/ai-mcp.html
     type: secondary
 
@@ -35,33 +35,42 @@ actions:
     type: secondary
 
 features:
-  - title: 写文章，随时看排版
-    icon: keyboard
-    details: 用工具栏或 Markdown 写作，预览代码、流程图和表格。
-
-  - title: 边写边问 AI
+  - title: 和 AI 一起改稿
     icon: robot
-    details: 接入常用的 AI，选中段落看修改建议，再决定要不要采用。
+    details: 精简或翻译段落，逐行对照，自己决定用哪一版。
 
-  - title: 在后台检查更新
-    icon: cloud-arrow-up
-    details: 支持直接安装时，先保存草稿再更新。需要换 Docker 镜像时会有提示。
-
-  - title: 选一个喜欢的主题
-    icon: palette
-    details: 12 套主题可预览浅色和深色效果，升级会保留你选的主题。
-
-  - title: 管理图片和评论
+  - title: 和 VanBlog Agent 一起管理博客
     icon: comments
-    details: 按名称找图片，审核和回复读者留言。
+    details: 查找没加标签的旧文、整理草稿、审核评论。改动前默认先确认。
 
-  - title: 自己保管数据
+  - title: 接入常用工具
+    icon: plug
+    details: 通过 MCP 连接 Codex 或 Claude Code，把代码改动整理成草稿。
+
+  - title: 让 AI 工具读到公开文章
+    icon: book
+    details: 提供公开文章目录和 Markdown 正文，方便 AI 工具查找原文。
+
+  - title: 写作与发布
+    icon: keyboard
+    details: 预览 Markdown 或富文本排版，从 12 套主题中选择一套。
+
+  - title: 自己选择模型和部署方式
     icon: database
-    details: 新站可用 SQLite，老站可以继续用 MongoDB。文章可导出为 Markdown。
+    details: 可以用在线模型或本地 Ollama。新站可用 SQLite，老站可以继续用 MongoDB。
 
 copyright: false
 footer: GPL-3.0 | Copyright © 2022-present Mereith
 ---
+
+## VanBlog 里的 AI 能做什么？
+
+- **一起改稿。** 选中一段话，在浮动工具栏里点「精简」或「译英文」，逐行对照后再决定是否替换。保存草稿后，按 `⌘J` 或 `Ctrl+J` 打开 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 继续讨论。
+- **帮你管博客。** 问「哪些文章还没加标签？」让它先列出文章、建议标签。内置助手默认会在修改文章、发布或处理评论前请你确认。
+- **从熟悉的工具写到博客。** 通过 MCP 把 Codex 或 Claude Code 接到 VanBlog，让它把代码改动写成更新说明，存进草稿箱。你也可以给内置助手接入自己的知识库。
+- **让 AI 工具读到公开文章。** VanBlog 提供[公开文章目录和 Markdown 正文](https://vanblog.mereith.com/features/webmcp-geo)，读者可以用支持的 AI 工具查找和阅读文章。
+
+模型可以选 DeepSeek、OpenAI、Anthropic 或本地运行的 Ollama。你也可以直接用 Markdown 或富文本写作，随时导出文章。已有自己的网站？可以把 VanBlog 当作[内容后台](https://vanblog.mereith.com/features/headless-cms-hexo)。
 
 ## 从第一篇文章开始
 
@@ -77,17 +86,17 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 实际界面
 
+### 在侧栏和全屏之间继续同一场对话
+
+| 在大窗口里整理选题 | 边写边问，拖动分隔线就能调宽 |
+| --- | --- |
+| ![全屏对话](/assets/v2/agent-fullscreen-light.webp) | ![写作时在侧栏提问](/assets/v2/agent-split-editor-light.webp) |
+
 ### 写文章，看看读者会看到什么
 
 | 写作时的分栏预览 | 读者看到的文章页 |
 | --- | --- |
 | ![左侧写 Markdown，右侧预览摘要、提示框和代码](/assets/v2/admin-editor-light.webp) | ![同一篇文章发布后的排版和章节目录](/assets/v2/article-reader-light.webp) |
-
-### 写到一半，请 AI 帮个忙
-
-| 在大窗口里整理选题 | 边写边问，拖动分隔线就能调宽 |
-| --- | --- |
-| ![全屏对话](/assets/v2/agent-fullscreen-light.webp) | ![写作时在侧栏提问](/assets/v2/agent-split-editor-light.webp) |
 
 ### 日常管理
 

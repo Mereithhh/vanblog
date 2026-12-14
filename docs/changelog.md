@@ -8,6 +8,8 @@ redirectFrom: /ref/changelog.html
 
 ## [2.6.0](https://github.com/Mereithhh/vanblog/compare/v2.5.0...v2.6.0) (2026-12-15)
 
+VanBlog 是开源、自托管的 AI-Native Blog。选中段落，逐行对比 AI 改稿。也可以让 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 找旧文、存草稿、处理评论。这个版本重点改进了从写作到发布的排版体验。
+
 ### 写文章更顺手，发布后也能保留排版
 
 - **首页摘要写到哪儿，你来定。** 点工具栏的 `more` 插入分隔线。在新位置再点一次，分隔线就会移过去。代码示例里的同名标记不会截断文章。
@@ -19,6 +21,8 @@ redirectFrom: /ref/changelog.html
 [用一篇游记试试新版编辑器](https://vanblog.mereith.com/blog/vanblog-2-6) · [查看更新步骤](https://vanblog.mereith.com/guide/update)
 
 ### Write, preview and publish with fewer clicks
+
+VanBlog is an open-source, self-hosted AI-native blog. Compare AI edits in your draft or ask [VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp) to find past posts, save drafts and moderate comments. This release focuses on how your writing looks in the editor and on the published page.
 
 - Set or move the homepage excerpt divider with `more`. Examples inside code no longer cut off a post.
 - Turn selected text into a titled callout. Follow long drafts with a synchronized preview and outline.

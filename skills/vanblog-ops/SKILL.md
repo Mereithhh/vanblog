@@ -5,7 +5,9 @@ description: Deploy, upgrade, migrate, troubleshoot, and operate self-hosted Van
 
 # VanBlog Ops & Automation Skill
 
-Use this guide to install VanBlog, update an existing blog, move posts and comments, or connect an AI assistant. Check the current version, database and volume mounts before making changes.
+VanBlog is a self-hosted AI-native blog. Use this guide to install or update it, move posts and comments, connect a model for VanBlog Agent, or give an external client access via MCP. Check the current version, database and volume mounts before making changes.
+
+The built-in agent asks for approval by default before changing data. External clients act with the permissions of their API token. Configure approvals in the client.
 
 ## Quick Decision Tree
 

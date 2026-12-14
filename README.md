@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>An open source blog on your own server.</strong><br/>
-  Write posts, share photos and reply to readers. Connect an AI assistant when you want a second opinion.
+  <strong>An open-source, self-hosted AI-native blog and headless CMS.</strong><br/>
+  Review AI edits in your draft. Ask VanBlog Agent to find past posts, organize tags and manage comments.
 </p>
 
 <p align="center">
@@ -32,6 +32,15 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ Why v2 (Author's Note)</strong></a>
 </p>
 
+## What makes VanBlog AI-native?
+
+- **Edit in place.** Select a paragraph, shorten or translate it, then compare the changes line by line. Save your draft and open [VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp) with `⌘J` or `Ctrl+J` to discuss the next edit.
+- **Manage the blog in conversation.** Ask “Which posts still need tags?” Have the agent suggest tags for each one. By default, the built-in agent asks before editing, publishing or moderating comments.
+- **Bring your own tools.** Connect Codex or Claude Code via MCP and turn a set of commits into a draft in VanBlog. You can also give the built-in agent access to your knowledge base.
+- **Make public posts easy to read.** An [index and Markdown versions of published posts](https://vanblog.mereith.com/en/features/webmcp-geo) let compatible AI tools find articles and read the original text.
+
+Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in Markdown or rich text without a model and export your posts at any time. Already have a frontend? Use VanBlog as a [headless CMS](https://vanblog.mereith.com/en/features/headless-cms-hexo).
+
 ## Start here
 
 1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. The demo limits changes and AI requests. Keep personal information out of it.
@@ -46,17 +55,17 @@ Use the outline to jump between sections while the preview scrolls with you. Rea
 
 ## A look inside
 
+### VanBlog Agent beside your draft or in a full window
+
+| Plan a post in a full window | Ask for suggestions beside your draft |
+| --- | --- |
+| ![Full-screen chat](docs/public/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](docs/public/assets/v2/agent-split-editor-light.webp) |
+
 ### From draft to published post
 
 | Writing with live preview | The published post |
 | --- | --- |
 | ![Markdown and live preview with a callout and code](docs/public/assets/v2/admin-editor-light.webp) | ![The same post with a table of contents](docs/public/assets/v2/article-reader-light.webp) |
-
-### Ask for help while you write
-
-| Plan a post in a full window | Ask for suggestions beside your draft |
-| --- | --- |
-| ![Full-screen chat](docs/public/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](docs/public/assets/v2/agent-split-editor-light.webp) |
 
 ### Manage the blog
 
@@ -81,15 +90,7 @@ Use the outline to jump between sections while the preview scrolls with you. Rea
 | Write a tutorial | Type `/` to insert tables, code or equations. Preview Markdown, KaTeX and Mermaid diagrams in the editor. |
 | Recover a draft | Open revision history to restore a previous version. Export all posts as a Markdown ZIP with Front Matter. |
 | Manage images | Choose local or S3-compatible storage (R2 / S3 / MinIO / OSS). Compress to WebP, add watermarks, clean up unreferenced files or import remote images. |
-| Moderate comments | Review and reply to native built-in comments (no external Waline container needed; legacy Waline comments migrate automatically). |
-
-## Write with AI
-
-Connect DeepSeek, OpenAI, Anthropic or Ollama in the AI settings. The main editor works without an AI account.
-
-- **Revise a paragraph.** Select it and ask for a shorter version. Review the changes before applying them.
-- **Chat while writing.** Press `⌘J` or `Ctrl+J` to open a sidebar. Drag to resize it or continue the same conversation in a full window at `/admin/agent`.
-- **Manage your blog.** Ask which articles drew the most readers. By default, the assistant asks before changing site data. Review each proposed action before approving it.
+| Moderate comments | Review and reply to comments in the dashboard. VanBlog migrates existing Waline comments automatically. |
 
 ## Connect other tools
 
@@ -110,6 +111,8 @@ To operate your blog from external MCP clients such as Claude Code, Cursor, or C
   }
 }
 ```
+
+An external client acts with the permissions of its API token. Set up approval rules in that client before allowing changes.
 
 Use `GET /api/mcp` to check the available tools for your version. The current server provides 50, including draft editing, comment moderation and site settings.
 

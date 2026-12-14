@@ -1,5 +1,6 @@
 {
   "name": "root",
+  "description": "VanBlog is an open-source, self-hosted AI-native blog and headless CMS.",
   "version": "2.6.0",
   "private": true,
   "scripts": {
@@ -15,6 +16,7 @@
     "dev:admin": "pnpm --filter @vanblog/admin dev",
     "docs:build": "pnpm run -r docs:build",
     "docs:dev": "pnpm run -r docs:dev",
+    "check:positioning": "node scripts/check-positioning.mjs",
     "test:server": "pnpm --filter @vanblog/server test",
     "test:website": "pnpm --filter @vanblog/theme-default exec vitest run",
     "test:admin:unit": "pnpm --filter @vanblog/admin test",

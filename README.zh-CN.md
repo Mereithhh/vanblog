@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>一个开源的个人博客，运行在你自己的服务器上。</strong><br/>
-  写文章、放照片、回评论。想听听修改建议时，再接入自己常用的 AI。
+  <strong>AI 时代的新博客（AI-Native Blog），开源、自托管。</strong><br/>
+  让 AI 和你一起改稿，也让内置的 VanBlog Agent 帮你找旧文、整理标签、管理评论。
 </p>
 
 <p align="center">
@@ -32,6 +32,15 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ v2 重启手记</strong></a>
 </p>
 
+## VanBlog 里的 AI 能做什么？
+
+- **一起改稿。** 选中一段话，在浮动工具栏里点「精简」或「译英文」，逐行对照后再决定是否替换。保存草稿后，按 `⌘J` 或 `Ctrl+J` 打开 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 继续讨论。
+- **帮你管博客。** 问「哪些文章还没加标签？」让它先列出文章、建议标签。内置助手默认会在修改文章、发布或处理评论前请你确认。
+- **从熟悉的工具写到博客。** 通过 MCP 把 Codex 或 Claude Code 接到 VanBlog，让它把代码改动写成更新说明，存进草稿箱。你也可以给内置助手接入自己的知识库。
+- **让 AI 工具读到公开文章。** VanBlog 提供[公开文章目录和 Markdown 正文](https://vanblog.mereith.com/features/webmcp-geo)，读者可以用支持的 AI 工具查找和阅读文章。
+
+模型可以选 DeepSeek、OpenAI、Anthropic 或本地运行的 Ollama。你也可以直接用 Markdown 或富文本写作，随时导出文章。已有自己的网站？可以把 VanBlog 当作[内容后台](https://vanblog.mereith.com/features/headless-cms-hexo)。
+
 ## 从第一篇文章开始
 
 1. [体验后台](https://blog-demo.mereith.com/admin/user/login)。账号和密码都是 `demo`。演示站限制保存和模型调用，请别填私人信息。
@@ -46,17 +55,17 @@
 
 ## 实际界面
 
+### 在侧栏和全屏之间继续同一场对话
+
+| 在大窗口里整理选题 | 边写边问，拖动分隔线就能调宽 |
+| --- | --- |
+| ![全屏对话](docs/public/assets/v2/agent-fullscreen-light.webp) | ![写作时在侧栏提问](docs/public/assets/v2/agent-split-editor-light.webp) |
+
 ### 写文章，看看读者会看到什么
 
 | 写作时的分栏预览 | 读者看到的文章页 |
 | --- | --- |
 | ![左侧写 Markdown，右侧预览摘要、提示框和代码](docs/public/assets/v2/admin-editor-light.webp) | ![同一篇文章发布后的排版和章节目录](docs/public/assets/v2/article-reader-light.webp) |
-
-### 写到一半，请 AI 帮个忙
-
-| 在大窗口里整理选题 | 边写边问，拖动分隔线就能调宽 |
-| --- | --- |
-| ![全屏对话](docs/public/assets/v2/agent-fullscreen-light.webp) | ![写作时在侧栏提问](docs/public/assets/v2/agent-split-editor-light.webp) |
 
 ### 日常管理
 
@@ -83,14 +92,6 @@
 | 管理图片 | 选择本地目录或 S3 兼容存储（R2 / S3 / MinIO / OSS），在后台压缩 WebP、添加水印、清理未引用图片或转存外链。 |
 | 管理评论 | 在后台回复和审核读者评论。 |
 
-## 用 AI 帮忙写作
-
-在系统设置里接入 DeepSeek、OpenAI、Anthropic 或 Ollama。不接 AI 也可以照常写文章。
-
-- **改一段话。** 选中文字，请助手把它改得简短些。看完原文和修改稿，再决定是否采用。
-- **边写边聊。** 按 `⌘J` 或 `Ctrl+J` 打开侧栏，拖动分隔线调整宽度。需要更多空间时，去 `/admin/agent` 全屏接着聊。
-- **管理博客。** 试着问「上个月哪几篇文章读的人最多？」默认情况下，助手修改站点数据前会请你确认。
-
 ## 连接其他工具
 
 ### 让外部 AI 工具访问你的博客（MCP）
@@ -110,6 +111,8 @@
   }
 }
 ```
+
+外部客户端按 API 令牌的权限直接操作博客。需要逐次确认时，请在客户端配置审批。
 
 用 `GET /api/mcp` 查看当前版本支持的工具。现有 50 个工具，可以改草稿、审核评论、调整站点设置等。
 

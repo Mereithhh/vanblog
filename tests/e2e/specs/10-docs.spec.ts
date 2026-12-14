@@ -44,6 +44,18 @@ test('blog links share the matching language, article and current screenshot wit
   }
 });
 
+test('the Agent and editor guides have their own bilingual share previews', () => {
+  test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
+  for (const prefix of ['', 'en/']) {
+    for (const slug of ['features/ai-mcp', 'features/editor']) {
+      const html = readFileSync(path.join(dist, prefix + slug, 'index.html'), 'utf8');
+      expect(html).toContain('rel="canonical" href="https://vanblog.mereith.com/' + prefix + slug + '"');
+      expect(html).toContain('"@type":"WebPage"');
+      expect(html).toContain(slug === 'features/ai-mcp' ? 'VanBlog Agent' : 'admin-editor-light.webp');
+    }
+  }
+});
+
 for (const width of [320, 360, 820, 1024, 1440]) {
   test('10 - bilingual docs, navigation, search and galleries at ' + width, async ({ page }) => {
     test.setTimeout(120000);
@@ -131,14 +143,24 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           } else {
             await expect(menu).toBeHidden();
           }
+          if (width >= 1024) {
+            await expect(page.locator('header nav').getByText('VanBlog Agent')).toHaveAttribute('href', prefix + '/features/ai-mcp');
+          }
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('.studio-release')).toContainText(version);
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
-          expect(JSON.parse(schema!).description).toMatch(prefix ? /Write posts/ : /写文章/);
+          expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
+          expect(JSON.parse(schema!).description).toContain('VanBlog Agent');
+          await expect(page.locator('main h1')).toContainText(prefix ? /AI-native blog/i : 'AI 时代的新博客');
+          await expect(page.locator('.studio-intro p')).toContainText('VanBlog Agent');
+          await expect(page.locator('.studio-feature').first()).toHaveAttribute('href', prefix + '/features/editor');
+          await expect(page.locator('.studio-feature').nth(1)).toContainText('VanBlog Agent');
           expect(JSON.parse(schema!).url).toBe('https://vanblog.mereith.com' + prefix + '/');
-          await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', prefix ? /Write posts/ : /写文章/);
+          await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', JSON.parse(schema!).description);
+          await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /AI-native blog/i);
+          await expect(page).toHaveTitle(/AI-native blog/i);
           await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://vanblog.mereith.com' + prefix + '/');
           await expect(stage).toHaveAttribute('src', /agent-split-editor/);
           await tabs.getByRole('button', { name: prefix ? 'Blog' : '博客前台', exact: true }).click();

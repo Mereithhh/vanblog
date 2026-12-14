@@ -1,7 +1,7 @@
 {
   "name": "@vanblog/server",
   "version": "0.0.1",
-  "description": "",
+  "description": "VanBlog AI-native blog server with a built-in agent, publishing APIs and MCP tools.",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

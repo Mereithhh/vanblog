@@ -1,6 +1,7 @@
 {
   "private": true,
   "name": "@vanblog/theme-default",
+  "description": "Reader frontend for VanBlog, a self-hosted AI-native blog with public Markdown posts.",
   "scripts": {
     "anlysis": "cross-env ANALYZE=true next build",
     "build": "cross-env isBuild=t next build",

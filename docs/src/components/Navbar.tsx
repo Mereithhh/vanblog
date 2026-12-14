@@ -27,11 +27,11 @@ export function Navbar({ isEn, dark, onToggleDark, onOpenSearch }: {
   const path = pathname.replace(/^\/en(?=\/|$)/, '').replace(/(?:\/index)?\.html$/, '').replace(/\/$/, '');
   const items = [
     { label: isEn ? 'Home' : '首页', to: prefix + '/', icon: House, active: !path },
+    { label: 'VanBlog Agent', to: prefix + '/features/ai-mcp', icon: Workflow, active: path === '/features/ai-mcp' },
     { label: isEn ? 'Docs' : '文档', to: prefix + '/guide/get-started', icon: BookOpen,
-      active: !!path && !/^\/(marketplace|changelog|features\/webmcp-geo)/.test(path) },
+      active: !!path && !/^\/(marketplace|changelog|features\/ai-mcp)/.test(path) },
     { label: isEn ? 'Themes' : '主题市场', to: prefix + '/marketplace/themes', icon: Palette, active: path === '/marketplace/themes' },
     { label: isEn ? 'Plugins' : '插件市场', to: prefix + '/marketplace/plugins', icon: Plug, active: path === '/marketplace/plugins' },
-    { label: isEn ? 'AI tools' : 'AI 工具', to: prefix + '/features/webmcp-geo', icon: Workflow, active: path === '/features/webmcp-geo' },
     { label: isEn ? 'Changelog' : '更新日志', to: '/changelog', icon: History, active: path === '/changelog' },
   ];
   const switchLocale = () => navigate(isEn ? (pathname.replace(/^\/en/, '') || '/') : '/en' + pathname);

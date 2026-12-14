@@ -13,6 +13,12 @@ Longtime users told us that familiar editing tasks now took more clicks. We foll
 
 Place the cursor after “lights.” Click `more` in the toolbar. That is where the homepage excerpt ends. To include another paragraph, click `more` in the new spot. The divider moves with you.
 
+## Tighten the opening with AI
+
+Suppose your first sentence reads “It was early on Saturday morning when I started walking east along the river.” Select it and ask AI to shorten it. Compare the versions and keep the details that set the scene.
+
+Once you [connect a model](/en/features/ai-mcp) on your own blog, save the draft and press `⌘J` or `Ctrl+J` to open VanBlog Agent. Ask “Find older posts with ‘river’ in the title. Which one should I link to at the end?” Live AI requests are disabled on the public demo.
+
 ## Turn a paragraph into a tip
 
 Select a passage about taking photos, open **Callout**, choose **Tip** and give it a title. Check the layout in the preview. Use the outline at the bottom of the editor to return to this section later.

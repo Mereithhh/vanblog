@@ -55,5 +55,5 @@ The setup script on the homepage uses a Compose configuration with MongoDB. Choo
 
 - [Write and preview your first post](/en/features/editor).
 - [Choose a theme](/en/marketplace/themes) or [enable a plugin](/en/marketplace/plugins).
-- [Connect an AI service](/en/features/ai-mcp) to revise your draft.
+- [Set up VanBlog Agent](/en/features/ai-mcp) and ask it to save an outline as a draft.
 - [Give your AI assistant a guide](/en/features/agent-skill) to maintaining VanBlog.

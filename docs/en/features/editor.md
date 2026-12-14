@@ -7,7 +7,13 @@ description: Format Markdown or use the toolbar. Preview your work, compare AI e
 
 Open a draft or post. In source mode you can type Markdown and see the result beside it. Rich text mode lets you format the post directly. Use source mode for custom HTML or complex Markdown. Check the preview before publishing.
 
-Type `/` to insert a table, code block, formula or diagram. To revise a paragraph with AI, select the text and compare the suggested edit with the original before applying it.
+Type `/` to insert a table, code block, formula or diagram.
+
+## Revise with AI
+
+[Connect a model](/en/features/ai-mcp), select a paragraph and ask AI to shorten or translate it. Compare the two versions, then replace the selection or append the edit. A generated summary can go above the `more` divider. Save your changes after applying them.
+
+The selection can include text you just typed. To discuss the full post with VanBlog Agent, save it first and press `⌘J` or `Ctrl+J`.
 
 ## Format and preview your post
 

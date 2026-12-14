@@ -1,6 +1,6 @@
 ---
 title: VanBlog 官方博客
-description: 看看 VanBlog 最近改了什么，用真实的写作场景试试新功能。
+description: VanBlog 是开源的 AI-Native Blog。用真实的文章试试如何和 AI 一起写作、管理博客，看看每个版本带来的变化。
 ---
 
 ## [用一篇游记试试新版编辑器](/blog/vanblog-2-6)

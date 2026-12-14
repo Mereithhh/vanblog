@@ -1,5 +1,5 @@
 import { CoverArt } from '../../../packages/website/components/ThemeLayouts/CoverArt';
-import { Archive, Palette, FilePenLine, Image, RefreshCw, WandSparkles, Terminal, ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
+import { Archive, FilePenLine, MessagesSquare, Plug, BookOpen, WandSparkles, Terminal, ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
 import { homepage } from '../lib/siteCopy';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -43,8 +43,8 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
       url: 'blog-demo.mereith.com/admin/editor',
       src: '/assets/v2/agent-split-editor-light.webp',
       caption: isEn
-        ? 'Press ⌘J or Ctrl+J to ask for headings while you write. Drag the divider to give your draft more room.'
-        : '写到一半没思路？按 ⌘J 或 Ctrl+J 打开侧栏，请 AI 给当前文章提几个小标题。拖动分隔线，给正文多留一点空间。',
+        ? 'Save your draft, then press ⌘J or Ctrl+J. Ask VanBlog Agent for three titles based on the opening paragraph.'
+        : '先保存草稿，再按 ⌘J 或 Ctrl+J 打开侧栏。试着问「根据开头这段，给我三个标题，保留清晨散步的感觉」。',
     },
     {
       id: 'editor' as const,
@@ -57,12 +57,12 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
     },
     {
       id: 'agent-full' as const,
-      label: isEn ? 'AI assistant' : 'AI 助手',
+      label: isEn ? 'Full screen' : '全屏对话',
       url: 'blog-demo.mereith.com/admin/agent',
       src: '/assets/v2/agent-fullscreen-light.webp',
       caption: isEn
-        ? 'Continue the conversation in a larger window. Ask the assistant to find an old post or organize drafts. By default, it asks before making changes.'
-        : '在大窗口里接着聊。可以请助手找篇旧文、整理草稿。默认情况下，它要改动内容会先问你。',
+        ? 'Expand the same conversation and ask which posts still need tags. Review the suggested tags before you approve a change.'
+        : '切到全屏接着聊。让助手列出没加标签的文章，给出建议。看完它准备改哪几篇，再决定是否同意。',
     },
     {
       id: 'mcp' as const,
@@ -106,52 +106,52 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
   const specCells = [
     {
-      icon: FilePenLine,
-      title: isEn ? 'Preview as you write' : '写文章，随时看排版',
+      icon: WandSparkles,
+      title: isEn ? 'Keep your own voice' : '改短这段，保留我的语气',
       body: isEn
-        ? 'Use the formatting toolbar or write Markdown. Preview code, tables, equations and diagrams as you go.'
-        : '喜欢用工具栏排版，或习惯写 Markdown，都可以。写教程时，代码、表格、公式和流程图都能预览。',
+        ? 'Select a paragraph and ask AI to trim it. Compare both versions line by line and decide which wording to keep.'
+        : '选中一段话，在浮动工具栏里点「精简」。原文和改稿逐行对照，你决定要不要替换。',
       to: prefix + '/features/editor',
     },
     {
-      icon: WandSparkles,
-      title: isEn ? 'Get a second opinion' : '让 AI 帮你改一段',
+      icon: MessagesSquare,
+      title: isEn ? 'Give old posts a second life' : '哪些旧文值得再写一篇？',
       body: isEn
-        ? 'Connect an AI service and select a paragraph to shorten. Compare the suggestion with your original before you accept it.'
-        : '接入自己的 AI 服务，选中一段拗口的话，请它改得简短些。对照原文看完改动，再决定要不要用。',
+        ? 'Ask VanBlog Agent for your most-read posts. Pick one and have it save a follow-up outline as a draft for you to review.'
+        : '请 VanBlog Agent 列出阅读量最高的文章。选中一篇，让它把续篇提纲存为草稿。默认会先请你确认。',
       to: prefix + '/features/ai-mcp',
     },
     {
-      icon: Palette,
-      title: isEn ? 'Choose a theme' : '给博客换个样子',
+      icon: Plug,
+      title: isEn ? 'Turn a commit into a draft' : '把这次代码改动写成草稿',
       body: isEn
-        ? 'Browse 12 themes. Try a magazine layout for essays or give papers and projects a place on your homepage.'
-        : '从 12 套主题里挑一个。写长文可以试试杂志排版，整理研究成果可以把论文和项目放上首页。',
-      to: prefix + '/marketplace/themes',
+        ? 'Connect Codex or Claude Code to your blog through MCP. Ask it to explain your changes and send the draft to VanBlog.'
+        : '用 MCP 把 Codex 或 Claude Code 接到博客。让它读完代码改动，写一篇更新说明，存进 VanBlog 草稿箱。',
+      to: prefix + '/features/ai-mcp',
     },
     {
-      icon: Image,
-      title: isEn ? 'Manage photos and comments' : '管好照片和评论',
+      icon: FilePenLine,
+      title: isEn ? 'Preview the post as you write' : '一边写，一边看排版',
       body: isEn
-        ? 'Find an image by name, open it full size and copy its link. Review and reply to comments from the same dashboard.'
-        : '按文件名找图，点开大图确认后复制链接。读者留言可以直接在后台审核和回复。',
-      to: prefix + '/guide/get-started',
+        ? 'Switch between Markdown and rich text. Place the homepage excerpt divider, caption a photo or add a tip with a custom title.'
+        : '用 Markdown 或富文本写作。点 more 划分首页摘要，给照片写图注，给拍摄建议加上带标题的提示框。',
+      to: prefix + '/features/editor',
+    },
+    {
+      icon: BookOpen,
+      title: isEn ? 'Let AI tools read public posts' : '让 AI 工具读到公开文章',
+      body: isEn
+        ? 'Readers can subscribe by RSS. AI tools can look up public posts in an index and read the original Markdown without the page layout.'
+        : '读者可以订阅 RSS。AI 工具可以从公开目录找到文章，直接读取 Markdown 正文，省去导航和侧栏。',
+      to: prefix + '/features/webmcp-geo',
     },
     {
       icon: Archive,
-      title: isEn ? 'Keep a copy of your work' : '把文章带走',
+      title: isEn ? 'Choose your model and hosting' : '模型自己选，数据自己管',
       body: isEn
-        ? 'Export posts as Markdown files. Before moving servers, back up your site settings and images as well.'
-        : '随时把文章导出为 Markdown 文件。搬家前再备份站点设置和图片，方便在新服务器上恢复。',
+        ? 'Use a hosted model or run Ollama yourself. Keep your posts on your server and export them as Markdown whenever you like.'
+        : '可以接入常用的模型服务，也可以自己运行 Ollama。博客部署在你的服务器上，文章随时能导出为 Markdown。',
       to: prefix + '/guide/backup',
-    },
-    {
-      icon: RefreshCw,
-      title: isEn ? 'Check for updates' : '在后台检查更新',
-      body: isEn
-        ? 'Install compatible updates from the dashboard. The blog restarts briefly. If you need a new Docker image, the dashboard tells you.'
-        : '能直接安装的版本，在后台点一下就能更新。安装时博客会短暂重启。需要换 Docker 镜像时，后台会提醒你。',
-      to: prefix + '/guide/update',
     },
   ];
 
@@ -162,8 +162,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
           <Link to={prefix + '/blog/vanblog-2-6'} className="studio-release">
             VanBlog {__VANBLOG_VERSION__} <span>·</span> {isEn ? 'What’s new' : '新版编辑器'} <ArrowRight size={15} />
           </Link>
-          <h1>{isEn ? <>Your blog,<br /><em>on your server.</em></> :
-            <>写自己的博客，<br /><em>用自己的服务器。</em></>}</h1>
+          <h1>{copy.headline}<br /><em>{copy.subhead}</em></h1>
           <p>{copy.description}</p>
           <div className="flex flex-wrap gap-3 mt-7">
             <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
@@ -173,25 +172,15 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
               {isEn ? 'View demo' : '体验后台'} <ArrowUpRight size={17} />
             </a>
           </div>
-          <small>{isEn ? 'Use demo for both username and password. Some actions are disabled. Keep private data off the demo site.'
-            : '演示站的账号和密码都是 demo。部分功能受限，请勿输入私人信息。'}</small>
+          <small>{isEn ? 'Sign in with demo / demo to explore the editor. The demo can’t save changes or run AI requests.'
+            : '账号和密码都是 demo。演示站可试写，不能保存或调用模型。'}</small>
         </div>
         <div className="studio-illustration"><CoverArt variant="orbit" seed={0} /></div>
       </section>
 
-      <div className="studio-install">
-        <strong><Terminal size={18} aria-hidden="true" />{isEn ? 'Script with MongoDB' : '安装脚本（含 MongoDB）'}</strong>
-        <code id="install-command">{INSTALL_CMD}</code>
-        <button type="button" aria-live="polite" onClick={copyCmd}>
-          {copyState === 'done' ? <Check size={16} /> : <Copy size={16} />}
-          {copyState === 'done' ? (isEn ? 'Copied' : '已复制') :
-            copyState === 'manual' ? (isEn ? 'Copy manually' : '请手动复制') : (isEn ? 'Copy' : '复制')}
-        </button>
-      </div>
-
       <section className="studio-section">
         <div className="studio-heading">
-          <h2>{isEn ? 'Take a look inside' : '看看日常怎么用'}</h2>
+          <h2>{isEn ? 'VanBlog in action' : '和 AI 一起写博客'}</h2>
           <div className="studio-switch">
             {stageTabs.map(tab => (
               <button key={tab.id} type="button" aria-pressed={tab.id === activeTab} onClick={() => setActiveTab(tab.id)}>
@@ -213,6 +202,23 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </figure>
       </section>
 
+      <section className="studio-section">
+        <div className="studio-heading">
+          <h2>{isEn ? 'What makes VanBlog AI-native?' : 'AI-Native Blog 能做什么？'}</h2>
+          <Link to={prefix + '/features/ai-mcp'} className="studio-text-link">
+            {isEn ? 'Set up VanBlog Agent' : '配置 VanBlog Agent'} <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
+          {specCells.map(({ icon: Icon, title, body, to }) => (
+            <Link to={to} key={title} className="studio-feature">
+              <Icon size={21} />
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="studio-section">
         <div className="studio-heading">
           <h2>{isEn ? 'Find a layout for your writing' : '为你的内容挑一套主题'}</h2>
@@ -237,23 +243,16 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </div>
       </section>
 
-      <section className="studio-section">
-        <div className="studio-heading">
-          <h2>{isEn ? 'From first draft to a new look' : '从动笔到发布'}</h2>
-          <Link to={prefix + '/features/ai-mcp'} className="studio-text-link">
-            {isEn ? 'Meet the AI assistant' : '了解 AI 助手'} <ArrowRight size={16} />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
-          {specCells.map(({ icon: Icon, title, body, to }) => (
-            <Link to={to} key={title} className="studio-feature">
-              <Icon size={21} />
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="studio-install">
+        <strong><Terminal size={18} aria-hidden="true" />{isEn ? 'Script with MongoDB' : '安装脚本（含 MongoDB）'}</strong>
+        <code id="install-command">{INSTALL_CMD}</code>
+        <button type="button" aria-live="polite" onClick={copyCmd}>
+          {copyState === 'done' ? <Check size={16} /> : <Copy size={16} />}
+          {copyState === 'done' ? (isEn ? 'Copied' : '已复制') :
+            copyState === 'manual' ? (isEn ? 'Copy manually' : '请手动复制') : (isEn ? 'Copy' : '复制')}
+        </button>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-5 border-t border-border py-10">
         <span className="text-muted-foreground text-sm">{isEn ? 'Ready to publish your first post?' : '准备好写第一篇文章了吗？'}</span>
         <Link to={prefix + '/guide/get-started'} className="studio-cta primary">

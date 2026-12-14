@@ -325,6 +325,8 @@ main { overflow-wrap: anywhere; }
 .studio-install code { flex: 1; overflow-wrap: anywhere; color: var(--vb-muted-fg); font: .8125rem/1.75 var(--font-mono); user-select: all; }
 .studio-install button { background-color: var(--vb-muted); border-radius: .625rem; padding: .65rem .85rem; cursor: pointer; }
 .studio-section { padding-block: clamp(3.5rem, 5.5vw, 5rem); }
+.studio-intro + .studio-section { padding-top: 1.5rem; }
+.studio-install { margin-bottom: 2.75rem; }
 .studio-section + .studio-section { border-top: 1px solid var(--vb-border); }
 .studio-heading, .studio-preview figcaption, .studio-variant div {
   display: flex;

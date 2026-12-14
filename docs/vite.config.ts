@@ -31,7 +31,7 @@ function renderPage(html: string, locale: keyof typeof homepage, slug = '', meta
   const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
   if (meta) {
     const schema = {
-      '@context': 'https://schema.org', '@type': card.type === 'article' ? 'BlogPosting' : 'Blog',
+      '@context': 'https://schema.org', '@type': card.type === 'article' ? 'BlogPosting' : slug === 'blog' ? 'Blog' : 'WebPage',
       headline: meta.title, description, url, image: card.image, inLanguage: locale,
       author: { '@type': 'Person', name: 'Mereith' },
     };
@@ -67,9 +67,10 @@ function siteCopy(): Plugin {
       for (const locale of ['zh', 'en'] as const) {
         const prefix = locale === 'en' ? 'en/' : '';
         const dir = path.resolve(__dirname, prefix + 'blog');
-        for (const file of readdirSync(dir).filter(name => name.endsWith('.md'))) {
-          const { meta } = stripFrontmatter(readFileSync(path.join(dir, file), 'utf8'));
-          const slug = file === 'README.md' ? 'blog' : 'blog/' + file.slice(0, -3);
+        const files = readdirSync(dir).filter(name => name.endsWith('.md')).map(name => 'blog/' + name);
+        for (const file of [...files, 'features/ai-mcp.md', 'features/editor.md']) {
+          const { meta } = stripFrontmatter(readFileSync(path.resolve(__dirname, prefix + file), 'utf8'));
+          const slug = file === 'blog/README.md' ? 'blog' : file.slice(0, -3);
           this.emitFile({
             type: 'asset', fileName: prefix + slug + '/index.html',
             source: renderPage(template, locale, slug, meta),

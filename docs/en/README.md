@@ -4,13 +4,13 @@ icon: home
 index: false
 heroText: VanBlog
 heroImage: /assets/v2/agent-split-editor-light.webp
-tagline: An open source blog on your own server. Write posts, share photos and reply to readers. Connect an AI assistant when you want a second opinion.
+tagline: An open-source, self-hosted AI-native blog and headless CMS. Review AI edits in your draft. Ask VanBlog Agent to find past posts, organize tags and manage comments.
 actions:
   - text: Get started
     link: /en/guide/get-started.html
     type: primary
 
-  - text: Write with AI
+  - text: Meet VanBlog Agent
     link: /en/features/ai-mcp.html
     type: secondary
 
@@ -31,33 +31,42 @@ actions:
     type: secondary
 
 features:
-  - title: Write and preview posts
-    icon: keyboard
-    details: Use the toolbar or Markdown. Preview code, diagrams and tables while you write.
-
-  - title: Ask for suggestions
+  - title: Edit with AI
     icon: robot
-    details: Connect your preferred AI service. Review suggested edits beside your draft.
+    details: Compare suggestions line by line and choose what to keep.
 
-  - title: Check for updates
-    icon: cloud-arrow-up
-    details: Install compatible versions from the dashboard. Some updates require a new Docker image.
-
-  - title: Make it yours
-    icon: palette
-    details: Try 12 themes in light and dark mode. Updates keep your choice.
-
-  - title: Photos and comments
+  - title: Manage posts and comments
     icon: comments
-    details: Find and reuse images. Review comments and reply from the dashboard.
+    details: Ask which posts need tags. The agent asks before making changes by default.
 
-  - title: Keep your data
+  - title: Connect your tools
+    icon: plug
+    details: Connect Codex or Claude Code via MCP to turn a code change into a draft.
+
+  - title: Share public posts with AI tools
+    icon: book
+    details: An index and Markdown exports help tools find the original text.
+
+  - title: Write and publish
+    icon: keyboard
+    details: Preview Markdown or rich text and choose from 12 themes.
+
+  - title: Choose your model and hosting
     icon: database
-    details: Start with SQLite or keep an existing MongoDB database. Export posts as Markdown.
+    details: Use a hosted model or local Ollama. Start with SQLite or keep MongoDB.
 
 copyright: false
 footer: GPL-3.0 | Copyright © 2022-present Mereith
 ---
+
+## What makes VanBlog AI-native?
+
+- **Edit in place.** Select a paragraph, shorten or translate it, then compare the changes line by line. Save your draft and open [VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp) with `⌘J` or `Ctrl+J` to discuss the next edit.
+- **Manage the blog in conversation.** Ask “Which posts still need tags?” Have the agent suggest tags for each one. By default, the built-in agent asks before editing, publishing or moderating comments.
+- **Bring your own tools.** Connect Codex or Claude Code via MCP and turn a set of commits into a draft in VanBlog. You can also give the built-in agent access to your knowledge base.
+- **Make public posts easy to read.** An [index and Markdown versions of published posts](https://vanblog.mereith.com/en/features/webmcp-geo) let compatible AI tools find articles and read the original text.
+
+Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in Markdown or rich text without a model and export your posts at any time. Already have a frontend? Use VanBlog as a [headless CMS](https://vanblog.mereith.com/en/features/headless-cms-hexo).
 
 ## Start here
 
@@ -73,17 +82,17 @@ Use the outline to jump between sections while the preview scrolls with you. Rea
 
 ## A look inside
 
+### VanBlog Agent beside your draft or in a full window
+
+| Plan a post in a full window | Ask for suggestions beside your draft |
+| --- | --- |
+| ![Full-screen chat](/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](/assets/v2/agent-split-editor-light.webp) |
+
 ### From draft to published post
 
 | Writing with live preview | The published post |
 | --- | --- |
 | ![Markdown and live preview with a callout and code](/assets/v2/admin-editor-light.webp) | ![The same post with a table of contents](/assets/v2/article-reader-light.webp) |
-
-### Ask for help while you write
-
-| Plan a post in a full window | Ask for suggestions beside your draft |
-| --- | --- |
-| ![Full-screen chat](/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](/assets/v2/agent-split-editor-light.webp) |
 
 ### Manage the blog
 

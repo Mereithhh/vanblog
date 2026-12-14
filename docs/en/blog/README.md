@@ -1,6 +1,6 @@
 ---
 title: The VanBlog blog
-description: Product news and practical guides to writing with VanBlog.
+description: Writing and publishing with VanBlog, an open-source AI-native blog. Explore real examples, working with VanBlog Agent and recent releases.
 ---
 
 ## [Writing a photo essay in VanBlog 2.6](/en/blog/vanblog-2-6)

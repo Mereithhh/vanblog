@@ -1,6 +1,13 @@
 # VanBlog
 
-> VanBlog is open source software for running a personal blog on your own server. Write in Markdown or rich text, share photos, manage comments and choose from 12 themes and 12 plugins.
+> VanBlog is an open-source, self-hosted AI-native blog and headless CMS. Authors compare edits in the editor and use the built-in VanBlog Agent to manage drafts, published posts and comments. The agent asks before changes by default.
+
+## Working with AI
+
+- [Write and manage with VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp). Configure a model, review edits, ask about popular posts and approve changes.
+- [Connect external clients via MCP](https://vanblog.mereith.com/en/features/ai-mcp). Clients use the permissions of their API token. Configure approvals in the client.
+- [Public posts, RSS and WebMCP](https://vanblog.mereith.com/en/features/webmcp-geo). Each blog offers a public index, Markdown posts and tools for compatible browsers.
+- [Agent skills](https://vanblog.mereith.com/en/features/agent-skill). Install, maintain and theme a VanBlog site with an AI coding assistant.
 
 ## From the blog
 
@@ -13,8 +20,6 @@
 - [Check for updates](https://vanblog.mereith.com/en/guide/update) in the dashboard. Some versions require an updated Docker image.
 - [Release history](https://vanblog.mereith.com/changelog) lists changes in each version.
 - [Write a post](https://vanblog.mereith.com/en/features/editor) and preview it before publishing.
-- [Connect an AI service](https://vanblog.mereith.com/en/features/ai-mcp) to revise a paragraph, ask about traffic or use external tools. By default the built-in assistant asks before making changes.
-- [Public content and feeds](https://vanblog.mereith.com/en/features/webmcp-geo) explains Markdown downloads, RSS and how AI tools can read published posts.
 - [Use your own frontend](https://vanblog.mereith.com/en/features/headless-cms-hexo) to publish with Hexo.
 
 ## Key Links

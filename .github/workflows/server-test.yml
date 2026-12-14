@@ -13,6 +13,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check AI-native product positioning
+        run: node scripts/check-positioning.mjs
+
       - name: Run official Dockerfile Alpine/sharp assertions
         run: bash scripts/tests/dockerfile-alpine-sharp.test.sh
 

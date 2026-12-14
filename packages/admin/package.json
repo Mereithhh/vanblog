@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "VanBlog v2.0 Modern Admin Dashboard (Vite 6 + React 19 + Tailwind CSS v4 + CodeMirror 6 + TipTap)",
+  "description": "Writing and publishing dashboard for VanBlog, the AI-native blog with a built-in agent.",
   "scripts": {
     "dev": "vite --port 3002",
     "start": "vite --port 3002",

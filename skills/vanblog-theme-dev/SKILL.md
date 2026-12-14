@@ -5,6 +5,8 @@ description: Official VanBlog Theme Engine v2 development, Hexo/Hugo/screenshot 
 
 # VanBlog Theme Development & Migration Skill (`vanblog-theme-dev`)
 
+VanBlog is a self-hosted AI-native blog. Keep public Markdown, article metadata and links to original posts intact when changing layouts.
+
 Choose a layout, import a theme package and check how posts, protected content and comments look on desktop and mobile. If you already have a separate site, you can publish VanBlog posts to it instead.
 
 ## 1. Choose the Right Path

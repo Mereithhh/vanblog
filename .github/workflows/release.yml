@@ -16,6 +16,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check AI-native product positioning
+        run: node scripts/check-positioning.mjs --tag="$GITHUB_REF_NAME"
+
       - name: Configure committer
         run: |
           git config user.name "GitHub Actions Bot"

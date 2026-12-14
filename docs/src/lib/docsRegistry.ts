@@ -141,7 +141,7 @@ export const SIDEBAR_ZH: SidebarGroup[] = [
   {
     title: '写作与管理',
     items: [
-      { title: '用 AI 改文章、管理博客', slug: 'features/ai-mcp' },
+      { title: 'VanBlog Agent 写作与管理', slug: 'features/ai-mcp' },
       { title: '给 AI 安装操作指南', slug: 'features/agent-skill' },
       { title: '切换界面语言', slug: 'features/i18n' },
       { title: '选择数据库', slug: 'features/sqlite' },
@@ -194,7 +194,7 @@ export const SIDEBAR_EN: SidebarGroup[] = [
       { title: 'Back up your blog', slug: 'en/guide/backup' },
       { title: 'Public articles, feeds and AI tools', slug: 'en/features/webmcp-geo' },
       { title: 'Custom themes and Hexo', slug: 'en/features/headless-cms-hexo' },
-      { title: 'Write with AI', slug: 'en/features/ai-mcp' },
+      { title: 'Write and manage with VanBlog Agent', slug: 'en/features/ai-mcp' },
       { title: 'Guides for AI assistants', slug: 'en/features/agent-skill' },
       { title: 'Choose a language', slug: 'en/features/i18n' },
       { title: 'Changelog', slug: 'changelog' },

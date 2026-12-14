@@ -25,6 +25,10 @@ docker run -d --name vanblog \
 
 也可查看 [嵌入式 SQLite 与 MongoDB 迁移指南](/features/sqlite.md) 或使用仓库内的 `docker-compose/docker-compose-sqlite.yml`。使用 MongoDB 的站点可以继续用原数据库，更新前请核对挂载目录和连接配置。
 
+## 安装好以后
+
+登录后台，按提示完成初始化。[接入模型](/features/ai-mcp)后，试着对 VanBlog Agent 说「我想写一篇周末散步的游记，请列一份提纲，存为草稿」。确认保存后，就能在[编辑器](/features/editor)里接着写。
+
 ## 其他部署方式
 
 安装脚本默认使用带 MongoDB 的部署配置。如果只想运行一个容器，使用上面的 SQLite 示例。
