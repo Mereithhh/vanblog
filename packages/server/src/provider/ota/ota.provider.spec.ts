@@ -246,7 +246,14 @@ describe('OTA Crypto & Hot-Update Provider', () => {
       expect(ordered[0].label).toBe('Broken CN Mirror');
       expect(ordered[1].label).toBe('Healthy Fallback Mirror');
 
-      const applied = await provider.applyUpdate({ region: 'cn' });
+      await expect(provider.applyUpdate({ expectedVersion: 'v2.5.2' })).rejects.toThrow('重新检查更新');
+      await expect(provider.applyUpdate({ expectedSha256: '0'.repeat(64) })).rejects.toThrow('重新检查更新');
+      expect(signalSpy).not.toHaveBeenCalled();
+      const applied = await provider.applyUpdate({
+        region: 'cn',
+        expectedVersion: check.latestVersion,
+        expectedSha256: check.manifest.bundle.sha256,
+      });
       expect(applied.status).toBe('restarting');
       expect(applied.targetVersion).toBe('v2.5.1');
       expect(applied.mirrorUsed).toBe('Healthy Fallback Mirror');

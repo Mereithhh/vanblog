@@ -4,7 +4,7 @@
 #   System Required: CentOS 7+ / Debian 8+ / Ubuntu 16+ /
 #     Arch 未测试
 #   Description: vanblog 安装脚本
-#   Github: https://github.com/mereithhh/van-blog
+#   Github: https://github.com/Mereithhh/vanblog
 #========================================================
 
 VANBLOG_BASE_PATH="${VANBLOG_BASE_PATH:-/var/vanblog}"
@@ -330,7 +330,7 @@ maybe_self_update_then_reexec() {
     rm -f /tmp/vanblog.sh
     return 0
   fi
-  echo -e "当前最新版本为: ${new_version}"
+  echo -e "最新管理脚本版本 ${new_version}"
 
   if [[ "${VANBLOG_SCRIPT_VERSION}" == "${new_version}" ]] && cmp -s /tmp/vanblog.sh "${dest}" 2>/dev/null; then
     echo -e "脚本已是最新，继续更新 VanBlog"
@@ -366,7 +366,7 @@ update_script() {
     echo -e "脚本获取失败，已下载的文件无法解析版本号"
     return 1
   fi
-  echo -e "当前最新版本为: ${new_version}"
+  echo -e "最新管理脚本版本 ${new_version}"
   mv -f /tmp/vanblog.sh ./vanblog.sh && chmod a+x ./vanblog.sh
 
   echo -e "3s后执行新脚本"
@@ -1112,7 +1112,7 @@ show_usage() {
 show_menu() {
   echo -e "
     ${green}VanBlog 管理脚本${plain} ${red}${VANBLOG_SCRIPT_VERSION}${plain}
-    --- https://github.com/mereithhh/van-blog ---
+    --- https://github.com/Mereithhh/vanblog ---
     ${green}1.${plain}  安装 VanBlog
     ${green}2.${plain}  修改配置
     ${green}3.${plain}  启动服务

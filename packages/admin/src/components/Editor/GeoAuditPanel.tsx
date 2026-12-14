@@ -19,7 +19,7 @@ export function GeoAuditPanel({
   pathname?: string;
   onTriggerAi: (action: string, instruction?: string) => void;
 }) {
-  const { locale } = useAdminLocale();
+  const { locale, t } = useAdminLocale();
   const report = useMemo(
     () => auditArticleGeo({ title, content, tags, cover, pathname }),
     [title, content, tags, cover, pathname],
@@ -33,9 +33,9 @@ export function GeoAuditPanel({
     >
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
-          <div className="text-sm font-semibold">SEO &amp; GEO 体检</div>
+          <div className="text-sm font-semibold">{t('editorGeoAudit')}</div>
           <div className="text-[11px] text-muted-foreground">
-            {isEn ? 'Search + AI Engine Readiness' : '面向搜索引擎与 AI 引擎引用优化'}
+            {isEn ? 'Check headings, links and post details' : '看看标题、链接和文章信息是否齐全'}
           </div>
         </div>
         <div className="flex items-center gap-1.5">
@@ -92,7 +92,7 @@ export function GeoAuditPanel({
 
       <div className="pt-3 mt-3 border-t border-border space-y-1.5">
         <div className="text-[11px] font-semibold text-muted-foreground">
-          {isEn ? 'AI One-Click GEO Boost' : 'AI 一键 GEO 增强'}
+          {isEn ? 'Ask AI for help' : '请 AI 帮忙修改'}
         </div>
         <Button
           size="sm"
@@ -101,7 +101,7 @@ export function GeoAuditPanel({
           onClick={() => onTriggerAi('summary')}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          {isEn ? 'Generate TL;DR Summary' : 'AI 生成导语摘要'}
+          {isEn ? 'Draft an introduction' : '写一段导语'}
         </Button>
         <Button
           size="sm"

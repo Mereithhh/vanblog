@@ -1,23 +1,23 @@
 ---
 name: vanblog-ops
-description: Deploy, upgrade, migrate, troubleshoot, and operate self-hosted VanBlog v1.0+ instances (SQLite or MongoDB), including single-container Docker setup, reverse proxy cache bypass, Caddy HTTPS recovery, MongoDB+Waline to SQLite migration, and MCP Server (/api/mcp) blog automation. Use when managing or debugging any VanBlog blog server.
+description: Deploy, upgrade, migrate, troubleshoot, and operate self-hosted VanBlog instances (SQLite or MongoDB), including single-container Docker setup, reverse proxy cache bypass, Caddy HTTPS recovery, MongoDB+Waline to SQLite migration, and MCP Server (/api/mcp) blog automation. Use when managing or debugging any VanBlog blog server.
 ---
 
 # VanBlog Ops & Automation Skill
 
-Official Agent Skill for operating **VanBlog v1.0+** (`Mereithhh/vanblog`) — covering single-container SQLite deployment, MongoDB zero-downtime upgrades, Waline comment migration, production troubleshooting, and AI-driven publishing via the built-in MCP Server.
+Use this guide to install VanBlog, update an existing blog, move posts and comments, or connect an AI assistant. Check the current version, database and volume mounts before making changes.
 
 ## Quick Decision Tree
 
 | Task | Procedure |
 | --- | --- |
 | Fresh deployment (recommended) | Use single-container **SQLite** mode (`VAN_BLOG_DATABASE_DRIVER=sqlite`), mounting `/app/data`, `/app/static`, `/var/log`. |
-| Upgrade from v0.54.x (MongoDB) | Pull `mereith/van-blog:latest` and restart with existing compose. VanBlog auto-detects `mongo:27017` and auto-migrates legacy Waline comments on first boot. |
-| Migrate MongoDB + Waline -> SQLite | Run `docker exec -it vanblog node /app/cli/migrate.js --mongo <uri> --waline-db <db> --sqlite /app/data/vanblog.db`, then switch compose to SQLite. |
+| Update a blog | Save drafts and back up the database and files. Check for updates in Settings. If installation is offered, expect a brief restart. Otherwise update the Docker image, keeping the same database and volumes. |
+| Migrate MongoDB and Waline to SQLite | Follow section 2. Use a new file and verify the result before switching databases. |
 | Reverse proxy / 502 / stale cache / HTTPS / forgotten password | Read `references/troubleshooting.md`. |
 | Publish posts / manage comments via AI | Configure `/api/mcp` with an Admin API Token (`Authorization: Bearer <token>`) and read `references/mcp-workflows.md`. |
 
-## 1. Single-Container SQLite Deployment (30s)
+## 1. Single-Container SQLite Deployment
 
 ```bash
 docker run -d --name vanblog --restart unless-stopped \
@@ -44,16 +44,18 @@ Startup priority in `packages/server/src/database/config.ts`:
 2. `VAN_BLOG_DATABASE_DRIVER=mongodb` or `VAN_BLOG_DATABASE_URL` set -> MongoDB.
 3. Neither set -> probes `mongo:27017` (uses MongoDB if reachable for seamless legacy upgrades, otherwise defaults to embedded SQLite).
 
-MongoDB -> SQLite one-command migration:
+To migrate from MongoDB, back up both databases and pause writes first. Mount a persistent `/app/data` directory, set `MONGO_URI` to the source connection string in your local shell and choose a **new** target file. Adjust the Waline database name if needed.
 
 ```bash
-docker exec -it vanblog node /app/cli/migrate.js \
-  --mongo "mongodb://user:pass@mongo:27017/vanBlog?authSource=admin" \
-  --waline-db "waline" \
-  --sqlite "/app/data/vanblog.db"
+docker exec vanblog node /app/cli/migrate.js \
+  --from "${MONGO_URI:?Set MONGO_URI first}" \
+  --waline-db waline \
+  --to /app/data/migrated.db
 ```
 
-## 3. Essential Day-2 Operations
+Test the new file with `VAN_BLOG_DATABASE_DRIVER=sqlite` and `VAN_BLOG_SQLITE_PATH=/app/data/migrated.db`. Check posts, drafts, comments and uploads before switching over. Keep the original MongoDB data and settings for recovery.
+
+## 3. Backups and recovery
 
 - **Reset stuck HTTPS redirect** (works in both SQLite & MongoDB):
   ```bash
@@ -66,9 +68,9 @@ docker exec -it vanblog node /app/cli/migrate.js \
 - **Backup & Export**:
   - Full JSON backup (includes comments): Admin -> System Settings -> Backup & Restore, or enable built-in `vanblog-auto-backup` plugin.
   - Export all articles as Front-Matter Markdown ZIP: `GET /api/admin/article/export/markdown-zip`.
-  - SQLite cold backup: copy `/app/data/vanblog.db` (and `-wal`/`-shm` if live, or use `sqlite3 .backup`).
+  - For SQLite, use `sqlite3 .backup` or stop the blog and back up the mounted data directory. Save uploads and the deployment configuration separately.
 
 ## 4. Deep-Dive References
 
 - Troubleshooting & reverse-proxy runbook: [references/troubleshooting.md](references/troubleshooting.md)
-- MCP Server (`/api/mcp`) 23 tools & agent publishing workflows: [references/mcp-workflows.md](references/mcp-workflows.md)
+- MCP Server (`/api/mcp`) tools and publishing workflows: [references/mcp-workflows.md](references/mcp-workflows.md)

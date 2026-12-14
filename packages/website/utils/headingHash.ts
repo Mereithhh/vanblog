@@ -48,9 +48,9 @@ export function headingHashMatches(
   );
 }
 
-export function findNavItemByHash<T extends { text: string }>(
+export function findNavItemByHash<T extends { text: string; anchor?: string }>(
   items: T[],
   rawHash: string | null | undefined
 ): T | undefined {
-  return items.find((item) => headingHashMatches(item.text, rawHash));
+  return items.find((item) => headingHashMatches(item.anchor || item.text, rawHash));
 }

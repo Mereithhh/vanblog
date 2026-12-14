@@ -102,8 +102,11 @@ describe("mobile TOC drawer markup", () => {
   it("reuses MarkdownTocBar and only mounts on article pages that already have a TOC", () => {
     expect(postCard).toMatch(/import TocDrawer from "\.\.\/TocDrawer"/);
     expect(postCard).toMatch(/showToc && <TocDrawer content=\{calContent\} \/>/);
-    expect(drawer).toMatch(/shouldShowMobileTocFab\(props\.content\)/);
-    expect(drawer).toMatch(/<MarkdownTocBar/);
+    expect(drawer).toContain("parseNavStructure(props.content)");
+    expect(drawer).toContain("const visible = items.length > 0");
+    expect(drawer).toContain('import TocList from "../MarkdownTocBar/core"');
+    expect(drawer).toMatch(/<TocList\s+items=\{items\}/);
+    expect(drawer).toContain('className="toc-intro"');
     expect(drawer).toMatch(/headingOffset=\{props\.headingOffset \?\? 56\}/);
     expect(drawer).toMatch(/onNavigate=\{\(\) =>/);
     expect(tocBar).toMatch(/onNavigate\?: \(item: NavItem\) => void/);

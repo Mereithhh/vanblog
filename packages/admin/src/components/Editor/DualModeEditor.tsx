@@ -1,7 +1,8 @@
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands';
 import { markdown as cmMarkdown } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
-import { EditorState } from '@codemirror/state';
+import { defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView, keymap, lineNumbers, placeholder as cmPlaceholder } from '@codemirror/view';
 import ImageExtension from '@tiptap/extension-image';
@@ -15,9 +16,40 @@ import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import { EditorContent, Node, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import 'katex/dist/katex.min.css';
+import {
+  Check,
+  Code2,
+  Columns2,
+  Eye,
+  FileText,
+  ListTree,
+  Maximize2,
+  Minimize2,
+  PanelLeft,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
+import { FormattingTools, type EditorAction } from './FormattingTools';
+import { ImageActions } from './ImageActions';
+import { imageMarkdown } from '@/lib/useCopyImage';
+import { VanBlogCallout } from './Callout';
+import { documentOutline, formatSource, insertCallout } from './sourceCommands';
+import { useScrollSync } from './useScrollSync';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui';
+import { api } from '@/lib/api';
+
+import { useAdminLocale } from '@/lib/i18n';
+import { markdownToTiptapHtml, renderMarkdownPreview, tiptapHtmlToMarkdown } from '@/lib/markdownCodec';
+import { applySoftLineBreakToText, cn, countMarkdownWords } from '@/lib/utils';
+import { SlashCommandItem, SlashMenu } from './SlashMenu';
 
 const VanBlogMoreDivider = Node.create({
   name: 'vanblogMoreDivider',
+  priority: 1000,
   group: 'block',
   atom: true,
   parseHTML() {
@@ -27,57 +59,44 @@ const VanBlogMoreDivider = Node.create({
     return ['hr', { 'data-vanblog-more': 'true', class: 'vb-more-divider' }];
   },
 });
-import 'katex/dist/katex.min.css';
-import {
-  Bold,
-  CloudDownload,
-  Code2,
-  Columns2,
-  Eye,
-  FileText,
-  Heading2,
-  ImagePlus,
-  Italic,
-  List,
-  Maximize2,
-  Slash,
-  Sparkles,
-  Table2,
-  WrapText,
-} from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui';
-import { api } from '@/lib/api';
-import { useMediaQuery } from '@/lib/useMediaQuery';
-import { useAdminLocale } from '@/lib/i18n';
-import {
-  markdownToTiptapHtml,
-  renderMarkdownPreview,
-  tiptapHtmlToMarkdown,
-} from '@/lib/markdownCodec';
-import { applySoftLineBreakToText, cn } from '@/lib/utils';
-import { SlashCommandItem, SlashMenu } from './SlashMenu';
 
 export type EditorMode = 'source' | 'rich';
-export type SourceLayout = 'split' | 'editor' | 'focus';
+export type SourceLayout = 'split' | 'editor' | 'preview';
 
 const SOFT_BREAK_KEY = 'vanblog_editor_soft_break';
 
 export function DualModeEditor({
+  status,
+  feedback,
+  disabled,
   value,
   onChange,
   onSelectionAi,
   onSlashAi,
 }: {
+  status: string;
+  feedback: React.ReactNode;
+  disabled: boolean;
   value: string;
   onChange: (next: string) => void;
-  onSelectionAi: (selectedText: string, action: string) => void;
+  onSelectionAi: (selectedText: string, action: string, replace: (result: string) => boolean) => void;
   onSlashAi: (action: string, instruction?: string) => void;
 }) {
   const { t } = useAdminLocale();
   const [mode, setMode] = useState<EditorMode>('source');
-  const narrow = useMediaQuery('(max-width: 47.999rem)');
+  const host = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 768);
+  const [focus, setFocus] = useState(false);
+  const [sync, setSync] = useState(true);
+  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [lineNumber, setLineNumber] = useState(1);
+  const outline = useMemo(() => (outlineOpen ? documentOutline(value) : []), [outlineOpen, value]);
+  const words = useMemo(() => countMarkdownWords(value), [value]);
+  useEffect(() => {
+    const resize = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 740));
+    resize.observe(host.current);
+    return () => resize.disconnect();
+  }, []);
   const [reading, setReading] = useState(false);
   const [sourceLayout, setSourceLayout] = useState<SourceLayout>('split');
   const [softBreak, setSoftBreak] = useState<boolean>(() => {
@@ -93,8 +112,22 @@ export function DualModeEditor({
   const [uploading, setUploading] = useState(false);
   const [transferring, setTransferring] = useState(false);
 
-  const previewOnly = narrow && reading;
-  const showPreview = narrow ? reading : sourceLayout === 'split';
+  const previewOnly = mode === 'source' && (narrow ? reading : sourceLayout === 'preview');
+  const split = mode === 'source' && !narrow && sourceLayout === 'split';
+  const showPreview = previewOnly || split;
+  useEffect(() => {
+    if (!focus) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !document.querySelector('[role="dialog"],[role="menu"]')
+      )
+        setFocus(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focus]);
   useEffect(() => {
     if (!narrow || mode !== 'source') setReading(false);
   }, [narrow, mode]);
@@ -106,7 +139,7 @@ export function DualModeEditor({
   valueRef.current = value;
   const softBreakRef = useRef(softBreak);
   softBreakRef.current = softBreak;
-  const isInternalChangeRef = useRef(false);
+  const richMarkdown = useRef<string | null>(null);
 
   const toggleSoftBreak = () => {
     const next = !softBreak;
@@ -119,42 +152,73 @@ export function DualModeEditor({
     toast.success(next ? '已开启软换行（回车补双空格）' : '已关闭软换行');
   };
 
+  const sourceActive = useRef(true);
+  sourceActive.current = mode === 'source';
+  const richRef = useRef<ReturnType<typeof useEditor>>(null);
   // Upload image helper shared by toolbar button, paste, and drag-and-drop
   const uploadAndInsertImage = useCallback(
     async (file: File) => {
       setUploading(true);
       try {
-        const res = await api.uploadImg(file, false);
+        const res = await api.uploadImg(file, true);
         const url = res?.data?.src || res?.data?.url;
         if (!url || res?.statusCode !== 200) {
           toast.error(res?.message || '图片上传失败（仅支持合法 PNG/JPEG/GIF/WebP/AVIF）');
           return;
         }
         const alt = file.name.replace(/\.[^.]+$/, '') || 'image';
-        const snippet = `![${alt}](${url})`;
-        if (mode === 'source' && cmViewRef.current) {
+        const snippet = imageMarkdown(alt, url);
+        if (sourceActive.current && cmViewRef.current) {
           const view = cmViewRef.current;
           const pos = view.state.selection.main.head;
-          view.dispatch({ changes: { from: pos, to: pos, insert: snippet } });
-        } else if (mode === 'rich' && tiptapEditor) {
-          tiptapEditor.chain().focus().setImage({ src: url, alt }).run();
+          view.dispatch({
+            changes: { from: pos, to: pos, insert: snippet },
+            selection: { anchor: pos + snippet.length },
+            scrollIntoView: true,
+          });
+          view.focus();
+        } else if (richRef.current) {
+          richRef.current.chain().focus().setImage({ src: url, alt }).run();
         } else {
           onChange(`${valueRef.current}\n\n${snippet}\n`);
         }
-        toast.success('图片已上传并插入');
+        try {
+          const markdown = imageMarkdown('', new URL(url, location.origin).href);
+          await navigator.clipboard.writeText(markdown);
+          toast.success(t('uploadedAndCopied'));
+        } catch {
+          toast.success(t('uploadedOnly'));
+        }
       } catch {
         toast.error('图片上传失败');
       } finally {
         setUploading(false);
       }
     },
-    [mode, onChange],
+    [onChange],
   );
+
+  const uploadClipboard = async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((mime) => /^image\/(png|jpeg|webp|gif|avif)$/.test(mime));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        await uploadAndInsertImage(new File([blob], 'clipboard.' + type.split('/')[1], { type }));
+        return;
+      }
+      toast.warning(t('noClipboardImage'));
+    } catch {
+      toast.error(t('pasteInstead'));
+    }
+  };
 
   // TipTap Rich Text Editor
   const tiptapEditor = useEditor({
     extensions: [
       VanBlogMoreDivider,
+      VanBlogCallout,
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
       }),
@@ -167,13 +231,27 @@ export function DualModeEditor({
       ImageExtension.configure({ inline: false }),
       LinkExtension.configure({ openOnClick: false }),
       PlaceholderExtension.configure({
-        placeholder: '输入正文，或键入 / 唤出 Slash Command 与 AI 写作助手…',
+        placeholder: t('writingPlaceholder'),
       }),
     ],
     content: '',
+    editorProps: {
+      handlePaste(_view, event) {
+        const file = event.clipboardData?.files[0];
+        if (!file?.type.startsWith('image/')) return false;
+        void uploadAndInsertImage(file);
+        return true;
+      },
+      handleDrop(_view, event) {
+        const file = event.dataTransfer?.files[0];
+        if (!file?.type.startsWith('image/')) return false;
+        void uploadAndInsertImage(file);
+        return true;
+      },
+    },
     onUpdate: ({ editor }) => {
-      if (isInternalChangeRef.current) return;
       const md = tiptapHtmlToMarkdown(editor.getHTML());
+      richMarkdown.current = md;
       onChange(md);
       // Detect slash command at end of current paragraph
       const { from } = editor.state.selection;
@@ -196,24 +274,28 @@ export function DualModeEditor({
     },
   });
 
-  // Sync Markdown into TipTap whenever switching to rich mode or external value replaces content
+  richRef.current = tiptapEditor;
+
+  // Do not serialize the whole document twice per keystroke. Loading the
+  // initial source must not create an undo step that clears the article.
   useEffect(() => {
-    if (mode === 'rich' && tiptapEditor) {
-      const currentMd = tiptapHtmlToMarkdown(tiptapEditor.getHTML());
-      if (currentMd !== value.trim()) {
-        isInternalChangeRef.current = true;
-        tiptapEditor.commands.setContent(markdownToTiptapHtml(value), false);
-        setTimeout(() => {
-          isInternalChangeRef.current = false;
-        }, 0);
-      }
-    }
+    if (mode !== 'rich' || !tiptapEditor || value === richMarkdown.current) return;
+    tiptapEditor
+      .chain()
+      .setContent(markdownToTiptapHtml(value), false)
+      .setMeta('addToHistory', richMarkdown.current !== null)
+      .run();
+    richMarkdown.current = value;
   }, [mode, value, tiptapEditor]);
 
-  // Mount CodeMirror 6 in source mode
+  // Keep CodeMirror mounted across view changes to preserve selection, scroll and undo.
   useEffect(() => {
-    if (mode !== 'source' || !cmHostRef.current) return;
-    const isDark = document.documentElement.classList.contains('dark');
+    if (!cmHostRef.current) return;
+    const theme = new Compartment();
+    const highlight = () =>
+      document.documentElement.classList.contains('dark')
+        ? oneDark
+        : syntaxHighlighting(defaultHighlightStyle);
 
     const enterHandler = keymap.of([
       {
@@ -224,15 +306,8 @@ export function DualModeEditor({
           const line = view.state.doc.lineAt(head);
           const trimmed = line.text.trim();
           const inFence =
-            (view.state.doc.sliceString(0, line.from).match(/^(`{3,}|~{3,})/gm) || []).length % 2 ===
-            1;
-          if (
-            inFence ||
-            !trimmed ||
-            /^#{1,6}\s/.test(trimmed) ||
-            /  $/.test(line.text) ||
-            head !== line.to
-          ) {
+            (view.state.doc.sliceString(0, line.from).match(/^(`{3,}|~{3,})/gm) || []).length % 2 === 1;
+          if (inFence || !trimmed || /^#{1,6}\s/.test(trimmed) || /  $/.test(line.text) || head !== line.to) {
             return false;
           }
           view.dispatch({
@@ -250,11 +325,17 @@ export function DualModeEditor({
         lineNumbers(),
         history(),
         enterHandler,
-        keymap.of([...defaultKeymap, ...historyKeymap]),
+        keymap.of([
+          { key: 'Mod-b', run: (view) => formatSource(view, 'bold') },
+          { key: 'Mod-i', run: (view) => formatSource(view, 'italic') },
+          { key: 'Mod-k', run: (view) => formatSource(view, 'link') },
+          ...defaultKeymap,
+          ...historyKeymap,
+        ]),
         cmMarkdown({ codeLanguages: languages }),
-        cmPlaceholder('使用 Markdown 写作，输入 / 唤出 Slash Command 或选中文本触发 AI 润色…'),
+        cmPlaceholder(t('writingPlaceholder')),
         EditorView.lineWrapping,
-        ...(isDark ? [oneDark] : []),
+        theme.of(highlight()),
         EditorView.domEventHandlers({
           paste: (event, view) => {
             const files = event.clipboardData?.files;
@@ -289,6 +370,10 @@ export function DualModeEditor({
           },
         }),
         EditorView.updateListener.of((update) => {
+          if (!sourceActive.current) return;
+          if (update.docChanged || update.selectionSet) {
+            setLineNumber(update.state.doc.lineAt(update.state.selection.main.head).number);
+          }
           if (update.docChanged) {
             const docStr = update.state.doc.toString();
             onChange(docStr);
@@ -317,15 +402,21 @@ export function DualModeEditor({
 
     const view = new EditorView({ state, parent: cmHostRef.current });
     cmViewRef.current = view;
+    const observer = new MutationObserver(() => view.dispatch({ effects: theme.reconfigure(highlight()) }));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => {
+      observer.disconnect();
       view.destroy();
       cmViewRef.current = null;
     };
-  }, [mode]);
+  }, []);
+
+  useScrollSync(sync && split, cmViewRef, previewRef);
 
   // Sync external value updates (e.g., AI Polish apply, Revision restore, Template load) into CodeMirror
   useEffect(() => {
     if (mode === 'source' && cmViewRef.current) {
+      cmViewRef.current.requestMeasure();
       const current = cmViewRef.current.state.doc.toString();
       if (current !== value) {
         cmViewRef.current.dispatch({
@@ -333,12 +424,13 @@ export function DualModeEditor({
         });
       }
     }
-  }, [value, mode]);
+  }, [value, mode, previewOnly]);
 
   // Live Preview HTML & Mermaid SVG rendering
+  const copyLabel = t('copyCode');
   const previewHtml = useMemo(
-    () => (mode === 'source' && showPreview ? renderMarkdownPreview(value) : ''),
-    [mode, showPreview, value],
+    () => (mode === 'source' && showPreview ? renderMarkdownPreview(value, copyLabel) : ''),
+    [mode, showPreview, value, copyLabel],
   );
 
   useEffect(() => {
@@ -381,7 +473,10 @@ export function DualModeEditor({
         const line = view.state.doc.lineAt(pos);
         const before = line.text.slice(0, pos - line.from);
         const m = before.match(/\/[a-zA-Z0-9\u4e00-\u9fff-]*$/);
-        if (m) from = pos - m[0].length;
+        if (m) {
+          from = pos - m[0].length;
+          if (from > line.from) snippet = '\n\n' + snippet.trimStart();
+        }
       }
       view.dispatch({
         changes: { from, to: pos, insert: snippet },
@@ -412,7 +507,12 @@ export function DualModeEditor({
   const handleSlashSelect = (item: SlashCommandItem) => {
     setSlashOpen(false);
     setSlashQuery('');
-    if (item.aiAction) {
+    if (item.aiAction || item.id === 'more') {
+      if (mode === 'rich' && tiptapEditor) {
+        const { $from, from } = tiptapEditor.state.selection;
+        const trigger = $from.parent.textBetween(0, $from.parentOffset).match(/\/[\w\u4e00-\u9fff-]*$/);
+        if (trigger) tiptapEditor.commands.deleteRange({ from: from - trigger[0].length, to: from });
+      }
       // Remove the /trigger first
       if (mode === 'source' && cmViewRef.current) {
         const view = cmViewRef.current;
@@ -424,7 +524,8 @@ export function DualModeEditor({
           view.dispatch({ changes: { from: pos - m[0].length, to: pos, insert: '' } });
         }
       }
-      onSlashAi(item.aiAction, item.aiInstruction);
+      if (item.id === 'more') format('more');
+      else onSlashAi(item.aiAction, item.aiInstruction);
       return;
     }
     if (item.snippet) {
@@ -438,247 +539,299 @@ export function DualModeEditor({
       const res = await api.transferRemoteImages({ content: value, markdown: value });
       if (res?.statusCode === 200) {
         const updated = res.data?.content ?? res.data?.markdown ?? value;
-        const count = res.data?.transferredCount ?? res.data?.count ?? 0;
+        const count = res.data?.transferred?.length ?? res.data?.transferredCount ?? res.data?.count ?? 0;
+        if (updated !== value && valueRef.current !== value) {
+          toast.warning(t('transferChanged'));
+          return;
+        }
+        const failed = res.data?.failed?.length || 0;
+        if (failed) toast.error(t('transferFailed').replace('{count}', String(failed)));
         if (updated !== value) onChange(updated);
-        toast.success(count > 0 ? `已转存 ${count} 张外链图片到图床` : '未发现需要转存的外链图片');
+        if (count || !failed)
+          toast.success(count ? t('transferred').replace('{count}', String(count)) : t('nothingToTransfer'));
       } else {
-        toast.error(res?.message || '转存失败');
+        toast.error(res?.message || t('transferError'));
       }
+    } catch {
+      toast.error(t('transferError'));
     } finally {
       setTransferring(false);
     }
   };
 
+  const format = (action: EditorAction) => {
+    if (action === 'table') {
+      if (mode === 'rich') tiptapEditor?.chain().focus().insertTable({ rows: 3, cols: 2 }).run();
+      else insertSnippet('\n| A | B |\n| --- | --- |\n|   |   |\n');
+      return;
+    }
+    if (mode === 'source') {
+      const view = cmViewRef.current;
+      if (!view) return;
+      if (action === 'undo' || action === 'redo') {
+        (action === 'undo' ? undo : redo)(view);
+        view.focus();
+      } else formatSource(view, action);
+      return;
+    }
+    if (!tiptapEditor) return;
+    const chain = tiptapEditor.chain().focus();
+    switch (action) {
+      case 'undo':
+        return chain.undo().run();
+      case 'redo':
+        return chain.redo().run();
+      case 'bold':
+        return chain.toggleBold().run();
+      case 'italic':
+        return chain.toggleItalic().run();
+      case 'strike':
+        return chain.toggleStrike().run();
+      case 'heading':
+        return chain.toggleHeading({ level: 2 }).run();
+      case 'bullet':
+        return chain.toggleBulletList().run();
+      case 'ordered':
+        return chain.toggleOrderedList().run();
+      case 'quote':
+        return chain.toggleBlockquote().run();
+      case 'code':
+        return chain.toggleCode().run();
+      case 'fence':
+        return chain.toggleCodeBlock().run();
+      case 'more': {
+        let existing: number | undefined;
+        tiptapEditor.state.doc.descendants((node, pos) => {
+          if (node.type.name === 'vanblogMoreDivider' && existing === undefined) existing = pos;
+        });
+        let pos = tiptapEditor.state.selection.to;
+        if (existing !== undefined) {
+          chain.deleteRange({ from: existing, to: existing + 1 });
+          if (pos > existing) pos--;
+        }
+        return chain.insertContentAt(pos, { type: 'vanblogMoreDivider' }).run();
+      }
+      case 'link': {
+        const href = window.prompt(t('linkPrompt'), tiptapEditor.getAttributes('link').href || 'https://');
+        if (href === null) return;
+        if (!href) return chain.extendMarkRange('link').unsetLink().run();
+        if (tiptapEditor.state.selection.empty && !tiptapEditor.isActive('link')) {
+          return chain
+            .insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] })
+            .run();
+        }
+        return chain.extendMarkRange('link').setLink({ href }).run();
+      }
+    }
+  };
+
+  function switchMode(next: EditorMode) {
+    setSelectedText('');
+    setSlashOpen(false);
+    setMode(next);
+    setReading(false);
+    if (previewOnly && !narrow) setSourceLayout('editor');
+  }
+
+  function jump(pos: number, index: number) {
+    const view = cmViewRef.current;
+    if (mode === 'rich') {
+      tiptapEditor?.view.dom.querySelectorAll('h1,h2,h3,h4,h5,h6')[index]?.scrollIntoView({ block: 'start' });
+    } else if (previewOnly) {
+      previewRef.current?.querySelectorAll('h1,h2,h3,h4,h5,h6')[index]?.scrollIntoView({ block: 'start' });
+    } else if (view) {
+      view.dispatch({
+        selection: { anchor: pos },
+        effects: EditorView.scrollIntoView(pos, { y: 'start', yMargin: 16 }),
+      });
+      view.focus();
+    }
+  }
+
+  function openSelectionAi(action: string) {
+    const view = cmViewRef.current;
+    if (mode === 'source' && view) {
+      const selection = view.state.selection.main;
+      const before = view.state.doc;
+      const raw = before.sliceString(selection.from, selection.to);
+      if (raw.trim() !== selectedText) return;
+      const from = selection.from + raw.indexOf(selectedText);
+      const to = from + selectedText.length;
+      onSelectionAi(selectedText, action, (result) => {
+        if (!view.state.doc.eq(before)) return false;
+        view.dispatch({
+          changes: { from, to, insert: result },
+          selection: { anchor: from + result.length },
+          scrollIntoView: true,
+        });
+        return true;
+      });
+    } else if (tiptapEditor) {
+      const { from, to } = tiptapEditor.state.selection;
+      const before = tiptapEditor.state.doc;
+      const raw = before.textBetween(from, to, '\n');
+      if (raw.trim() !== selectedText) return;
+      const range = {
+        from: from + raw.length - raw.trimStart().length,
+        to: to - (raw.length - raw.trimEnd().length),
+      };
+      onSelectionAi(selectedText, action, (result) => {
+        if (!before.eq(tiptapEditor.state.doc)) return false;
+        const html = markdownToTiptapHtml(result).trim();
+        // Keep an inline edit inside the original paragraph.
+        const single = /^<p>((?:(?!<\/p>)[\s\S])*)<\/p>$/.exec(html);
+        return tiptapEditor
+          .chain()
+          .insertContentAt(range, single ? single[1] : html)
+          .run();
+      });
+    }
+  }
+
   return (
     <div
+      ref={host}
       data-testid="dual-mode-editor"
       data-editor-mode={mode}
+      data-focus={focus}
+      inert={disabled}
       className="relative flex flex-1 flex-col min-h-0 min-w-0 bg-card"
     >
-      {/* Formatting & Mode Toolbar (Sticky, Mobile-Friendly) */}
       <div
         data-testid="editor-toolbar"
-        className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur px-3 py-2"
+        className="vb-toolbar flex shrink-0 items-center gap-3 border-b border-border px-3 py-2"
       >
-        {/* Left: Mode Switcher (Source vs Rich Text) */}
-        <div className="flex items-center gap-1 rounded-lg bg-muted p-0.5">
-          <button
-            type="button"
-            data-testid="mode-source-btn"
-            onClick={() => { setMode('source'); setReading(false); }}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer',
-              mode === 'source'
-                ? 'bg-card text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Code2 className="h-3.5 w-3.5" />
-            <span>{t('editorSource')}</span>
-          </button>
-          <button
-            type="button"
-            data-testid="mode-rich-btn"
-            onClick={() => setMode('rich')}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer',
-              mode === 'rich'
-                ? 'bg-card text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>{t('editorRich')}</span>
-          </button>
+        <div className="vb-mode flex shrink-0 items-center rounded-lg bg-muted p-0.5">
+          {(['source', 'rich'] as const).map((item) => (
+            <button
+              key={item}
+              data-testid={'mode-' + item + '-btn'}
+              aria-pressed={mode === item && !previewOnly}
+              onClick={() => switchMode(item)}
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground"
+            >
+              {item === 'source' ? <Code2 /> : <FileText />}
+              {t(item === 'source' ? 'editorSource' : 'editorRich')}
+            </button>
+          ))}
         </div>
-
-        {/* Middle: Quick Formatting & Slash / Image / SoftBreak */}
-        <div className="vb-format-tools flex items-center gap-1">
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Slash Commands (/)"
-            data-testid="toolbar-slash-btn"
-            onClick={() => setSlashOpen((v) => !v)}
-          >
-            <Slash className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Bold"
-            onClick={() =>
-              mode === 'rich' && tiptapEditor
-                ? tiptapEditor.chain().focus().toggleBold().run()
-                : insertSnippet('**加粗文本**')
-            }
-          >
-            <Bold className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Italic"
-            onClick={() =>
-              mode === 'rich' && tiptapEditor
-                ? tiptapEditor.chain().focus().toggleItalic().run()
-                : insertSnippet('*斜体文本*')
-            }
-          >
-            <Italic className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Heading 2"
-            onClick={() =>
-              mode === 'rich' && tiptapEditor
-                ? tiptapEditor.chain().focus().toggleHeading({ level: 2 }).run()
-                : insertSnippet('\n## 章节标题\n')
-            }
-          >
-            <Heading2 className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Bullet List"
-            onClick={() =>
-              mode === 'rich' && tiptapEditor
-                ? tiptapEditor.chain().focus().toggleBulletList().run()
-                : insertSnippet('\n- 列表项\n')
-            }
-          >
-            <List className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Table"
-            onClick={() =>
-              insertSnippet('\n| 列 1 | 列 2 |\n| --- | --- |\n| 内容 A | 内容 B |\n')
-            }
-          >
-            <Table2 className="h-3.5 w-3.5" />
-          </Button>
-
-          <div className="mx-1 h-4 w-px bg-border" />
-
-          <Button
-            size="sm"
-            variant="ghost"
-            data-testid="toolbar-upload-img-btn"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <ImagePlus className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{uploading ? '上传中' : t('editorUploadImg')}</span>
-          </Button>
-          <input
-            ref={fileInputRef}
-            data-testid="editor-image-file-input"
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) uploadAndInsertImage(f);
-              e.target.value = '';
+        {!previewOnly && (
+          <FormattingTools
+            run={format}
+            slash={() => {
+              setSlashQuery('');
+              setSlashOpen((v) => !v);
             }}
+            upload={() => fileInputRef.current?.click()}
+            clipboard={uploadClipboard}
+            transfer={handleTransferRemote}
+            emoji={(symbol) => {
+              if (mode === 'rich') tiptapEditor?.chain().focus().insertContent(symbol).run();
+              else {
+                const view = cmViewRef.current;
+                if (!view) return;
+                view.dispatch(view.state.replaceSelection(symbol), { scrollIntoView: true });
+                view.focus();
+              }
+            }}
+            callout={(kind, title) => {
+              if (mode === 'source') insertCallout(cmViewRef.current, kind, title, t('calloutText'));
+              else if (tiptapEditor?.isActive('vanblogCallout')) {
+                tiptapEditor.chain().focus().updateAttributes('vanblogCallout', { kind, title }).run();
+              } else tiptapEditor?.chain().focus().wrapIn('vanblogCallout', { kind, title }).run();
+            }}
+            softBreak={softBreak}
+            toggleSoftBreak={toggleSoftBreak}
+            uploading={uploading}
+            transferring={transferring}
+            source={mode === 'source'}
           />
-
+        )}
+        <input
+          ref={fileInputRef}
+          data-testid="editor-image-file-input"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) uploadAndInsertImage(file);
+            e.target.value = '';
+          }}
+        />
+        <div className="vb-views ml-auto flex shrink-0 items-center">
+          {mode === 'source' && narrow && (
+            <Button
+              size="sm"
+              data-testid="mobile-preview"
+              aria-pressed={reading}
+              variant={reading ? 'secondary' : 'ghost'}
+              onClick={() => setReading(!reading)}
+            >
+              <Eye />
+              {t(reading ? 'resumeWriting' : 'editorPreview')}
+            </Button>
+          )}
+          {mode === 'source' &&
+            !narrow &&
+            (
+              [
+                ['editor', PanelLeft, 'source-only', 'sourceOnly'],
+                ['split', Columns2, 'split', 'editorSplit'],
+                ['preview', Eye, 'preview', 'editorPreview'],
+              ] as const
+            ).map(([layout, Icon, test, label]) => (
+              <Button
+                key={layout}
+                size="icon"
+                variant="ghost"
+                aria-pressed={sourceLayout === layout}
+                data-testid={'layout-' + test + '-btn'}
+                onClick={() => {
+                  setSourceLayout(layout);
+                  setSlashOpen(false);
+                }}
+                title={t(label)}
+                aria-label={t(label)}
+              >
+                <Icon />
+              </Button>
+            ))}
           <Button
-            size="sm"
+            size="icon"
             variant="ghost"
-            data-testid="toolbar-transfer-imgs-btn"
-            disabled={transferring}
-            onClick={handleTransferRemote}
+            aria-pressed={focus}
+            data-testid="layout-focus-btn"
+            onClick={() => setFocus((v) => !v)}
+            title={t(focus ? 'exitFocus' : 'editorFocus')}
+            aria-label={t(focus ? 'exitFocus' : 'editorFocus')}
           >
-            <CloudDownload className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t('editorTransferImgs')}</span>
-          </Button>
-
-          <Button
-            size="sm"
-            variant={softBreak ? 'secondary' : 'ghost'}
-            data-testid="toolbar-soft-break-btn"
-            data-active={String(softBreak)}
-            onClick={toggleSoftBreak}
-            title="软换行（回车自动补行末双空格）"
-          >
-            <WrapText className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t('editorSoftBreak')}</span>
+            {focus ? <Minimize2 /> : <Maximize2 />}
           </Button>
         </div>
-
-        {/* Right: Source View Layout Switcher */}
-        {mode === 'source' && narrow && (
-          <Button size="sm" data-testid="mobile-preview" aria-pressed={reading}
-            variant={reading ? 'secondary' : 'outline'} onClick={() => setReading(!reading)}>
-            <Eye className="h-3.5 w-3.5" />
-            {t(reading ? 'resumeWriting' : 'editorPreview')}
-          </Button>
-        )}
-        {mode === 'source' && !narrow && (
-          <div className="flex items-center gap-1">
-            <Button
-              size="sm"
-              variant={sourceLayout === 'split' ? 'secondary' : 'ghost'}
-              data-testid="layout-split-btn"
-              onClick={() => setSourceLayout('split')}
-              title={t('editorSplit')}
-            >
-              <Columns2 className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              size="sm"
-              variant={sourceLayout === 'editor' ? 'secondary' : 'ghost'}
-              data-testid="layout-source-only-btn"
-              onClick={() => setSourceLayout('editor')}
-              title="纯源码"
-            >
-              <Eye className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              size="sm"
-              variant={sourceLayout === 'focus' ? 'secondary' : 'ghost'}
-              data-testid="layout-focus-btn"
-              onClick={() => setSourceLayout(sourceLayout === 'focus' ? 'split' : 'focus')}
-              title={t('editorFocus')}
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        )}
       </div>
 
       {/* Selection Floating Inline AI Bar */}
-      {selectedText && (
+      {selectedText && !previewOnly && (
         <div
           data-testid="selection-ai-bar"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-500/25 bg-indigo-500/8 px-3 py-1.5 text-xs"
+          className="vb-selection flex items-center gap-2 rounded-lg border border-border bg-card p-1 text-xs shadow-md"
         >
-          <span className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 font-medium">
+          <span className="hidden items-center gap-1 px-2 text-muted-foreground sm:flex">
             <Sparkles className="h-3.5 w-3.5" />
-            已选中 {selectedText.length} 字 · Inline AI：
+            {selectedText.length} {t('selected')}
           </span>
           <div className="flex flex-wrap items-center gap-1">
-            {[
-              { id: 'polish', label: '润色' },
-              { id: 'concise', label: '精简' },
-              { id: 'expand', label: '扩写' },
-              { id: 'translate_en', label: '译英文' },
-              { id: 'custom', label: '自定义' },
-            ].map((act) => (
+            {['polish', 'concise', 'expand', 'translate_en', 'custom'].map((act) => (
               <Button
-                key={act.id}
+                key={act}
                 size="sm"
-                variant="outline"
-                data-inline-ai={act.id}
+                variant="ghost"
+                data-inline-ai={act}
                 className="h-6 px-2 text-[11px]"
-                onClick={() => onSelectionAi(selectedText, act.id)}
+                onClick={() => openSelectionAi(act)}
               >
-                {act.label}
+                {t('selection_' + act)}
               </Button>
             ))}
           </div>
@@ -693,41 +846,118 @@ export function DualModeEditor({
         onClose={() => setSlashOpen(false)}
       />
 
-      {/* Editor Workspace */}
-      {mode === 'source' ? (
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-hidden',
+          mode !== 'source' ? 'hidden' : split ? 'grid grid-cols-2 grid-rows-1' : 'flex',
+        )}
+      >
         <div
           className={cn(
-            'flex-1 grid min-h-0 min-w-0 grid-rows-1 overflow-hidden',
-            sourceLayout === 'split' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
+            'min-h-0 min-w-0 flex-1 overflow-hidden',
+            previewOnly && 'hidden',
+            split ? 'border-r border-border' : 'mx-auto max-w-4xl',
           )}
         >
-          <div
-            className={cn(
-              'h-full min-h-0 min-w-0 overflow-hidden p-3',
-              previewOnly && 'hidden',
-              sourceLayout === 'split' && 'md:border-r border-border',
-              sourceLayout === 'focus' && 'max-w-3xl mx-auto w-full',
-            )}
-          >
-            <div ref={cmHostRef} data-testid="codemirror-editor" className="h-full min-h-0" />
-          </div>
-          {showPreview && (
-            <div
-              ref={previewRef}
-              data-testid="markdown-preview"
-              className="vb-preview h-full min-h-0 min-w-0 overflow-y-auto overscroll-contain p-4 md:p-6 bg-background/40"
-              dangerouslySetInnerHTML={{ __html: previewHtml }}
-            />
-          )}
+          <div ref={cmHostRef} data-testid="codemirror-editor" className="h-full min-h-0" />
         </div>
-      ) : (
+        {showPreview && (
+          <div
+            ref={previewRef}
+            data-testid="markdown-preview"
+            onClick={async (event) => {
+              const button = (event.target as Element).closest('.vb-copy-code');
+              if (!button) return;
+              const lines = button.closest('.vb-code-block')?.querySelectorAll('.vb-line-content');
+              if (!lines?.length) return;
+              try {
+                await navigator.clipboard.writeText(Array.from(lines, (line) => line.textContent).join('\n'));
+                toast.success(t('copiedCode'));
+              } catch {
+                toast.error(t('clipboardError'));
+              }
+            }}
+            className={cn(
+              'vb-preview min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
+              previewOnly && 'mx-auto max-w-4xl',
+            )}
+            dangerouslySetInnerHTML={{ __html: previewHtml }}
+          />
+        )}
+      </div>
+      {mode === 'rich' && (
         <div
           data-testid="tiptap-editor"
-          className="vb-tiptap flex-1 min-h-0 overflow-y-auto overscroll-contain max-w-4xl mx-auto w-full"
+          className="vb-tiptap min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           <EditorContent editor={tiptapEditor} />
         </div>
       )}
+      <ImageActions host={host} />
+      <footer className="vb-writing-status flex shrink-0 items-center gap-3 border-t border-border px-3 py-1 text-xs tabular-nums text-muted-foreground">
+        <Dropdown.Root open={outlineOpen} onOpenChange={setOutlineOpen}>
+          <Dropdown.Trigger asChild>
+            <Button
+              size="sm"
+              variant="ghost"
+              data-testid="editor-outline"
+              title={t('outline')}
+              className="h-7 gap-1 px-1 text-muted-foreground"
+            >
+              <ListTree className="size-4" />
+              {t('outline')}
+            </Button>
+          </Dropdown.Trigger>
+          <Dropdown.Portal>
+            <Dropdown.Content
+              align="start"
+              side="top"
+              sideOffset={8}
+              className="z-50 max-h-[min(55dvh,24rem)] w-72 max-w-[90vw] overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 text-sm shadow-lg"
+            >
+              {!outline.length && (
+                <div className="p-3 text-xs text-muted-foreground">{t('emptyOutline')}</div>
+              )}
+              {outline.map(({ pos, level, title }, index) => (
+                <Dropdown.Item
+                  key={pos}
+                  onSelect={() => jump(pos, index)}
+                  className="cursor-pointer truncate rounded-md py-2 pr-2 outline-none data-highlighted:bg-muted"
+                  style={{ paddingLeft: 12 + (level - 1) * 12 }}
+                >
+                  {title}
+                </Dropdown.Item>
+              ))}
+            </Dropdown.Content>
+          </Dropdown.Portal>
+        </Dropdown.Root>
+        <span>
+          {words} {t('wordUnit')}
+        </span>
+        {mode === 'source' && !previewOnly && (
+          <span className="vb-line-status">
+            {t('lineNumber')} {lineNumber}
+          </span>
+        )}
+        <span className="ml-auto inline-flex items-center gap-1" data-testid="writing-status" role="status">
+          {status === t('serverSaved') && <Check className="size-3.5" />}
+          {status}
+        </span>
+        {split && (
+          <Button
+            variant="ghost"
+            size="sm"
+            data-testid="scroll-sync"
+            aria-pressed={sync}
+            onClick={() => setSync((v) => !v)}
+            className="h-7 gap-1 px-1 text-muted-foreground aria-pressed:text-[#275adb] dark:aria-pressed:text-[#a8c0ff]"
+          >
+            <RefreshCw className="size-3.5" />
+            {t('scrollSync')}
+          </Button>
+        )}
+        {feedback}
+      </footer>
     </div>
   );
 }

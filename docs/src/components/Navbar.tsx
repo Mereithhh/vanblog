@@ -31,7 +31,7 @@ export function Navbar({ isEn, dark, onToggleDark, onOpenSearch }: {
       active: !!path && !/^\/(marketplace|changelog|features\/webmcp-geo)/.test(path) },
     { label: isEn ? 'Themes' : '主题市场', to: prefix + '/marketplace/themes', icon: Palette, active: path === '/marketplace/themes' },
     { label: isEn ? 'Plugins' : '插件市场', to: prefix + '/marketplace/plugins', icon: Plug, active: path === '/marketplace/plugins' },
-    { label: 'WebMCP & GEO', to: prefix + '/features/webmcp-geo', icon: Workflow, active: path === '/features/webmcp-geo' },
+    { label: isEn ? 'AI tools' : 'AI 工具', to: prefix + '/features/webmcp-geo', icon: Workflow, active: path === '/features/webmcp-geo' },
     { label: isEn ? 'Changelog' : '更新日志', to: '/changelog', icon: History, active: path === '/changelog' },
   ];
   const switchLocale = () => navigate(isEn ? (pathname.replace(/^\/en/, '') || '/') : '/en' + pathname);

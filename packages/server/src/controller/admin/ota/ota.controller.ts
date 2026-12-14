@@ -2,8 +2,7 @@ import { Body, Controller, Get, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
-import { OtaProvider, OtaSettings } from 'src/provider/ota/ota.provider';
-import { OtaRegionMode } from 'src/provider/ota/ota.crypto';
+import { ApplyUpdateOptions, OtaProvider, OtaSettings } from 'src/provider/ota/ota.provider';
 
 @ApiTags('admin-ota')
 @UseGuards(...AdminGuard)
@@ -31,7 +30,7 @@ export class OtaController {
   }
 
   @Post('apply')
-  async apply(@Body() body?: { force?: boolean; region?: OtaRegionMode }) {
+  async apply(@Body() body?: ApplyUpdateOptions) {
     const data = await this.otaProvider.applyUpdate(body);
     return { statusCode: 200, data };
   }

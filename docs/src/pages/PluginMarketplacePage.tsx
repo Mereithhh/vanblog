@@ -94,15 +94,15 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-border pb-6">
         <div className="space-y-2.5">
           <div className="font-semibold text-[13px] text-accent">
-            {isEn ? 'OFFICIAL PLUGIN REGISTRY' : 'VANBLOG 官方插件市场'}
+            {isEn ? 'VanBlog plugins' : 'VanBlog 插件市场'}
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
-            {isEn ? `${plugins.length} Built-in Production Plugins` : `${plugins.length} 款开箱即用官方插件`}
+            {isEn ? `${plugins.length} built-in plugins` : `${plugins.length} 款内置插件`}
           </h1>
           <p className="text-[14px] text-muted-foreground max-w-[64ch]">
             {isEn
-              ? 'Sandboxed lifecycle hooks, storefront UI slots, reading enhancements, SEO structured data, webhooks, and scheduled backups — synced live via /marketplace/plugins.json.'
-              : '覆盖阅读增强、图片灯箱、SEO/GEO、Webhook 通知与定时备份；全部提供可视化配置表单，并通过 /marketplace/plugins.json 与后台同步。'}
+              ? 'Show reading progress, post a site notice or schedule backups. Choose the features you need in Plugins on your dashboard.'
+              : '想让读者看到阅读进度、在首页放条公告，或每天自动备份？到后台「插件管理」开启需要的功能。'}
           </p>
         </div>
 

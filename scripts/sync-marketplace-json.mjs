@@ -21,6 +21,7 @@ const outDir = path.join(root, 'docs/public/marketplace');
 fs.mkdirSync(outDir, { recursive: true });
 
 const updatedAt = new Date().toISOString();
+const { version } = require('../package.json');
 
 const themesPayload = {
   schemaVersion: 1,
@@ -36,8 +37,8 @@ const themesPayload = {
     description: t.description,
     builtin: true,
     category: t.manifest?.category || 'classic',
-    previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp?v=2.2.0`,
-    previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp?v=2.2.0`,
+    previewLight: `https://vanblog.mereith.com/assets/themes/${t.themeId}-light.webp?v=${version}`,
+    previewDark: `https://vanblog.mereith.com/assets/themes/${t.themeId}-dark.webp?v=${version}`,
     shell: (t.manifest?.layout || THEME_LAYOUT_BLUEPRINTS[t.themeId] || { shell: 'classic' }).shell,
     manifest: {
       ...(t.manifest || {}),

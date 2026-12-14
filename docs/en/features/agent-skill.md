@@ -1,21 +1,18 @@
 ---
-title: Official Agent Skill
+title: Guides for AI assistants
 icon: wand-magic-sparkles
 order: 3
 ---
 
-# ⚡ Official VanBlog Agent Skill (`vanblog-ops`)
+VanBlog includes two guides for tools such as Codex and Claude Code. Choose the one that matches your task.
 
-Let AI agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI) deploy, upgrade, troubleshoot, migrate, and operate your VanBlog instance with production-tested runbooks!
+- [vanblog-ops](https://github.com/Mereithhh/vanblog/tree/master/skills/vanblog-ops) covers installation, updates, backups and troubleshooting. Try asking “Why does my new post appear in the dashboard but not on the homepage?”
+- [vanblog-theme-dev](https://github.com/Mereithhh/vanblog/tree/master/skills/vanblog-theme-dev) covers theme packages, mobile previews and porting Hexo themes. Try asking “Which layout would work well for my publications and projects?”
 
-## One-Line Install
+## Install
 
 ```bash
 npx skills add Mereithhh/vanblog
 ```
 
-## What's Included
-
-- **Deployment & Upgrade Playbook**: Single-container SQLite quick start, MongoDB seamless upgrade, reverse proxy & HTTPS setup
-- **Troubleshooting Guide**: Container diagnostics, Caddy/Nginx headers, Admin cache recovery, ISR refresh, and native comment migration
-- **MCP Automation Workflows**: End-to-end publishing, media management, theme/plugin switching, and backup checklists via `/api/mcp`
+To let an assistant find posts, save drafts or reply to comments, [connect it to your blog](/en/features/ai-mcp) separately.

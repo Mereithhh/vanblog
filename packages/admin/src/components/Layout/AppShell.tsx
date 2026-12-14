@@ -36,6 +36,8 @@ import { useAdminTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { AgentSplitDock } from '@/components/Agent/AgentWorkspace';
 import { useAgentSession } from '@/lib/agentContext';
+import { availableRelease, updateSettings } from '@/lib/releases';
+import { FeedbackButton, UpdateNotice } from './StudioHelp';
 import { CommandPalette } from './CommandPalette';
 import { AgentDrawer } from './AgentDrawer';
 
@@ -83,7 +85,8 @@ export function AppShell({ meta, children }: AppShellProps) {
     };
   }, [mobileOpen, desktop, location.pathname, location.search]);
   const isCollaborator = meta?.user?.type === 'collaborator';
-  const version = meta?.version || 'v2.0.0';
+  const version = meta?.version || '';
+  const latest = !isCollaborator && availableRelease(version, meta?.latestVersion);
 
   const navGroups = [
     {
@@ -166,8 +169,13 @@ export function AppShell({ meta, children }: AppShellProps) {
               <path d="M15 4h9l-5 12zm13 0h7L23 31h-7z" fill="currentColor" />
             </svg>
             <span className="text-lg font-semibold tracking-tight">VanBlog</span>
-            <span className="text-[11px] text-muted-foreground">{version}</span>
           </Link>
+          {latest ? (
+            <Link to={updateSettings} title={t('newRelease') + ' ' + latest} aria-label={t('viewUpdate') + ' ' + latest}
+              className="mr-auto ml-2 inline-flex items-center gap-1 text-xs text-[#275adb] hover:underline dark:text-[#a8c0ff]">
+              {version}<span className="size-1.5 rounded-full bg-current" />
+            </Link>
+          ) : <span className="mr-auto ml-2 text-xs text-muted-foreground">{version}</span>}
           <button
             type="button"
             aria-label={t('closeMenu')}
@@ -216,10 +224,10 @@ export function AppShell({ meta, children }: AppShellProps) {
             <PanelRight className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">
               {locale === 'en'
-                ? 'Split Agent'
+                ? 'Chat in sidebar'
                 : locale === 'zh-TW'
-                  ? '分欄 Agent'
-                  : '分栏对话 Agent'}
+                  ? '邊寫邊問 AI'
+                  : '边写边问 AI'}
             </span>
           </span>
           <kbd
@@ -267,7 +275,7 @@ export function AppShell({ meta, children }: AppShellProps) {
         ))}
       </nav>
       <div className="admin-nav-footer shrink-0 border-t border-border pt-2">
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-3 gap-1">
           <a
             href="/"
             target="_blank"
@@ -285,6 +293,7 @@ export function AppShell({ meta, children }: AppShellProps) {
             <Info className="h-3.5 w-3.5" />
             <span>{t('about')}</span>
           </Link>
+          <FeedbackButton version={version} />
         </div>
 
         <div className="flex items-center justify-between gap-1 pt-1">
@@ -379,7 +388,7 @@ export function AppShell({ meta, children }: AppShellProps) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-semibold">VanBlog Studio</span>
+          <span className="whitespace-nowrap text-sm font-semibold">VanBlog<span className="max-[350px]:hidden"> Studio</span></span>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -420,6 +429,9 @@ export function AppShell({ meta, children }: AppShellProps) {
               : 'p-4 md:p-6 lg:p-8 max-w-[1360px] w-full mx-auto',
           )}
         >
+          {latest && !isFullBleedRoute && location.pathname !== '/site/setting' && (
+            <UpdateNotice current={version} latest={latest} />
+          )}
           {children}
         </main>
       </div>

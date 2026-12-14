@@ -148,6 +148,9 @@ html body #nav.edition {
 }
 @media (max-width: 349px) {
   [data-header="studio"]:not([data-home]) .edition-brand img { display: none; }
+  [data-header="studio"]:not([data-home]) .edition-brand span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
 }
 
 /* Folio — a newspaper nameplate between a fine rule and a double rule. */

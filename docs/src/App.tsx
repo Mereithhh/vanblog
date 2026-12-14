@@ -7,6 +7,9 @@ import { HomePage } from './pages/HomePage';
 import { PluginMarketplacePage } from './pages/PluginMarketplacePage';
 import { ThemeMarketplacePage } from './pages/ThemeMarketplacePage';
 
+import { homepage } from './lib/siteCopy';
+import { findDocByPath } from './lib/docsRegistry';
+
 function AppShell() {
   const location = useLocation();
   const isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
@@ -17,7 +20,18 @@ function AppShell() {
 
   useEffect(() => {
     document.documentElement.lang = isEn ? 'en' : 'zh-CN';
-  }, [isEn]);
+    const home = homepage[isEn ? 'en' : 'zh'];
+    const page = findDocByPath(location.pathname);
+    const title = page ? page.title + ' · VanBlog' : home.title;
+    const description = page?.description || home.description;
+    const url = 'https://vanblog.mereith.com/' + (page?.slug || (isEn ? 'en/' : ''));
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    for (const [key, value] of Object.entries({ title, description, url })) {
+      document.querySelector('meta[property="og:' + key + '"]')?.setAttribute('content', value);
+    }
+  }, [isEn, location.pathname]);
 
   useEffect(() => {
     if (!location.hash) window.scrollTo({ top: 0 });
@@ -87,11 +101,14 @@ function AppShell() {
               rel="noopener noreferrer"
               className="hover:text-foreground hover:underline"
             >
-              {isEn ? 'Blog' : '博客'}
+              {isEn ? 'Personal blog' : '个人博客'}
             </a>
             ) · GPL-3.0 License
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a href={isEn ? '/en/blog' : '/blog'} className="hover:text-foreground">
+              {isEn ? 'Blog' : '官方博客'}
+            </a>
             <a href="/llms.txt" className="hover:text-foreground">
               llms.txt
             </a>

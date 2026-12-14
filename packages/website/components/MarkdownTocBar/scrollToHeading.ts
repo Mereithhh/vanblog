@@ -106,6 +106,7 @@ export async function scrollElUntilSettled(
   headingOffset: number,
   options?: {
     initialDuration?: number;
+    signal?: AbortSignal;
     settleMs?: number;
     jump?: (top: number, duration: number) => Promise<unknown>;
     waitFrame?: () => Promise<void>;
@@ -118,6 +119,7 @@ export async function scrollElUntilSettled(
     ((top, duration) =>
       scrollTo(window, {
         top,
+        signal: options?.signal,
         easing: duration ? "ease-in-out" : "linear",
         duration,
       }));
@@ -136,6 +138,7 @@ export async function scrollElUntilSettled(
   let stableTicks = 0;
   while (now() - start < settleMs) {
     await wait();
+    if (options?.signal?.aborted) return;
     const nextTop = el.offsetTop;
     const target = headingScrollTop(el, headingOffset);
     if (
@@ -191,6 +194,10 @@ export function waitForNavEl(
   });
 }
 
+// One navigation at a time. Layout corrections after slow image loads must
+// stop as soon as the reader starts scrolling or chooses a different section.
+let activeNavigation: AbortController | undefined;
+
 export async function scrollToNavHeading(
   item: NavItem,
   all: NavItem[],
@@ -202,19 +209,38 @@ export async function scrollToNavHeading(
     settleMs?: number;
   }
 ) {
-  const el = await waitForNavEl(item, all, options);
-  if (!el) return;
+  activeNavigation?.abort();
+  const controller = new AbortController();
+  activeNavigation = controller;
+  const { signal } = controller;
+  const cancel = () => controller.abort();
+  if (typeof window !== "undefined") {
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancel, { passive: true, signal });
+    }
+  }
+  try {
+    const el = await waitForNavEl(item, all, options);
+    if (!el || signal.aborted) return;
 
-  const images = imagesBeforeHeading(el);
-  startLoadingImages(images);
-  const waiting = waitForImagesToSettle(images, options?.timeoutMs ?? 4000);
-  await scrollElUntilSettled(el, headingOffset, {
-    initialDuration: 800,
-    settleMs: 80,
-  });
-  await waiting;
-  await scrollElUntilSettled(el, headingOffset, {
-    initialDuration: 0,
-    settleMs: options?.settleMs ?? 2500,
-  });
+    const images = imagesBeforeHeading(el);
+    startLoadingImages(images);
+    const waiting = waitForImagesToSettle(images, options?.timeoutMs ?? 4000);
+    const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    await scrollElUntilSettled(el, headingOffset, {
+      initialDuration: reducedMotion ? 0 : 380,
+      settleMs: 80,
+      signal,
+    });
+    await waiting;
+    if (!signal.aborted && el.isConnected) {
+      await scrollElUntilSettled(el, headingOffset, {
+        settleMs: options?.settleMs ?? 2500,
+        signal,
+      });
+    }
+  } finally {
+    controller.abort();
+    if (activeNavigation === controller) activeNavigation = undefined;
+  }
 }

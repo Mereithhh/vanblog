@@ -27,7 +27,6 @@ const customContainerPlugin = () => (tree) => {
         data.hName = "div";
         data.hProperties = {
           class: cls,
-          ["type"]: title,
         };
         const toAppendP = {
           type: "paragraph",

@@ -1,6 +1,6 @@
 # VanBlog MCP Server (`/api/mcp`) Workflows
 
-VanBlog v1.0+ ships a built-in **Streamable HTTP JSON-RPC 2.0 MCP Server** at `/api/mcp`.
+Connect your assistant to `/api/mcp` using Streamable HTTP. Request `tools/list` to see which actions the installed version supports.
 
 ## Client Configuration
 

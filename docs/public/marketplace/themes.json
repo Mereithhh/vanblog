@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/themes",
-  "updatedAt": "2026-12-13T18:18:12.358Z",
+  "updatedAt": "2026-12-14T20:11:05.112Z",
   "count": 12,
   "themes": [
     {
       "themeId": "default",
-      "name": "VanBlog 默认主题",
+      "name": "VanBlog 经典主题",
       "version": "2.0.0",
       "author": "Mereith",
-      "description": "VanBlog 经典默认主题，极致简洁与快速加载，老站点升级 100% 保持原版视觉体验。",
+      "description": "文章按时间排列，侧栏展示作者信息和分类。",
       "builtin": true,
       "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp?v=2.6.0",
       "shell": "classic",
       "manifest": {
         "category": "classic",
@@ -30,16 +30,16 @@
         "supportsDark": true,
         "i18n": {
           "zh-CN": {
-            "name": "VanBlog 默认主题",
-            "description": "VanBlog 经典默认主题，极致简洁与快速加载，100% 保持原版视觉体验。"
+            "name": "VanBlog 经典主题",
+            "description": "文章按时间排列，侧栏展示作者信息和分类。"
           },
           "en": {
-            "name": "VanBlog Default",
-            "description": "The classic VanBlog look — ultra-clean, blazing fast, and 100% faithful to the original design."
+            "name": "VanBlog Classic",
+            "description": "A chronological list of posts with the author profile and categories in a sidebar."
           },
           "zh-TW": {
-            "name": "VanBlog 預設主題",
-            "description": "VanBlog 經典預設主題，極致簡潔與快速載入，100% 保持原版視覺體驗。"
+            "name": "VanBlog 經典主題",
+            "description": "文章按時間排列，側欄顯示作者資訊和分類。"
           }
         },
         "configSchema": [
@@ -109,14 +109,14 @@
     },
     {
       "themeId": "vanblog-v2",
-      "name": "VanBlog Studio 2.0 (旗舰新默认)",
+      "name": "VanBlog Studio",
       "version": "2.0.1",
       "author": "Mereith",
       "description": "首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.6.0",
       "shell": "studio",
       "manifest": {
         "category": "modern",
@@ -133,15 +133,15 @@
         "supportsDark": true,
         "i18n": {
           "zh-CN": {
-            "name": "VanBlog Studio 2.0 (旗舰新默认)",
+            "name": "VanBlog Studio",
             "description": "首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。"
           },
           "en": {
-            "name": "VanBlog Studio 2.0 (Flagship)",
+            "name": "VanBlog Studio",
             "description": "Feature your latest story above a two-column digest. Posts without a cover get an illustration."
           },
           "zh-TW": {
-            "name": "VanBlog Studio 2.0 (旗艦新預設)",
+            "name": "VanBlog Studio",
             "description": "首頁突出第一篇文章，其餘文章分兩欄展示。沒有封面時自動產生插圖。"
           }
         },
@@ -209,8 +209,8 @@
       "description": "暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。",
       "builtin": true,
       "category": "editorial",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.6.0",
       "shell": "next-rail",
       "manifest": {
         "category": "editorial",
@@ -303,8 +303,8 @@
       "description": "按日期浏览文章。单栏黑白排版，省去封面和侧栏。",
       "builtin": true,
       "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.6.0",
       "shell": "cactus",
       "manifest": {
         "category": "minimal",
@@ -397,8 +397,8 @@
       "description": "月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp?v=2.6.0",
       "shell": "fluid",
       "manifest": {
         "category": "modern",
@@ -492,8 +492,8 @@
       "description": "用醒目编号、粗边框和大标题排列文章，适合系列作品。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.6.0",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -586,8 +586,8 @@
       "description": "首篇文章占两列，封面拼成作品墙，适合摄影和设计作品集。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.6.0",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -680,8 +680,8 @@
       "description": "作者资料和分类固定在左侧，右侧按篇阅读，适合整理学习笔记。",
       "builtin": true,
       "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.6.0",
       "shell": "next-rail",
       "manifest": {
         "category": "classic",
@@ -774,8 +774,8 @@
       "description": "山景横幅下按左右交替排列图文，适合旅行和照片日记。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp?v=2.6.0",
       "shell": "fluid",
       "manifest": {
         "category": "modern",
@@ -869,8 +869,8 @@
       "description": "用终端提示符和等宽字体排出更新日志，方便快速浏览技术笔记。",
       "builtin": true,
       "category": "developer",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.6.0",
       "shell": "cactus",
       "manifest": {
         "category": "developer",
@@ -963,8 +963,8 @@
       "description": "雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。",
       "builtin": true,
       "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp?v=2.6.0",
       "shell": "studio",
       "manifest": {
         "category": "minimal",
@@ -1056,8 +1056,8 @@
       "description": "展示个人简介与研究方向，按论文、项目和研究笔记整理文章。可添加简历和学术主页链接。",
       "builtin": true,
       "category": "academic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.2.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.2.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.6.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.6.0",
       "shell": "academic",
       "manifest": {
         "category": "academic",

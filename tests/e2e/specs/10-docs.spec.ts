@@ -1,9 +1,34 @@
 import { test, expect } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const dist = path.resolve(__dirname, '../../../docs/dist');
-for (const width of [360, 820, 1024, 1440]) {
+const root = path.resolve(__dirname, '../../..');
+const dist = path.join(root, 'docs/dist');
+const version = require('../../../package.json').version;
+
+test('the release, bilingual guides and marketplace listings agree', () => {
+  const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+  for (const file of ['README.md', 'README.zh-CN.md', 'docs/README.md', 'docs/en/README.md']) {
+    expect(read(file), file).toContain('/releases/tag/v' + version);
+  }
+  for (const file of ['CHANGELOG.md', 'docs/changelog.md']) {
+    expect(read(file).match(/^## \[([\d.]+)\]/m)?.[1], file).toBe(version);
+  }
+  for (const kind of ['themes', 'plugins']) {
+    const catalog = JSON.parse(read('docs/public/marketplace/' + kind + '.json'));
+    for (const prefix of ['', 'en/']) {
+      const guide = read('docs/' + prefix + 'marketplace/' + kind + '.md');
+      for (const item of catalog[kind]) {
+        const copy = prefix ? item.manifest.i18n.en : item;
+        const row = guide.split('\n').find(line => line.includes('`' + (item.themeId || item.pluginId) + '`'));
+        expect(row).toContain(copy.name);
+        expect(row).toContain(copy.description);
+      }
+    }
+  }
+});
+
+for (const width of [320, 360, 820, 1024, 1440]) {
   test('10 - bilingual docs, navigation, search and galleries at ' + width, async ({ page }) => {
     test.setTimeout(120000);
     test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
@@ -15,7 +40,8 @@ for (const width of [360, 820, 1024, 1440]) {
       const url = new URL(route.request().url());
       const file = path.resolve(dist, '.' + url.pathname);
       const asset = file.startsWith(dist + path.sep) && path.extname(file) && existsSync(file);
-      return route.fulfill({ path: asset ? file : path.join(dist, 'index.html') });
+      const home = url.pathname.startsWith('/en/') ? 'en/index.html' : 'index.html';
+      return route.fulfill({ path: asset ? file : path.join(dist, home) });
     });
     await page.setViewportSize({ width, height: 900 });
     for (const prefix of ['', '/en']) {
@@ -90,9 +116,23 @@ for (const width of [360, 820, 1024, 1440]) {
             await expect(menu).toBeHidden();
           }
           const stage = page.locator('.studio-preview img');
-          await expect(stage).toHaveAttribute('src', /vanblog-v2/);
-          await page.locator('.studio-switch').first().locator('button').nth(2).click();
+          const tabs = page.locator('.studio-switch').first();
+          await expect(page.locator('.studio-release')).toContainText(version);
+          const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
+          expect(JSON.parse(schema!).softwareVersion).toBe(version);
+          expect(JSON.parse(schema!).description).toMatch(prefix ? /Write posts/ : /写文章/);
+          expect(JSON.parse(schema!).url).toBe('https://vanblog.mereith.com' + prefix + '/');
+          await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', prefix ? /Write posts/ : /写文章/);
+          await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://vanblog.mereith.com' + prefix + '/');
+          await expect(stage).toHaveAttribute('src', /agent-split-editor/);
+          await tabs.getByRole('button', { name: prefix ? 'Blog' : '博客前台', exact: true }).click();
+          await expect(stage).toHaveAttribute('src', /article-reader-light|vanblog-v2-dark/);
+          await tabs.getByRole('button', { name: prefix ? 'Editor' : '文章编辑', exact: true }).click();
           await expect(stage).toHaveAttribute('src', /admin-editor/);
+          await tabs.getByRole('button', { name: prefix ? 'Updates' : '版本更新' }).click();
+          await expect(stage).toHaveAttribute('src', /admin-ota-update/);
+          await tabs.getByRole('button', { name: prefix ? 'Write with AI' : '边写边问' }).click();
+          await expect(stage).toHaveAttribute('src', /agent-split-editor/);
           await page.getByTestId('docs-search-btn').click();
           await expect(page.getByTestId('docs-search-modal')).toBeVisible();
           await page.keyboard.press('Escape');

@@ -1,12 +1,15 @@
 import { getProcessor } from "bytemd";
 import gfm from "@bytemd/plugin-gfm";
 import { visit } from "unist-util-visit";
+import { customContainer } from "../Markdown/customContainer";
+import rawHTML from "../Markdown/rawHTML";
 import { Heading } from "../Markdown/heading";
 import { sanitizeMarkdownSchema } from "../../utils/markdownSanitize";
 import { normalizeHeadingText } from "../../utils/headingText";
 
 export interface NavItem {
   index: number;
+  anchor?: string;
   level: number;
   listNo: string;
   text: string;
@@ -92,11 +95,13 @@ function headingDataId(node: { properties?: Record<string, unknown> }): string {
 }
 
 /** Same heading pipeline as the public article Viewer, so TOC matches rendered h1–h6. */
-function extractRenderedHeadings(source: string): { level: number; text: string }[] {
-  const headings: { level: number; text: string }[] = [];
+function extractRenderedHeadings(source: string) {
+  const headings: { level: number; text: string; anchor: string }[] = [];
   getProcessor({
     plugins: [
+      rawHTML(),
       gfm(),
+      customContainer(),
       Heading(),
       {
         rehype: (processor) =>
@@ -109,6 +114,7 @@ function extractRenderedHeadings(source: string): { level: number; text: string 
               if (!text) return;
               headings.push({
                 level: Number(tag.slice(1)),
+                anchor: node.properties.id,
                 text,
               });
             });
@@ -125,6 +131,7 @@ export const parseNavStructure = (source: string): NavItem[] => {
   const navData = extractRenderedHeadings(source).map((item, i) => ({
     index: i,
     level: item.level,
+    anchor: item.anchor,
     text: item.text,
     listNo: "",
   }));

@@ -335,7 +335,7 @@ main { overflow-wrap: anywhere; }
 }
 .studio-heading { margin-bottom: 1.6rem; }
 .studio-heading h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 650; letter-spacing: -.04em; }
-.studio-switch { display: inline-flex; gap: .125rem; border-radius: .85rem; background-color: var(--vb-muted); padding: .25rem; }
+.studio-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: .125rem; border-radius: .85rem; background-color: var(--vb-muted); padding: .25rem; }
 .studio-switch button {
   cursor: pointer;
   border-radius: .65rem;
@@ -353,6 +353,7 @@ main { overflow-wrap: anywhere; }
   border-radius: 1rem;
   transition: border-color .2s;
 }
+.studio-preview img { aspect-ratio: auto; height: auto; }
 .studio-preview img:hover, .studio-variant:hover img { border-color: var(--vb-accent); }
 .studio-preview figcaption { margin-top: 1.125rem; font-size: .95rem; color: var(--vb-muted-fg); }
 .studio-variant div { margin-top: 1rem; font-weight: 600; }
@@ -366,18 +367,20 @@ main { overflow-wrap: anywhere; }
   .studio-intro { grid-template-columns: minmax(0,1fr); }
   .studio-intro h1 { font-size: clamp(2.05rem, 9.4vw, 3.55rem); margin-right: 0; }
   .studio-intro p { font-size: 1rem; max-width: none; }
-  .studio-install { display: grid; grid-template-columns: 1fr auto; gap: .75rem; padding: 1rem; }
-  .studio-install strong { border: 0; }
+  .studio-install { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: 1rem; }
+  .studio-install strong { border: 0; padding: 0; white-space: normal; }
+  .studio-install strong svg { flex-shrink: 0; }
   .studio-install code { grid-area: 2/1/3/3; }
   .studio-illustration svg { aspect-ratio: 1.85; }
 }
 @media (max-width: 600px) {
   .studio-home { width: calc(100% - 2.5rem); }
   .studio-intro { padding-block: 2.4rem 1.5rem; gap: 1.75rem; }
-  .studio-intro h1 { margin-block: 1rem; }
+  .studio-intro h1 { margin-block: 1rem; font-size: 9.4vw; }
+  .studio-cta { padding-inline: .88rem; }
+  .studio-install { gap: .6rem; }
   .studio-section { padding-block: 2.75rem; }
   .studio-switch button { padding-inline: clamp(.42rem, 2vw, .85rem); font-size: .8125rem; }
-  .studio-switch { max-width: 100%; flex-wrap: wrap; }
 }
 
 .doc-rail {

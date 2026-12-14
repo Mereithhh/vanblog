@@ -1,6 +1,6 @@
 ---
 name: 问题反馈
-description: 反馈 BUG 帮助我们改进 VanBlog
+description: 遇到报错、功能失效或排版问题 / Report a problem
 title: '[问题反馈]: '
 labels:
   - 问题反馈
@@ -9,9 +9,7 @@ body:
     id: description
     attributes:
       label: 问题描述 | Describe the bug
-      description: 请描述你的问题现象 | A clear and concise description of what the bug is.
-      placeholder:
-      value:
+      description: 请写下操作步骤、预期结果和实际结果。反馈公开可见，请遮住密码和私人信息。 | What did you do, what did you expect, and what happened? Remove private information before posting.
     validations:
       required: true
 
@@ -19,7 +17,7 @@ body:
     id: url
     attributes:
       label: 复现网址 | Website URL
-      description: 请提供下可复现网站地址 | Please supply a website url which can reproduce problem.
+      description: 可选。只填能公开访问的网址。 | Optional. Share a public page only.
       placeholder: ex. https://blog-demo.mereith.com
     validations:
       required: false
@@ -28,8 +26,8 @@ body:
     id: version
     attributes:
       label: 版本 | Version
-      description: 请提供下出现问题的版本号 | Please supply the version which can reproduce problem.
-      placeholder: ex. v0.32.0
+      description: 在哪个版本遇到了问题？ | Which version were you using?
+      placeholder: 填写后台显示的版本号 / Version shown in the dashboard
     validations:
       required: true
 
@@ -38,9 +36,10 @@ body:
     validations:
       required: true
     attributes:
-      label: 部署方式？ | How do you deploy vanblog?
-      description:
+      label: 部署方式 | How did you install VanBlog?
       options:
-        - Docker 部署(文档默认)
-        - 手动部署
-        - 其他方式
+        - 管理脚本 / Setup script
+        - Docker 或 Docker Compose
+        - Kubernetes
+        - 手动部署 / Manual installation
+        - 其他或不确定 / Other or unsure

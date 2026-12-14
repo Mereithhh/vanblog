@@ -1,28 +1,22 @@
-# v2.0 Modern Studio, WebMCP & Full-Stack SEO / GEO
+---
+title: How readers and AI tools find your posts
+description: Share published posts with subscribers, search engines and AI tools.
+---
 
-VanBlog v2.0 reimagines the self-hosted blog stack for the AI era—rewriting the Admin Panel on modern React 19, introducing a Dual-Mode AI-Native Editor, shipping native W3C WebMCP tools, and optimizing every page for both search engines and AI answer engines (GEO).
+## Follow a blog
 
-## 1. Zero Ant Design Pro: Modern Vite + React 19 Studio
+Readers can subscribe through RSS (`/feed.xml`), Atom (`/atom.xml`) or JSON Feed (`/feed.json`). A feed reader shows new posts as they appear.
 
-- Completely removed Umi 3, React 17, Ant Design Pro 4, Monaco Editor, and `--openssl-legacy-provider`.
-- Rebuilt from scratch with **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Radix UI + Lucide + Recharts + TanStack Table + cmdk (`⌘K`)**.
-- Linear / Vercel minimalist aesthetic with Bento ecosystem status cards, Light/Dark/Auto theme, responsive mobile drawer, full `zh-CN` / `en` / `zh-TW` i18n, and zero-cache auto-reload.
+## Read an article as Markdown
 
-## 2. AI-Native Dual-Mode Editor
+Append `.md` to a public post URL or request `Accept: text/markdown`. For example, `/post/early-walk.md` returns the article text with its metadata. The site lists public posts at `/llms.txt` and includes full text at `/llms-full.txt`. Private and hidden posts are excluded from these indexes.
 
-- Seamless lossless switching between **Source Mode (CodeMirror 6)** and **Rich Block Mode (TipTap WYSIWYG)** preserving headings, GFM tables, task lists, fenced code languages, KaTeX math, Mermaid diagrams, and `<!-- more -->`.
-- **Slash Commands (`/`)**, **Selection Floating Inline AI Bar + Line-by-Line Diff** (auto-saves a revision snapshot before applying), and a live **SEO & GEO Audit Sidebar**.
+## Use an AI assistant in the browser
 
-## 3. Native Browser WebMCP + Server MCP
+Browsers with WebMCP support can let an assistant search posts, open the current article or change the reading theme. Admin tools use your signed-in session. To connect a separate client, see [AI tools and MCP](./ai-mcp.md).
 
-Compatible with W3C/Chrome WebMCP (`document.modelContext || navigator.modelContext` + declarative `<form toolname="post_comment">`):
+## Search and crawler settings
 
-- **Storefront tools**: `search_posts`, `get_current_post_markdown`, `list_categories_and_tags`, `switch_site_locale`, `toggle_theme_mode`, `post_comment`.
-- **Admin tools**: `create_or_update_draft`, `publish_article`, `moderate_pending_comments`, `switch_theme`, `toggle_plugin`, `trigger_backup`.
+VanBlog includes structured information such as the post title, author and publication date in the page. This is called JSON-LD. Headings in a FAQ section can also supply questions and answers.
 
-## 4. Full-Stack SEO & GEO
-
-- Dynamic `/llms.txt` and `/llms-full.txt` (strictly excluding private/hidden posts).
-- `/post/:slug.md` and `Accept: text/markdown` content negotiation with YAML front matter, `Link: rel="canonical"`, and `X-Robots-Tag: noindex`.
-- SSR JSON-LD `@graph`: `WebSite` + `SearchAction`, `Person`, `BlogPosting`, `BreadcrumbList`, and automatic `FAQPage` extraction from `## FAQ` sections.
-- Standard JSON Feed v1.1 at `/feed.json` and AI Crawler `robots.txt` presets (`allow_all` / `search_only` / `block_ai`).
+The `/robots.txt` presets let you request that crawlers index content, restrict access to search or stay away. These rules depend on crawler cooperation. Password-protect private material. Publishing an index cannot guarantee a search ranking or a citation.

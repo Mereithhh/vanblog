@@ -73,9 +73,9 @@ test.describe('05 - Full i18n, 12 Themes, 12 Plugins & Marketplaces', () => {
 
     await page.goto('/admin/site/plugin');
     await expect(page.locator('body')).toContainText('Plugin Marketplace', { timeout: 15000 });
-    await expect(page.locator('body')).toContainText('Reading Progress Bar');
-    await expect(page.locator('body')).toContainText('Image Zoom Lightbox');
-    await expect(page.locator('body')).toContainText('Top Announcement Banner');
+    await expect(page.locator('body')).toContainText('Reading progress');
+    await expect(page.locator('body')).toContainText('Enlarge images');
+    await expect(page.locator('body')).toContainText('Site announcement');
 
     await expect(page.locator('.admin-sidebar nav a[aria-current]')).toHaveAttribute('href', /site\/plugin$/);
     await page.setViewportSize({ width: 360, height: 610 });

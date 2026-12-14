@@ -53,6 +53,8 @@ export function isFootnotesHeading(node): boolean {
 }
 
 export const headingRehypePlugin = () => (tree) => {
+  const ids = new Set<string>();
+  const nextSuffix = new Map<string, number>();
   visit(tree, (node) => {
     if (node.type === "element" && headings.includes(node.tagName)) {
       if (isFootnotesHeading(node)) {
@@ -62,8 +64,14 @@ export const headingRehypePlugin = () => (tree) => {
         node.properties = {};
       }
       const title = normalizeHeadingText(collectHeadingText(node));
+      if (!title) return;
+      let anchor = title;
+      let suffix = nextSuffix.get(title) || 2;
+      while (ids.has(anchor)) anchor = title + "-" + suffix++;
+      ids.add(anchor);
+      nextSuffix.set(title, suffix);
       node.properties['data-id'] = title;
-      node.properties['id'] = title;
+      node.properties['id'] = anchor;
       node.properties['class'] = 'markdown-heading';
       if (title && !hasPermalink(node)) {
         if (!node.children) {
@@ -74,7 +82,7 @@ export const headingRehypePlugin = () => (tree) => {
           tagName: "a",
           properties: {
             className: ["heading-permalink"],
-            href: headingHashHref(title),
+            href: headingHashHref(anchor),
             title,
           },
           children: [{ type: "text", value: "#" }],

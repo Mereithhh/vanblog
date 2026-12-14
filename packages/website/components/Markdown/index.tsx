@@ -11,6 +11,7 @@ import { Heading } from "./heading";
 import { Img } from "./img";
 import { sanitizeMarkdownSchema } from "../../utils/markdownSanitize";
 import { useContext, useMemo } from "react";
+import { useLocale } from "../../utils/localeContext";
 import { ThemeContext } from "../../utils/themeContext";
 import { isDarkPaintTheme } from "../../utils/mermaidTheme";
 import { mermaidForViewer } from "./mermaidViewer";
@@ -18,6 +19,7 @@ import { mermaidForViewer } from "./mermaidViewer";
 export const sanitize = sanitizeMarkdownSchema;
 export default function ({ content }: { content: string }) {
   const { theme } = useContext(ThemeContext);
+  const { locale } = useLocale();
   const paintKey = isDarkPaintTheme(theme) ? "dark" : "light";
   const plugins = useMemo(
     () => [
@@ -30,9 +32,9 @@ export default function ({ content }: { content: string }) {
       customCodeBlock(),
       LinkTarget(),
       Heading(),
-      Img(),
+      Img(locale),
     ],
-    [theme],
+    [theme, locale],
   );
   return <div className="markdown-body">
     <Viewer key={paintKey} value={content} plugins={plugins} remarkRehype={{ allowDangerousHtml: true }} sanitize={sanitize} />

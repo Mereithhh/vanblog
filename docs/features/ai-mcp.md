@@ -1,66 +1,37 @@
 ---
-title: 内置运营 Agent、AI 润色与 MCP Server
+title: 用 AI 改文章、管理博客
+description: 在写作时打开 AI 侧栏，比较文字修改建议，也可以连接自己的 AI 工具。
 icon: robot
 order: 1
 ---
 
-VanBlog 作为 **AI 时代的新博客（AI-Native Blog）**，不仅内置了标准 **MCP Server（`/api/mcp` · 50 工具）** 与编辑器 **AI 润色抽屉**，更在后台内置了支持 **全屏工作台（`/admin/agent`）** 与 **无遮罩可拖拽分栏（`⌘J` / `Ctrl+J`）** 的对话式运营 Agent——无需外接 IDE，直接在后台通过对话调用 50 个原生 MCP 工具、外接任意自定义 HTTP MCP Server 与自定义 Skills，完成写作润色、深度访客与内容分析、站点全量配置修改、主题插件切换与评论治理。
+## 第一次使用
 
-<!-- more -->
+打开「系统设置」里的 AI 助手设置，选择 DeepSeek、OpenAI、Anthropic、OpenRouter 或 Ollama，按所选服务填写模型、地址和密钥。点「测试连接」，成功后保存。公开演示站不调用外部模型。
 
-## 零、后台内置交互式运营 Agent（全屏 + 无遮罩可拖拽分栏）
+## 边写边问
 
-VanBlog Agent 提供**两种无缝共享同一实时会话的交互模式**，随时一键互切、不丢失对话记录或待审批卡片：
+打开文章，按 `⌘J` 或 `Ctrl+J`，就能在正文旁边提问。比如「帮我想三个标题，保留清晨散步的感觉」。可以拖动中间的分隔线调整宽度。手机上对话从底部展开。
 
-### 1. 全屏沉浸工作台（`/admin/agent`）
-点击左侧边栏 **VanBlog Agent**（或在分栏面板右上角点「全屏工作台」）进入专属宽屏界面：左侧常驻运营技能（Skills）、`50 原生工具` / `外部 MCP` 接入状态与执行安全策略，中央宽画布完整展示 DeepSeek 思考过程、并行工具调用轨迹、Markdown 数据表格与写操作审批卡。
+想改一段话，选中它，点「AI 润色」，再选精简、纠错或翻译。对照原文看完建议，点应用才会替换。需要撤回时可以打开历史版本。
 
-![VanBlog Agent 全屏工作台：并行调用工具与写操作审批卡](/assets/v2/agent-fullscreen-light.webp)
+![在编辑器旁边讨论一篇游记的标题](/assets/v2/agent-split-editor-light.webp)
 
-### 2. 无遮罩可拖拽分栏停靠（`⌘J` / `Ctrl+J`）
-在后台任意页面按 **`⌘J` / `Ctrl+J`** 或点击侧栏顶部的 **分栏对话 Agent** 按钮：
+## 看看哪些文章有人读
 
-- **桌面端真分栏、零遮罩**：直接停靠在当前页面右侧，**不加黑幕遮罩、不阻断左侧任何点击或输入**——你可以一边在双模式编辑器里修改正文、或在文章列表页筛选文章，一边让右侧 Agent 盘点数据、补全标签或起草大纲；
-- **自由拖拽调宽 + 自动感知上下文**：拖动左右分隔线可随时调整分栏宽度（自动持久化，双击分隔线还原默认宽度）；在编辑器中打开文章或草稿时，Agent 自动注入当前 `articleId` / `draftId` 上下文；
-- **移动端原生底部抽屉**：窄屏下自动切换为贴手势的圆角底部抽屉，零横向溢出。
+在后台侧栏打开「VanBlog Agent」，或把刚才的对话切到全屏。切换后可以接着聊。试着问「最近一个月，哪几篇文章读的人最多？」或者「把还没写完的草稿列出来」。
 
-![编辑器旁无遮罩可拖拽分栏 Agent：边写正文边协作](/assets/v2/agent-split-editor-light.webp)
+![在全屏窗口中查看对话](/assets/v2/agent-fullscreen-light.webp)
 
-![文章管理页旁无遮罩分栏 Agent：并排盘点与站点运营](/assets/v2/agent-split-articles-light.webp)
+查询通常会直接执行。默认情况下，助手在发布、删除或修改设置前会停下来，列出要做的改动。核对文章和操作内容后，可以批准或拒绝。启用自动执行会跳过这一步。
 
-### 3. Skills、外接自定义 MCP 与人机协作安全护栏
+## 接入自己的工具
 
-- **5 套内置 Skills + 自定义 Skills**：
-  - `全能站务助手`：兼顾内容创作、数据分析、站点配置与评论治理；
-  - `数据分析与配置`：读取全量 PV/UV 趋势、热门阅读榜、内容健康度并直接调整站点信息/菜单/友链/主题/插件；
-  - `写作与润色编辑`：起草草稿、续写、去 AI 味润色、补标签与摘要，自动感知当前编辑器文章；
-  - `评论巡检与回复`：拉取待审/最近评论与违禁词配置，识别广告灌水并按博主风格拟定回复；
-  - `SEO & GEO 体检`：检查文章摘要、标题、标签、分类碎片与 GEO 结构化建议；
-  - 支持在「系统设置 → AI 助手 & MCP」中自由添加**外接自定义 Streamable HTTP MCP Server**（一键「测试并发现工具」）与**自定义 Skills**；
-- **读写分层防越权**：
-  - 所有**只读工具**自动执行并经 `<tool_output untrusted="true">` 隔离边界包装，防范评论或外部内容 Prompt Injection；
-  - 所有**写操作 / 配置修改 / 发布 / 删除工具**默认暂停弹出「批准/拒绝」审批卡并展示完整 JSON 参数（也可在当前会话手动开启自动执行）；演示模式（`VAN_BLOG_DEMO=true`）自动禁用执行。
+MCP 是 AI 助手调用其他工具的一种方式。例如，想让助手也能查自己的知识库，可以在设置中添加支持 Streamable HTTP 的 MCP 服务。输入地址和认证信息，点「测试并发现工具」，核对清单后保存。只想查资料时可以设为只读。
 
----
+## 从外部 AI 工具管理 VanBlog
 
-## 一、配置 AI 模型与外接自定义 MCP
-
-进入后台 **站点管理 → 系统设置 → AI 助手 & MCP**：
-
-- 一键套用 **DeepSeek / DeepSeek R1 / OpenAI / Anthropic / OpenRouter / Ollama** 快捷预设，填写 `API Key` 后点击 **测试连接** 并保存；
-- 在下方 **外接自定义 MCP Server** 卡片中添加任意 Streamable HTTP JSON-RPC 2.0 MCP Server（搜索、GitHub、Notion、Fetch 或自建服务），点击 **测试并发现工具** 实时展示工具清单，保存后内置 Agent 即可直接调用。
-
-![AI 模型预设与外接 Streamable HTTP MCP 实时发现工具](/assets/v2/admin-ai-mcp-settings-light.webp)
-
-### 编辑器内划词 Diff 润色
-
-打开任意文章或草稿编辑器，点击顶部工具栏 **「AI 润色」** 或在正文中划词即可改写、纠错、精简、翻译或生成摘要；替换正文前会**自动创建一条历史版本快照**，支持逐行 Diff 对比与随时回滚。
-
----
-
-## 二、原生 MCP Server（`/api/mcp` · 50 个工具）
-
-VanBlog 实现了标准的 **Model Context Protocol（Streamable HTTP JSON-RPC 2.0）** 服务端，无需额外 Sidecar 或本地桥接脚本。
+VanBlog 自带 `/api/mcp` 接口。可用工具包括文章、草稿、评论和站点设置。下方是连接自己博客的方法。
 
 ### 1. 生成 API Token
 
@@ -84,16 +55,16 @@ VanBlog 实现了标准的 **Model Context Protocol（Streamable HTTP JSON-RPC 2
 
 > 鉴权同时兼容 `Authorization: Bearer <TOKEN>` 与 `token: <TOKEN>` 两种请求头；`GET /api/mcp` 可直接查看当前站点的 MCP 能力清单。
 
-### 3. 内置 50 个 MCP 工具一览
+### 3. 可用工具（当前版本共 50 个）
 
 | 类别 | 工具名 | 说明 |
 | --- | --- | --- |
 | **文章与草稿** | `list_articles` / `get_article` / `create_article` / `update_article` / `delete_article` / `list_drafts` / `get_draft` / `create_draft` / `update_draft` / `publish_draft` | 列表检索、读取、发布、更新（自动存历史版本 + 触发 ISR）、草稿管理与软删除 |
 | **分类与标签** | `list_categories` / `create_category` / `update_category` / `delete_category` / `list_tags` / `rename_tag` | 查询、创建、重命名、合并标签与分类治理 |
 | **评论与反垃圾** | `list_comments` / `reply_comment` / `moderate_comment` / `delete_comment` / `get_comment_settings` / `update_comment_settings` | 筛选评论、博主回复、审核/置顶/删除、查看和修改违禁词等评论配置 |
-| **站点全量配置** | `get_site_info` / `update_site_info` / `get_menus` / `update_menus` / `list_friend_links` / `upsert_friend_link` / `delete_friend_link` / `list_socials` / `upsert_social` / `delete_social` / `get_about` / `update_about` / `list_custom_pages` / `upsert_custom_page` / `delete_custom_page` / `get_layout_config` / `update_layout_config` | 读写站点元数据、多级导航菜单、友链、社交链接、关于页、自定义页面与自定义 CSS/JS/Head |
+| **站点设置** | `get_site_info` / `update_site_info` / `get_menus` / `update_menus` / `list_friend_links` / `upsert_friend_link` / `delete_friend_link` / `list_socials` / `upsert_social` / `delete_social` / `get_about` / `update_about` / `list_custom_pages` / `upsert_custom_page` / `delete_custom_page` / `get_layout_config` / `update_layout_config` | 读写站点元数据、多级导航菜单、友链、社交链接、关于页、自定义页面与自定义 CSS/JS/Head |
 | **主题与插件** | `list_themes` / `activate_theme` / `update_theme_config` / `list_plugins` / `update_plugin` | 切换前台主题、调整主题样式/参数、启停与配置内置/自定义插件 |
 | **深度数据分析** | `get_analytics`（`all` / `overview` / `viewer` / `article` / `health`） | 访客 PV/UV 趋势、热门阅读榜、分类/标签分布、无标签与大小写重复标签体检、评论状态统计 |
 | **版本、图床与运维** | `list_revisions` / `restore_revision` / `list_images` / `polish_article` / `trigger_isr` | 历史版本回滚、图床查询、AI 润色与全站 ISR 刷新 |
 
-同时暴露站点只读 Resources（文章列表、站点元信息、活跃主题与插件）及常用写作 Prompts（技术博客润色、周报整理、摘要生成）。
+还提供只读资料（文章列表、站点元信息、活跃主题与插件）及常用写作 Prompts（技术博客润色、周报整理、摘要生成）。

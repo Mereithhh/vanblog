@@ -72,10 +72,10 @@ export default function (props: {
         return "该文章已加密，点击 `阅读全文` 并输入密码后方可查看。";
       }
       return articleOverviewMarkdown(content);
-    } else {
-      return content.replace("<!-- more -->", "");
     }
-  }, [props, lock, content]);
+    // The viewer removes HTML comments, but preserves them inside code.
+    return content;
+  }, [props.type, props.private, content]);
 
   // The drawer checks for headings. Skip parsing the entire article on list pages.
   const showToc = props.type === "article";

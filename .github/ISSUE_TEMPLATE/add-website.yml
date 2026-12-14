@@ -1,6 +1,6 @@
 ---
 name: 样例提交
-description: 在 "谁在使用" 中加入您的网站
+description: 把你的博客加入「谁在使用」 / Share your blog
 title: '[样例提交]: '
 labels:
   - 样例提交
@@ -9,7 +9,7 @@ body:
     id: name
     attributes:
       label: 网站名 | Site Name
-      description: 请网站名 | Please supply the name of your site.
+      description: 请填写博客名称。 | Enter the name of your blog.
       placeholder: ex. Mereith's Blog
     validations:
       required: true
@@ -18,7 +18,7 @@ body:
     id: url
     attributes:
       label: 网站地址 | Website URL
-      description: 请提供您用 VanBlog 搭建的网站地址 | Please supply a website url which powered by VanBlog.
+      description: 请提供用 VanBlog 搭建的公开网址。 | Enter the public address of your VanBlog site.
       placeholder: ex. https://blog-demo.mereith.com
     validations:
       required: true

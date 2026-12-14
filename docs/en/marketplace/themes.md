@@ -1,39 +1,31 @@
 ---
-title: Theme Marketplace
+title: Theme marketplace
+description: Compare layouts in light and dark mode, then change themes in the dashboard.
 icon: palette
 order: 1
 ---
 
-# 🎨 Official VanBlog Theme Marketplace
+Open **Themes** in the dashboard. Select a theme and activate it. New blogs start with Studio. Updates preserve your choice. Use the theme settings to adjust fonts, colors or custom CSS.
 
-Maintained by **Mereith**. Every official theme ships with **Light & Dark modes**, **responsive mobile layout**, and **full i18n (`zh-CN` / `en` / `zh-TW`)**.
+| Theme | ID | Layout |
+| --- | --- | --- |
+| VanBlog Classic | `default` | A chronological list of posts with the author profile and categories in a sidebar. |
+| VanBlog Studio | `vanblog-v2` | Feature your latest story above a two-column digest. Posts without a cover get an illustration. |
+| Editorial Serif | `editorial-serif` | A warm page, serif type and longer excerpts for essays and long reads. |
+| Minimal Mono | `minimal-mono` | Browse by date in a single monochrome column without covers or sidebars. |
+| Midnight Ocean | `midnight-ocean` | A moonlit seascape and blue markers with a deep navy night mode. |
+| Swiss Brutalist | `swiss-brutalist` | Bold numbers, heavy rules and large headlines for a collection of related posts. |
+| Atelier Bento | `atelier-bento` | A double-width feature and a grid of covers for photography and design portfolios. |
+| NexT Scholar | `next-scholar` | Keep your profile and topics in view alongside a stream of study notes. |
+| Fluid Glass | `fluid-glass` | A mountain panorama above alternating photos and text for travel journals. |
+| Terminal Cyber | `terminal-cyber` | A compact, monospaced log with shell prompts for technical notes. |
+| Nordic Calm | `nordic-calm` | Snowy peaks and a spacious blue-grey column for a chronological journal. |
+| Research Folio | `research-folio` | Introduce your research, link to your CV and group posts into publications, projects and notes. |
 
-> - **Machine-Readable Registry JSON**: [`https://vanblog.mereith.com/marketplace/themes.json`](https://vanblog.mereith.com/marketplace/themes.json)
-> - **How to Install**: Open **Admin → Themes → Theme Marketplace** to browse categories, preview palettes, and activate or install themes in one click.
+[Download the catalog](/marketplace/themes.json)
 
-## Official First-Party Themes (10)
+## Share a theme
 
-| Theme | ID | Category | Design Inspiration | Highlights | Author |
-| --- | --- | --- | --- | --- | --- |
-| **VanBlog Default** | `default` | Classic | VanBlog Classic | 100% faithful to the classic minimalist VanBlog layout | Mereith |
-| **Editorial Serif** | `editorial-serif` | Editorial | [open-design](https://github.com/nexu-io/open-design) Editorial / Claude | Warm paper canvas, literary serif typography, terracotta highlights | Mereith |
-| **Minimal Mono** | `minimal-mono` | Minimal | [open-design](https://github.com/nexu-io/open-design) Minimal | Distraction-free monochrome minimalism with crisp hairline borders | Mereith |
-| **Midnight Ocean** | `midnight-ocean` | Modern | Midnight Ocean | Deep navy night-first palette with sky-blue highlights & Tokyo Night code | Mereith |
-| **Swiss Brutalist** | `swiss-brutalist` | Modern | [open-design](https://github.com/nexu-io/open-design) Brutalism & Swiss Grid | Crisp 2px ink borders, hard offset shadows, dot grid & vermilion accents | Mereith |
-| **Atelier Bento** | `atelier-bento` | Modern | [open-design](https://github.com/nexu-io/open-design) Atelier Zero & Bento | Tactile 16px Bento cards, warm stone canvas & frosted sticky navbar | Mereith |
-| **NexT Scholar** | `next-scholar` | Classic | Hexo NexT | Iconic 3px top accent bar, sharp academic cards & timeless hierarchy | Mereith |
-| **Fluid Glass** | `fluid-glass` | Modern | Hexo Fluid | Translucent glassmorphism navbar, sky-indigo gradients & layered depth | Mereith |
-| **Terminal Cyber** | `terminal-cyber` | Developer | [open-design](https://github.com/nexu-io/open-design) Hermes Terminal & Hexo Cactus | Monospace headings, `>` prompt prefixes & phosphor emerald highlights | Mereith |
-| **Nordic Calm** | `nordic-calm` | Minimal | Nord Palette | Snow Storm & Frost by day, Polar Night by dark — ultra-comfortable reading | Mereith |
+Export a `.vbtheme.json` file and include desktop and phone previews in both color modes. See the [theme development guide](https://github.com/Mereithhh/vanblog/tree/master/skills/vanblog-theme-dev).
 
-## Customizing Any Theme
-
-Open **Admin → Themes → Customize** to fine-tune:
-- Single-column centered reading layout (`centeredLayout`)
-- Code block syntax theme (`default`, `github`, `atom-one-dark`, `tokyo-night`)
-- Accent color (`--vanblog-accent`) and custom typography
-- Theme-level CSS, `<head>` HTML, custom JavaScript, or an external custom frontend renderer URL
-
-## Submit Your Theme
-
-Open a PR to [Mereithhh/vanblog](https://github.com/Mereithhh/vanblog) adding your theme entry (with `manifest.i18n` covering `zh-CN`, `en`, and `zh-TW`) to `docs/.vuepress/public/marketplace/themes.json`. Once merged, it appears immediately in every VanBlog Admin's Theme Marketplace tab!
+To propose an addition to VanBlog, [open a pull request](https://github.com/Mereithhh/vanblog/pulls) with the source and an example. The catalog is generated from the built-in definitions when preparing a release.

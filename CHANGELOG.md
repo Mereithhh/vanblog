@@ -1,21 +1,44 @@
 # Changelog
 
+## [2.6.0](https://github.com/Mereithhh/vanblog/compare/v2.5.0...v2.6.0) (2026-12-15)
+
+### 写文章更顺手，发布后也能保留排版
+
+- **首页摘要写到哪儿，你来定。** 点工具栏的 `more` 插入分隔线。在新位置再点一次，分隔线就会移过去。代码示例里的同名标记不会截断文章。
+- **选中文字，给它加个提示框。** 五种样式都能自定义标题。可以在源码和富文本之间切换，边写边预览，长文还能按目录跳转。
+- **直接复制照片。** 在编辑器里点「复制图片」，就能把图片粘到另一篇草稿。读者也能看图注、放大照片和复制图片。外部网站不允许复制时，可以复制链接。
+- **找回还没保存的内容。** 重新打开文章时可以检查本地副本。看到「仅存本机」时，请记得保存到服务器。加密文章请在关闭标签页前保存。
+- **更新和反馈更好找。** 管理员可以查看新版本改了什么，再决定是否安装。后台和编辑器都能报告问题或提建议。提交到 GitHub 的反馈公开可见，请先移除私人信息。
+
+[用一篇游记试试新版编辑器](https://vanblog.mereith.com/blog/vanblog-2-6) · [查看更新步骤](https://vanblog.mereith.com/guide/update)
+
+### Write, preview and publish with fewer clicks
+
+- Set or move the homepage excerpt divider with `more`. Examples inside code no longer cut off a post.
+- Turn selected text into a titled callout. Follow long drafts with a synchronized preview and outline.
+- Copy pictures into other posts. Readers can enlarge photos, see captions and copy images or links.
+- Review unsaved local edits when reopening a post. Save protected posts before closing the tab.
+- Review new releases in the dashboard and send feedback directly from the editor.
+
+[Write a photo essay](https://vanblog.mereith.com/en/blog/vanblog-2-6) · [Update guide](https://vanblog.mereith.com/en/guide/update)
+
 ## [2.5.0](https://github.com/Mereithhh/vanblog/compare/v2.4.0...v2.5.0) (2026-12-15)
 
-### 后台一键热更新（OTA · 国内外双线镜像 + 自动回滚）· Signed In-Container OTA Hot Updates
+### 边写边问 AI，也能在后台检查更新
 
-- **国内外双线友好**：新增容器内签名热更新体系，支持 `自动双线择优`（并发探测国内镜像与 GitHub Releases，优先走最快可用源并自动回退）、`国内优先`（官网国内镜像 / GHFast / GHProxy）、`海外优先` 及自定义内网/私有镜像源。
-- **Ed25519 验签 + SHA256 + 防越权解压**：镜像内置官方 Ed25519 公钥，严格校验 `ota-manifest.json` 签名与 `.tar.gz` 哈希，拦截 tar 路径穿越；支持 `minBaseImageVersion` 与 `abiVersion` 底包兼容性门禁。
-- **平滑热切 + 30 秒健康检查自动回滚**：升级 `scripts/start.js` 为 `ota-supervisor`，Caddy `/admin` 指向动态软链 `/app/runtime/admin`（热更期间 HTTPS 不中断），新版本 30 秒内健康检查失败自动回滚到上一版本；后台支持手动一键回滚，K8s/GitOps 用户可通过 `VAN_BLOG_DISABLE_OTA=true` 关闭。
-- **CI 自动打包签名发布**：新增 `scripts/ota-pack.mjs` 与 `scripts/ota-keygen.mjs`，`release.yml` 发版自动生成并签名 `vanblog-ota-v*.tar.gz` 与 `ota-manifest.json` 附带发布。
-- **VanBlog Agent 全屏工作台 & 无遮罩可拖拽分栏（`⌘J`）**：新增独立全屏工作台路由 `/admin/agent`（左侧常驻 Skills、50 原生工具 / 外接 MCP 状态与安全策略开关，宽屏展示 Markdown 表格与审批卡）；桌面端 `⌘J` 升级为**真分栏并排布局**（零遮罩、不阻断左侧编辑器/文章列表交互，支持拖拽分隔线自由调宽并持久化、双击还原，且与全屏模式共享同一实时会话）；移动端保持原生底部抽屉；审批卡超长参数自动限高滚动。
-- **图床管理与前台体验修复**：修复 `/admin/static/img` 缺失分页控件、搜索参数不匹配（`search` vs `keyword`）及孤立图清理 404（补全 `POST /api/admin/img/unused/cleanup`），新增分页器（24/48/96 每页）与点击放大灯箱预览（缩放、`←`/`→`/`Esc`、一键复制链接与 Markdown）；为 `vanblog-v2` 等主题首页补全阅读量、评论数与作者社交链接。
-- **全链路 3 轮走查与关键 Bug 修复**：
-  - **认证安全**：修复初始化（`/admin/init`）、重置密码（`/admin/user/restore`）、修改密码及协作者创建/更新未对密码做前端 `encryptPwd` 哈希导致登录返回 401 的严重问题。
-  - **前台稳定性**：修复 `useStickySidebar` 向 Headroom 传入含空格类名 `"side-bar no-submenu"` 导致文章详情页 TOC 卸载/重渲染时抛异常崩溃；修复评论组件 `WaLine` 与阅读计数 `PostViewer` 在客户端路由切换/翻页时未随路径刷新的问题。
-  - **后台配置与数据管理修复**：修复图床 S3 配置字段未嵌套到 `s3Config`、评论 SMTP 配置未写入 `smtp.*` 点分键与缺失违禁词/登录限制开关、分类隐藏开关字段 `hide`/`hidden` 错位、自定义插件 JSON 配置文本框无法编辑、Dashboard 草稿/待审评论总数被分页条数截断；补全站点 `siteInfo` 12 项开关与基础字段、自定义 Head、评论/草稿/日志分页搜索、导航菜单/社交媒体/协作者/自定义页面完整 CRUD 与错误提示。
+- **不离开文章就能问 AI。** 接入模型后，按 `⌘J` 或 `Ctrl+J` 在编辑器旁打开对话。可以拖动分隔线，也可以把同一段对话切到全屏。默认情况下，助手改动站点数据前会请你确认。
+- **先检查，再决定要不要更新。** 在系统设置里检查新版本。支持直接安装时，保存草稿后再更新，博客会短暂重启。新版无法启动时，系统会尝试恢复上一版。部分版本仍需[更新 Docker 镜像](https://vanblog.mereith.com/guide/update)。
+- **找图更方便。** 可以按名称搜索、翻页和放大预览，确认后复制链接或 Markdown。修复了清理未引用图片时找不到操作入口的问题。
+- **修复读写和管理问题。** 修复了部分用户创建账号或改密码后无法登录、文章目录偶尔导致页面崩溃、翻页后评论和阅读量未刷新等问题。也修正了图片存储、邮件通知、分类可见性、插件设置及概览统计。
 
-Introduced signed in-container OTA hot updates (`v2.5.0`) with dual-region (China + Global) multi-mirror racing/fallback, Ed25519 manifest signature + SHA256 verification, tar path-traversal protection, base-image ABI gating, atomic `/app/runtime/admin` symlink swaps (zero Caddy/HTTPS interruption), 30-second health-check auto-rollback supervisor, one-click manual rollback, and `VAN_BLOG_DISABLE_OTA=true` opt-out.
+维护者可以用 `VAN_BLOG_DISABLE_OTA=true` 关闭后台安装，继续由部署平台更新。更新时会验证官方版本清单的签名和文件完整性，检查程序依赖是否兼容。
+
+### Write with AI and check for updates in the dashboard
+
+- Chat beside a draft with `⌘J` or `Ctrl+J`. Resize the panel or continue the same conversation in a full window. By default, the assistant asks before making changes.
+- Check for updates in Settings. Installing restarts the blog briefly. If startup fails, VanBlog attempts to restore the previous version. Some releases require [a new Docker image](https://vanblog.mereith.com/en/guide/update).
+- Search images by name, browse by page, open full-size previews and copy links or Markdown. Cleanup of unused images works again.
+- Fixes cover sign-in after password changes, the article table of contents, comment and view counts after navigation, image storage, email settings, category visibility, plugin configuration and dashboard totals.
 
 ## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
 

@@ -1,18 +1,21 @@
 # VanBlog
 
-> An AI-native self-hosted blog and Headless CMS built for the AI era. Created by Wang Lu (Mereith).
+> VanBlog is open source software for running a personal blog on your own server. Write in Markdown or rich text, share photos, manage comments and choose from 12 themes and 12 plugins.
 
-## Highlights (v2.4.0)
-- **Built-in Studio Agent (`⌘J`)**: Zero-bloat tool-calling harness over all 50 native VanBlog tools (writing, deep PV/UV & content-health analytics, full site/menu/link/social/theme/plugin/layout/comment config) plus custom external Streamable HTTP MCP servers and custom skills. Read-only tools execute automatically; writes default to one-click approval (optional per-session auto-approve). Supports DeepSeek (with reasoning display), OpenAI-compatible, and Anthropic streaming APIs on desktop and mobile.
-- **Full-stack GEO & AI search readiness**: Dynamic `/llms.txt` & `/llms-full.txt`, `/post/:slug.md` & `Accept: text/markdown` content negotiation, SSR JSON-LD, JSON Feed, and AI crawler `robots.txt` presets.
-- **External AI / Agent ecosystem**: Server MCP (`/api/mcp`, 50 tools), browser WebMCP (12 tools), and official Agent Skills (`npx skills add Mereithhh/vanblog`).
-- **Highly customizable & developer friendly**: 12 trilingual themes across 7 layout shells, `.vbtheme.json` import/export, 12 built-in + custom plugins, pure Headless CMS mode (`VAN_BLOG_CMS_ONLY=true`), and `@vanblog/hexo-bridge`.
-- **Single-container core**: Embedded SQLite (with automatic MongoDB compatibility), dual-mode editor (CodeMirror 6 ↔ TipTap), native comments, native S3/R2/RustFS/WebP image host, and Caddy auto HTTPS in ~165 MB.
+## From the blog
 
-## Quick Start
-```bash
-curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
-```
+- [Write a photo essay with VanBlog 2.6](https://vanblog.mereith.com/en/blog/vanblog-2-6). Set a homepage excerpt, add a titled tip, copy photos, and check the published layout.
+
+## Getting started
+
+- [Install with SQLite](https://vanblog.mereith.com/en/guide/get-started) to run one Docker container. The interactive setup script uses MongoDB.
+- [Back up your blog](https://vanblog.mereith.com/en/guide/backup) before updating an existing installation.
+- [Check for updates](https://vanblog.mereith.com/en/guide/update) in the dashboard. Some versions require an updated Docker image.
+- [Release history](https://vanblog.mereith.com/changelog) lists changes in each version.
+- [Write a post](https://vanblog.mereith.com/en/features/editor) and preview it before publishing.
+- [Connect an AI service](https://vanblog.mereith.com/en/features/ai-mcp) to revise a paragraph, ask about traffic or use external tools. By default the built-in assistant asks before making changes.
+- [Public content and feeds](https://vanblog.mereith.com/en/features/webmcp-geo) explains Markdown downloads, RSS and how AI tools can read published posts.
+- [Use your own frontend](https://vanblog.mereith.com/en/features/headless-cms-hexo) to publish with Hexo.
 
 ## Key Links
 - Official Website (ZH): https://vanblog.mereith.com/

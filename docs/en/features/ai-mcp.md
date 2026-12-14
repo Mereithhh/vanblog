@@ -1,44 +1,33 @@
 ---
-title: Studio Agent, AI Polish & MCP Server
-icon: robot
-order: 2
+title: Get help writing and managing your blog
+description: See how to connect an AI service, edit a paragraph and check which posts people read.
 ---
 
-# 🤖 Studio Agent, AI Writing Polish & Native MCP Server
+## Connect a model
 
-## Built-in Studio Agent (Full-Screen `/admin/agent` + Non-Blocking Split Pane `⌘J`)
+In Settings, choose an AI service such as DeepSeek, OpenAI, Anthropic, OpenRouter or Ollama. Enter the connection details, test the connection and save. The public demo does not make live model calls.
 
-VanBlog ships with an interactive operational Agent powered by a zero-bloat streaming tool-calling harness over **50 native MCP tools** plus **custom external Streamable HTTP MCP servers**. Two seamlessly synchronized modes share one live conversation session:
+## Ask a question beside a draft
 
-### 1. Full-Screen Studio (`/admin/agent`)
-Click **VanBlog Agent** in the sidebar (or click the expand icon from the split dock) for a dedicated workspace with a persistent Skills rail, `50 native tools` / external MCP status card, safety toggle, and wide Markdown/table canvas.
+Open a post and press `⌘J` or `Ctrl+J`. Ask for three possible titles or a simpler introduction. Drag the divider to adjust the width. On phones the conversation opens from the bottom.
 
-![VanBlog Agent Full-Screen Studio](/assets/v2/agent-fullscreen-light.webp)
+To revise a paragraph, select it and choose AI Polish. Compare the suggested changes before applying them. You can also return to a previous revision.
 
-### 2. Non-Blocking Resizable Split Pane (`⌘J` / `Ctrl+J`)
-Press **`⌘J` / `Ctrl+J`** anywhere in `/admin` to dock VanBlog Agent side-by-side with **zero modal backdrop**:
+![Chat alongside your draft](/assets/v2/agent-split-editor-light.webp)
 
-- **True side-by-side layout**: Edit posts in the Dual-Mode Editor or filter your Articles table on the left while chatting on the right — zero dimming or blocked clicks.
-- **Drag-to-resize & context-aware**: Drag the vertical divider handle to resize (width persisted automatically; double-click to reset). Opening a post/draft in the editor automatically attaches its active context.
-- **Mobile bottom sheet**: Automatically adapts into a native gesture-friendly bottom sheet on narrow viewports.
+## Continue in a larger window
 
-![Non-Blocking Resizable Split-Pane Agent beside Editor](/assets/v2/agent-split-editor-light.webp)
+Open VanBlog Agent in the sidebar or expand your chat. The same conversation follows you. Try asking which posts had the most readers last month.
 
-![Non-Blocking Resizable Split-Pane Agent beside Articles](/assets/v2/agent-split-articles-light.webp)
+![Review a conversation in a larger window](/assets/v2/agent-fullscreen-light.webp)
 
-### 3. Skills, External Custom MCP & Safety Guardrails
-- **One-click presets**: DeepSeek (with collapsible `reasoning_content`), OpenAI, Anthropic, OpenRouter, and Ollama in **Admin → Settings → AI Assistant & MCP**.
-- **5 built-in skills + custom skills**: **General Studio Agent**, **Analytics & Site Config**, **Writer & Editor**, **Comment Moderator**, **SEO & GEO Auditor**, plus user-defined custom skills.
-- **Extensible via Custom MCP**: Attach any Streamable HTTP MCP server right in Settings with live **Test & Discover Tools**.
-- **Human-in-the-loop safety**: Read-only tools auto-run inside an `<tool_output untrusted="true">` prompt-injection boundary; every write, config edit, publish, moderation, or delete call pauses for one-click **Approve / Reject** confirmation with full JSON args (or optional per-session auto-approve). Disabled in `VAN_BLOG_DEMO=true` mode.
+The assistant can look up information directly. By default it asks before publishing, deleting or changing settings. Review the proposed changes before you approve them. Automatic approval skips this step.
 
-![AI Presets & Live External MCP Discovery](/assets/v2/admin-ai-mcp-settings-light.webp)
+## Connect other tools
 
-## Built-in AI Writing Assistant
-Inside the Markdown/TipTap editor, click **AI Polish** or select text to proofread, rewrite with line-by-line diffs, translate, summarize, or suggest tags. A revision snapshot is saved automatically before replacing content.
+MCP lets an assistant call tools from another service. For example, you can add a knowledge base that supports Streamable HTTP in AI settings. Test the connection, review the list of tools and save. Choose read-only access if you only need to look things up.
 
-## Native MCP Server (`/api/mcp` · 50 Tools)
-VanBlog exposes a built-in **Model Context Protocol (MCP)** endpoint at `/api/mcp` with **50 ready-to-use tools** covering articles, drafts, revisions, categories, tags, comments & anti-spam settings, site info, menus, friend links, socials, about, custom pages, custom CSS/JS/head, themes, plugins, deep PV/UV & content-health analytics, media, AI polish, and ISR.
+VanBlog also provides `/api/mcp` for external assistants. Use `GET /api/mcp` to see which tools your version provides.
 
 ### Connect Claude Code / Cursor / Codex
 

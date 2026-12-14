@@ -60,16 +60,6 @@ export default function DraftsPage() {
     }
   };
 
-  const handlePublish = async (d: any) => {
-    const res = await api.publishDraft(d.id, {});
-    if (res?.statusCode === 200) {
-      toast.success(`《${d.title}》已发布为正式文章`);
-      load(page, appliedSearch);
-    } else {
-      toast.error(res?.message || '发布失败');
-    }
-  };
-
   const handleDelete = async (d: any) => {
     if (!window.confirm(`确定删除草稿《${d.title}》吗？`)) return;
     const res = await api.deleteDraft(d.id);
@@ -147,7 +137,7 @@ export default function DraftsPage() {
                   <PenLine className="h-3.5 w-3.5" />
                   编辑
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => handlePublish(d)}>
+                <Button size="sm" variant="secondary" onClick={() => navigate(`/editor?type=draft&id=${d.id}&publish=1`)}>
                   <Send className="h-3.5 w-3.5" />
                   发布
                 </Button>

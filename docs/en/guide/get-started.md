@@ -4,18 +4,16 @@ icon: rocket
 order: 1
 ---
 
-# 🚀 Get Started in 30 Seconds
+## Run a new blog with Docker
 
-VanBlog v1.1 runs everything inside **one single ~171 MiB Docker container** — Backend API, Next.js 14 storefront, Admin Dashboard, Native Comments, Embedded SQLite (Drizzle ORM), MCP Server, and automatic HTTPS via Caddy.
-
-## Option 1: One-Line Docker Quick Start (SQLite — Recommended)
+VanBlog can run in one container with SQLite. Mount the data and upload directories so that your content survives container replacement. If you already use MongoDB, keep your database connection and read the [update guide](./update.md).
 
 ```bash
 docker run -d \
   --name vanblog \
   --restart unless-stopped \
   -p 80:80 \
-  -e VAN_BLOG_DB_DRIVER=sqlite \
+  -e VAN_BLOG_DATABASE_DRIVER=sqlite \
   -e TZ=UTC \
   -v $(pwd)/vanblog-data/static:/app/static \
   -v $(pwd)/vanblog-data/log:/var/log \
@@ -24,11 +22,11 @@ docker run -d \
   mereith/van-blog:latest
 ```
 
-Then open `http://your-server-ip/admin` to complete the 1-minute initial setup!
+Then open `http://your-server-ip/admin` to create an administrator account and name your site.
 
 > **Tip**: Switch the Admin Dashboard to English immediately using the language selector in the top-right corner of the Login page or sidebar, and set **Site Settings → Site Language (i18n)** to `English (en)` if you want English as your blog's default locale.
 
-## Option 2: Docker Compose (SQLite)
+## Using Docker Compose with SQLite
 
 ```yaml
 services:
@@ -38,7 +36,7 @@ services:
     restart: always
     environment:
       TZ: UTC
-      VAN_BLOG_DB_DRIVER: sqlite
+      VAN_BLOG_DATABASE_DRIVER: sqlite
       VAN_BLOG_SQLITE_PATH: /app/data/vanblog.db
     volumes:
       - ./data/static:/app/static
@@ -51,13 +49,11 @@ services:
       - "443:443"
 ```
 
-## Upgrading from VanBlog v0.x (MongoDB)
+The setup script on the homepage uses a Compose configuration with MongoDB. Choose one of the examples above for a single container with SQLite.
 
-Existing MongoDB users can upgrade in-place with **zero breaking changes**: simply update the image tag to `mereith/van-blog:latest` and keep your existing `VAN_BLOG_DATABASE_URL`. Legacy Waline comments will automatically migrate into VanBlog's native comment system!
+## After installation
 
-## Next Steps
-
-- 🎨 Browse the [Official Theme Marketplace](/en/marketplace/themes.html)
-- 🧩 Explore the [Official Plugin Marketplace](/en/marketplace/plugins.html)
-- 🤖 Connect Claude / Cursor via [AI & MCP Server](/en/features/ai-mcp.html)
-- ⚡ Install the [Official VanBlog Agent Skill](/en/features/agent-skill.html)
+- [Write and preview your first post](/en/features/editor).
+- [Choose a theme](/en/marketplace/themes) or [enable a plugin](/en/marketplace/plugins).
+- [Connect an AI service](/en/features/ai-mcp) to revise your draft.
+- [Give your AI assistant a guide](/en/features/agent-skill) to maintaining VanBlog.

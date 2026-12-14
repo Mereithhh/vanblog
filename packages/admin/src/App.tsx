@@ -104,7 +104,16 @@ function AdminRoutes() {
                   <Route path="/agent" element={<AgentPage />} />
                   <Route path="/article" element={<ArticlesPage />} />
                   <Route path="/draft" element={<DraftsPage />} />
-                  <Route path="/editor" element={<EditorPage />} />
+                  <Route
+                    path="/editor"
+                    element={
+                      <EditorPage
+                        key={location.search}
+                        userId={meta.user.id ?? meta.user.name}
+                        version={meta.version}
+                      />
+                    }
+                  />
                   <Route path="/static/img" element={<MediaPage />} />
                   <Route path="/site/comment" element={<CommentsPage />} />
                   <Route path="/site/theme" element={<ThemesPage />} />
@@ -128,11 +137,25 @@ function AdminRoutes() {
   );
 }
 
+function AdminNotifications() {
+  const writing = useLocation().pathname.startsWith('/editor');
+  const offset = writing ? { bottom: 52 } : undefined;
+  return (
+    <Toaster
+      position={writing ? 'bottom-right' : 'top-right'}
+      offset={offset}
+      mobileOffset={offset}
+      richColors
+      closeButton
+    />
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter basename="/admin">
       <AdminRoutes />
-      <Toaster position="top-right" richColors closeButton />
+      <AdminNotifications />
     </BrowserRouter>
   );
 }

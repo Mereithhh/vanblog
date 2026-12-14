@@ -52,27 +52,27 @@ const PostPages = (props: PostPagesProps) => {
     ? `${origin}/post/${encodeURIComponent(articleSlug)}.md`
     : `/post/${encodeURIComponent(articleSlug)}.md`;
   const articleJsonLd = !props.article.private
-    ? JSON.stringify(
-        buildArticleJsonLd({
-          title: props.article.title,
-          slug: articleSlug,
-          content: props.article.content || "",
-          category: props.article.category,
-          tags: props.article.tags,
-          cover: props.article.cover,
-          author: props.author,
-          createdAt: props.article.createdAt,
-          updatedAt: props.article.updatedAt,
-          siteName: props.layoutProps.siteName,
-          siteUrl: props.siteUrl,
-          siteLanguage: props.layoutProps.siteLanguage,
-        })
-      ).replace(/</g, "\\u003c")
-    : "";
+    ? buildArticleJsonLd({
+        title: props.article.title,
+        slug: articleSlug,
+        content: props.article.content || "",
+        category: props.article.category,
+        tags: props.article.tags,
+        cover: props.article.cover,
+        author: props.author,
+        createdAt: props.article.createdAt,
+        updatedAt: props.article.updatedAt,
+        siteName: props.layoutProps.siteName,
+        siteUrl: props.siteUrl,
+        siteLanguage: props.layoutProps.siteLanguage,
+      })
+    : null;
+  const description = articleJsonLd?.["@graph"][0]?.description;
   return (
     <Layout
       option={props.layoutProps}
       title={props.article.title}
+      description={description}
       sideBar={
         hasToc(content) ? (
           <Toc content={content} showSubMenu={props.showSubMenu} />
@@ -90,6 +90,7 @@ const PostPages = (props: PostPagesProps) => {
           />
         )}
         <meta property="og:type" content="article" />
+        {description && <meta property="og:description" content={description} />}
         <meta property="og:title" content={props.article.title} />
         <meta property="og:url" content={canonicalUrl} />
         <meta
@@ -108,7 +109,7 @@ const PostPages = (props: PostPagesProps) => {
           <script
             type="application/ld+json"
             id="vanblog-ssr-article-jsonld"
-            dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
           />
         ) : null}
       </Head>

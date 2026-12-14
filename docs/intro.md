@@ -4,52 +4,24 @@ icon: circle-info
 order: 1
 ---
 
+VanBlog 是一款开源博客软件。文章和照片放在你自己的服务器上，写作、发布、回评论都在同一个后台。
+
 <!-- @include: @/info.snippet.md -->
 
-<!-- more -->
+## 从写第一篇文章开始
 
-## 特性
+- 用[编辑器](/features/editor)写一篇游记，可以直接拖入照片。写技术文章时，也能预览代码、表格、公式和流程图。
+- 接入自己常用的 [AI 服务](/features/ai-mcp)后，选中一段话让它改短一点。你可以比较两个版本，再决定要不要替换。
+- 从 [12 套主题](/marketplace/themes)中挑一种版式，按需开启[阅读进度、订阅和定时备份](/marketplace/plugins)。
+- [部署新博客](/guide/get-started)只需一个 Docker 容器。已有的 MongoDB 站点可以保留原来的数据库。日后可以在后台[检查更新](/guide/update)。
 
-- [x] **后台内置交互式运营 Agent（`⌘J`）+ 外接自定义 MCP**：直连 **50 个原生业务工具**（写稿润色、PV/UV 与内容健康深度分析、站点配置/菜单/友链/社交/自定义页/主题/插件修改、评论与违禁词治理），支持 DeepSeek 思考过程与多端响应式交互（桌面宽屏抽屉 / 移动端底部抽屉），并支持挂载任意自定义 Streamable HTTP MCP Server 与自定义 Skills。
-- [x] **全栈 GEO 与 AI 友好接口**：开箱提供动态 `/llms.txt`、`/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD、`/feed.json`、AI 爬虫 `robots.txt` 预设、浏览器原生 WebMCP（12 工具）、服务端 `/api/mcp`（50 工具）与官方 Agent Skills（`npx skills add Mereithhh/vanblog`）。
-- [x] **高度可定制 & 二次开发友好**：内置 **12 套三语多骨架主题**（7 套独立布局骨架、支持 `.vbtheme.json` 导入导出与在线编辑代码）、**12 款内置插件** + `vm` 沙箱自定义插件、纯 Headless CMS 模式（`VAN_BLOG_CMS_ONLY=true`）与 `@vanblog/hexo-bridge` 桥接。
-- [x] **ORM 双引擎（Drizzle ORM）**：开箱支持嵌入式 SQLite 单容器零依赖部署，100% 兼容 MongoDB 无缝升级与一键迁移。
-- [x] **100% 原生内置评论系统**（取代外挂 Waline）：嵌套回复、表情反应、防刷赞、违禁词过滤、先审后发、SMTP/Webhook 通知、原生后台管理，自动无损迁移历史 Waline 评论。
-- [x] **CodeMirror 6 ↔ TipTap 双模式无损编辑器**：实时预览代码高亮、KaTeX 公式与 Mermaid 图表，内置划词逐行 Inline AI Diff 润色与历史版本快照。
-- [x] **增强图床与原生 S3/R2/RustFS 存储**：支持本地、零依赖原生 S3 兼容存储与 PicGo，支持 Sharp WebP/AVIF 压缩、中文水印与未引用图片清理。
-- [x] 历史版本快照与恢复、文章模板、全站 Markdown ZIP 导出、快捷分享栏、自定义 `robots.txt` 与简/繁/英国际化。
-- [x] 极致轻量化单容器镜像（约 165 MiB，支持 amd64 / arm64），集成全栈 Playwright 无头浏览器端到端测试。
-- [x] 快到极致的响应速度，Lighthouse 接近满分。
-- [x] 独一份的按需全自动 HTTPS，甚至不用填域名。
-- [x] 包括完整的前后台和服务端。
-- [x] 前台和后台都为响应式设计，完美适配移动端和多尺寸设备。
-- [x] 前台和后台都支持黑暗模式，并可自动切换。
-- [x] 前台为静态网页（SSG），并支持秒级的增量渲染，每次改动无需重新构建全部页面。
-- [x] 静态网页，CDN 友好。
-- [x] 基于 React，项目工程化，二次开发友好。
-- [x] SEO 和无障碍友好，支持自定义文章路径。
-- [x] 版本号展示和更新提醒。
-- [x] 内置强大的分析功能，可统计访客等数据。并配有精美看板。
-- [x] 内嵌评论系统。
-- [x] 强大的 Markdown 编辑器，支持图表和数学公式，一键插入 more 标记，一键剪切板及本地图片上传，支持自定义高亮块语法，支持 Emoji 表情选取。
-- [x] TOC、草稿、代码复制、访客数、评论数、分类、标签、搜索、加密、友链、打赏、自定义导航栏。
-- [x] 多个布局设置，可自定义页面细节。
-- [x] 高度定制化，可添加自定义 CSS、HTML 和 JS 代码。
-- [x] 支持自定义页面。
-- [x] 可添加具有指定权限的协作者。
-- [x] 内置图床，并支持各种 OSS 图床、github 图床（外部图床基于 picgo）等。
-- [x] 支持上传图片自动添加水印，无论何种图床
-- [x] 极致轻量化，没有花里胡哨。页面秒切换、图片懒加载。
-- [x] 脚本一键部署，多种部署方式，支持 ARM 平台。
-- [x] 支持 GA、百度分析
-- [x] 简单易用的后台，支持数据的导出与导入。
-- [x] 支持 RSS 订阅
-- [x] 完善的 API，完全利用本项目后台和服务端，自己写前端或适配其他页面生成器
-- [x] 有较完善的日志记录，后台可直接查看登录日志和 Caddy 日志。
+## 写作和阅读
 
-## 目标
+[用一篇游记试试新版编辑器](/blog/vanblog-2-6)。点 `more` 就能设置首页摘要，给一段文字加上带标题的提示框，还能直接复制图片。读者可以用手机目录跳转，放大照片，复制代码。
 
-做一个专注于个人博客场景的一站式解决方案。不要那些花里胡哨的，简洁优雅，加载速度要快，该有的都有，拿来就用。
+![编辑一篇图文随笔](/assets/v2/admin-editor-light.webp)
+
+![同一篇文章在博客里的样子](/assets/v2/article-reader-light.webp)
 
 ## 初衷
 
@@ -63,74 +35,9 @@ order: 1
 
 所以就自己写了一个。核心是想搞一个一站式的，能把 `写博客本身` 这件事的体验做到极致的系统。
 
-## Why not xxx？
+## 反馈和参与
 
-- hexo/vuepress: 本身没有后台，每次写新文章后都要全量构建。
-- typecho: 依赖主题，不带统计分析，后台不好看、移动端拉跨。
-- wordpress: 有些臃肿，主题繁杂，不简洁，后台不好看、移动端拉跨。
-- hugo: 依赖主题，比较麻烦，需要构建，后台不好看。更多的还没怎么体验。
-
-另外我所见的大多数博客都不够快，相比之下我更想要更快的首屏加载速度 (FCP)，而不是太多花哨的装饰。
-
-## 维护
-
-现在这个项目由 AI 全自动维护：可复现的代码问题会复现、补测试并开 PR，changelog 与官网文档会同步更新。合并到 master 以及打 `v*` / `doc*` 发版 tag 仍由作者完成。欢迎继续提 issue 和 PR；「样例提交」仍由作者处理。
-
-## TODO
-
-- [x] 标签管理
-- [x] 黑暗模式图标样式优化
-- [x] 内嵌评论的邮件通知和 webhook
-- [x] 自定义 css
-- [x] 添加自定义 script 标签
-- [x] 添加自定义 html 代码
-- [x] 可添加具有自定义权限的协作者
-- [x] 自定义页面
-- [x] RSS 订阅
-- [x] 导入 md 创建文章/草稿功能
-- [x] 支持 mermaid 语法
-- [x] 替换编辑器为 bytemd（掘金同款）（老的编辑器有些臃肿，复制偶尔会有格式会错乱的问题）
-- [x] 精简前台 js 体积，优化性能
-- [x] 后台增加登录日志
-- [x] 内嵌评论系统
-- [x] 镜像集成 HTTPS 和自动证书申请续期
-- [x] 精简打包体积
-- [x] 自带图床
-- [x] 后台移动端优化
-- [x] 后台黑暗模式
-- [x] 友情链接展示
-- [x] 最近评论展示
-- [x] 捐赠信息展示
-- [x] 搜索可以快捷键选择
-- [x] 高级一点的 404 页面
-- [x] 自定义高亮块语法支持
-- [x] Emoji 表情选择器
-- [x] 自定义导航栏
-- [x] 后端性能优化一期（减少不必要的查询， ISR 防抖等）
-- [x] Token 管理
-- [x] picgo 插件安装
-- [x] 忘记密码
-- [x] 分类加密
-- [x] 隐藏分类
-- [x] 分类排序
-- [x] 自定义文字路径
-- [x] 完善可自定义上传文件的自定义页面功能（现在的自定义页面有潜在的 css 污染问题）
-- [x] 图片上传自动添加水印
-- [x] 快捷分享按钮
-- [x] 系统日志查看
-- [x] 增加在特定事件后触发执行自定义代码或 webhook 的扩展能力
-- [x] 上传图片自动压缩功能（WebP / AVIF）
-- [x] 批量操作文章草稿
-- [x] 插件系统
-- [x] 自定义主题（前端渲染器）系统
-- [x] 浏览器消息通知
-- [x] 文章/草稿的历史版本管理
-- [x] 精简配置项，尽可能移动到运行时配置
-- [x] 增加 ORM 层，适配更多数据库（Drizzle ORM + SQLite / MongoDB）
-- [x] 增加完整的 Playwright 无头浏览器 e2e 测试，集成到 CI
-- [x] 国际化（zh-CN / zh-TW / en）
-- [x] 原生内置评论系统（100% 替代外挂 Waline 并支持旧数据自动迁移）
-- [x] AI Agent 文章润色与 MCP Server (`/api/mcp`)
+到 [GitHub](https://github.com/Mereithhh/vanblog/issues/new/choose) 报告问题或提建议。告诉我你当时想做什么、点了哪里、实际发生了什么。截图里记得遮住私人信息。也可以从后台和编辑器直接打开反馈入口。
 
 ## 交流群
 
@@ -170,7 +77,7 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 
 ## 谁在使用
 
-以下社区站点均经 2026-12 实测可正常访问。如果您想把自己加进来，请提一个 [issue](https://github.com/Mereithhh/vanblog/issues/new?assignees=&labels=%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4&template=add-website.yml&title=%5B%E6%A0%B7%E4%BE%8B%E6%8F%90%E4%BA%A4%5D%3A+)，我会尽快添加的。
+这些博客由 VanBlog 搭建。想展示自己的博客，可以[提交站点](https://github.com/Mereithhh/vanblog/issues/new?template=add-website.yml)。
 
 - [Mereith's Blog](https://www.mereith.com)
 - [oldmoon](https://www.oldmoon.top/)
@@ -182,31 +89,3 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 - [Zelda110's Blog](https://blog.zelda-110.link/)
 - [周得水的小木屋 (极域)](https://zhoudeshui.top/)
 - [落花博客](https://blog.brightweb.top)
-
-## 预览图
-
-### v1.0.0 新特性界面
-
-![主题管理](./assets/v1/v1-admin-theme.png)
-
-![插件管理](./assets/v1/v1-admin-plugin.png)
-
-![AI 润色与 MCP Server](./assets/v1/v1-admin-ai-mcp.png)
-
-![编辑器 AI Agent 润色](./assets/v1/v1-admin-editor-ai.png)
-
-![前台快捷分享、表情反应与原生评论](./assets/v1/v1-comments.png)
-
-![后台原生评论管理](./assets/v1/v1-admin-comment.png)
-
-### 经典前后台界面
-
-![前台-白色](./assets/前台-白色.png)
-
-![前台-黑色](./assets/前台-黑色.png)
-
-![后台-白色](./assets/后台-白色.png)
-
-![后台-黑色](./assets/后台-黑色.png)
-
-![Lighthouse](./assets/lighthouse.png)

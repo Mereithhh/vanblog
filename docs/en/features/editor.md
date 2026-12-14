@@ -1,0 +1,28 @@
+---
+title: Write and preview a post
+description: Format Markdown or use the toolbar. Preview your work, compare AI edits and restore a draft.
+---
+
+## Write your draft
+
+Open a draft or post. In source mode you can type Markdown and see the result beside it. Rich text mode lets you format the post directly. Use source mode for custom HTML or complex Markdown. Check the preview before publishing.
+
+Type `/` to insert a table, code block, formula or diagram. To revise a paragraph with AI, select the text and compare the suggested edit with the original before applying it.
+
+## Format and preview your post
+
+![The editor with a live preview](/assets/v2/admin-editor-light.webp)
+
+Select text to format it in place. In source mode, use Ctrl+B, Ctrl+I and Ctrl+K for bold, italics and links. On macOS use ⌘ instead of Ctrl. Use the outline in the footer to jump between headings. Split preview scrolls with the source until you turn off **Sync scroll**. On phones, switch between editing and preview and use the arrow to expand the toolbar.
+
+Use **more** to insert or reposition the excerpt divider. Select text, open **Callout** and choose a style to wrap it in a titled block. To add an image, paste it, drop it into the editor or use **Paste image**. Hover over a picture in the preview or rich text editor to copy its pixels, Markdown or URL. On touch screens, tap the picture. If an external image host blocks copying, use the URL instead.
+
+**Saved locally** means the server has not received the edits. Reopen the post in the same browser to review the local copy. Restoring it loads the text into the editor. Press Ctrl+S or ⌘S to save it to the server. Password-protected posts keep edits in the current tab only. Restoring a historical revision updates the server after confirmation.
+
+Open **Writing tools** to import a Markdown body, export the post or review shortcuts. Before publishing a draft, add an excerpt divider (`<!-- more -->`), then review visibility, password, cover and path. An unlisted post does not require a password unless password protection is enabled.
+
+A caption appears below a standalone image with a title, such as `![River](/static/img/river.webp "Before sunrise")`. An image in a link still opens the link. Readers can enlarge photos and copy images or links. A remote image host may block copying the picture itself.
+
+To send feedback, select Feedback in the sidebar or editor. Review the public issue before submitting it. Remove private drafts, credentials and sensitive screenshots.
+
+![The published post with a table of contents](/assets/v2/article-reader-light.webp)

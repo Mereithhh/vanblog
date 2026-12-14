@@ -5,22 +5,15 @@ dir:
   order: 6
 ---
 
-::: info VanBlog
+## 常用指南
 
-VanBlog 目前处于快速迭代期，您可以先尝试参考升级指南进行升级，可能会解决一些问题：
-
-- [升级指南](../guide/update.md)
-
-:::
+- [部署时遇到问题](/faq/deploy)
+- [检查更新或恢复上一版](/faq/update)
+- [写作、排版和阅读](/faq/usage)
+- [忘记管理员密码](/faq/password)
 
 ## 问题反馈
 
-如果你在使用过程中遇到问题，请 [开一个 Issue](https://github.com/Mereithhh/van-blog/issues/new/choose)。可复现的代码问题会进入 AI 全自动排查和修复流程并开出 PR。
+[报告问题](https://github.com/Mereithhh/vanblog/issues/new?template=bug-report.yml)时，请写清你做了什么、原本希望看到什么、实际发生了什么。也可以[提建议](https://github.com/Mereithhh/vanblog/issues/new?template=reature-request.yml)，说说哪个步骤用起来不顺手。
 
-<AutoCatalog />
-
-<!-- ### 什么是 SSG / SSR
-
-### 能解释一下增量渲染吗？
-
-next.js 的 ISR 了解一下？开箱即用。 -->
+GitHub 上的反馈是公开的。请遮住密码、密钥、私人信息和未发布的文章内容。

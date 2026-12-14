@@ -1,3 +1,5 @@
+import { excerptSource } from "./summary";
+
 /**
  * Homepage / list cards render markdown before「阅读全文」.
  *
@@ -18,9 +20,8 @@ export function articleOverviewMarkdown(
   if (!content) {
     return content;
   }
-  if (content.includes("<!-- more -->")) {
-    return content.split("<!-- more -->")[0];
-  }
+  const excerpt = excerptSource(content);
+  if (excerpt !== content) return excerpt;
   if (content.length <= maxChars) {
     return content;
   }
@@ -34,6 +35,8 @@ function completeTruncatedInlineLinks(source: string, maxChars: number): string 
       end = Math.max(end, range.end);
     }
   }
+  // Never leave half a Unicode character at the edge of a short card.
+  if (/[\uD800-\uDBFF]/.test(source[end - 1])) end++;
   return source.slice(0, end);
 }
 

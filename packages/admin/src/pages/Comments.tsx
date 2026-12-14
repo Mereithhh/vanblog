@@ -114,7 +114,7 @@ export default function CommentsPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('comments')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            100% 原生内置评论系统 · 审核、置顶、回复、表情反应与 Waline 无损迁移
+            审核新留言、回复读者，或把重要评论置顶。
           </p>
         </div>
         <Button size="sm" variant="outline" disabled={migrating} onClick={handleMigrate}>

@@ -77,7 +77,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
 
   const activeTheme = themes.find((th) => th.active) || themes[0];
   const enabledPlugins = plugins.filter((p) => p.enabled).length;
-  const authorName = meta?.user?.nickname || meta?.user?.name || 'Mereith';
+  const authorName = meta?.user?.nickname || meta?.user?.name;
 
   const handleApproveComment = async (id: number) => {
     const res = await api.updateComment(id, { status: 'approved' });
@@ -108,12 +108,12 @@ export default function Dashboard({ meta }: { meta?: any }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {t('welcomeBack')}，{authorName}
+            {t('welcomeBack')}{authorName ? `，${authorName}` : ''}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {pendingCommentsTotal > 0
-              ? `当前有 ${pendingCommentsTotal} 条待审核评论 · 站点运行健康`
-              : '所有内容与 AI 协议运行正常，随时开始新的创作。'}
+              ? t('commentsForReview').replace('{count}', String(pendingCommentsTotal))
+              : t('noCommentsForReview')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -344,7 +344,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
           <Card data-testid="bento-ecosystem-card" className="p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold">{t('ecosystemStatus')}</h2>
-              <Badge variant="success">{meta?.version || 'v2.5.0'}</Badge>
+              <Badge variant="success">{meta?.version || '—'}</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
@@ -373,7 +373,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
                   <span>{t('activePluginsLabel')}</span>
                 </div>
                 <div className="mt-1.5 text-xs font-semibold">
-                  {enabledPlugins} / {plugins.length} 运行中
+                  {enabledPlugins} / {plugins.length}
                 </div>
               </Link>
 
@@ -385,7 +385,7 @@ export default function Dashboard({ meta }: { meta?: any }) {
                   <Cpu className="h-3.5 w-3.5" />
                   <span>{t('mcpStatusLabel')}</span>
                 </div>
-                <div className="mt-1.5 text-xs font-semibold">50 MCP + WebMCP</div>
+                <div className="mt-1.5 text-xs font-semibold">{t('connectAi')}</div>
               </Link>
 
               <a
@@ -396,9 +396,9 @@ export default function Dashboard({ meta }: { meta?: any }) {
               >
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Database className="h-3.5 w-3.5" />
-                  <span>GEO / llms.txt</span>
+                  <span>{t('publicIndex')}</span>
                 </div>
-                <div className="mt-1.5 text-xs font-semibold">已启用 · .md</div>
+                <div className="mt-1.5 text-xs font-semibold">llms.txt</div>
               </a>
             </div>
           </Card>

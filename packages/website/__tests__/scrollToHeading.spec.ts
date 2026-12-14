@@ -29,6 +29,17 @@ describe("headingScrollTop", () => {
 });
 
 describe("scrollElUntilSettled", () => {
+  it("respects user input while the heading position is settling", async () => {
+    const controller = new AbortController();
+    const jumps: number[] = [];
+    await scrollElUntilSettled({ offsetTop: 600 } as HTMLElement, 56, {
+      signal: controller.signal,
+      jump: async (top) => jumps.push(top),
+      waitFrame: async () => controller.abort(),
+    });
+    expect(jumps).toEqual([]);
+  });
+
   it("re-scrolls when heading offsetTop grows after images load", async () => {
     const position = { offsetTop: 240 };
     const el = position as HTMLElement;

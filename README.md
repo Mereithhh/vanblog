@@ -9,8 +9,8 @@
 <h1 align="center">VanBlog</h1>
 
 <p align="center">
-  <strong>An AI-native self-hosted blog &amp; Headless CMS built for the AI era.</strong><br/>
-  Full-screen + non-blocking resizable split-pane Agent (<code>⌘J</code>) · 50 native MCP tools &amp; custom HTTP MCP · Full-stack GEO · Ed25519-signed dual-region OTA hot updates · 12 multi-shell themes · ~165 MiB SQLite container.
+  <strong>An open source blog on your own server.</strong><br/>
+  Write posts, share photos and reply to readers. Connect an AI assistant when you want a second opinion.
 </p>
 
 <p align="center">
@@ -28,53 +28,51 @@
   <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (12)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/marketplace/plugins"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>⚡ Agent Skill</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>Guides for AI assistants</strong></a> ·
   <a href="https://www.mereith.com/post/203"><strong>✍️ Why v2 (Author's Note)</strong></a>
 </p>
 
-## What makes VanBlog AI-native
-
-- **Built-in Studio Agent (Full-Screen `/admin/agent` + Non-Blocking Resizable Split Pane `⌘J`).** Plug in DeepSeek, OpenAI, Anthropic, or Ollama and work side-by-side with zero backdrop dimming — drag the divider to resize while editing posts or browsing articles, jump to the full-screen Studio without losing live session state, or swipe on mobile via the native bottom sheet. Runs over **50 native operational tools** (writing, PV/UV & content-health analytics, site/menu/link/social/theme/plugin config, moderation) plus **custom external Streamable HTTP MCP servers** and custom skills, with automatic read-only execution and human-in-the-loop **Approve / Reject** cards for writes.
-- **GEO-friendly out of the box.** Dynamic `/llms.txt` and `/llms-full.txt`, clean Markdown at `/post/:slug.md` and `Accept: text/markdown` content negotiation, SSR JSON-LD (`WebSite`, `BlogPosting`, `FAQPage`), JSON Feed (`/feed.json`), and AI crawler `robots.txt` presets so search engines and LLMs cite your work accurately.
-- **First-class external Agent ecosystem.** Expose `/api/mcp` (the exact same 50 tools) and browser-native WebMCP (12 tools), plus official skills via `npx skills add Mereithhh/vanblog` so Claude Code, Cursor, or Codex can draft, configure, moderate, and troubleshoot cleanly.
-- **Ed25519-signed dual-region OTA hot updates.** Upgrade minor releases right from Admin Settings in ~5 seconds with zero Caddy/HTTPS downtime — racing China & Global mirrors, verifying Ed25519 signatures + SHA256 hashes, auto-rolling back if health checks fail within 30 seconds, and using symlink-free `NODE_PATH` loading for NAS/SMB/edge devices.
-- **Zero-compromise core blogging.** ~165 MiB single container with embedded SQLite (100% compatible with existing MongoDB sites), 12 trilingual themes across 7 distinct layout shells (`.vbtheme.json`), 12 plugins, Headless CMS + `@vanblog/hexo-bridge`, lossless CodeMirror 6 ↔ TipTap editor, built-in comments, and native S3/R2/WebP media hosting.
-
 ## Start here
 
-- **Try the Studio & Agent.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) (`demo` / `demo`), open **VanBlog Agent** full-screen or press `⌘J` for the non-blocking split pane. (The public demo disables writes and live LLM calls.)
-- **Self-host in one minute.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB deployments upgrade seamlessly, and routine updates happen in-place via signed OTA.
-- **Pick a layout shell or go Headless.** Try Terminal for technical notes, Research Folio for an academic homepage, Editorial for long-form essays, or [pull public posts into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo) with webhook rebuilds.
+1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. The demo limits changes and AI requests. Keep personal information out of it.
+2. [Start your blog](https://vanblog.mereith.com/en/guide/get-started). A new site can run in one Docker container with a local SQLite database. Existing MongoDB sites can keep their database.
+3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 12 themes in light and dark mode. Updates keep your chosen theme.
 
-## Live Screenshots
+## What’s new
 
-### Built-in VanBlog Agent: Full-Screen Studio & Non-Blocking Resizable Split Pane (`⌘J`)
+**[v2.6.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.0)** brings `more` back to the toolbar. Click to end the homepage excerpt at the cursor, turn a paragraph into a titled callout, or copy a photo straight into another draft.
 
-| Full-screen `/admin/agent`: parallel tool calls, reasoning & write approval card | Side-by-side split pane (`⌘J`): edit posts on the left, resize & chat on the right |
+Use the outline to jump between sections while the preview scrolls with you. Readers can open photos and see their captions. The dashboard now announces new versions, and you can send feedback from the editor. [See a photo essay take shape](https://vanblog.mereith.com/en/blog/vanblog-2-6) · [How to update](https://vanblog.mereith.com/en/guide/update)
+
+## A look inside
+
+### From draft to published post
+
+| Writing with live preview | The published post |
 | --- | --- |
-| ![VanBlog Agent Full-Screen Studio](docs/public/assets/v2/agent-fullscreen-light.webp) | ![Non-Blocking Resizable Split-Pane Agent beside Editor](docs/public/assets/v2/agent-split-editor-light.webp) |
+| ![Markdown and live preview with a callout and code](docs/public/assets/v2/admin-editor-light.webp) | ![The same post with a table of contents](docs/public/assets/v2/article-reader-light.webp) |
 
-### Custom External MCP Tool Discovery & Ed25519 Signed Dual-Region OTA
+### Ask for help while you write
 
-| AI presets + live Streamable HTTP MCP tool discovery | GEO crawler presets + Ed25519 signed dual-region OTA hot updates |
+| Plan a post in a full window | Ask for suggestions beside your draft |
 | --- | --- |
-| ![AI & Custom External MCP Discovery](docs/public/assets/v2/admin-ai-mcp-settings-light.webp) | ![GEO & Signed Dual-Region OTA Hot Updates](docs/public/assets/v2/admin-ota-update-light.webp) |
+| ![Full-screen chat](docs/public/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](docs/public/assets/v2/agent-split-editor-light.webp) |
 
-### Admin studio and dual-mode editor
+### Manage the blog
 
-| Dashboard: traffic, drafts and ecosystem status | Dual-mode editor: source / rich-text switch & live SEO/GEO checks |
+| Check traffic and pending work | Checking for updates |
 | --- | --- |
-| ![Admin Dashboard](docs/public/assets/v2/admin-dashboard-light.webp) | ![Dual-Mode Editor](docs/public/assets/v2/admin-editor-light.webp) |
+| ![Dashboard with sample data](docs/public/assets/v2/admin-dashboard-light.webp) | ![Check for updates and choose a download source](docs/public/assets/v2/admin-ota-update-light.webp) |
 
-### Distinct theme shells ([browse all 12 light & dark themes](https://vanblog.mereith.com/en/marketplace/themes))
+### Theme previews ([see all 12](https://vanblog.mereith.com/en/marketplace/themes))
 
-| `vanblog-v2` (default Studio shell for new blogs) | `research-folio` (Academic shell: papers, projects & notes) |
+| Studio for personal blogs | Research Folio for projects and notes |
 | --- | --- |
-| ![Studio Theme](docs/public/assets/themes/vanblog-v2-light.webp) | ![Research Folio Theme](docs/public/assets/themes/research-folio-light.webp) |
+| ![Studio](docs/public/assets/themes/vanblog-v2-light.webp) | ![Research Folio](docs/public/assets/themes/research-folio-light.webp) |
 
-| `atelier-bento` (Bento magazine grid shell) | `terminal-cyber` (Dark terminal timeline shell) |
+| Atelier Bento for portfolios | Terminal Cyber for technical notes |
 | --- | --- |
-| ![Atelier Bento Theme](docs/public/assets/themes/atelier-bento-light.webp) | ![Terminal Cyber Theme](docs/public/assets/themes/terminal-cyber-dark.webp) |
+| ![Atelier Bento](docs/public/assets/themes/atelier-bento-light.webp) | ![Terminal Cyber](docs/public/assets/themes/terminal-cyber-dark.webp) |
 
 ## Everyday tasks
 
@@ -85,20 +83,18 @@
 | Manage images | Choose local or S3-compatible storage (R2 / S3 / MinIO / OSS). Compress to WebP, add watermarks, clean up unreferenced files or import remote images. |
 | Moderate comments | Review and reply to native built-in comments (no external Waline container needed; legacy Waline comments migrate automatically). |
 
-## Built-in Studio Agent, MCP, WebMCP & GEO
+## Write with AI
 
-### 1. Built-in Studio Agent (Full-Screen `/admin/agent` + Resizable Split Pane `⌘J`) & Custom MCP
-Open **Settings → AI Assistant & MCP**, pick a one-click preset (**DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, or **Ollama**), and use two seamless views sharing one live conversation session:
+Connect DeepSeek, OpenAI, Anthropic or Ollama in the AI settings. The main editor works without an AI account.
 
-- **Full-Screen Studio (`/admin/agent`)**: Dedicated sidebar for Skills, 50 native tools / external MCP status, and safety toggles, paired with a spacious central canvas for Markdown tables, collapsible DeepSeek reasoning, and write approval cards.
-- **Non-Blocking Resizable Split Pane (`⌘J` / `Ctrl+J`)**: Docks cleanly beside Articles, Editor, Comments, or Settings with **zero backdrop dimming** — drag the divider to resize (double-click to reset), automatically inherits active post/draft context in the editor, and adapts to a native bottom sheet on mobile.
-- **50 native operational tools + custom external MCP**: Draft/polish posts, inspect PV/UV & content health, manage site settings, menus, links, socials, themes, plugins, and comments; attach any Streamable HTTP MCP server with live **Test & Discover Tools**.
-- **Human-in-the-loop guardrails**: Read-only tools auto-run inside an `<tool_output untrusted="true">` prompt-injection boundary; write/config/publish/delete calls pause for one-click **Approve / Reject** review with full JSON args.
+- **Revise a paragraph.** Select it and ask for a shorter version. Review the changes before applying them.
+- **Chat while writing.** Press `⌘J` or `Ctrl+J` to open a sidebar. Drag to resize it or continue the same conversation in a full window at `/admin/agent`.
+- **Manage your blog.** Ask which articles drew the most readers. By default, the assistant asks before changing site data. Review each proposed action before approving it.
 
-### 2. In-editor Inline AI Diff & Polish
-Inside the Markdown/rich-text editor, proofread drafts, rewrite selections with line-by-line inline diffs, shorten paragraphs, translate text, or generate summaries. A revision snapshot is saved automatically before replacing text.
+## Connect other tools
 
-### 3. Native Server MCP (`/api/mcp` · 50 Tools)
+### Connect an AI client with MCP
+
 To operate your blog from external MCP clients such as Claude Code, Cursor, or Codex, create an API token in the admin and configure:
 
 ```json
@@ -115,13 +111,13 @@ To operate your blog from external MCP clients such as Claude Code, Cursor, or C
 }
 ```
 
-External clients get the exact same **50 tools**: articles, drafts, revisions, categories/tags, comments & forbidden words, site settings, menus, friend links, socials, custom pages, custom CSS/JS/head, themes, plugins, deep PV/UV & content-health analytics, images, and ISR. Keep the token private. See the [Studio Agent & MCP Guide](https://vanblog.mereith.com/en/features/ai-mcp).
+Use `GET /api/mcp` to check the available tools for your version. The current server provides 50, including draft editing, comment moderation and site settings.
 
-### 4. Browser WebMCP and agent-ready endpoints (GEO)
-- **Native Browser WebMCP**: In browsers supporting `navigator.modelContext` / `document.modelContext`, public pages expose tools to search posts, read the current post as Markdown, switch locale/theme and submit comments; the admin exposes draft, publish, moderation and backup tools.
-- **Direct Markdown & indexing**: Serves `/llms.txt`, `/llms-full.txt`, `/feed.json` and SSR JSON-LD out of the box. Any public post can be fetched as clean Markdown via `/post/:id.md` or `Accept: text/markdown` (encrypted and hidden posts are strictly excluded), with configurable AI crawler presets for `robots.txt`.
+### Help readers and search tools find posts
 
-### 5. Agent Skills for operations and theme development
+Supported browsers can use WebMCP to search posts and read the current article. Public posts are also available as Markdown at `/post/:id.md`. See the [guide to public feeds and search](https://vanblog.mereith.com/en/features/webmcp-geo) for `/llms.txt`, `/feed.json` and crawler settings.
+
+### Install the deployment and theme guides for AI tools
 
 Install both official skills (`vanblog-ops` for deployment/troubleshooting and `vanblog-theme-dev` for Theme Spec v2 & Hexo migration):
 
@@ -134,7 +130,7 @@ See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-
 ## Themes, plugins and custom frontends
 
 - **Change the design.** Pick one of 12 multilingual themes under `/admin/site/theme`, customize CSS/headers/scripts, or move a theme between blogs with `.vbtheme.json`. Each theme ships its own header and layout shell; Research Folio groups papers, projects and notes by category. New blogs start with Studio; upgrades preserve your active theme.
-- **Add features.** Enable a reading progress bar, image lightbox, AI summary card, IndexNow ping or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or run a custom sandboxed hook.
+- **Add features.** Enable a reading progress bar, image lightbox, article summary card, IndexNow ping or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or run a custom sandboxed hook.
 - **Keep your frontend.** Enable pure headless CMS mode under `/admin/site/setting?tab=cms` (or `VAN_BLOG_CMS_ONLY=true`), pull public posts from `/api/public/cms/export`, and trigger external rebuilds via webhook.
 
 For local previews, run `pnpm build` and `pnpm preview:themes`, then open `dist/vanblog-preview.html` to compare themes across screen sizes in light and dark mode. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
@@ -172,19 +168,19 @@ Fallback via GitHub raw:
 curl -L https://raw.githubusercontent.com/Mereithhh/vanblog/master/scripts/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
 ```
 
-See [Getting Started](https://vanblog.mereith.com/en/guide/get-started) and [Reverse Proxy Guide](https://vanblog.mereith.com/en/reference/reverse-proxy) for Nginx, Cloudflare, NAS and Kubernetes setups.
+See [Getting Started](https://vanblog.mereith.com/en/guide/get-started) and [Reverse Proxy Guide](https://vanblog.mereith.com/reference/reverse-proxy) for Nginx, Cloudflare, NAS and Kubernetes setups.
 
 ## FAQ
 
-- [Backup & Migration (MongoDB → SQLite)](https://vanblog.mereith.com/en/guide/backup)
+- [Back up your blog](https://vanblog.mereith.com/en/guide/backup)
 - [Upgrade & Rollback Guide](https://vanblog.mereith.com/en/guide/update)
-- [Built-in Comments & SMTP Notifications](https://vanblog.mereith.com/en/features/comment)
-- [Reverse Proxy & Cache Rules (Nginx / Cloudflare)](https://vanblog.mereith.com/en/reference/reverse-proxy)
-- [More Frequently Asked Questions](https://vanblog.mereith.com/en/faq/)
+- [Comments and email notifications (Chinese)](https://vanblog.mereith.com/features/comment)
+- [Reverse proxy and caching (Chinese)](https://vanblog.mereith.com/reference/reverse-proxy)
+- [More questions (Chinese)](https://vanblog.mereith.com/faq/)
 
 ## Community Sites
 
-Verified live as of Dec 2026. Want to showcase your VanBlog site? [Open an issue](https://github.com/Mereithhh/vanblog/issues/new/choose)!
+These blogs use VanBlog. [Submit your blog](https://github.com/Mereithhh/vanblog/issues/new?template=add-website.yml) to share it here.
 
 - [Mereith's Blog](https://www.mereith.com)
 - [oldmoon](https://www.oldmoon.top/)
@@ -199,7 +195,7 @@ Verified live as of Dec 2026. Want to showcase your VanBlog site? [Open an issue
 
 ## Community & Support
 
-- [Documentation](https://vanblog.mereith.com/en/) · [Changelog](CHANGELOG.md) · [Development Guide](https://vanblog.mereith.com/en/contribution)
+- [Documentation](https://vanblog.mereith.com/en/) · [Changelog](CHANGELOG.md) · [Development guide (Chinese)](https://vanblog.mereith.com/contribution)
 - [GitHub Issues](https://github.com/Mereithhh/vanblog/issues/new/choose) · [QQ Group](https://jq.qq.com/?_wv=1027&k=5NRyK2Sw)
 
 <p align="center">

@@ -80,6 +80,7 @@ function WebMcpBridge(props: { setTheme: (t: RealThemeType) => void }) {
 export default function (props: {
   option: LayoutProps;
   title: string;
+  description?: string;
   sideBar: any;
   journalHome?: boolean;
   children: any;
@@ -157,7 +158,7 @@ export default function (props: {
         {/* The original demo stored its v1 welcome overlay in custom layout data. */}
         {props.option.demo && <style>{`#vb-demo-v1-ov { display: none !important; }`}</style>}
         <link rel="icon" href={props.option.favicon}></link>
-        <meta name="description" content={props.option.description}></meta>
+        <meta name="description" content={props.description || props.option.description} />
         <meta name="robots" content="index, follow"></meta>
         <link
           rel="alternate"

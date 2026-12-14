@@ -1,3 +1,5 @@
+import { articleSummary } from "./summary";
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -106,7 +108,7 @@ export function buildArticleJsonLd(opts: {
   const cjk = (plainBody.match(/[\u4e00-\u9fff]/g) || []).length;
   const latin = plainBody.replace(/[\u4e00-\u9fff]/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const wordCount = cjk + latin;
-  const description = cleanPlainText(opts.content, 180);
+  const description = articleSummary(opts.content, 180);
 
   const graph: Record<string, any>[] = [
     {

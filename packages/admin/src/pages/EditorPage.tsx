@@ -1,35 +1,30 @@
-import {
-  ArrowLeft,
-  BookTemplate,
-  Download,
-  Gauge,
-  History,
-  Save,
-  Send,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, Gauge, History, Save, Send, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { DualModeEditor } from '@/components/Editor/DualModeEditor';
 import { GeoAuditPanel } from '@/components/Editor/GeoAuditPanel';
 import { InlineAiDrawer } from '@/components/Editor/InlineAiBar';
 import { ArticleMetaValues, MetaDialog } from '@/components/Editor/MetaDialog';
+import { hasPublishDivider } from '@/components/Editor/sourceCommands';
 import { RevisionSheet } from '@/components/Editor/RevisionSheet';
-import { Badge, Button, Input, Modal, Drawer } from '@/components/ui';
+import { WritingMenu } from '@/components/Editor/WritingMenu';
+import { useWritingBackup } from '@/components/Editor/useWritingBackup';
+import { FeedbackButton } from '@/components/Layout/StudioHelp';
+import { Button, Modal, Drawer, NativeSelect } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useAdminLocale } from '@/lib/i18n';
-import { countMarkdownWords, isSaveShortcut } from '@/lib/utils';
+import { formatDate, isSaveShortcut } from '@/lib/utils';
 
-export default function EditorPage() {
+export default function EditorPage({ userId, version }: { userId: string | number; version: string }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t } = useAdminLocale();
 
-  const type = (searchParams.get('type') || 'article') as 'article' | 'draft' | 'about';
   const id = searchParams.get('id') || '';
+  const kind = searchParams.get('type');
+  const type = kind === 'about' ? 'about' : kind === 'draft' || !id ? 'draft' : 'article';
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -46,6 +41,14 @@ export default function EditorPage() {
     private: false,
     password: '',
   });
+  const backup = useWritingBackup(`vanblog.writing.${userId}.${type}.${id || 'new'}`, meta.private, {
+    title,
+    content,
+  });
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const saveLock = useRef(false);
+  const replaceSelection = useRef<(result: string) => boolean>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [templates, setTemplates] = useState<any[]>([]);
 
@@ -74,54 +77,37 @@ export default function EditorPage() {
           setTemplates(Array.isArray(tplRes?.data) ? tplRes.data : []);
         }
 
-        if (type === 'about') {
-          const res = await api.getAbout();
-          if (active) {
-            if (res?.statusCode && res.statusCode !== 200) toast.error(res.message || '加载关于页失败');
-            setTitle('关于');
-            setContent(res?.data?.content || '');
-          }
-        } else if (type === 'draft' && id) {
-          const res = await api.getDraftById(id);
-          const d = res?.data;
-          if (active && d) {
-            setTitle(d.title || '');
-            setContent(d.content || '');
-            setMeta({
-              title: d.title || '',
-              category: d.category || '默认分类',
-              tags: Array.isArray(d.tags) ? d.tags : [],
-              cover: d.cover || '',
-              pathname: d.pathname || '',
-              top: Number(d.top) || 0,
-              hidden: Boolean(d.hidden),
-              private: Boolean(d.private),
-              password: d.password || '',
-            });
-          } else if (active && res?.statusCode && res.statusCode !== 200) {
-            toast.error(res.message || '加载草稿失败');
-          }
-        } else if (id) {
-          const res = await api.getArticleById(id);
-          const a = res?.data;
-          if (active && a) {
-            setTitle(a.title || '');
-            setContent(a.content || '');
-            setMeta({
-              title: a.title || '',
-              category: a.category || '默认分类',
-              tags: Array.isArray(a.tags) ? a.tags : [],
-              cover: a.cover || '',
-              pathname: a.pathname || '',
-              top: Number(a.top) || 0,
-              hidden: Boolean(a.hidden),
-              private: Boolean(a.private),
-              password: a.password || '',
-            });
-          } else if (active && res?.statusCode && res.statusCode !== 200) {
-            toast.error(res.message || '加载文章失败');
-          }
-        }
+        const response =
+          type === 'about'
+            ? await api.getAbout()
+            : !id
+              ? { statusCode: 200, data: {} }
+              : type === 'draft'
+                ? await api.getDraftById(id)
+                : await api.getArticleById(id);
+        if (!active) return;
+        if (response.statusCode !== 200 || !response.data) throw new Error(t('loadFailed'));
+        const data = response.data;
+        const original = {
+          title: type === 'about' ? t('about') : data.title || '',
+          content: data.content || '',
+        };
+        setTitle(original.title);
+        setContent(original.content);
+        setMeta({
+          title: original.title,
+          category: data.category || '默认分类',
+          tags: Array.isArray(data.tags) ? data.tags : [],
+          cover: data.cover || '',
+          pathname: data.pathname || '',
+          top: Number(data.top) || 0,
+          hidden: Boolean(data.hidden),
+          private: Boolean(data.private),
+          password: data.password || '',
+        });
+        backup.loaded(original, Boolean(data.private));
+      } catch {
+        if (active) setLoadFailed(true);
       } finally {
         if (active) setLoading(false);
       }
@@ -132,75 +118,79 @@ export default function EditorPage() {
     };
   }, [type, id]);
 
-  const handleSave = useCallback(async () => {
+  const requestedPublish = useRef(searchParams.get('publish') === '1');
+  useEffect(() => {
+    if (requestedPublish.current && type === 'draft' && id && backup.saved && !backup.pending) {
+      requestedPublish.current = false;
+      if (!hasPublishDivider(content)) toast.error(t('missingMore'));
+      else setPublishOpen(true);
+    }
+  }, [backup.saved, backup.pending, type, id]);
+
+  const canSave = !loading && !loadFailed && !backup.pending && !saving;
+  const save = async (publish?: ArticleMetaValues) => {
+    if (!canSave || saveLock.current) return false;
+    const fields = publish || { ...meta, title };
+    if (type !== 'about' && !fields.title.trim()) {
+      toast.error(t('missingTitle'));
+      return false;
+    }
+    if (publish && !hasPublishDivider(content)) {
+      toast.error(t('missingMore'));
+      return false;
+    }
+    saveLock.current = true;
     setSaving(true);
     try {
-      if (type === 'about') {
-        const res = await api.updateAbout({ content });
-        if (res?.statusCode === 200) toast.success('关于页已保存');
-        else toast.error(res?.message || '保存失败');
-      } else if (type === 'draft' && id) {
-        const res = await api.updateDraft(id, {
-          title: title || meta.title,
-          content,
-          category: meta.category,
-          tags: meta.tags,
-          cover: meta.cover,
-          pathname: meta.pathname,
-        });
-        if (res?.statusCode === 200) toast.success('草稿已保存');
-        else toast.error(res?.message || '保存失败');
-      } else if (id) {
-        const res = await api.updateArticle(id, {
-          title: title || meta.title,
-          content,
-          category: meta.category,
-          tags: meta.tags,
-          cover: meta.cover,
-          pathname: meta.pathname,
-          top: meta.top,
-          hidden: meta.hidden,
-          private: meta.private,
-          ...(meta.private ? { password: meta.password } : {}),
-        });
-        if (res?.statusCode === 200) toast.success('文章已保存');
-        else toast.error(res?.message || '保存失败');
+      const text = { title: fields.title, content };
+      const draft = { ...text, category: fields.category, tags: fields.tags };
+      const article = { ...fields, content, password: fields.private ? fields.password : undefined };
+      const response =
+        type === 'about'
+          ? await api.updateAbout({ content })
+          : type === 'article'
+            ? await api.updateArticle(id, article)
+            : id
+              ? await api.updateDraft(id, draft)
+              : await api.createDraft(draft);
+      if (response.statusCode !== 200 || (type === 'draft' && !id && !response.data?.id)) {
+        toast.error(response.message || t('saveFailed'));
+        return false;
       }
+      backup.markSaved(text);
+      if (publish) {
+        setTitle(fields.title);
+        setMeta(fields);
+        const res = await api.publishDraft(id, article);
+        if (res.statusCode !== 200) {
+          toast.error(res.message || t('publishFailed'));
+          return false;
+        }
+        toast.success(t('published'));
+        navigate('/article');
+      } else {
+        toast.success(t(type === 'about' ? 'aboutSaved' : type === 'draft' ? 'draftSaved' : 'articleSaved'));
+        if (type === 'draft' && !id) navigate(`/editor?type=draft&id=${response.data.id}`, { replace: true });
+      }
+      return true;
+    } catch {
+      toast.error(t(publish ? 'publishFailed' : 'saveFailed'));
+      return false;
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
-  }, [type, id, title, content, meta]);
+  };
 
-  // Global Ctrl/Cmd+S save shortcut (does NOT intercept arrow/backspace keys in inputs!)
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isSaveShortcut(e)) {
-        e.preventDefault();
-        handleSave();
-      }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isSaveShortcut(event)) return;
+      event.preventDefault();
+      if (!document.querySelector('[role="dialog"]')) void save();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSave]);
-
-  const handlePublishDraft = async () => {
-    if (type !== 'draft' || !id) return;
-    await handleSave();
-    const res = await api.publishDraft(id, {
-      title: title || meta.title,
-      content,
-      category: meta.category,
-      tags: meta.tags,
-      cover: meta.cover,
-      pathname: meta.pathname,
-    });
-    if (res?.statusCode === 200) {
-      toast.success('草稿已发布为正式文章');
-      navigate('/article');
-    } else {
-      toast.error(res?.message || '发布失败');
-    }
-  };
+  });
 
   const handleExportMd = () => {
     const fm = [
@@ -224,6 +214,7 @@ export default function EditorPage() {
   };
 
   const handleApplyAi = async (result: string, isSelection: boolean) => {
+    const replace = replaceSelection.current;
     // Auto-record pre-polish revision snapshot for safety
     if ((type === 'article' || type === 'draft') && id) {
       await api
@@ -232,17 +223,20 @@ export default function EditorPage() {
           targetId: Number(id),
           title,
           content,
+          category: meta.category,
+          tags: meta.tags,
           summary: `AI 润色前自动备份 (${aiPresetAction})`,
         })
         .catch(() => {});
     }
-    if (isSelection && aiSelectedText && content.includes(aiSelectedText)) {
-      setContent(content.replace(aiSelectedText, result));
-    } else {
-      setContent(result);
-    }
+    if (isSelection) {
+      if (!replace?.(result)) {
+        toast.error(t('selectionChanged'));
+        return;
+      }
+    } else setContent(result);
     setAiSelectedText('');
-    toast.success('已应用 AI 内容（已自动保存历史快照）');
+    toast.success(t('aiApplied'));
   };
 
   const auditPanel = (
@@ -261,47 +255,44 @@ export default function EditorPage() {
     />
   );
 
-  const wordCount = countMarkdownWords(content);
-
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      {/* Minimal Studio Top Bar */}
-      <header className="vb-editor-header flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
-        <div className="flex items-center gap-2 min-w-[220px] flex-1">
+    <div className="vb-writing flex h-full min-h-0 flex-col bg-card">
+      <header className="vb-editor-header flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <Button
-            size="sm"
+            size="icon"
             variant="ghost"
             className="shrink-0"
-            onClick={() => navigate(type === 'draft' ? '/draft' : '/article')}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">{t('editorBack')}</span>
-          </Button>
-          <Badge variant="secondary" className="shrink-0">
-            {type === 'draft' ? '草稿' : type === 'about' ? '关于' : '文章'}
-          </Badge>
-          <Input
-            data-testid="editor-title-input"
-            value={title}
-            disabled={type === 'about'}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setMeta((m) => ({ ...m, title: e.target.value }));
+            title={t('editorBack')}
+            aria-label={t('editorBack')}
+            onClick={() => {
+              if (!backup.dirty || window.confirm(t(backup.failed ? 'leaveFailed' : 'leaveEditor'))) {
+                navigate(type === 'draft' ? '/draft' : '/article');
+              }
             }}
-            placeholder="输入文章标题…"
-            className="flex-1 min-w-0 max-w-md border-transparent bg-transparent font-semibold text-sm hover:border-border focus-visible:border-border h-8"
-          />
-          <span className="hidden xl:inline shrink-0 text-xs text-muted-foreground tabular-nums">
-            {wordCount} 字
+          >
+            <ArrowLeft className="size-4" />
+          </Button>
+          <span className="vb-doc-type text-xs text-muted-foreground">
+            {t(type === 'about' ? 'about' : type === 'draft' ? 'draftType' : 'articleType')}
           </span>
+          <input
+            data-testid="editor-title-input"
+            aria-label={t('editorTitle')}
+            value={title}
+            disabled={type === 'about' || !backup.saved || (!id && saving)}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('editorTitle')}
+            className="vb-title min-w-0 flex-1 rounded-md border border-transparent! bg-transparent px-2 py-1 font-semibold outline-none hover:bg-muted/50 focus:border-border"
+          />
         </div>
-
-        <div className="vb-editor-actions flex flex-wrap items-center gap-1.5">
+        <div className="vb-editor-actions flex items-center gap-1">
           {type !== 'about' && (
             <>
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
+                title={t('editorAiPolish')}
                 data-testid="editor-ai-btn"
                 onClick={() => {
                   setAiSelectedText('');
@@ -310,75 +301,78 @@ export default function EditorPage() {
                   setAiOpen(true);
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                <span>{t('editorAiPolish')}</span>
+                <Sparkles className="size-4" />
+                {t('editorAiPolish')}
               </Button>
               <Button
                 size="sm"
-                variant={geoOpen ? 'secondary' : 'outline'}
+                variant={geoOpen ? 'secondary' : 'ghost'}
+                title={t('editorGeoAudit')}
                 aria-label={t('editorGeoAudit')}
                 data-testid="editor-geo-btn"
                 onClick={() => setGeoOpen((v) => !v)}
               >
-                <Gauge className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{t('editorGeoAudit')}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                aria-label={t('editorRevisions')}
-                data-testid="editor-revision-btn"
-                onClick={() => setRevOpen(true)}
-              >
-                <History className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">{t('editorRevisions')}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                aria-label={t('editorMeta')}
-                data-testid="editor-meta-btn"
-                onClick={() => setMetaOpen(true)}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">{t('editorMeta')}</span>
+                <Gauge className="size-4" />
+                <span>{t('editorGeoAudit')}</span>
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                title="套用文章模板"
-                onClick={() => setTplOpen(true)}
+                aria-label={t('editorRevisions')}
+                title={t('editorRevisions')}
+                data-testid="editor-revision-btn"
+                disabled={!id}
+                onClick={() => setRevOpen(true)}
               >
-                <BookTemplate className="h-3.5 w-3.5" />
+                <History className="size-4" />
+                <span>{t('editorRevisions')}</span>
               </Button>
-              <Button size="sm" variant="ghost" title={t('editorExportMd')} onClick={handleExportMd}>
-                <Download className="h-3.5 w-3.5" />
+              <Button
+                size="sm"
+                variant="ghost"
+                title={t('editorMeta')}
+                aria-label={t('editorMeta')}
+                disabled={!canSave}
+                data-testid="editor-meta-btn"
+                onClick={() => setMetaOpen(true)}
+              >
+                <SlidersHorizontal className="size-4" />
+                <span>{t('editorMeta')}</span>
               </Button>
             </>
           )}
-
-          {type === 'draft' && (
+          <WritingMenu
+            showTemplates={type !== 'about'}
+            onImport={setContent}
+            onExport={handleExportMd}
+            onTemplate={() => setTplOpen(true)}
+          />
+          {type === 'draft' && id && (
             <Button
               size="sm"
-              variant="secondary"
+              variant="outline"
               data-testid="editor-publish-draft-btn"
-              onClick={handlePublishDraft}
+              disabled={!canSave}
+              onClick={() => {
+                if (!hasPublishDivider(content)) toast.error(t('missingMore'));
+                else setPublishOpen(true);
+              }}
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send className="size-4" />
               {t('editorPublish')}
             </Button>
           )}
-
-          <Button
-            size="sm"
-            data-testid="editor-save-btn"
-            disabled={saving}
-            onClick={handleSave}
-          >
-            <Save className="h-3.5 w-3.5" />
-            {saving ? '…' : t('save')}<span className="hidden xl:inline">⌘S</span>
-          </Button>
         </div>
+        <Button
+          size="sm"
+          data-testid="editor-save-btn"
+          className="vb-save shrink-0"
+          disabled={!canSave}
+          onClick={() => save()}
+        >
+          <Save className="size-4" />
+          {saving ? t('saving') : t('save')}
+        </Button>
       </header>
 
       {/* Main Editor + Optional GEO Sidebar */}
@@ -387,11 +381,19 @@ export default function EditorPage() {
           <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
             正在加载编辑器…
           </div>
+        ) : loadFailed ? (
+          <div role="alert" className="m-auto text-sm">
+            {t('loadFailed')}
+          </div>
         ) : (
           <DualModeEditor
+            status={t(saving ? 'saving' : backup.status)}
+            disabled={saving && !id}
+            feedback={<FeedbackButton editor version={version} />}
             value={content}
             onChange={setContent}
-            onSelectionAi={(sel, action) => {
+            onSelectionAi={(sel, action, replace) => {
+              replaceSelection.current = replace;
               setAiSelectedText(sel);
               setAiPresetAction(action);
               setAiPresetInstruction('');
@@ -406,13 +408,62 @@ export default function EditorPage() {
           />
         )}
 
-        {geoOpen && type !== 'about' && (compact ? (
-          <Drawer open onOpenChange={setGeoOpen} title={t('editorGeoAudit')} width="max-w-md">
-            {auditPanel}
-          </Drawer>
-        ) : auditPanel)}
+        {geoOpen &&
+          type !== 'about' &&
+          (compact ? (
+            <Drawer open onOpenChange={setGeoOpen} title={t('editorGeoAudit')} width="max-w-md">
+              {auditPanel}
+            </Drawer>
+          ) : (
+            auditPanel
+          ))}
       </div>
 
+      {backup.pending && (
+        <Modal
+          open
+          onOpenChange={(open) => {
+            if (!open) navigate(type === 'draft' ? '/draft' : '/article');
+          }}
+          title={t('restoreLocal')}
+          description={t('restoreDescription')}
+          footer={
+            <>
+              <Button variant="outline" data-testid="discard-local" onClick={() => backup.resolve(false)}>
+                {t('discardLocal')}
+              </Button>
+              <Button
+                data-testid="restore-local"
+                onClick={() => {
+                  setTitle(backup.pending.title);
+                  setContent(backup.pending.content);
+                  backup.resolve(true);
+                }}
+              >
+                {t('restoreCopy')}
+              </Button>
+            </>
+          }
+        >
+          {backup.candidates.length > 1 ? (
+            <NativeSelect
+              aria-label={t('restoreLocal')}
+              value={backup.pending.key}
+              onChange={(e) => backup.choose(e.target.value)}
+            >
+              {backup.candidates.map((copy, index) => (
+                <option key={copy.key} value={copy.key}>
+                  #{index + 1} · {formatDate(copy.at)} · {copy.title}
+                </option>
+              ))}
+            </NativeSelect>
+          ) : (
+            <div className="text-xs text-muted-foreground">{formatDate(backup.pending.at)}</div>
+          )}
+          <div className="my-2 font-semibold break-words">{backup.pending.title}</div>
+          <pre className="max-h-60 overflow-auto whitespace-pre-wrap text-sm">{backup.pending.content}</pre>
+        </Modal>
+      )}
       {/* Drawers & Modals */}
       <InlineAiDrawer
         open={aiOpen}
@@ -438,56 +489,47 @@ export default function EditorPage() {
           targetType={type}
           targetId={id}
           onRestored={(restored) => {
-            if (restored.title !== undefined) setTitle(restored.title);
-            if (restored.content !== undefined) setContent(restored.content);
+            setTitle(restored.title);
+            setContent(restored.content);
+            setMeta((previous) => ({
+              ...previous,
+              title: restored.title,
+              category: restored.category ?? previous.category,
+              tags: restored.tags ?? previous.tags,
+            }));
+            backup.markSaved({ title: restored.title, content: restored.content });
           }}
         />
       )}
 
       <MetaDialog
-        open={metaOpen}
-        onOpenChange={setMetaOpen}
+        open={metaOpen || publishOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMetaOpen(false);
+            setPublishOpen(false);
+          }
+        }}
+        mode={publishOpen ? 'publish' : type === 'draft' ? 'draft' : 'article'}
         values={{ ...meta, title }}
         categories={categories}
         onSave={async (next) => {
-          if (type === 'article' && id) {
-            const res = await api.updateArticle(id, {
-              title: next.title,
-              category: next.category,
-              tags: next.tags,
-              cover: next.cover,
-              pathname: next.pathname,
-              top: next.top,
-              hidden: next.hidden,
-              private: next.private,
-              ...(next.private ? { password: next.password } : {}),
-            });
-            if (res?.statusCode === 200) {
-              setTitle(next.title);
-              setMeta(next);
-              toast.success('文章信息已保存');
-            } else {
-              toast.error(res?.message || '保存失败');
+          if (publishOpen) return save(next);
+          if (id) {
+            const res =
+              type === 'article'
+                ? await api.updateArticle(id, { ...next, password: next.private ? next.password : undefined })
+                : await api.updateDraft(id, { title: next.title, category: next.category, tags: next.tags });
+            if (res.statusCode !== 200) {
+              toast.error(res.message || t('saveFailed'));
+              return false;
             }
-          } else if (type === 'draft' && id) {
-            const res = await api.updateDraft(id, {
-              title: next.title,
-              category: next.category,
-              tags: next.tags,
-              cover: next.cover,
-              pathname: next.pathname,
-            });
-            if (res?.statusCode === 200) {
-              setTitle(next.title);
-              setMeta(next);
-              toast.success('草稿信息已保存');
-            } else {
-              toast.error(res?.message || '保存失败');
-            }
-          } else {
-            setTitle(next.title);
-            setMeta(next);
+            backup.updateTitle(next.title);
+            toast.success(t('metaSaved'));
           }
+          setTitle(next.title);
+          setMeta(next);
+          return true;
         }}
       />
 
@@ -508,6 +550,8 @@ export default function EditorPage() {
                 key={tpl.id}
                 type="button"
                 onClick={() => {
+                  if (content.replace('<!-- more -->', '').trim() && !window.confirm(t('confirmTemplate')))
+                    return;
                   setContent(tpl.content || '');
                   if (tpl.category) setMeta((m) => ({ ...m, category: tpl.category }));
                   setTplOpen(false);

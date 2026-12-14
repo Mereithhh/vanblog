@@ -5,19 +5,19 @@ description: Official VanBlog Theme Engine v2 development, Hexo/Hugo/screenshot 
 
 # VanBlog Theme Development & Migration Skill (`vanblog-theme-dev`)
 
-Build structurally distinct native VanBlog themes (`.vbtheme.json`), port existing **Hexo / Hugo / Astro / WordPress** themes into VanBlog Theme Engine v2 with zero loss of native comments, encryption, WebMCP, GEO, or i18n, or configure VanBlog as a **Headless CMS** driving Hexo via `@vanblog/hexo-bridge`.
+Choose a layout, import a theme package and check how posts, protected content and comments look on desktop and mobile. If you already have a separate site, you can publish VanBlog posts to it instead.
 
 ## 1. Choose the Right Path
 
 | User Goal | Recommended Path | Reference |
 | --- | --- | --- |
-| Build a custom native VanBlog theme or port a Hexo theme with **100% native comments, encryption, WebMCP, GEO, i18n & zero extra container bloat** | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 7 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`, `academic`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
-| Run an unmodified third-party Hexo / Astro / Next.js frontend while keeping VanBlog as writing studio, AI polish, image hosting & MCP backend | **Headless CMS Mode + `@vanblog/hexo-bridge`** | Section 4 below |
+| Customize the blog without running a separate frontend | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 7 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`, `academic`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
+| Keep an existing Hexo site and write posts in VanBlog | **Headless CMS Mode + `@vanblog/hexo-bridge`** | Section 4 below |
 
 ## 2. Native Theme Creation & Porting Workflow (6 Steps)
 
 1. **Select the Structural Shell (`manifest.layout.shell`)**:
-   - Do **NOT** leave `shell: "classic"` if porting a structurally distinct theme! Pick the closest structural blueprint:
+   - Pick the layout closest to the original theme:
      - `studio`: Editorial masthead + asymmetric featured lead post + 2-column hairline grid (`vanblog-v2`, `nordic-calm`).
      - `fluid`: Full-bleed atmospheric Hero Banner + elevated floating glass container + alternating left/right magazine cards (Hexo **Fluid** / **Butterfly**).
      - `next-rail`: Fixed left dark brand header + sticky author/stats rail (`260px`) + centered literary reading stream (Hexo **NexT Pisces** / **Editorial**).
@@ -54,7 +54,7 @@ See `references/hexo-migration-sop.md` for the full Hexo → VanBlog mapping tab
 When the user wants to use VanBlog purely as a Headless CMS to drive an external Hexo (or Astro/Next.js) site:
 
 1. Enable Headless CMS Mode in **Admin → Settings → Headless CMS & Hexo** (or set env `VAN_BLOG_CMS_ONLY=true`).
-2. Configure **CORS Origins** (`*` or frontend domain) and **Rebuild Webhook URL + Secret** (`http://hexo-bridge:4321/webhook`).
+2. Configure **CORS Origins** (your frontend domain) and **Rebuild Webhook URL + Secret** (`http://hexo-bridge:4321/webhook`).
 3. Pull and build Hexo from VanBlog's public export endpoint (`/api/public/cms/export`):
    ```bash
    # Pull public posts into Hexo source/_posts/ (excludes private/hidden posts)

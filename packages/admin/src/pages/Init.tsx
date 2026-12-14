@@ -12,9 +12,9 @@ export default function InitPage() {
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [siteName, setSiteName] = useState('VanBlog');
-  const [siteDesc, setSiteDesc] = useState('A minimalist AI-native blog');
+  const [siteDesc, setSiteDesc] = useState('');
   const [author, setAuthor] = useState('');
-  const [authorDesc, setAuthorDesc] = useState('Developer & Writer');
+  const [authorDesc, setAuthorDesc] = useState('');
   const [baseUrl, setBaseUrl] = useState(
     typeof window !== 'undefined' ? window.location.origin : '',
   );

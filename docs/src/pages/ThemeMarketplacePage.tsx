@@ -78,7 +78,7 @@ export function ThemeMarketplacePage({ isEn, dark }: { isEn: boolean; dark: bool
   };
 
   const getPreviewSrc = (t: ThemeItem, mode: 'light' | 'dark') =>
-    `/assets/themes/${t.themeId}-${mode}.webp?v=2.3.0`;
+    `/assets/themes/${t.themeId}-${mode}.webp?v=${__VANBLOG_VERSION__}`;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,10 +143,10 @@ export function ThemeMarketplacePage({ isEn, dark }: { isEn: boolean; dark: bool
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-border pb-6">
         <div className="space-y-2.5">
           <div className="font-semibold text-[13px] text-accent">
-            {isEn ? 'VANBLOG THEME GALLERY' : 'VANBLOG 官方主题市场'}
+            {isEn ? 'VanBlog themes' : 'VanBlog 主题市场'}
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
-            {isEn ? `${themes.length} Themes` : `${themes.length} 套原创多语言主题`}
+            {isEn ? `${themes.length} Themes` : `${themes.length} 套博客主题`}
           </h1>
           <p className="text-[14px] text-muted-foreground max-w-[64ch]">
             {isEn
@@ -290,7 +290,7 @@ export function ThemeMarketplacePage({ isEn, dark }: { isEn: boolean; dark: bool
                       )}
                     </div>
                     <h3 className="text-base font-semibold tracking-tight">
-                      {isFlagship ? 'VanBlog Studio 2.0' : loc.name}
+                      {isFlagship ? 'VanBlog Studio' : loc.name}
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
                       {loc.description}
@@ -498,8 +498,8 @@ export function ThemeMarketplacePage({ isEn, dark }: { isEn: boolean; dark: bool
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border text-xs">
                 <p className="text-muted-foreground max-w-2xl">
                   {isEn
-                    ? 'Activate in one click from VanBlog Admin → Themes, or invoke WebMCP switch_theme.'
-                    : '在 VanBlog 后台「主题管理」一键启用，或让 AI 通过 WebMCP 工具 switch_theme 切换。'}
+                    ? 'In the dashboard, open Themes, find this design and choose Activate.'
+                    : '在后台打开「主题管理」，找到这套主题，点「启用」。'}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button

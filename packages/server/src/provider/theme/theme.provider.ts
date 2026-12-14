@@ -96,10 +96,10 @@ const SHARED_CONFIG_SCHEMA = [
 export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
   {
     themeId: 'default',
-    name: 'VanBlog 默认主题',
+    name: 'VanBlog 经典主题',
     version: '2.0.0',
     author: 'Mereith',
-    description: 'VanBlog 经典默认主题，极致简洁与快速加载，老站点升级 100% 保持原版视觉体验。',
+    description: '文章按时间排列，侧栏展示作者信息和分类。',
     active: true,
     builtin: true,
     manifest: {
@@ -112,17 +112,17 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
       supportsDark: true,
       i18n: {
         'zh-CN': {
-          name: 'VanBlog 默认主题',
-          description: 'VanBlog 经典默认主题，极致简洁与快速加载，100% 保持原版视觉体验。',
+          name: 'VanBlog 经典主题',
+          description: '文章按时间排列，侧栏展示作者信息和分类。',
         },
         en: {
-          name: 'VanBlog Default',
+          name: 'VanBlog Classic',
           description:
-            'The classic VanBlog look — ultra-clean, blazing fast, and 100% faithful to the original design.',
+            'A chronological list of posts with the author profile and categories in a sidebar.',
         },
         'zh-TW': {
-          name: 'VanBlog 預設主題',
-          description: 'VanBlog 經典預設主題，極致簡潔與快速載入，100% 保持原版視覺體驗。',
+          name: 'VanBlog 經典主題',
+          description: '文章按時間排列，側欄顯示作者資訊和分類。',
         },
       },
       configSchema: [
@@ -150,7 +150,7 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
   },
   {
     themeId: 'vanblog-v2',
-    name: 'VanBlog Studio 2.0 (旗舰新默认)',
+    name: 'VanBlog Studio',
     version: '2.0.1',
     author: 'Mereith',
     description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
@@ -166,15 +166,15 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
       supportsDark: true,
       i18n: {
         'zh-CN': {
-          name: 'VanBlog Studio 2.0 (旗舰新默认)',
+          name: 'VanBlog Studio',
           description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
         },
         en: {
-          name: 'VanBlog Studio 2.0 (Flagship)',
+          name: 'VanBlog Studio',
           description: 'Feature your latest story above a two-column digest. Posts without a cover get an illustration.',
         },
         'zh-TW': {
-          name: 'VanBlog Studio 2.0 (旗艦新預設)',
+          name: 'VanBlog Studio',
           description: '首頁突出第一篇文章，其餘文章分兩欄展示。沒有封面時自動產生插圖。',
         },
       },
@@ -912,7 +912,7 @@ export class ThemeProvider {
     if (!theme) {
       return {
         themeId: 'default',
-        name: 'VanBlog 默认主题',
+        name: 'VanBlog 经典主题',
         config: {},
         layout: THEME_LAYOUT_BLUEPRINTS.default,
         compiledCss: '',

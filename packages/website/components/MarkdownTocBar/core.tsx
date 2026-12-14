@@ -119,7 +119,7 @@ export default function (props: {
   );
 
   const jumpToItem = (each: NavItem) => {
-    updateHash(each.text);
+    updateHash(each.anchor || each.text);
     void scrollToNavHeading(each, items, props.headingOffset);
     props.onNavigate?.(each);
   };
@@ -137,7 +137,7 @@ export default function (props: {
         className={cls}
         style={{ paddingInlineStart: 1 + Math.min(4, each.level - base) * .8 + "rem" }}
         data-id={each.text}
-        href={headingHashHref(each.text)}
+        href={headingHashHref(each.anchor || each.text)}
         aria-current={currIndex == each.index ? "true" : undefined}
         onClick={(e) => {
           e.preventDefault();

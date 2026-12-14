@@ -167,23 +167,9 @@ curl -sSL https://get.daocloud.io/docker | sh
 
 ## 如何在外部访问数据库
 
-默认的数据库是不会暴漏在外面的，只在容器内可访问，是相对安全的。
+如果只是想迁移或备份数据，先看[备份与迁移](/guide/backup)。使用 SQLite 时，数据在挂载目录里，无需连接 MongoDB。
 
-如果你看不懂下面的描述，我建议你先学一下相关的知识。如果不想学的话，建议还是放弃在外部访问数据库的打算，不然安全问题堪忧。
-
-为了安全考虑默认的 docker-compose.yaml 编排中的 mongoDB 是仅容器内访问的（换句话说不会对外保留端口）。
-
-如果你想连接的话，首先需要修改编排中 mongoDB 的账密（对外暴漏端口有安全风险，一定要设置强密码！）
-
-![修改账号密码](https://www.mereith.com/static/img/06f19fe68043cd4e8780e1e2484b70d9.clipboard-2022-09-02.png)
-
-注意画红圈的地方要同步改，然后加上下图画红线的语句：
-
-![添加端口](https://www.mereith.com/static/img/e2bc119c1408d50f73a2da526dec96c8.clipboard-2022-09-02.png)
-
-然后运行 `docker-compose down -v && docker-compose up -d` 重启容器，就可以通过 27017 端口访问 mongoDB 了。
-
-具体访问方式可以自行查阅资料，我一般都是用 [mongoDBCompass](https://www.mongodb.com/try/download/compass) 这个工具。
+使用 MongoDB 的站点默认通过容器内网连接数据库。需要从本机查看数据时，可以通过服务器的私有网络连接，避免直接把数据库端口开放到公网。修改连接配置前先备份数据库，保留现有数据卷和账号。
 
 ## 部署后无法访问后台
 

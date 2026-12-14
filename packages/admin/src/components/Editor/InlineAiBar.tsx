@@ -1,8 +1,10 @@
 import { Check, RefreshCw, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button, Drawer, Label, NativeSelect, Textarea } from '@/components/ui';
+import { useAdminLocale } from '@/lib/i18n';
 import { api } from '@/lib/api';
+import { withSummary } from './sourceCommands';
 import { computeLineDiff } from '@/lib/diff';
 
 const AI_ACTIONS = [
@@ -43,12 +45,18 @@ export function InlineAiDrawer({
   onApply: (result: string, isSelection: boolean) => Promise<void> | void;
   onAppend: (result: string) => Promise<void> | void;
 }) {
+  const { t } = useAdminLocale();
+  const runId = useRef(0);
   const [action, setAction] = useState(presetAction || 'polish');
   const [instruction, setInstruction] = useState(presetInstruction || '');
   const [loading, setLoading] = useState(false);
+  const [applying, setApplying] = useState(false);
   const [output, setOutput] = useState('');
 
   useEffect(() => {
+    runId.current++;
+    setOutput('');
+    setLoading(false);
     if (open) {
       if (presetAction) setAction(presetAction);
       if (presetInstruction !== undefined) setInstruction(presetInstruction);
@@ -58,26 +66,31 @@ export function InlineAiDrawer({
   const inputBasis = selectedText && selectedText.trim() ? selectedText : sourceText;
   const isSelection = Boolean(selectedText && selectedText.trim());
 
-  const diffLines = useMemo(
-    () => (output ? computeLineDiff(inputBasis, output) : []),
-    [inputBasis, output],
-  );
+  const diffLines = useMemo(() => (output ? computeLineDiff(inputBasis, output) : []), [inputBasis, output]);
 
   const handleRun = async () => {
     if (!inputBasis.trim()) {
       toast.error('请先输入一些内容');
       return;
     }
+    const id = ++runId.current;
+    const translate = action === 'translate_en' || action === 'translate_zh';
+    const direction = translate
+      ? action === 'translate_en'
+        ? 'Translate into English.'
+        : '翻译成中文。'
+      : '';
     setLoading(true);
     try {
       const res = await api.polishWithAi({
-        action,
+        action: translate ? 'translate' : action === 'fix_grammar' ? 'grammar' : action,
         content: inputBasis,
         title,
-        instruction: instruction.trim() || undefined,
+        instruction: [direction, instruction.trim()].filter(Boolean).join(' ') || undefined,
         targetType: targetType === 'about' ? undefined : targetType,
         targetId: targetType === 'about' ? undefined : targetId,
       });
+      if (id !== runId.current) return;
       if (res?.statusCode === 200 && res?.data?.result) {
         setOutput(String(res.data.result));
         toast.success('AI 生成完成');
@@ -85,16 +98,18 @@ export function InlineAiDrawer({
         toast.error(res?.message || 'AI 生成失败，请先在系统设置中配置 AI 模型');
       }
     } catch (e: any) {
-      toast.error(e?.message || '请求失败');
+      if (id === runId.current) toast.error(e?.message || '请求失败');
     } finally {
-      setLoading(false);
+      if (id === runId.current) setLoading(false);
     }
   };
 
   return (
     <Drawer
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(value) => {
+        if (!applying) onOpenChange(value);
+      }}
       width="max-w-2xl"
       title={
         <span className="flex items-center gap-2">
@@ -103,15 +118,13 @@ export function InlineAiDrawer({
         </span>
       }
     >
-      <div data-testid="ai-polish-drawer" className="space-y-4">
+      <div inert={applying} data-testid="ai-polish-drawer" className="space-y-4">
         {isSelection && (
           <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs">
             <div className="font-medium text-indigo-600 dark:text-indigo-400 mb-1">
               当前选中片段（将仅替换选中部分）：
             </div>
-            <div className="text-muted-foreground whitespace-pre-wrap line-clamp-4">
-              {selectedText}
-            </div>
+            <div className="text-muted-foreground whitespace-pre-wrap line-clamp-4">{selectedText}</div>
           </div>
         )}
 
@@ -121,7 +134,11 @@ export function InlineAiDrawer({
             <NativeSelect
               data-testid="ai-action-select"
               value={action}
-              onChange={(e) => setAction(e.target.value)}
+              disabled={loading}
+              onChange={(e) => {
+                setOutput('');
+                setAction(e.target.value);
+              }}
             >
               {AI_ACTIONS.map((a) => (
                 <option key={a.value} value={a.value}>
@@ -131,12 +148,7 @@ export function InlineAiDrawer({
             </NativeSelect>
           </div>
           <div className="flex items-end">
-            <Button
-              data-testid="ai-run-btn"
-              className="w-full"
-              disabled={loading}
-              onClick={handleRun}
-            >
+            <Button data-testid="ai-run-btn" className="w-full" disabled={loading} onClick={handleRun}>
               <Sparkles className="h-4 w-4" />
               {loading ? '生成中...' : '开始生成'}
             </Button>
@@ -206,17 +218,34 @@ export function InlineAiDrawer({
               >
                 追加到文末
               </Button>
-              <Button
-                data-testid="ai-apply-btn"
-                size="sm"
-                onClick={async () => {
-                  await onApply(output, isSelection);
-                  onOpenChange(false);
-                }}
-              >
-                <Check className="h-3.5 w-3.5" />
-                {isSelection ? '替换选中片段' : '替换编辑器正文'}
-              </Button>
+              {action !== 'tags' && action !== 'title' && (
+                <Button
+                  disabled={loading}
+                  data-testid="ai-apply-btn"
+                  size="sm"
+                  onClick={async () => {
+                    if (applying) return;
+                    setApplying(true);
+                    try {
+                      const summary = action === 'summary';
+                      await onApply(
+                        summary ? withSummary(sourceText, output) : output,
+                        !summary && isSelection,
+                      );
+                      onOpenChange(false);
+                    } finally {
+                      setApplying(false);
+                    }
+                  }}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {action === 'summary'
+                    ? t('insertSummary')
+                    : isSelection
+                      ? '替换选中片段'
+                      : '替换编辑器正文'}
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={() => setOutput('')}>
                 <X className="h-3.5 w-3.5" />
                 放弃

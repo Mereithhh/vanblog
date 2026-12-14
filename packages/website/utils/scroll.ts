@@ -2,6 +2,7 @@ type EasingOptions = "linear" | "ease-in" | "ease-out" | "ease-in-out";
 
 export interface ScrollToCustomOptions extends ScrollToOptions {
   duration?: number;
+  signal?: AbortSignal;
   easing?: EasingOptions;
 }
 
@@ -30,9 +31,9 @@ export async function scrollTo(
   ) => {
     window.requestAnimationFrame(() => {
       const currentTime = Date.now();
-      const time = Math.min(1, (currentTime - startTime) / duration);
+      const time = duration > 0 ? Math.min(1, (currentTime - startTime) / duration) : 1;
 
-      if (from === to) {
+      if (options.signal?.aborted || from === to) {
         return callback ? callback() : null;
       }
 

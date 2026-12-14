@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
+  Image as ImageIcon,
   Search,
   Sparkles,
   Trash2,
@@ -15,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, Input, NativeSelect } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useCopyImage } from '@/lib/useCopyImage';
 import { useAdminLocale } from '@/lib/i18n';
 
 function buildPageNumbers(current: number, totalPages: number): Array<number | 'ellipsis'> {
@@ -33,6 +35,7 @@ function buildPageNumbers(current: number, totalPages: number): Array<number | '
 
 export default function MediaPage() {
   const { t } = useAdminLocale();
+  const copy = useCopyImage();
   const [imgs, setImgs] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -154,10 +157,10 @@ export default function MediaPage() {
   };
 
   const handleCleanupUnused = async () => {
-    if (!window.confirm('确定一键清理所有未引用的孤立图片吗？')) return;
+    if (!window.confirm('确定删除所有未找到引用的图片吗？其他网站或邮件可能还在使用它们。请先备份，删除后无法撤销。')) return;
     const res = await api.cleanupUnusedImgs();
     if (res?.statusCode === 200) {
-      toast.success(`已清理 ${res.data?.deleted || 0} 张孤立图片`);
+      toast.success(`已清理 ${res.data?.deleted || 0} 张未引用的图片`);
       setUnusedCount(0);
       setPage(1);
       load(1, pageSize, appliedSearch);
@@ -184,17 +187,17 @@ export default function MediaPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('media')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            共 {total} 张图片（第 {page} / {totalPages} 页）· 点击图片可放大预览，支持本地存储、原生 S3/R2、WebP/AVIF 压缩与孤立图清理
+            共 {total} 张图片（第 {page} / {totalPages} 页）。点开图片可以放大、复制图片或复制链接。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={handleScanUnused}>
             <Sparkles className="h-3.5 w-3.5" />
-            扫描孤立图 {unusedCount !== null ? `(${unusedCount})` : ''}
+            查找未引用的图片 {unusedCount !== null ? `(${unusedCount})` : ''}
           </Button>
           {unusedCount !== null && unusedCount > 0 && (
             <Button size="sm" variant="destructive" onClick={handleCleanupUnused}>
-              清理孤立图
+              删除未引用的图片
             </Button>
           )}
           <label className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 cursor-pointer">
@@ -302,12 +305,18 @@ export default function MediaPage() {
                     <div className="flex gap-0.5">
                       <button
                         type="button"
-                        title="复制图片链接"
+                        title={t('copy_image')}
+                        aria-label={t('copy_image')}
                         className="rounded p-1 hover:bg-muted cursor-pointer"
-                        onClick={() => {
-                          navigator.clipboard.writeText(url);
-                          toast.success('图片链接已复制');
-                        }}
+                        onClick={() => copy('image', url)}
+                      >
+                        <ImageIcon className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        title={t('copy_link')}
+                        className="rounded p-1 hover:bg-muted cursor-pointer"
+                        onClick={() => copy('link', url)}
                       >
                         <Copy className="h-3 w-3" />
                       </button>
@@ -392,7 +401,7 @@ export default function MediaPage() {
         >
           {/* Top toolbar */}
           <div
-            className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 shrink-0"
+            className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 border-b border-white/10 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="min-w-0 flex items-center gap-2.5">
@@ -408,7 +417,7 @@ export default function MediaPage() {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setZoomed((z) => !z)}
@@ -420,10 +429,18 @@ export default function MediaPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(getImgUrl(previewImg));
-                  toast.success('图片链接已复制');
-                }}
+                onClick={() => copy('image', getImgUrl(previewImg))}
+                title={t('copy_image')}
+                aria-label={t('copy_image')}
+                className="inline-flex h-8 items-center gap-1 rounded-md bg-white/10 px-2.5 text-xs hover:bg-white/20 cursor-pointer"
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t('copy_image')}</span>
+              </button>
+              <button
+                type="button"
+                title={t('copy_link')}
+                onClick={() => copy('link', getImgUrl(previewImg))}
                 className="inline-flex h-8 items-center gap-1 rounded-md bg-white/10 px-2.5 text-xs hover:bg-white/20 cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
@@ -431,11 +448,8 @@ export default function MediaPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const md = `![${previewImg.name || 'image'}](${getImgUrl(previewImg)})`;
-                  navigator.clipboard.writeText(md);
-                  toast.success('Markdown 已复制');
-                }}
+                title={t('copy_markdown')}
+                onClick={() => copy('markdown', getImgUrl(previewImg), previewImg.name || 'image')}
                 className="inline-flex h-8 items-center gap-1 rounded-md bg-white/10 px-2.5 text-xs hover:bg-white/20 cursor-pointer"
               >
                 <span className="font-mono text-[11px]">MD</span>

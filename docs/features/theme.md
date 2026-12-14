@@ -4,22 +4,14 @@ icon: palette
 order: 2
 ---
 
-VanBlog `v1.0.0` 正式推出完整的 **主题系统（Theme System）**。默认启用 `default` 经典主题，**100% 保留老版本简洁优雅的 UI 观感**，同时开放完整的在线样式编辑、预设主题切换、自定义主题与外部渲染器接入能力。
+新站默认用 Studio。想换回带侧栏的经典布局，在「主题管理」选择「VanBlog 经典主题」。已有博客升级会保留你选的主题。
 
-<!-- more -->
+## 挑选主题
 
-## 内置主题一览
+[浏览全部主题](/marketplace/themes)，在预览里对比深浅色效果。选好后，打开后台「主题管理」（`/admin/site/theme`），找到同名主题并启用。
 
-![主题管理界面](../assets/v1/v1-admin-theme.png)
-
-进入后台 **站点管理 → 主题管理（`/admin/site/theme`）**，可直接一键切换：
-
-| 主题 ID | 名称 | 特点 |
-| --- | --- | --- |
-| `default` | **默认经典**（默认激活） | 100% 保持 VanBlog 经典响应式双栏卡片设计，极速加载 |
-| `editorial` | **书卷阅读** | 衬线体舒适阅读排版、柔和暖纸色系，适合长文与随笔 |
-| `minimal` | **极简主义** | 居中单栏无干扰排版（对应 #137），聚焦文字本身 |
-| `midnight-ocean` | **深海夜色** | 深邃蓝灰暗色调与霓虹高亮代码块，适合技术极客 |
+- 写长文可以试试「书卷阅读」，喜欢按时间查看文章可以试试「终端极客」。
+- 想在首页放论文、项目和研究笔记，可以选择「学术主页」。
 
 ## 在线编辑主题代码
 
@@ -30,7 +22,7 @@ VanBlog `v1.0.0` 正式推出完整的 **主题系统（Theme System）**。默�
 - **自定义 Head / Script**：按主题隔离注入字体链接、第三方样式或交互脚本；
 - **外部前端渲染器 URL**：支持将自定义 Next.js / Astro / Nuxt 前端挂载为 VanBlog 外部渲染主题，复用 VanBlog 完整的后台、图床、评论与 API。
 
-## 创建与分享自定义主题（主题生态）
+## 创建与分享主题
 
 1. 在后台「主题管理」点击 **「新建自定义主题」**，填写主题名称、作者、版本号、描述与 CSS/Head/Script 代码并启用；
-2. 欢迎将你创作的主题配置（JSON / CSS）发布到 [GitHub Discussions / Issues](https://github.com/Mereithhh/vanblog/issues/new/choose) 分享给社区，优秀主题将被收录进官方主题合集！
+2. 欢迎将你创作的主题配置（JSON / CSS）发布到 [GitHub Discussions / Issues](https://github.com/Mereithhh/vanblog/issues/new/choose) 分享给社区，也可以在[主题市场](/marketplace/themes)了解投稿方法。

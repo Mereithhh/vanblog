@@ -1,27 +1,29 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="__SITE_LOCALE__">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <title>VanBlog · AI 时代的新博客（AI-Native Self-Hosted Blog）</title>
+    <title>__SITE_TITLE__</title>
     <meta
       name="description"
-      content="AI 时代的自托管新博客与 Headless CMS：后台内置对话式 Agent（⌘J）、全栈 GEO、MCP/WebMCP、12 套多骨架主题、双模式编辑器与单容器 SQLite。"
+      content="__SITE_DESCRIPTION__"
     />
+    <link rel="alternate" hreflang="zh-CN" href="https://vanblog.mereith.com/" />
+    <link rel="alternate" hreflang="en" href="https://vanblog.mereith.com/en/" />
     <meta name="author" content="Mereith (Wang Lu)" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://vanblog.mereith.com/" />
+    <link rel="canonical" href="__SITE_URL__" />
     <link rel="alternate" type="text/markdown" title="LLMs Index" href="https://vanblog.mereith.com/llms.txt" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VanBlog" />
-    <meta property="og:url" content="https://vanblog.mereith.com/" />
-    <meta property="og:title" content="VanBlog · AI 时代的新博客（AI-Native Self-Hosted Blog）" />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:title" content="__SITE_TITLE__" />
     <meta
       property="og:description"
-      content="AI 时代的自托管新博客与 Headless CMS：后台内置对话式 Agent（⌘J）、全栈 GEO、MCP/WebMCP、12 套多骨架主题与单容器 SQLite。"
+      content="__SITE_DESCRIPTION__"
     />
-    <meta property="og:image" content="https://vanblog.mereith.com/merge.png" />
+    <meta property="og:image" content="https://vanblog.mereith.com/assets/v2/agent-split-editor-light.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -30,11 +32,11 @@
         "name": "VanBlog",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Docker",
-        "softwareVersion": "2.4.0",
+        "softwareVersion": "__VANBLOG_VERSION__",
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-        "url": "https://vanblog.mereith.com/",
+        "url": "__SITE_URL__",
         "codeRepository": "https://github.com/Mereithhh/vanblog",
-        "description": "AI-native self-hosted blog and Headless CMS in a single Docker container (~165 MB) with built-in Studio Agent (⌘J), 50 native MCP tools, custom external MCP server support, full-stack GEO (/llms.txt, .md, JSON-LD), dual-mode CodeMirror/TipTap editor, 12 multi-shell themes, 12 plugins, native comments, S3/WebP image host, and SQLite/MongoDB.",
+        "description": __JSON_DESCRIPTION__,
         "offers": {
           "@type": "Offer",
           "price": "0",

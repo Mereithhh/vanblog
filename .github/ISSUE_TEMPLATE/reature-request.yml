@@ -1,6 +1,6 @@
 ---
 name: 优化建议
-description: 提出优化/建议/需求
+description: 哪个步骤不顺手，或者想加什么功能？ / Suggest an improvement
 title: '[优化建议]: '
 labels:
   - 优化建议
@@ -8,9 +8,7 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: 功能概述 | Describe the feature
-      description: 请描述你需要的新功能 | A clear and concise description of what the feature is.
-      placeholder:
-      value:
+      label: 你想改进什么？ | What would you change?
+      description: 说说你想做什么，现在哪一步不方便，怎样改会更好用。 | What are you trying to do? Which step gets in the way, and how could it work better?
     validations:
-      require: true
+      required: true

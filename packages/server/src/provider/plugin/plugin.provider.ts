@@ -23,10 +23,10 @@ function safeJson(obj: any): string {
 export const BUILTIN_PLUGINS = [
   {
     pluginId: 'vanblog-seo-jsonld',
-    name: 'SEO 结构化数据 (JSON-LD)',
+    name: '给搜索引擎的文章信息',
     version: '1.1.0',
     author: 'Mereith',
-    description: '自动为前台文章与站点注入 Schema.org BlogPosting JSON-LD 结构化数据，提升搜索引擎索引质量。',
+    description: '把标题、作者和发布时间写成搜索引擎能读取的格式（JSON-LD）。',
     enabled: true,
     builtin: true,
     manifest: {
@@ -35,17 +35,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: 'SEO 结构化数据 (JSON-LD)',
-          description: '自动为前台文章与站点注入 Schema.org BlogPosting JSON-LD 结构化数据，提升搜索引擎索引质量。',
+          name: '给搜索引擎的文章信息',
+          description: '把标题、作者和发布时间写成搜索引擎能读取的格式（JSON-LD）。',
         },
         en: {
-          name: 'SEO JSON-LD Structured Data',
-          description:
-            'Automatically injects Schema.org BlogPosting & WebSite JSON-LD metadata to improve search engine indexing.',
+          name: 'Article details for search engines',
+          description: 'Provide the title, author and publication date in a format search engines can read (JSON-LD).',
         },
         'zh-TW': {
-          name: 'SEO 結構化資料 (JSON-LD)',
-          description: '自動為前台文章與網站注入 Schema.org BlogPosting JSON-LD 結構化資料，提升搜尋引擎收錄品質。',
+          name: '給搜尋引擎的文章資訊',
+          description: '用搜尋引擎能讀取的格式提供標題、作者和發佈時間（JSON-LD）。',
         },
       },
       configSchema: [
@@ -64,10 +63,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-reading-time',
-    name: '阅读时长估算增强',
+    name: '预计阅读时间',
     version: '1.1.0',
     author: 'Mereith',
-    description: '根据中英文字数与代码块计算预计阅读时间，在前台文章页自动展示多语言阅读提示条。',
+    description: '在文章开头显示字数和读完大约需要的时间。',
     enabled: true,
     builtin: true,
     manifest: {
@@ -76,17 +75,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '阅读时长估算增强',
-          description: '根据中英文字数与代码块计算预计阅读时间，在前台文章页自动展示多语言阅读提示条。',
+          name: '预计阅读时间',
+          description: '在文章开头显示字数和读完大约需要的时间。',
         },
         en: {
-          name: 'Reading Time Estimator',
-          description:
-            'Calculates estimated reading time and word count for CJK & Latin posts with an auto-localized badge.',
+          name: 'Reading time',
+          description: 'Show a word count and estimated reading time above each post.',
         },
         'zh-TW': {
-          name: '閱讀時長估算增強',
-          description: '依據中英文字數計算預計閱讀時間，在前台文章頁自動顯示多語系閱讀提示。',
+          name: '預計閱讀時間',
+          description: '在文章開頭顯示字數和預計閱讀時間。',
         },
       },
       configSchema: [
@@ -105,10 +103,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-reading-progress',
-    name: '文章阅读进度条',
+    name: '阅读进度条',
     version: '1.1.0',
     author: 'Mereith',
-    description: '在页面顶部显示丝滑的滚动阅读进度条，支持自定义强调色与高度。',
+    description: '在页顶显示读到哪里了。可以调整颜色和粗细。',
     enabled: true,
     builtin: true,
     manifest: {
@@ -117,16 +115,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '文章阅读进度条',
-          description: '在页面顶部显示丝滑的滚动阅读进度条，支持自定义强调色与高度。',
+          name: '阅读进度条',
+          description: '在页顶显示读到哪里了。可以调整颜色和粗细。',
         },
         en: {
-          name: 'Reading Progress Bar',
-          description: 'Displays a smooth scroll-linked reading progress indicator pinned to the top of the viewport.',
+          name: 'Reading progress',
+          description: 'Show how far readers have scrolled. Choose the bar color and thickness.',
         },
         'zh-TW': {
-          name: '文章閱讀進度條',
-          description: '在頁面頂部顯示滑順的捲動閱讀進度條，支援自訂強調色與高度。',
+          name: '閱讀進度條',
+          description: '在頁首顯示閱讀進度，可以調整顏色和粗細。',
         },
       },
       configSchema: [
@@ -153,10 +151,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-image-lightbox',
-    name: '文章图片灯箱放大',
+    name: '点击图片放大',
     version: '1.1.0',
     author: 'Mereith',
-    description: '点击文章正文中的任意图片即可全屏高清预览，支持 ESC 键与点击空白关闭。',
+    description: '点开正文图片查看大图。按 Esc 或点空白处关闭。',
     enabled: true,
     builtin: true,
     manifest: {
@@ -165,16 +163,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '文章图片灯箱放大',
-          description: '点击文章正文中的任意图片即可全屏高清预览，支持 ESC 键与点击空白关闭。',
+          name: '点击图片放大',
+          description: '点开正文图片查看大图。按 Esc 或点空白处关闭。',
         },
         en: {
-          name: 'Image Zoom Lightbox',
-          description: 'Click any image inside an article to inspect it full-screen with ESC and backdrop dismiss.',
+          name: 'Enlarge images',
+          description: 'Open a larger view of a photo. Press Esc or click outside it to close.',
         },
         'zh-TW': {
-          name: '文章圖片燈箱放大',
-          description: '點擊文章正文中的任意圖片即可全螢幕高清預覽，支援 ESC 鍵與點擊空白關閉。',
+          name: '點圖放大',
+          description: '點開文章圖片看大圖，按 Esc 或點空白處關閉。',
         },
       },
       configSchema: [
@@ -193,10 +191,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-external-links',
-    name: '外链安全增强',
+    name: '新窗口打开外部链接',
     version: '1.1.0',
     author: 'Mereith',
-    description: '自动为文章正文中的外部链接添加新窗口打开与安全 rel 属性。',
+    description: '读者点开其他网站时，保留当前文章的阅读位置。',
     enabled: true,
     builtin: true,
     manifest: {
@@ -205,16 +203,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '外链安全增强',
-          description: '自动为文章正文中的外部链接添加新窗口打开与安全 rel 属性。',
+          name: '新窗口打开外部链接',
+          description: '读者点开其他网站时，保留当前文章的阅读位置。',
         },
         en: {
-          name: 'Safe External Links',
-          description: 'Automatically opens external links in a new tab with rel="noopener noreferrer nofollow".',
+          name: 'Open external links in a new tab',
+          description: 'Keep the article open when a reader follows a link to another site.',
         },
         'zh-TW': {
-          name: '外連安全增強',
-          description: '自動為文章正文中的外部連結加上新分頁開啟與安全 rel 屬性。',
+          name: '在新分頁開啟外部連結',
+          description: '讀者前往其他網站時，保留目前文章的閱讀位置。',
         },
       },
       configSchema: [
@@ -233,10 +231,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-announcement-bar',
-    name: '顶部双语公告栏',
+    name: '顶部公告',
     version: '1.1.0',
     author: 'Mereith',
-    description: '在博客顶部展示可关闭的站点公告条，支持中英文双语内容自动随访客语言切换。',
+    description: '在页顶放一条读者可以关闭的通知，可分别填写中文和英文。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -245,17 +243,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '顶部双语公告栏',
-          description: '在博客顶部展示可关闭的站点公告条，支持中英文双语内容自动随访客语言切换。',
+          name: '顶部公告',
+          description: '在页顶放一条读者可以关闭的通知，可分别填写中文和英文。',
         },
         en: {
-          name: 'Top Announcement Banner',
-          description:
-            'Dismissible top announcement bar with bilingual copy that automatically tracks the visitor locale.',
+          name: 'Site announcement',
+          description: 'Post a dismissible notice at the top of your blog in Chinese and English.',
         },
         'zh-TW': {
-          name: '頂部雙語公告欄',
-          description: '在部落格頂部顯示可關閉的網站公告條，支援中英文內容隨訪客語系自動切換。',
+          name: '頁首公告',
+          description: '在頁首顯示可關閉的公告，可分別填寫中文與英文。',
         },
       },
       configSchema: [
@@ -265,7 +262,7 @@ export const BUILTIN_PLUGINS = [
           labelEn: 'Announcement Text (Chinese)',
           labelTw: '中文公告內容',
           type: 'string',
-          default: '欢迎来到本站！现已支持多语言、主题市场与插件系统。',
+          default: '欢迎来我的博客！',
         },
         {
           key: 'textEn',
@@ -273,7 +270,7 @@ export const BUILTIN_PLUGINS = [
           labelEn: 'Announcement Text (English)',
           labelTw: '英文公告內容',
           type: 'string',
-          default: 'Welcome! Now powered by VanBlog v1.1 with full i18n, Theme & Plugin Marketplaces.',
+          default: 'Welcome to my blog!',
         },
         {
           key: 'linkUrl',
@@ -294,8 +291,8 @@ export const BUILTIN_PLUGINS = [
       ],
     },
     config: {
-      textZh: '欢迎来到本站！现已支持多语言、主题市场与插件系统。',
-      textEn: 'Welcome! Now powered by VanBlog v1.1 with full i18n, Theme & Plugin Marketplaces.',
+      textZh: '欢迎来我的博客！',
+      textEn: 'Welcome to my blog!',
       linkUrl: '',
       bgColor: '#1e293b',
     },
@@ -303,10 +300,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-copy-copyright',
-    name: '复制文本附带版权声明',
+    name: '复制时附上出处',
     version: '1.1.0',
     author: 'Mereith',
-    description: '当读者复制较长文章段落时，自动在剪贴板末尾附带当前语言版本的原文出处链接。',
+    description: '读者复制一段较长的文字时，在末尾附上原文链接。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -315,16 +312,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '复制文本附带版权声明',
-          description: '当读者复制较长文章段落时，自动在剪贴板末尾附带当前语言版本的原文出处链接。',
+          name: '复制时附上出处',
+          description: '读者复制一段较长的文字时，在末尾附上原文链接。',
         },
         en: {
-          name: 'Copy Attribution Footer',
-          description: 'Appends a localized source permalink when readers copy excerpts longer than the threshold.',
+          name: 'Include a source link',
+          description: 'Append a link to the original post when readers copy a long passage.',
         },
         'zh-TW': {
-          name: '複製文字附帶版權聲明',
-          description: '當讀者複製較長文章段落時，自動在剪貼簿尾端附帶當前語系的原文出處連結。',
+          name: '複製時附上出處',
+          description: '讀者複製較長的段落時，在文末附上原文連結。',
         },
       },
       configSchema: [
@@ -343,10 +340,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-rss-footer',
-    name: '文末 RSS / 订阅卡片',
+    name: '文末订阅入口',
     version: '1.1.0',
     author: 'Mereith',
-    description: '在每篇文章正文末尾自动渲染精美的双语订阅引导卡片，支持指向 RSS Feed 或 Newsletter。',
+    description: '在文章末尾放上 RSS 或邮件订阅链接。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -355,16 +352,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '文末 RSS / 订阅卡片',
-          description: '在每篇文章正文末尾自动渲染精美的双语订阅引导卡片，支持指向 RSS Feed 或 Newsletter。',
+          name: '文末订阅入口',
+          description: '在文章末尾放上 RSS 或邮件订阅链接。',
         },
         en: {
-          name: 'Article Footer Subscribe Card',
-          description: 'Renders a localized RSS / Newsletter call-to-action card at the bottom of every post.',
+          name: 'Subscribe after reading',
+          description: 'Add an RSS or newsletter link at the end of a post.',
         },
         'zh-TW': {
-          name: '文末 RSS / 訂閱卡片',
-          description: '在每篇文章正文結尾自動呈現精美的雙語訂閱引導卡片，支援指向 RSS Feed 或電子報。',
+          name: '文末訂閱入口',
+          description: '在文章末尾加上 RSS 或電子報訂閱連結。',
         },
       },
       configSchema: [
@@ -403,10 +400,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-ai-summary-card',
-    name: '文章智能导读卡片',
+    name: '文章导读',
     version: '1.1.0',
     author: 'Mereith',
-    description: '在文章顶部生成可折叠的结构化导读卡片，自动提炼核心摘要与章节脉络（支持多语言切换）。',
+    description: '在文首显示可以收起的摘要和章节列表。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -415,17 +412,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: ['bodyEnd'],
       i18n: {
         'zh-CN': {
-          name: '文章智能导读卡片',
-          description: '在文章顶部生成可折叠的结构化导读卡片，自动提炼核心摘要与章节脉络（支持多语言切换）。',
+          name: '文章导读',
+          description: '在文首显示可以收起的摘要和章节列表。',
         },
         en: {
-          name: 'Smart Article Overview Card',
-          description:
-            'Renders a collapsible top summary card extracting key sections and opening takeaways in the visitor locale.',
+          name: 'Post overview',
+          description: 'Show a collapsible summary and chapter list above the article.',
         },
         'zh-TW': {
-          name: '文章智慧導讀卡片',
-          description: '在文章頂部產生可收合的結構化導讀卡片，自動提煉核心摘要與章節脈絡。',
+          name: '文章導讀',
+          description: '在文首顯示可以收合的摘要和章節列表。',
         },
       },
       configSchema: [
@@ -444,10 +440,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-sitemap-ping',
-    name: 'IndexNow 搜索引擎即时推送',
+    name: '通知搜索引擎有新文章',
     version: '1.1.0',
     author: 'Mereith',
-    description: '发布或更新文章时自动调用 IndexNow / 自定义推送接口通知 Bing、Yandex 等搜索引擎加速收录。',
+    description: '发布或修改文章后，通知支持 IndexNow 的搜索引擎。是否收录由搜索引擎决定。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -456,16 +452,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: [],
       i18n: {
         'zh-CN': {
-          name: 'IndexNow 搜索引擎即时推送',
-          description: '发布或更新文章时自动调用 IndexNow / 自定义推送接口通知搜索引擎加速收录。',
+          name: '通知搜索引擎有新文章',
+          description: '发布或修改文章后，通知支持 IndexNow 的搜索引擎。是否收录由搜索引擎决定。',
         },
         en: {
-          name: 'IndexNow Search Engine Ping',
-          description: 'Pings IndexNow or a custom endpoint whenever a post is published or updated for faster indexing.',
+          name: 'Notify search engines',
+          description: 'Tell search engines that support IndexNow when you publish or edit a post. Indexing is up to each search engine.',
         },
         'zh-TW': {
-          name: 'IndexNow 搜尋引擎即時推送',
-          description: '發佈或更新文章時自動呼叫 IndexNow 通知搜尋引擎加速收錄。',
+          name: '通知搜尋引擎有新文章',
+          description: '發佈或修改文章時通知支援 IndexNow 的搜尋引擎。是否收錄由搜尋引擎決定。',
         },
       },
       configSchema: [
@@ -500,10 +496,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-auto-backup',
-    name: '定时自动备份',
+    name: '定时备份',
     version: '1.1.0',
     author: 'Mereith',
-    description: '每日定时将站点数据自动备份到静态目录 /app/static/backups，并按保留份数自动清理旧备份。',
+    description: '每天备份站点数据，按设置保留最近几份备份。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -512,16 +508,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: [],
       i18n: {
         'zh-CN': {
-          name: '定时自动备份',
-          description: '每日定时将站点数据自动备份到静态目录 /app/static/backups，并按保留份数自动清理旧备份。',
+          name: '定时备份',
+          description: '每天备份站点数据，按设置保留最近几份备份。',
         },
         en: {
-          name: 'Scheduled Auto Backup',
-          description: 'Exports daily backups to /app/static/backups and automatically rotates older archives.',
+          name: 'Scheduled backups',
+          description: 'Back up site data daily and choose how many recent copies to keep.',
         },
         'zh-TW': {
-          name: '定時自動備份',
-          description: '每日定時將網站資料備份至 /app/static/backups，並依保留份數自動清理舊備份。',
+          name: '定時備份',
+          description: '每天備份網站資料，自訂保留的備份份數。',
         },
       },
       configSchema: [
@@ -548,10 +544,10 @@ export const BUILTIN_PLUGINS = [
   },
   {
     pluginId: 'vanblog-webhook-notifier',
-    name: '多渠道消息推送 (Webhook)',
+    name: '新文章和评论通知',
     version: '1.1.0',
     author: 'Mereith',
-    description: '发表文章或收到新评论时，向自定义 Webhook（支持飞书、钉钉、Slack、Discord、Bark、Telegram）发送实时通知。',
+    description: '发布文章或收到评论时，向指定的通知地址（Webhook）发送消息。',
     enabled: false,
     builtin: true,
     manifest: {
@@ -560,17 +556,16 @@ export const BUILTIN_PLUGINS = [
       frontendSlots: [],
       i18n: {
         'zh-CN': {
-          name: '多渠道消息推送 (Webhook)',
-          description: '发表文章或收到新评论时，向自定义 Webhook（支持飞书、钉钉、Slack、Discord、Bark、Telegram）发送实时通知。',
+          name: '新文章和评论通知',
+          description: '发布文章或收到评论时，向指定的通知地址（Webhook）发送消息。',
         },
         en: {
-          name: 'Webhook Notifier',
-          description:
-            'Sends real-time JSON notifications to Slack, Discord, Feishu, DingTalk, Bark, or Telegram on new posts and comments.',
+          name: 'Post and comment alerts',
+          description: 'Send a message to your webhook when a post goes live or a comment arrives.',
         },
         'zh-TW': {
-          name: '多管道訊息推送 (Webhook)',
-          description: '發表文章或收到新評論時，向自訂 Webhook 發送即時通知。',
+          name: '新文章與留言通知',
+          description: '發佈文章或收到留言時，傳送訊息到設定的通知網址（Webhook）。',
         },
       },
       configSchema: [

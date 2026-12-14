@@ -246,10 +246,10 @@ export default function PluginsPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('plugins')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            12 款多语言官方插件 + 沙箱钩子与前台插槽，支持直连官方插件市场
+            {t('pluginsHelp')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href={officialUrl}
             target="_blank"

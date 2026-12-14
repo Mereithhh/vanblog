@@ -6,24 +6,56 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.6.0](https://github.com/Mereithhh/vanblog/compare/v2.5.0...v2.6.0) (2026-12-15)
+
+### 写文章更顺手，发布后也能保留排版
+
+- **首页摘要写到哪儿，你来定。** 点工具栏的 `more` 插入分隔线。在新位置再点一次，分隔线就会移过去。代码示例里的同名标记不会截断文章。
+- **选中文字，给它加个提示框。** 五种样式都能自定义标题。可以在源码和富文本之间切换，边写边预览，长文还能按目录跳转。
+- **直接复制照片。** 在编辑器里点「复制图片」，就能把图片粘到另一篇草稿。读者也能看图注、放大照片和复制图片。外部网站不允许复制时，可以复制链接。
+- **找回还没保存的内容。** 重新打开文章时可以检查本地副本。看到「仅存本机」时，请记得保存到服务器。加密文章请在关闭标签页前保存。
+- **更新和反馈更好找。** 管理员可以查看新版本改了什么，再决定是否安装。后台和编辑器都能报告问题或提建议。提交到 GitHub 的反馈公开可见，请先移除私人信息。
+
+[用一篇游记试试新版编辑器](https://vanblog.mereith.com/blog/vanblog-2-6) · [查看更新步骤](https://vanblog.mereith.com/guide/update)
+
+### Write, preview and publish with fewer clicks
+
+- Set or move the homepage excerpt divider with `more`. Examples inside code no longer cut off a post.
+- Turn selected text into a titled callout. Follow long drafts with a synchronized preview and outline.
+- Copy pictures into other posts. Readers can enlarge photos, see captions and copy images or links.
+- Review unsaved local edits when reopening a post. Save protected posts before closing the tab.
+- Review new releases in the dashboard and send feedback directly from the editor.
+
+[Write a photo essay](https://vanblog.mereith.com/en/blog/vanblog-2-6) · [Update guide](https://vanblog.mereith.com/en/guide/update)
+
 ## [2.5.0](https://github.com/Mereithhh/vanblog/compare/v2.4.0...v2.5.0) (2026-12-15)
 
-### 后台一键热更新（OTA · 国内外双线镜像 + 自动回滚）· Signed In-Container OTA Hot Updates
+### 边写边问 AI，也能在后台检查更新
 
-- **国内外双线友好**：支持 `自动双线择优`（并发探测国内镜像与 GitHub Releases 并自动回退）、`国内优先`（官网国内镜像 / GHFast / GHProxy）、`海外优先` 及自定义内网/私有镜像源。
-- **零信任加密安全与底包门禁**：内置官方 Ed25519 公钥验签 + SHA256 校验 + 防 tar 路径穿越；`minBaseImageVersion` / `abiVersion` 门禁防止不兼容底包覆盖。
-- **平滑热切与 30 秒自动回滚**：Caddy `/admin` 动态软链零中断切换，新版本 30 秒内健康检查失败自动回滚到上一版本，支持后台手动一键回滚与 `VAN_BLOG_DISABLE_OTA=true`（K8s/GitOps 友好）。
-- **VanBlog Agent 全屏工作台 & 无遮罩可拖拽分栏（`⌘J`）**：新增独立全屏工作台 `/admin/agent`，桌面端 `⌘J` 升级为并排无遮罩、可拖拽调宽的分栏布局（与全屏模式共享同一实时会话），并更新中英文 README 与官网实景截图。
-- **图床管理与前台体验修复**：为 `/admin/static/img` 补齐分页（24/48/96 每页）、修复关键词搜索与孤立图清理 404 并新增点击放大灯箱预览；为 `vanblog-v2` 等主题首页卡片补齐阅读量、评论数与作者社交链接。
-- **全链路深度走查与稳定性修复**：修复初始化/重置密码/协作者创建未做前端密码哈希导致无法登录的问题；修复文章详情页目录 `useStickySidebar` 的 Headroom 崩溃及客户端切页时评论/阅读量不刷新；修复后台 S3 图床 `s3Config`、评论 `smtp.*` 键名与违禁词、分类 `hidden` 开关、插件 JSON 编辑器、Dashboard 总数截断，补全站点 `siteInfo` 全部开关、导航菜单/社交/协作者管理与评论/草稿/日志分页搜索。
+- **不离开文章就能问 AI。** 接入模型后，按 `⌘J` 或 `Ctrl+J` 在编辑器旁打开对话。可以拖动分隔线，也可以把同一段对话切到全屏。默认情况下，助手改动站点数据前会请你确认。
+- **先检查，再决定要不要更新。** 在系统设置里检查新版本。支持直接安装时，保存草稿后再更新，博客会短暂重启。新版无法启动时，系统会尝试恢复上一版。部分版本仍需[更新 Docker 镜像](https://vanblog.mereith.com/guide/update)。
+- **找图更方便。** 可以按名称搜索、翻页和放大预览，确认后复制链接或 Markdown。修复了清理未引用图片时找不到操作入口的问题。
+- **修复读写和管理问题。** 修复了部分用户创建账号或改密码后无法登录、文章目录偶尔导致页面崩溃、翻页后评论和阅读量未刷新等问题。也修正了图片存储、邮件通知、分类可见性、插件设置及概览统计。
+
+维护者可以用 `VAN_BLOG_DISABLE_OTA=true` 关闭后台安装，继续由部署平台更新。更新时会验证官方版本清单的签名和文件完整性，检查程序依赖是否兼容。
+
+### Write with AI and check for updates in the dashboard
+
+- Chat beside a draft with `⌘J` or `Ctrl+J`. Resize the panel or continue the same conversation in a full window. By default, the assistant asks before making changes.
+- Check for updates in Settings. Installing restarts the blog briefly. If startup fails, VanBlog attempts to restore the previous version. Some releases require [a new Docker image](https://vanblog.mereith.com/en/guide/update).
+- Search images by name, browse by page, open full-size previews and copy links or Markdown. Cleanup of unused images works again.
+- Fixes cover sign-in after password changes, the article table of contents, comment and view counts after navigation, image storage, email settings, category visibility, plugin configuration and dashboard totals.
 
 ## [2.4.0](https://github.com/Mereithhh/vanblog/compare/v2.3.1...v2.4.0) (2026-12-15)
 
 ### 内置 VanBlog Agent 与安全加固 · Built-in Studio Agent & security hardening
 
-- **后台内置对话式 Agent（`⌘J`）+ 外接自定义 MCP**：新增零重依赖内置 Agent Harness，支持外接自定义 Streamable HTTP MCP Server 与自定义 Skills，原生直连扩展后的 **50 个 VanBlog MCP 工具**（覆盖站点配置、导航菜单、友链、社交、自定义页面、主题、插件、深度 PV/UV 与内容健康分析等全量操作），支持 DeepSeek 思考过程与多端响应式交互。
-- **人机协作安全护栏**：只读工具自动执行并做不可信数据边界包裹（防评论/内容 Prompt Injection），所有写/删/发布操作强制挂起并在前端弹出审批确认卡，由博主一键批准或拒绝；不暴露任何宿主机 shell 或文件系统工具。
-- **静态目录安全修复**：默认拦截 `/static/backups` 与 `/static/export` 的公网访问，防止自动备份归档被公网读取。
+- **后台内置对话式 Agent（`⌘J`）+ 外接自定义 MCP**：新增零重依赖的内置 Agent Harness（`AgentHarnessProvider`），支持挂载任意自定义 Streamable HTTP MCP Server（带一键测试与工具发现）与自定义 Skills，原生直连扩展后的 **50 个 VanBlog MCP 工具**（新增站点配置、导航菜单、友链、社交、关于、自定义页面、自定义代码、主题切换与配置、插件启停与配置、评论违禁词、标签/分类重命名、深度 PV/UV 与内容健康分析），支持 DeepSeek 思考过程流式渲染、Markdown 表格排版、桌面宽屏与移动端底部抽屉多端交互。
+- **人机协作安全护栏**：只读工具自动执行并做不可信数据边界包裹（防评论/内容 Prompt Injection），所有写/删/发布操作强制挂起并在前端弹出审批确认卡，由博主一键批准或拒绝；不暴露任何宿主机 shell 或文件系统工具；演示站自动屏蔽外部模型调用与写入。
+- **静态目录安全修复**：在 `guardUploadStatic` 中默认拦截 `/static/backups` 与 `/static/export` 的公网访问（含大小写与 URL 编码变体），防止自动备份归档被公网读取，并补齐单元测试。
+- **品牌定位升级**：同步更新中英文 README 与官网首页，聚焦「AI-Native Blog / AI 时代的新博客」定位。
+
+Added the built-in interactive Studio Agent (`⌘J`, desktop drawer with wide mode + mobile bottom sheet, Markdown tables & DeepSeek reasoning display) powered by a zero-bloat streaming tool-calling harness over **50 expanded native VanBlog MCP tools** (full site/menu/link/social/about/custom-page/layout/theme/plugin/comment-settings configuration and deep PV/UV + content-health analytics), plus **custom external Streamable HTTP MCP server** discovery/execution and custom user skills. Hardened `guardUploadStatic` to block public access to `/static/backups` and `/static/export`, and updated bilingual README & docs positioning to AI-Native Blog.
 
 ## [2.3.1](https://github.com/Mereithhh/vanblog/compare/v2.3.0...v2.3.1) (2026-12-15)
 
@@ -78,86 +110,120 @@ Each of the 12 themes now has its own header. Research Folio adds a profile and 
 
 ## [2.1.0](https://github.com/Mereithhh/vanblog/compare/v2.0.0...v2.1.0) (2026-12-13)
 
-### 🎨 Theme Engine v2（6 大独立主题骨架）+ `.vbtheme.json` 导入导出
+### 🎨 Theme Engine v2 (6 Distinct Structural Layout Shells) & `.vbtheme.json` | 6 大独立主题骨架引擎
 
-- **6 套真正差异化的前台独立骨架**（`classic` / `studio` / `fluid` / `next-rail` / `cactus` / `bento`）：告别单一骨架换色，官方 11 套主题分别呈现 Studio 编排、Hexo Fluid 大图、Hexo NexT 左侧栏、Hexo Cactus 终端、Bento 杂志与 Classic 经典结构（老站 `default` 100% 像素级零改动）。
-- **`.vbtheme.json` 主题包导入与导出**：后台「主题管理」新增骨架标识、一键导出与 JSON/URL 导入弹窗，附带官方主题开发与 Hexo 迁移 Agent Skill（`skills/vanblog-theme-dev` + 离线校验脚本）。
+- **告别单一 DOM 骨架换色**：升级主题渲染架构，每个主题通过 `manifest.layout.shell` 选择 **6 套真正独立的前台布局骨架**，同时 100% 自动继承原生评论、文章加密、WebMCP、GEO（`/llms.txt`/`.md`/JSON-LD）、多语言与插件插槽：
+  - `classic`（`default`）：老站 100% 像素级零改动；
+  - `studio`（`vanblog-v2` 新站默认、`nordic-calm`）：现代杂志顶栏 + 精选暗色封面对半卡 + 2 列工程网格；
+  - `fluid`（`fluid-glass`、`midnight-ocean`）：致敬 Hexo Fluid 的全宽渐变 Hero + 悬浮纸面 + 交替封面卡片；
+  - `next-rail`（`next-scholar`、`editorial-serif`）：致敬 Hexo NexT (Pisces/Gemini) 的左侧暗色品牌块 + 固定作者栏 + 居中阅读列；
+  - `cactus`（`terminal-cyber`、`minimal-mono`）：致敬 Hexo Cactus 的极客终端时间线流；
+  - `bento`（`atelier-bento`、`swiss-brutalist`）：不对称 Bento 杂志网格（焦点卡 + 侧边信息卡 + 3 列色条网格）。
+- **`.vbtheme.json` 主题包导入与导出**：后端新增 `POST /api/admin/theme/import`（支持 JSON 或远程 URL）与 `GET /api/admin/theme/:themeId/export`，管理后台「主题管理」页新增 `shell` 标识、一键导出与导入弹窗。
+- **官方主题开发与 Hexo 迁移 Agent Skill (`skills/vanblog-theme-dev`)**：随 `npx skills add Mereithhh/vanblog` 一并分发，含 Theme Spec v2 规范、Hexo 主题迁移 SOP 与离线校验脚本 `scripts/validate-theme.mjs`。
 
-### 🧩 纯 Headless CMS 模式 & `@vanblog/hexo-bridge`
+### 🧩 Pure Headless CMS Mode & `@vanblog/hexo-bridge` | 纯 CMS 模式与 Hexo 生态桥接
 
-- **只当 CMS 用**：在后台「系统设置 → Headless CMS & Hexo」一键开启或配置 `VAN_BLOG_CMS_ONLY=true`，开放 CORS 公开内容接口（`/api/public/cms/manifest` & `/api/public/cms/export`，严格过滤加密/隐藏文章）与自动 Rebuild Webhook。
-- **官方 Hexo 桥接 CLI（`packages/hexo-bridge`）**：支持 `pull` / `build` / `serve` 自动将 VanBlog 内容同步为兼容 Hexo Fluid/NexT/Butterfly/Cactus 的标准 Markdown 并监听 Webhook 自动重建。
+- **纯 Headless CMS 模式（只把 VanBlog 当作 CMS 用）**：支持在后台「系统设置 → Headless CMS & Hexo」（`/admin/site/setting?tab=cms`）一键开关，或通过环境变量 `VAN_BLOG_CMS_ONLY=true` 启动；开启后前台首页渲染干净的 Headless CMS 状态页并可跳过内置 Next.js ISR。
+- **公开 CORS Headless Content API**：新增 `GET /api/public/cms/manifest` 与 `GET /api/public/cms/export`（严格过滤加密与隐藏文章），并支持在文章更新/发布时自动触发 **Rebuild Webhook**（携带 `X-VanBlog-Event` 与可选 `X-VanBlog-Secret` / `Authorization: Bearer`）与后台一键测试。
+- **零依赖官方 Hexo 桥接器（`packages/hexo-bridge`）**：提供 `pull` / `build` / `serve` 三个 CLI 命令，自动将 VanBlog 公开内容导出为兼容 Hexo Fluid/NexT/Butterfly/Cactus 的标准 `source/_posts/vb-*.md` Front Matter Markdown，支持监听 `/webhook` 自动触发 `hexo generate` 并托管静态产物。
 
-### 🐛 缓存自愈、滚动条打磨与官网视觉重构
+### 🐛 Self-Healing Zero-Hard-Refresh Cache & Scrollbar Polish | 缓存自愈与滚动条细节打磨
 
-- **彻底消除升级/切换主题后需硬刷新的问题**：Caddy 分离 `/admin/assets/*`（缺失旧 chunk 返回真实 `404` 不再误返 HTML）并为前台 HTML 增加 `max-age=0, must-revalidate`；后台与官网 `<head>` 内置遗留 Service Worker 清理 + chunk 加载异常自愈重载 + `visibilitychange` 版本巡检。
-- **全站滚动条细节修复**：统一 `scrollbar-gutter: stable` 与 6px 暗色细滚动条，修复编辑器嵌套双滚动条、侧边栏滚动穿透与官网首页命令条横向滚动条。
-- **官网视觉重构与真实主题预览**：官网改用 Web-Craft 建筑网格规格书美学，主题市场内置 11 套主题 × 亮/暗共 22 张最新真机渲染实拍与交互式左右拖拽明暗对比器。
+- **彻底解决升级/切换主题后需硬刷新才能加载的问题**：
+  - `caddyTemplate.json` 将 `/admin/assets/*` 与 SPA 回退分离，缺失旧版本哈希资源直接返回真实 `404`（不再误返 `index.html` 导致白屏）；前台 HTML 响应增加 `Cache-Control: public, max-age=0, must-revalidate` 配合 ETag 实时重验。
+  - 管理后台 `index.html` 与官网 `docs/index.html` 在 `<head>` 内置零依赖自愈脚本：自动注销遗留 Service Worker、清理旧 CacheStorage，并监听 `<script>`/`<link>` 加载失败与 `vite:preloadError` 一次性自动重载；切换回后台标签页（`visibilitychange`）时主动比对版本指纹无感刷新。
+  - 优化后台路由元数据加载逻辑，消除侧边栏切换页面时的冗余 `/api/admin/meta` 请求与登录页多余 `401`。
+- **全站滚动条与官网视觉重构**：
+  - 官网、后台与前台统一启用 `scrollbar-gutter: stable`、暗色适配 6px 细滚动条与 `overscroll-behavior: contain`；修复后台编辑器嵌套双滚动条与官网首页命令栏横向溢出。
+  - 官网采用 Web-Craft 建筑规格书视觉，主题市场展示全部 11 套主题 × 亮/暗共 22 张最新真机实拍（涵盖全部 6 套独立布局骨架）与交互式左右拖拽明暗对比器。
+- **多架构构建加速**：`Dockerfile` 将 `ADMIN_BUILDER` 设为 `--platform=$BUILDPLATFORM`，彻底消除 QEMU `arm64` 下 Vite/esbuild 仿真卡死。
 
 ## [2.0.0](https://github.com/Mereithhh/vanblog/compare/v1.1.0...v2.0.0) (2026-12-13)
 
-### ✨ 全新 Vite 6 + React 19 管理后台（告别 Ant Design Pro）
+### ✨ Modern Vite 6 + React 19 Admin Studio (Zero Ant Design Pro) | 彻底重写现代管理后台
 
-- 彻底移除旧版 Umi 3 + React 17 + Ant Design Pro 4 + Monaco Editor 与 `--openssl-legacy-provider`，使用 **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Radix UI + Lucide + TanStack Table + Recharts + cmdk (`⌘K`)** 全面重写 `packages/admin`。
-- 采用 Linear / Vercel 极简工程风 + Bento 生态状态卡，支持亮/暗模式、移动端响应式、三语（`zh-CN` / `en` / `zh-TW`）与无缓存自动刷新，100% 兼容既有路由与 `/api/admin/*`。
+- **彻底移除 Umi 3 + React 17 + Ant Design Pro 4 + Monaco Editor + `--openssl-legacy-provider`**：使用 **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Radix UI + Lucide Icons + TanStack Table + Recharts + cmdk (`⌘K`)** 全面重写 `packages/admin`。
+- **Linear / Vercel 极简工程风 + Bento 生态状态卡**：全新 Dashboard 首页整合快捷操作（AI 起草 / 新建文章 / `⌘K` 全局命令面板）、4 项 KPI、合并 UV/PV 趋势图、继续写作草稿/最近文章、待审评论快捷处理与 Bento 生态状态卡（主题 / 插件 / MCP+WebMCP / SQLite）；完整支持亮/暗/自动模式、移动端响应式抽屉、三语（默认 `zh-CN`，支持 `en` / `zh-TW`）与防缓存自动刷新。
+- **100% 兼容既有后台路由与全部 `/api/admin/*` 接口**，支持协作者权限与全站零破坏平滑升级。
 
-### ✍️ AI-Native 双模式编辑器 + 100% E2E 回归覆盖
+### ✍️ AI-Native Dual-Mode Editor + 100% E2E Coverage | AI-Native 双模式编辑器
 
-- 支持 **源码模式（CodeMirror 6）↔ 富文本块级模式（TipTap）** 一键双向无损切换，完整保留 GFM 表格、任务清单、汇编代码高亮+行号、KaTeX 公式、Mermaid 图表与 `<!-- more -->`。
-- 内置 Slash Command `/`、划词浮动 Inline AI 工具条 + Inline Diff 对比接受（替换前自动存历史快照）与右侧实时 SEO & GEO 体检面板。
+- **源码模式（CodeMirror 6 增强 Markdown）↔ 富文本块级模式（TipTap 所见即所得）一键无损双向切换**：完整保留标题、列表、任务清单、GFM 表格、围栏代码语言、KaTeX 公式、Mermaid 图表与 `<!-- more -->` 截断线。
+- **AI-Native 写作闭环**：内置 Slash Command `/`（含 `/ai` 续写/摘要/表格/FAQ）、划词浮动 Inline AI 工具条 + 逐行 Inline Diff 对比确认（应用前自动保存历史版本快照）、右侧实时 SEO & GEO 体检面板（含 AI 一键增强）。
+- **完备的 Playwright 无头浏览器 E2E 专项测试套件**：端到端全量覆盖源码↔富文本往返、实时预览、Slash Command、Inline AI + Diff + 历史回滚、GEO 体检、图床上传/拒收非法 SVG/外链转存、软换行、键盘保护、全量元信息与草稿发布、移动端 390×844 视口。
 
-### 🤖 浏览器原生 WebMCP + 全栈 SEO & GEO
+### 🤖 Native Browser WebMCP + Full-Stack SEO & GEO | 浏览器 WebMCP 与面向 AI 的全栈优化
 
-- 完整支持 W3C / Chrome WebMCP（`document.modelContext || navigator.modelContext` + `<form toolname="post_comment">`），前后台共暴露 12 个原生浏览器工具。
-- 新增 `/llms.txt`、`/llms-full.txt`、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商、SSR 完整 JSON-LD（`WebSite` / `Person` / `BlogPosting` / `BreadcrumbList` / `FAQPage`）、`/feed.json` 与 AI 爬虫 `robots.txt` 分组策略。
+- **原生兼容 W3C / Chrome WebMCP 规范**（`document.modelContext || navigator.modelContext` + 评论表单声明式 `<form toolname="post_comment">`）：
+  - 前台暴露 6 个工具：`search_posts`、`get_current_post_markdown`、`list_categories_and_tags`、`switch_site_locale`、`toggle_theme_mode`、`post_comment`。
+  - 后台暴露 6 个工具：`create_or_update_draft`、`publish_article`、`moderate_pending_comments`、`switch_theme`、`toggle_plugin`、`trigger_backup`，并在「AI 助手 & MCP」页实时展示 WebMCP 运行态。
+- **全栈 SEO & GEO**：新增 `/llms.txt` 与 `/llms-full.txt`（严格排除加密/隐藏文章）、`/post/:slug.md` 与 `Accept: text/markdown` 内容协商（附 `Link: rel="canonical"` 与 `X-Robots-Tag: noindex`）、SSR 首包完整 JSON-LD（`WebSite`+`SearchAction`、`Person`、`BlogPosting`、`BreadcrumbList`、自动提取 `FAQPage`）、`/feed.json`（JSON Feed v1.1）与后台 AI 爬虫 `robots.txt` 分组策略预设（`allow_all` / `search_only` / `block_ai`）。
 
-### 🎨 前台 `vanblog-v2` 新美学 & 全新 React 19 官网
+### 🎨 Studio V2 Flagship Theme & Rebuilt Official Website | 前台新美学与全新官网
 
-- 新增官方旗舰主题 `vanblog-v2`（全新站点默认启用，老站升级 100% 保持原激活主题零破坏），官方多语言主题扩充至 **11 套**。
-- 移除 VuePress 2，用 Vite 6 + React 19 + Tailwind CSS v4 全面重写 `vanblog.mereith.com`，上线交互式亮/暗实时预览主题市场与插件市场、现代三栏文档与 `⌘K` 搜索，完整兼容所有旧版 `.html` 链接。
+- **新增官方旗舰主题 `vanblog-v2`（Studio 2.0，作者 `Mereith`，共 11 套官方多语言主题）**：全新安装初始化自动启用 `vanblog-v2`，**已有老站升级后 100% 保持原激活主题（默认 `default` 经典主题）像素级不变**。
+- **彻底移除 VuePress 2，用 Vite 6 + React 19 + Tailwind CSS v4 重写官网 `vanblog.mereith.com`**：带来高品味双语产品首页、真正可交互的亮/暗实时预览主题市场（11 套）与插件市场（12 款）、现代三栏文档中心与 `⌘K` 本地全文搜索，完整兼容全部旧版 `.html` 文档链接（0 404）。
 
 ## [1.1.0](https://github.com/Mereithhh/vanblog/compare/v1.0.1...v1.1.0) (2026-12-13)
 
-### 🌍 全站多语言改造 (i18n)
+### 🌍 Full Internationalization (i18n) | 全站多语言改造
 
-- **默认简体中文 (`zh-CN`)，完整支持 `English (en)` 与 `繁體中文 (zh-TW)`**：覆盖前台博客、后台管理面板、10 套官方主题、12 款官方插件与双语官方网站（`/` 中文 + `/en/` English）。
-- **前台无刷新切换**：导航栏新增 `简 / EN / 繁` 切换按钮，覆盖所有核心组件与原生评论系统，自动联动插件多语言文案。
-- **后台全量多语言**：登录页、侧边栏与移动端顶栏支持一键切换语言，实时更新菜单、Ant Design 组件与主题/插件市场。
+- **默认简体中文 (`zh-CN`)，完整支持 `English (en)` 与 `繁體中文 (zh-TW)`**：覆盖前台博客、后台管理面板、10 套官方主题、12 款官方插件与双语官方网站 (`vanblog.mereith.com` & `/en/`)。
+- **前台博客无刷新语言切换**：导航栏新增 `简 / EN / 繁` 切换按钮（SSR 安全无水合闪烁），全面本地化默认菜单、作者卡片、搜索、分页、分类/标签/时间线、文章目录、版权声明、过期提醒、加密解锁、快捷分享、页脚运行时间、404 与 **100% 原生评论系统**；实时广播 `vanblog:locale-change` 事件供主题与插件联动。
+- **管理后台全量多语言**：登录页、侧边栏与移动端顶栏新增语言切换器，无缝联动 Ant Design `ConfigProvider`、侧边栏菜单、系统设置分组、评论管理与主题/插件市场界面。
 
-### 🎨 官方主题市场 & 10 套原创多语言主题
+### 🎨 Official Theme Marketplace & 10 Original Themes | 官方主题市场与 10 套原创主题
 
-- 上线官方主题市场（[/marketplace/themes.html](/marketplace/themes.html) & `/marketplace/themes.json`），后台支持直接浏览官方市场、色板预览与一键安装。
-- 致敬 Hexo NexT/Fluid/Cactus 与 [open-design](https://github.com/nexu-io/open-design)，新增 6 套原创主题（共 10 套，作者 `Mereith`，经典 `default` 主题零改动）：**瑞士粗野网格 (`swiss-brutalist`)**、**工坊便当盒 (`atelier-bento`)**、**学术经典 (`next-scholar`)**、**流光毛玻璃 (`fluid-glass`)**、**终端极客 (`terminal-cyber`)**、**北欧霜雪 (`nordic-calm`)**。
+- **官方网站上线可持续维护的主题市场**（[`vanblog.mereith.com/marketplace/themes.html`](https://vanblog.mereith.com/marketplace/themes.html) + CORS 开放注册表 `/marketplace/themes.json`），后台「主题管理」新增「官方主题市场」标签页与分类筛选、色板预览及一键安装。
+- **新增 6 套原创一手多语言主题（共 10 套，作者均为 `Mereith`）**，参考经典 Hexo 主题与 [open-design](https://github.com/nexu-io/open-design) 设计系统，全部支持亮/暗模式、响应式与多语言（经典 `default` 主题 100% 零改动）：
+  - `swiss-brutalist`（瑞士粗野网格 · open-design Brutalism & Swiss Grid）
+  - `atelier-bento`（工坊便当盒 · open-design Atelier Zero & Bento）
+  - `next-scholar`（学术经典 · Hexo NexT）
+  - `fluid-glass`（流光毛玻璃 · Hexo Fluid）
+  - `terminal-cyber`（终端极客 · open-design Hermes Terminal & Hexo Cactus）
+  - `nordic-calm`（北欧霜雪 · Nord Palette）
 
-### 🧩 官方插件市场 & 12 款官方实用插件
+### 🧩 Official Plugin Marketplace & 12 Built-in Plugins | 官方插件市场与 12 款官方插件
 
-- 上线官方插件市场（[/marketplace/plugins.html](/marketplace/plugins.html) & `/marketplace/plugins.json`），后台新增分类筛选与结构化表单配置。
-- 官方插件由 5 款扩展至 12 款，新增 **文章阅读进度条**、**文章图片灯箱放大**、**顶部双语公告栏**、**复制文本附带版权声明**、**文末 RSS 订阅卡片**、**文章智能导读卡片** 与 **IndexNow 搜索引擎即时推送**，开关/配置自动触发 ISR 生效。
+- **官方网站上线可持续维护的插件市场**（[`vanblog.mereith.com/marketplace/plugins.html`](https://vanblog.mereith.com/marketplace/plugins.html) + `/marketplace/plugins.json`），后台「插件管理」新增「官方插件市场」标签页、分类筛选与表单化配置体验。
+- **内置官方插件由 5 款扩展至 12 款（均完整支持多语言自动联动，前台插槽实时生效）**：新增 **文章阅读进度条 (`vanblog-reading-progress`)**、**文章图片灯箱放大 (`vanblog-image-lightbox`)**、**顶部双语公告栏 (`vanblog-announcement-bar`)**、**复制文本附带版权声明 (`vanblog-copy-copyright`)**、**文末 RSS / 订阅卡片 (`vanblog-rss-footer`)**、**文章智能导读卡片 (`vanblog-ai-summary-card`)** 与 **IndexNow 搜索引擎即时推送 (`vanblog-sitemap-ping`)**；启用/配置插件自动触发 ISR 增量刷新。
 
 ## [1.0.1](https://github.com/Mereithhh/vanblog/compare/v1.0.0...v1.0.1) (2026-12-13)
 
 ### ✨ Features & Improvements | 体验优化与新增
 
-- **彻底修复后台升级后需手动清缓存的问题**：关闭遗留 Workbox PWA Service Worker 并自动注销清理旧缓存；新增 `/admin/asset-manifest.json` 主动版本检测与 `ChunkLoadError` 自动无感刷新，升级版本后无需再手动清缓存即可加载新菜单与插件页。
-- **后台菜单与系统设置体验升级**：重构左侧菜单为「内容管理 / 扩展与外观 / 站点与系统」清晰分组，重构「系统设置」为桌面端左侧分组导航（移动端自适应下拉分组），100% 兼容原有 URL 与 `?tab=` 参数。
-- **官方 VanBlog Agent Skill（`skills/vanblog-ops`）**：仓库内置面向 Claude Code / Codex / Antigravity / Cursor 的部署运维排障技能包，支持 `npx skills add Mereithhh/vanblog` 一键安装。
-- **署名统一与链接修复**：内置主题与插件作者统一改为 `Mereith`（启动自动迁移），修复后台更新提示的 changelog 链接。
+- **彻底修复后台升级后需手动清缓存的问题**：关闭遗留的 Workbox PWA Service Worker（`pwa: false`）并在进入后台时自动注销旧 Service Worker 与清理 `CacheStorage`；新增 `/admin/asset-manifest.json` 资源指纹主动巡检与 `ChunkLoadError` 监听，升级到新版本后后台自动无感刷新，不再需要手动清理浏览器缓存才能看到新菜单/新 Tab。
+- **后台菜单与系统设置重构优化**：将原平铺溢出的左侧菜单重组为「分析概览」「内容管理」「扩展与外观」「站点与系统」四大分组，并将「系统设置」11 个拥挤的顶部 Tab 重构为桌面端左侧分组导航（基础与外观 / AI 与核心模块 / 账号与安全 / 数据与维护，移动端自动折叠为分组选择器），100% 兼容所有既有路由与 `?tab=` 链接。
+- **新增官方 VanBlog Agent Skill（`skills/vanblog-ops`）**：提供标准可安装的 AI Agent 运维排障技能包（覆盖单容器 SQLite 部署、MongoDB+Waline 迁移、反代/HTTPS/缓存排障 Runbook 与 MCP 写作闭环），支持 `npx skills add Mereithhh/vanblog` 一键安装。
+- **作者署名统一**：内置主题与内置插件的默认作者统一更新为 `Mereith`（已有站点启动时自动同步更新），修复后台升级提示里的旧更新日志链接。
 
 ## [1.0.0](https://github.com/Mereithhh/vanblog/compare/v0.54.0...v1.0.0) (2026-12-13)
 
 ### 🔒 安全修复 | Security
 
-- 修复后台「系统日志」页存储型 XSS（[#615](https://github.com/Mereithhh/vanblog/issues/615)）：`TerminalDisplay` 开启 `ansi-to-html` 的 `escapeXML: true`，并在 `pickClientIp` / `getNetIp` 中严格校验 IP 请求头。
-- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。请所有用户升级到 v1.0.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
-- 图片上传严格解码校验，仅允许 png / jpeg / gif / webp / avif，禁止 SVG 上传。
+- 修复后台「系统日志」页存储型 XSS（[#615](https://github.com/Mereithhh/vanblog/issues/615)）：`TerminalDisplay` 开启 `ansi-to-html` 的 `escapeXML: true`，并在 `pickClientIp` / `getNetIp` 中通过 `net.isIP()` 严格校验客户端 IP 请求头，拒绝恶意 HTML/脚本注入。
+- Fixed stored XSS in the Admin System Log page ([#615](https://github.com/Mereithhh/vanblog/issues/615)) by enabling `escapeXML: true` in `TerminalDisplay` and enforcing strict `net.isIP()` validation on client IP headers.
+- `POST /api/public/article/:id`、RSS 和搜索可能泄露加密文章或隐藏文章的正文，已在 [#613](https://github.com/Mereithhh/vanblog/pull/613) 修复。公开报告：<https://hackmd.io/@hieuPenguinnn/vanblog-public-article-password-content-disclosure>。请所有用户升级到 v1.0.0，并确认每篇加密文章和每个加密分类都设置了非空密码。
+- `POST /api/public/article/:id`, RSS, and search could leak the bodies of encrypted or hidden articles. Fixed in [#613](https://github.com/Mereithhh/vanblog/pull/613).
+- 图片上传会先校验内容，只保存可解码的 png、jpeg、gif、webp、avif，并按解码结果决定扩展名；压缩失败时不再保留原文件；`/static/img` 和 `/static/tmp` 仅按图片类型响应（禁止 SVG 上传）。
 
 ### 🚀 重大重构与新特性 | Major Architecture & Features
 
-- **ORM 架构重构 & 嵌入式 SQLite 支持**：引入 Drizzle ORM + SQLite，支持单容器零外部数据库部署，100% 兼容既有 MongoDB 并提供一键迁移工具。
-- **100% 原生内置评论系统**：取代独立 Waline 子进程，内置完整评论引擎（嵌套回复、Markdown、表情、文章反应、防刷赞、先审后发、强制邮箱、SMTP 邮件/Webhook、原生后台管理及旧版 Waline 自动迁移）。
-- **主题系统 & 插件系统**：默认 100% 保留经典 UI，支持切换内置/自定义主题、在线编辑主题代码与外部渲染器；内置 SEO JSON-LD、阅读时长、定时自动备份、Webhook 通知等官方插件及沙箱自定义钩子。
-- **AI Agent 文章润色 & 内置 MCP Server (`/api/mcp`)**：编辑器内一键 AI 润色/摘要/标签/翻译（自动留存版本快照），并支持 Claude Code / Cursor / Antigravity 等 AI Agent 通过 MCP 直接管理与发布博客。
-- **图床优化 & Roadmap 全面完成**：新增零依赖原生 S3 兼容存储、未引用图片扫描清理、Sharp 水印压缩、历史版本管理、文章模板、一键导出全部 Markdown ZIP、快捷分享按钮、自定义 `robots.txt`、国际化与 Playwright 全栈端到端测试框架。
+- **ORM 架构重构 & 原生嵌入式 SQLite 支持（[#463](https://github.com/Mereithhh/vanblog/issues/463)）**：引入 Drizzle ORM + `better-sqlite3`，支持**单容器零依赖开箱部署**（`VAN_BLOG_DATABASE_DRIVER=sqlite`），同时 100% 兼容既有 MongoDB 部署（未显式配置时自动探测 `mongo:27017`，老用户零修改无缝升级），内置 `packages/cli/migrate.js` 支持 MongoDB + 旧版 Waline 一键迁移至 SQLite。
+- **100% 原生内置评论系统（替代外挂 Waline）**：移除独立 Waline 子进程（大幅降低镜像体积与内存占用），在服务端原生内置完整评论引擎：支持嵌套回复、Markdown 渲染与严格防 XSS、表情选取、文章底部表情反应（[#393](https://github.com/Mereithhh/vanblog/issues/393)）、防刷赞去重（[#257](https://github.com/Mereithhh/vanblog/issues/257)）、强制填写邮箱（[#66](https://github.com/Mereithhh/vanblog/issues/66)）、强制登录评论、先审后发、违禁词、IP 频率限制、SMTP 邮件通知与 Webhook；后台评论管理改为原生 Ant Design 表格（告别 iframe 限制），并支持自动/一键迁移历史 Waline 评论。
+- **主题系统与插件系统（[#225](https://github.com/Mereithhh/vanblog/issues/225), [#491](https://github.com/Mereithhh/vanblog/issues/491), [#406](https://github.com/Mereithhh/vanblog/issues/406), [#137](https://github.com/Mereithhh/vanblog/issues/137)）**：
+  - 主题管理：默认启用 `default` 主题（100% 保留现有 UI 观感），内置书卷阅读 / 极简主义 / 深海夜色 4 套主题，支持代码高亮主题、居中单栏布局、在线编辑主题 CSS/Head/Script、创建自定义主题与配置外部前端渲染器。
+  - 插件管理：内置 SEO 结构化数据（JSON-LD）、阅读时长估算、定时自动备份（[#254](https://github.com/Mereithhh/vanblog/issues/254) / [#166](https://github.com/Mereithhh/vanblog/issues/166)）、多渠道 Webhook 通知、外链安全增强 5 个官方插件，支持安装沙箱自定义钩子插件与前台插槽。
+- **AI Agent 文章润色**：后台「系统设置 → AI 助手 & MCP」支持配置任意 OpenAI 兼容接口（OpenAI / DeepSeek / Claude Proxy / Ollama 等），编辑器顶部新增「AI 润色」抽屉（支持全文润色、语法纠错、扩写、精简、摘要生成、推荐标签、标题建议、中英互译与自定义指令），应用前自动存入历史版本。
+- **内置 MCP Server（`/api/mcp`）**：支持标准 Model Context Protocol (Streamable HTTP JSON-RPC 2.0)，使用现有 API Token（`Authorization: Bearer <token>` 或 `token` 头）鉴权，暴露 23 个工具、资源与提示词，可由 Claude Code / Cursor / Antigravity 等 AI Agent 直接读写与发布博客文章、管理草稿、回复评论与操作历史版本。
+- **图床全面优化（[#61](https://github.com/Mereithhh/vanblog/issues/61), [#88](https://github.com/Mereithhh/vanblog/issues/88)）**：新增零依赖原生 S3 兼容存储（AWS S3 / Cloudflare R2 / MinIO / RustFS / 阿里云 OSS，删除图片同步清理远端对象）、关键词搜索、未引用（孤立）图片一键扫描清理、多文件并发上传接口，水印改用 Sharp SVG 合成（支持中文水印并移除臃肿的 `jimp` 依赖）。
+- **完善 Roadmap 其余功能**：
+  - 文章与草稿历史版本快照管理与一键恢复（[#128](https://github.com/Mereithhh/vanblog/issues/128)）
+  - 文章模板管理（[#502](https://github.com/Mereithhh/vanblog/issues/502)）
+  - 一键导出全部文章为含 Front Matter 的 Markdown ZIP（[#143](https://github.com/Mereithhh/vanblog/issues/143) / [#281](https://github.com/Mereithhh/vanblog/issues/281)）
+  - 前台文章页快捷分享栏（[#55](https://github.com/Mereithhh/vanblog/issues/55)）、动态可编辑 `robots.txt`（[#142](https://github.com/Mereithhh/vanblog/issues/142)）、文章过期提醒天数配置（[#215](https://github.com/Mereithhh/vanblog/issues/215)）、隐藏阅读量开关（[#113](https://github.com/Mereithhh/vanblog/issues/113)）、前台国际化选项（`zh-CN` / `zh-TW` / `en`，[#462](https://github.com/Mereithhh/vanblog/issues/462) / [#348](https://github.com/Mereithhh/vanblog/issues/348)）、后台浏览器桌面通知与搜索 API 返回 `pathname`（[#366](https://github.com/Mereithhh/vanblog/pull/366)）。
+- **工具链升级、镜像瘦身与全栈 E2E 测试**：升级 Node 22 LTS + pnpm 10 + NestJS 10 + Mongoose 8 + Next.js 14.2 + Sharp 0.33 + TypeScript 5.8；多阶段构建裁剪生产依赖并移除外挂 Waline 与 `jimp`，显著控制 Docker 镜像体积；新增基于无头浏览器的全栈 Playwright 端到端测试框架并集成至 GitHub Actions CI。
 
 ### ✨ Features | 新功能（含 0.55.0 未发布累计更新）
 

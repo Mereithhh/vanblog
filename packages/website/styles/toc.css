@@ -95,3 +95,22 @@
 @media (prefers-reduced-motion: no-preference) {
   .toc-heading i { transition: width .22s ease; }
 }
+
+/* Preserve the inline slot when the same button follows the reader. */
+.toc-drawer-root .toc-intro {
+  float: right;
+  min-height: 2rem;
+  margin: -.18rem 0 .5rem .5rem;
+}
+.toc-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2rem;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--vanblog-accent, #275adb);
+}
+.dark .toc-inline { color: #a8c0ff; }
+.toc-intro span { font-size: .76rem; font-variant-numeric: tabular-nums; }
+.post-content > .markdown-body { clear: both; }

@@ -1,61 +1,31 @@
 ---
-title: 官方插件市场
+title: 插件市场
+description: 查看默认开启的插件，按需添加公告、订阅入口、评论提醒和定时备份。
 icon: plug
 order: 2
 ---
 
-# 🧩 VanBlog 官方插件市场
+在后台打开「插件管理」，可以单独开启、关闭或配置插件。下表列出新站的默认设置。
 
-由 **Mereith** 持续维护，覆盖 **阅读增强、SEO 收录、互动增长、AI 辅助与运维自动化** 五大场景。所有官方插件均支持 **多语言自动联动（随访客切换 `简 / EN / 繁` 实时更新）** 与亮/暗模式适配。
-
-> - **机器可读注册表（供后台一键同步）**：[`https://vanblog.mereith.com/marketplace/plugins.json`](https://vanblog.mereith.com/marketplace/plugins.json)
-> - **使用方式**：进入后台 **插件管理 → 官方插件市场**，一键开关或点击 **配置** 通过表单修改参数，保存后自动触发前台增量渲染。
-
-## 官方插件目录（12 款）
-
-### 📖 阅读体验（Reading）
-
-| 插件名称 | Plugin ID | 默认状态 | 功能说明 |
+| 插件 | ID | 默认 | 用途 |
 | --- | --- | --- | --- |
-| **文章阅读进度条** | `vanblog-reading-progress` | ✅ 开启 | 页面顶部丝滑滚动进度条，支持自定义颜色与高度 |
-| **阅读时长估算增强** | `vanblog-reading-time` | ✅ 开启 | 精确统计中英文字数，在文章顶部显示多语言预计阅读时长徽章 |
-| **文章图片灯箱放大** | `vanblog-image-lightbox` | ✅ 开启 | 点击文章正文任意图片全屏放大预览，支持 ESC 与点击背景关闭 |
-| **外链安全增强** | `vanblog-external-links` | ✅ 开启 | 自动为正文外链补充 `target="_blank"` 与 `rel="noopener noreferrer nofollow"` |
+| 给搜索引擎的文章信息 | `vanblog-seo-jsonld` | 开 | 把标题、作者和发布时间写成搜索引擎能读取的格式（JSON-LD）。 |
+| 预计阅读时间 | `vanblog-reading-time` | 开 | 在文章开头显示字数和读完大约需要的时间。 |
+| 阅读进度条 | `vanblog-reading-progress` | 开 | 在页顶显示读到哪里了。可以调整颜色和粗细。 |
+| 点击图片放大 | `vanblog-image-lightbox` | 开 | 点开正文图片查看大图。按 Esc 或点空白处关闭。 |
+| 新窗口打开外部链接 | `vanblog-external-links` | 开 | 读者点开其他网站时，保留当前文章的阅读位置。 |
+| 顶部公告 | `vanblog-announcement-bar` | 关 | 在页顶放一条读者可以关闭的通知，可分别填写中文和英文。 |
+| 复制时附上出处 | `vanblog-copy-copyright` | 关 | 读者复制一段较长的文字时，在末尾附上原文链接。 |
+| 文末订阅入口 | `vanblog-rss-footer` | 关 | 在文章末尾放上 RSS 或邮件订阅链接。 |
+| 文章导读 | `vanblog-ai-summary-card` | 关 | 在文首显示可以收起的摘要和章节列表。 |
+| 通知搜索引擎有新文章 | `vanblog-sitemap-ping` | 关 | 发布或修改文章后，通知支持 IndexNow 的搜索引擎。是否收录由搜索引擎决定。 |
+| 定时备份 | `vanblog-auto-backup` | 关 | 每天备份站点数据，按设置保留最近几份备份。 |
+| 新文章和评论通知 | `vanblog-webhook-notifier` | 关 | 发布文章或收到评论时，向指定的通知地址（Webhook）发送消息。 |
 
-### 🔍 SEO 收录（SEO）
+[下载完整清单](/marketplace/plugins.json)
 
-| 插件名称 | Plugin ID | 默认状态 | 功能说明 |
-| --- | --- | --- | --- |
-| **SEO 结构化数据 (JSON-LD)** | `vanblog-seo-jsonld` | ✅ 开启 | 自动为文章与首页注入 Schema.org `BlogPosting` / `WebSite` 结构化数据 |
-| **IndexNow 搜索引擎即时推送** | `vanblog-sitemap-ping` | ⚪ 按需 | 发布或更新文章时自动调用 IndexNow 接口加速 Bing/Yandex 等收录 |
+## 自定义插件
 
-### 💬 互动与增长（Engagement）
+可以在页面里添加内容，也可以在收到留言或备份完成时运行脚本。安装前请检查代码。详见[编写插件](/features/plugin)。
 
-| 插件名称 | Plugin ID | 默认状态 | 功能说明 |
-| --- | --- | --- | --- |
-| **顶部双语公告栏** | `vanblog-announcement-bar` | ⚪ 按需 | 可关闭的顶部站点公告条，支持配置中/英文双语内容并随访客语言实时切换 |
-| **复制文本附带版权声明** | `vanblog-copy-copyright` | ⚪ 按需 | 读者复制超过阈值的正文时，自动在末尾附带当前语言版本的原文链接 |
-| **文末 RSS / 订阅卡片** | `vanblog-rss-footer` | ⚪ 按需 | 在每篇文章末尾渲染双语订阅引导卡片，可自定义指向 `/feed.xml` 或 Newsletter |
-
-### ✨ AI 增强（AI）
-
-| 插件名称 | Plugin ID | 默认状态 | 功能说明 |
-| --- | --- | --- | --- |
-| **文章智能导读卡片** | `vanblog-ai-summary-card` | ⚪ 按需 | 在文章顶部自动生成可折叠的结构化导读卡片，提炼开篇摘要与核心章节 |
-
-### ⚙️ 运维与通知（Operations）
-
-| 插件名称 | Plugin ID | 默认状态 | 功能说明 |
-| --- | --- | --- | --- |
-| **定时自动备份** | `vanblog-auto-backup` | ⚪ 按需 | 每日定时导出全站数据至 `/app/static/backups`，并按保留份数自动轮转清理 |
-| **多渠道消息推送 (Webhook)** | `vanblog-webhook-notifier` | ⚪ 按需 | 新文章或新评论触发时向飞书、钉钉、Slack、Discord、Bark、Telegram 推送 JSON |
-
-## 编写自定义插件 & 投稿
-
-VanBlog 支持在后台直接编写自定义插件（无需重建镜像）：
-
-- **前端插槽**：`headHtml`（注入 `<head>`）、`bodyEndHtml`（注入页面底部）、`articleBottomHtml`
-- **服务端钩子**：`afterCreateArticle`、`afterUpdateArticle`、`afterComment`、`onBackup`（运行于 `node:vm` 3 秒超时安全沙箱）
-- **多语言联动**：前端插件可读取 `window.__VANBLOG_LOCALE__` 并监听 `window.addEventListener('vanblog:locale-change', ...)`
-
-欢迎向 [Mereithhh/vanblog](https://github.com/Mereithhh/vanblog) 提交 PR 将你的插件加入 `docs/.vuepress/public/marketplace/plugins.json`！
+希望收录到 VanBlog，可以附上源码和示例，[提交合并请求](https://github.com/Mereithhh/vanblog/pulls)。清单由内置配置生成，官网发布后才会更新。

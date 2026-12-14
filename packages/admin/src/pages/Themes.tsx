@@ -363,7 +363,7 @@ export default function ThemesPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('themes')}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {locale === 'en' ? 'Choose a layout and navigation style. Switching keeps your posts intact.' : locale === 'zh-TW' ? '選擇首頁和導覽樣式。切換主題會保留文章。' : '选择首页和导航样式。切换主题会保留文章。'}
+            {t('themesHelp')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

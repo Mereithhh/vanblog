@@ -13,8 +13,13 @@ export default function (props: {
   const { t, tf } = useLocale();
   const [url, setUrl] = useState("");
   useEffect(() => {
-    setUrl(`${location.protocol}//${location.host}${location.pathname}`);
-  }, [setUrl]);
+    const address = location.origin + location.pathname;
+    try {
+      setUrl(decodeURI(address));
+    } catch {
+      setUrl(address);
+    }
+  }, [props.id]);
 
   const text = useMemo(() => {
     if (props.customCopyRight) return props.customCopyRight;
@@ -22,37 +27,25 @@ export default function (props: {
   }, [props.customCopyRight, props.copyrightAggreement, tf]);
 
   return (
-    <div
-      className={`bg-gray-100 px-5 border-l-4 border-red-500  py-2 text-sm space-y-1 dark:text-dark  dark:bg-dark ${
-        !props.showDonate ? "mt-8" : ""
-      }`}
-    >
-      <p>
-        <span className="mr-2">{t("authorLabel")}</span>
-        <span>{props.author}</span>
-      </p>
-      <p>
-        <span className="mr-2">{t("linkLabel")}</span>
+    <dl className={"article-credit" + (props.showDonate ? "" : " mt-8")}>
+      <dt>{t("authorLabel")}</dt>
+      <dd>{props.author}</dd>
+      <dt>{t("linkLabel")}</dt>
+      <dd>
         <CopyToClipboard
-          text={decodeURIComponent(url)}
-          onCopy={() => {
-            toast.success(t("copySuccess"), {
-              className: "toast",
-            });
+          text={url}
+          onCopy={(_text, success) => {
+            if (success) toast.success(t("copySuccess"), { className: "toast" });
+            else toast.error(t("copyFailed"));
           }}
         >
-          <span
-            className="cursor-pointer border-b border-gray-100 hover:border-gray-500 dark:text-dark dark-border-hover dark:border-nav-dark"
-            style={{ wordBreak: "break-all" }}
-          >
-            {decodeURIComponent(url)}
-          </span>
+          <button type="button" title={t("copyLink")} aria-label={t("copyLink") + " " + url}>
+            {url}
+          </button>
         </CopyToClipboard>
-      </p>
-      <p>
-        <span className="mr-2">{t("copyrightLabel")}</span>
-        <span>{text}</span>
-      </p>
-    </div>
+      </dd>
+      <dt>{t("copyrightLabel")}</dt>
+      <dd>{text}</dd>
+    </dl>
   );
 }

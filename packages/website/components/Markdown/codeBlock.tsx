@@ -28,14 +28,12 @@ export {
   describeCodeCopyControl,
 } from "./codeCopyA11y";
 
-// FIXME: Addd Types
 export const codeBlockPlugin = () => (tree) => {
   visit(tree, (node) => {
     if (node.type === "element" && node.tagName === "pre") {
-      const oldChildren = JSON.parse(JSON.stringify(node.children));
-      const codeProperties = oldChildren.find(
-        (child: any) => child.tagName === "code"
-      ).properties;
+      const code = node.children.find((child: any) => child.tagName === "code");
+      if (!code) return; // Plain HTML <pre> is not a Markdown fence.
+      const codeProperties = code.properties || {};
       let language = "";
       if (codeProperties.className) {
         for (const each of codeProperties.className) {
@@ -46,9 +44,7 @@ export const codeBlockPlugin = () => (tree) => {
         }
       }
       if (language === "mermaid") return;
-      applyLineNumbersToCodeNode(
-        oldChildren.find((child: any) => child.tagName === "code")
-      );
+      applyLineNumbersToCodeNode(code);
       // 复制按钮
       const codeCopyBtn = {
         type: "element",
@@ -65,8 +61,7 @@ export const codeBlockPlugin = () => (tree) => {
         type: "element",
         tagName: "span",
         properties: {
-          class: "language-tag mr-1",
-          style: "line-height: 21px",
+          class: "language-tag",
         },
         children: [
           {
@@ -81,7 +76,7 @@ export const codeBlockPlugin = () => (tree) => {
         tagName: "div",
         properties: {
           class: "header-right flex",
-          style: "color: #6f7177",
+
         },
         children: [languageTag, codeCopyBtn],
       };
@@ -92,7 +87,7 @@ export const codeBlockPlugin = () => (tree) => {
         properties: {
           class: `code-block-wrapper relative ${CODE_BLOCK_LINE_NUMBERS_CLASS}`,
         },
-        children: [headerRight, ...oldChildren],
+        children: [headerRight, ...node.children],
       };
       node.children = [wrapperDiv];
     }
@@ -110,7 +105,7 @@ export const codeBlockPlugin = () => (tree) => {
 export function copyCodeFromButton(
   copyBtn: Parameters<typeof readCodeFromCopyButton>[0],
   deps: {
-    copy: (text: string) => void;
+    copy: (text: string) => boolean | void;
     toastSuccess: (message: string, opts?: { className: string }) => void;
   } = {
     copy,
@@ -118,7 +113,10 @@ export function copyCodeFromButton(
   }
 ) {
   const code = readCodeFromCopyButton(copyBtn);
-  deps.copy(code);
+  if (deps.copy(code) === false) {
+    toast.error("复制失败，请选中代码手动复制");
+    return;
+  }
   deps.toastSuccess("复制成功", {
     className: "toast",
   });

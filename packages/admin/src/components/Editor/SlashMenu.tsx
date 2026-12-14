@@ -5,12 +5,13 @@ import {
   Heading2,
   Heading3,
   HelpCircle,
+  Lightbulb,
   Minus,
   Sigma,
   Sparkles,
   Table2,
 } from 'lucide-react';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface SlashCommandItem {
   id: string;
@@ -39,7 +40,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     id: 'ai-summary',
     group: 'ai',
     label: '/ai 生成摘要 (TL;DR)',
-    desc: '提炼文章导语，优化 GEO & llms.txt 表现',
+    desc: '把文章要点写成一段简短的导语',
     keywords: 'ai summary tldr 摘要',
     icon: Sparkles,
     aiAction: 'summary',
@@ -89,7 +90,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     desc: '带语言高亮与行号的围栏代码',
     keywords: 'code block 代码',
     icon: Code2,
-    snippet: '```ts\nconst hello = "VanBlog 2.0";\n```\n\n',
+    snippet: '```ts\nconst hello = "VanBlog";\n```\n\n',
   },
   {
     id: 'table',
@@ -107,7 +108,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     desc: '可勾选的 GFM Todo 列表',
     keywords: 'task todo 清单',
     icon: CheckSquare,
-    snippet: '- [x] 完成草稿\n- [ ] 检查 GEO 评分\n\n',
+    snippet: '- [x] 完成草稿\n- [ ] 检查文章排版\n\n',
   },
   {
     id: 'mermaid',
@@ -116,7 +117,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     desc: '插入 Mermaid 图表代码',
     keywords: 'mermaid diagram 流程图',
     icon: GitBranch,
-    snippet: '```mermaid\ngraph LR\n  A[Markdown] --> B[VanBlog 2.0]\n  B --> C[GEO & WebMCP]\n```\n\n',
+    snippet: '```mermaid\ngraph LR\n  A[写草稿] --> B[预览排版]\n  B --> C[发布文章]\n```\n\n',
   },
   {
     id: 'katex',
@@ -130,11 +131,20 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
   {
     id: 'faq',
     group: 'block',
-    label: 'FAQ 问答模板 (GEO)',
+    label: '常见问题模板 (FAQ)',
     desc: '自动触发前台 FAQPage 结构化数据',
     keywords: 'faq geo schema 问答',
     icon: HelpCircle,
     snippet: '## FAQ\n\n### 常见问题 1？\n这里填写简洁、直接、可验证的答案。\n\n',
+  },
+  {
+    id: 'tip',
+    group: 'block',
+    label: '提示块 (:::tip)',
+    desc: '插入带标题的 Markdown 提示块',
+    keywords: 'tip callout container 提示 高亮 容器',
+    icon: Lightbulb,
+    snippet: '\n:::tip\n提示内容\n:::\n\n',
   },
   {
     id: 'more',
@@ -143,7 +153,6 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     desc: '控制首页列表摘要截断位置',
     keywords: 'more divider 摘要 截断',
     icon: Minus,
-    snippet: '\n<!-- more -->\n\n',
   },
 ];
 
@@ -158,7 +167,8 @@ export function SlashMenu({
   onSelect: (item: SlashCommandItem) => void;
   onClose: () => void;
 }) {
-  if (!open) return null;
+  const [active, setActive] = useState(0);
+  const menu = useRef<HTMLDivElement>(null);
   const q = query.trim().toLowerCase();
   const filtered = q
     ? SLASH_COMMANDS.filter(
@@ -169,33 +179,61 @@ export function SlashMenu({
       )
     : SLASH_COMMANDS;
 
+  useEffect(() => {
+    setActive(0);
+  }, [query, open]);
+  useEffect(() => {
+    if (!open) return;
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || document.querySelector('[role="dialog"]')) return;
+      if (event.key === 'Escape') onClose();
+      else if (event.key === 'Enter' && filtered[active]) onSelect(filtered[active]);
+      else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && filtered.length) {
+        const index = (active + (event.key === 'ArrowDown' ? 1 : -1) + filtered.length) % filtered.length;
+        setActive(index);
+        menu.current?.querySelectorAll('[data-slash-cmd]')[index]?.scrollIntoView({ block: 'nearest' });
+      } else return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const outside = (event: PointerEvent) => {
+      if (!(event.target as Element).closest('[data-testid="slash-menu"],[data-testid="toolbar-slash-btn"]'))
+        onClose();
+    };
+    document.addEventListener('keydown', keyDown, true);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', keyDown, true);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [open, filtered, active, onSelect, onClose]);
+  if (!open) return null;
   return (
     <div
+      ref={menu}
       data-testid="slash-menu"
       className="absolute left-4 top-14 z-40 w-80 max-w-[calc(100%-2rem)] max-h-[min(20rem,calc(100%-4rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-1.5 shadow-2xl"
     >
       <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-muted-foreground">
         <span>Slash Commands {q ? `("${q}")` : ''}</span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-[11px] hover:text-foreground cursor-pointer"
-        >
+        <button type="button" onClick={onClose} className="text-[11px] hover:text-foreground cursor-pointer">
           ESC
         </button>
       </div>
       {filtered.length === 0 ? (
         <div className="py-4 text-center text-xs text-muted-foreground">无匹配命令</div>
       ) : (
-        filtered.map((item) => {
+        filtered.map((item, index) => {
           const Icon = item.icon;
           return (
             <button
               key={item.id}
               type="button"
               data-slash-cmd={item.id}
+              data-active={index === active}
+              onPointerMove={() => setActive(index)}
               onClick={() => onSelect(item)}
-              className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted transition cursor-pointer"
+              className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left data-[active=true]:bg-muted hover:bg-muted transition cursor-pointer"
             >
               <div
                 className={`mt-0.5 rounded-md p-1.5 ${

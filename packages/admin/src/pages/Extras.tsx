@@ -2,6 +2,7 @@ import { ExternalLink, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, Input, Label, Modal, Textarea } from '@/components/ui';
+import { useAdminLocale } from '@/lib/i18n';
 import { api } from '@/lib/api';
 
 export function CustomPagesPage() {
@@ -213,6 +214,7 @@ export function PipelinesPage() {
 }
 
 export function AboutPage({ meta }: { meta?: any }) {
+  const { t } = useAdminLocale();
   return (
     <Card className="p-6 max-w-2xl space-y-3">
       <div className="flex items-center gap-3">
@@ -220,27 +222,25 @@ export function AboutPage({ meta }: { meta?: any }) {
           V
         </div>
         <div>
-          <h1 className="text-lg font-bold">VanBlog AI-Native Studio</h1>
+          <h1 className="text-lg font-bold">VanBlog</h1>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="success">{meta?.version || 'v2.5.0'}</Badge>
+            <Badge variant="success">{meta?.version || '—'}</Badge>
             <span>Author: Mereith</span>
           </div>
         </div>
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        AI 时代开源个人博客系统：内置对话式运营 Agent (`⌘J` · 50 原生 MCP 工具 + 自定义外部 MCP + Skills)、
-        CodeMirror 6 + TipTap 双模式编辑器、全栈 SEO &amp; GEO (`llms.txt` / `.md` 协商)、单容器 SQLite、
-        原生内置评论系统与 Ed25519 签名双线一键热更新。
+        {t('aboutVanBlog')}
       </p>
       <div className="flex flex-wrap gap-3 text-xs pt-2">
         <a href="https://vanblog.mereith.com" target="_blank" rel="noreferrer" className="underline">
-          官方网站 &amp; 主题/插件市场
+          {t('aboutWebsite')}
         </a>
         <a href="https://github.com/Mereithhh/vanblog" target="_blank" rel="noreferrer" className="underline">
-          GitHub 仓库
+          {t('aboutCode')}
         </a>
         <a href="/llms.txt" target="_blank" rel="noreferrer" className="underline">
-          /llms.txt
+          {t('aboutIndex')}
         </a>
       </div>
     </Card>

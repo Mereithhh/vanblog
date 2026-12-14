@@ -2,15 +2,15 @@
 home: true
 icon: home
 index: false
-heroText: VanBlog v2.5
-heroImage: /merge.png
-tagline: An AI-Native Self-Hosted Blog & Headless CMS — Full-Screen & Resizable Split-Pane Agent (⌘J) · 50 Native Tools + Custom MCP · Signed Dual-Region OTA · Full-Stack GEO · ~165 MiB SQLite Container
+heroText: VanBlog
+heroImage: /assets/v2/agent-split-editor-light.webp
+tagline: An open source blog on your own server. Write posts, share photos and reply to readers. Connect an AI assistant when you want a second opinion.
 actions:
-  - text: 🚀 Get Started
+  - text: Get started
     link: /en/guide/get-started.html
     type: primary
 
-  - text: 🤖 Studio Agent & MCP
+  - text: Write with AI
     link: /en/features/ai-mcp.html
     type: secondary
 
@@ -26,53 +26,77 @@ actions:
     link: https://blog-demo.mereith.com
     type: secondary
 
+  - text: Update your blog
+    link: /en/guide/update
+    type: secondary
+
 features:
-  - title: Full-Screen & Resizable Split-Pane Agent (⌘J) + Custom MCP
+  - title: Write and preview posts
+    icon: keyboard
+    details: Use the toolbar or Markdown. Preview code, diagrams and tables while you write.
+
+  - title: Ask for suggestions
     icon: robot
-    details: Plug in DeepSeek, OpenAI, or Anthropic for a dedicated full-screen workspace or a non-blocking, drag-to-resize split pane right beside your editor and posts (sharing one live session). Calls 50 native tools + custom HTTP MCP servers with Approve/Reject write guardrails.
+    details: Connect your preferred AI service. Review suggested edits beside your draft.
 
-  - title: Ed25519-Signed Dual-Region OTA Hot Updates
+  - title: Check for updates
     icon: cloud-arrow-up
-    details: Upgrade minor releases right from Admin Settings in ~5 seconds with zero Caddy/HTTPS downtime. Races China & Global mirrors, verifies Ed25519 signatures + SHA256, auto-rolls back within 30s on failure, and works symlink-free on NAS/SMB/edge devices.
+    details: Install compatible versions from the dashboard. Some updates require a new Docker image.
 
-  - title: Full-Stack GEO & AI Search Native
-    icon: globe
-    details: Dynamic /llms.txt, /llms-full.txt, /post/:slug.md & Accept: text/markdown content negotiation, SSR JSON-LD, JSON Feed, and AI crawler robots.txt presets out of the box.
-
-  - title: External AI & Agent Ecosystem (MCP · WebMCP · Skills)
-    icon: code
-    details: Native /api/mcp (50 tools), browser WebMCP (12 tools), and official skills via npx skills add Mereithhh/vanblog for Claude Code, Cursor, and Codex.
-
-  - title: Highly Customizable & Developer Friendly
+  - title: Make it yours
     icon: palette
-    details: 12 trilingual themes across 7 distinct layout shells, .vbtheme.json bundles, 12 built-in + custom plugins, pure Headless CMS mode, and @vanblog/hexo-bridge.
+    details: Try 12 themes in light and dark mode. Updates keep your choice.
 
-  - title: Dual-Mode CodeMirror 6 ↔ TipTap Editor
-    icon: pen-nib
-    details: Lossless source/rich-text switching with live code highlighting, KaTeX, Mermaid preview, line-by-line Inline AI diffs, and revision snapshots.
-
-  - title: Single-Container SQLite (~165 MiB) + MongoDB
-    icon: database
-    details: Spin up a complete blog with one Docker command and zero external database while keeping 100% seamless compatibility for existing MongoDB deployments.
-
-  - title: 100% Built-in Comments & Native S3/R2 Media
+  - title: Photos and comments
     icon: comments
-    details: Nested replies, forbidden-word filtering, moderation, and SMTP/Webhook alerts with zero external Waline container, plus local/S3/R2 WebP/AVIF media with lightbox pagination and Auto HTTPS.
+    details: Find and reuse images. Review comments and reply from the dashboard.
+
+  - title: Keep your data
+    icon: database
+    details: Start with SQLite or keep an existing MongoDB database. Export posts as Markdown.
 
 copyright: false
-footer: GPL-3.0 License | Copyright © 2022-present Mereith
+footer: GPL-3.0 | Copyright © 2022-present Mereith
 ---
 
-## Live Screenshots
+## Start here
 
-### Built-in VanBlog Agent: Full-Screen Studio & Non-Blocking Resizable Split Pane
+1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. The demo limits changes and AI requests. Keep personal information out of it.
+2. [Start your blog](https://vanblog.mereith.com/en/guide/get-started). A new site can run in one Docker container with a local SQLite database. Existing MongoDB sites can keep their database.
+3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 12 themes in light and dark mode. Updates keep your chosen theme.
 
-| Full-screen `/admin/agent`: parallel tool calls & write approval card | Non-blocking split pane (`⌘J`): edit posts left, drag-resize & chat right |
+## What’s new
+
+**[v2.6.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.0)** brings `more` back to the toolbar. Click to end the homepage excerpt at the cursor, turn a paragraph into a titled callout, or copy a photo straight into another draft.
+
+Use the outline to jump between sections while the preview scrolls with you. Readers can open photos and see their captions. The dashboard now announces new versions, and you can send feedback from the editor. [See a photo essay take shape](https://vanblog.mereith.com/en/blog/vanblog-2-6) · [How to update](https://vanblog.mereith.com/en/guide/update)
+
+## A look inside
+
+### From draft to published post
+
+| Writing with live preview | The published post |
 | --- | --- |
-| ![VanBlog Agent Full-Screen Studio](/assets/v2/agent-fullscreen-light.webp) | ![Non-Blocking Resizable Split-Pane Agent beside Editor](/assets/v2/agent-split-editor-light.webp) |
+| ![Markdown and live preview with a callout and code](/assets/v2/admin-editor-light.webp) | ![The same post with a table of contents](/assets/v2/article-reader-light.webp) |
 
-### Custom External MCP Tool Discovery & Ed25519-Signed Dual-Region OTA
+### Ask for help while you write
 
-| AI presets + live Streamable HTTP MCP tool discovery | GEO crawler presets + signed dual-region OTA hot updates |
+| Plan a post in a full window | Ask for suggestions beside your draft |
 | --- | --- |
-| ![AI & Custom External MCP Discovery](/assets/v2/admin-ai-mcp-settings-light.webp) | ![GEO & Signed Dual-Region OTA Hot Updates](/assets/v2/admin-ota-update-light.webp) |
+| ![Full-screen chat](/assets/v2/agent-fullscreen-light.webp) | ![Resize the chat alongside a draft](/assets/v2/agent-split-editor-light.webp) |
+
+### Manage the blog
+
+| Check traffic and pending work | Checking for updates |
+| --- | --- |
+| ![Dashboard with sample data](/assets/v2/admin-dashboard-light.webp) | ![Check for updates and choose a download source](/assets/v2/admin-ota-update-light.webp) |
+
+### Theme previews ([see all 12](https://vanblog.mereith.com/en/marketplace/themes))
+
+| Studio for personal blogs | Research Folio for projects and notes |
+| --- | --- |
+| ![Studio](/assets/themes/vanblog-v2-light.webp) | ![Research Folio](/assets/themes/research-folio-light.webp) |
+
+| Atelier Bento for portfolios | Terminal Cyber for technical notes |
+| --- | --- |
+| ![Atelier Bento](/assets/themes/atelier-bento-light.webp) | ![Terminal Cyber](/assets/themes/terminal-cyber-dark.webp) |

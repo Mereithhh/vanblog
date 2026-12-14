@@ -10,7 +10,7 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
 
     // Visit Theme Management page
     await page.goto('/admin/site/theme');
-    await expect(page.locator('body')).toContainText('VanBlog 默认主题', { timeout: 15000 });
+    await expect(page.locator('body')).toContainText('VanBlog 经典主题', { timeout: 15000 });
     await expect(page.locator('body')).toContainText('书卷阅读');
 
     const preview = page.locator('[data-theme-preview="research-folio"]');
@@ -32,8 +32,8 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
 
     // Visit Plugin Management page
     await page.goto('/admin/site/plugin');
-    await expect(page.locator('body')).toContainText('SEO 结构化数据', { timeout: 15000 });
-    await expect(page.locator('body')).toContainText('定时自动备份');
+    await expect(page.locator('body')).toContainText('给搜索引擎的文章信息', { timeout: 15000 });
+    await expect(page.locator('body')).toContainText('定时备份');
   });
 
   test('operates VanBlog end-to-end via MCP Server JSON-RPC 2.0 protocol', async ({ page, request }) => {

@@ -1,6 +1,6 @@
 import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -54,6 +54,12 @@ export default function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useAdminLocale();
   const tab = searchParams.get('tab') || 'siteInfo';
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (tab !== 'advance' || hash !== '#ota') return;
+    const frame = requestAnimationFrame(() => document.getElementById('ota')?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [tab, hash, key]);
 
   const [siteInfo, setSiteInfo] = useState<any>({});
   const [layoutCfg, setLayoutCfg] = useState<any>({});
@@ -86,6 +92,10 @@ export default function SettingsPage() {
     customManifestUrl: '',
     customMirrorBase: '',
   });
+  const [savingSource, setSavingSource] = useState(false);
+  const sourceChanged = otaStatus?.settings && ['region', 'customManifestUrl', 'customMirrorBase'].some(
+    (field) => otaSettings[field] !== otaStatus.settings[field],
+  );
   const [otaCheck, setOtaCheck] = useState<any>(null);
   const [checkingOta, setCheckingOta] = useState(false);
   const [applyingOta, setApplyingOta] = useState(false);
@@ -132,7 +142,7 @@ export default function SettingsPage() {
         if (r?.data) {
           setOtaStatus(r.data);
           if (r.data.settings) setOtaSettings(r.data.settings);
-          if (r.data.lastCheck) setOtaCheck(r.data.lastCheck);
+          setOtaCheck(null);
         }
       });
     }
@@ -156,7 +166,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-xl font-bold tracking-tight">{t('settings')}</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          站点配置、AI / MCP / WebMCP、GEO 爬虫策略、图床存储与备份恢复
+          管理博客外观、图片和评论，连接 AI 服务，备份数据或检查更新。
         </p>
       </div>
 
@@ -527,7 +537,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-indigo-500" />
-                    AI 模型与内置运营 Agent 配置（OpenAI 兼容 / Anthropic / DeepSeek）
+                    连接你常用的 AI 服务
                   </h2>
                   <Switch
                     checked={Boolean(aiCfg.enabled)}
@@ -638,7 +648,7 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2">
                     <Plug className="h-4 w-4 text-indigo-500" />
                     <h3 className="text-sm font-semibold">
-                      外接自定义 MCP Server（供内置 Studio Agent 调用）
+                      给 AI 助手添加工具（MCP）
                     </h3>
                   </div>
                   <Badge variant="secondary">
@@ -646,7 +656,7 @@ export default function SettingsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  接入任意 Streamable HTTP JSON-RPC 2.0 MCP Server（如搜索、GitHub、Notion、Fetch 或自建服务），保存后按 ⌘J 唤出内置 Agent 即可自动发现并调用外部工具。
+                  填入支持 Streamable HTTP 的 MCP 服务地址，测试连接后保存。按 ⌘J 或 Ctrl+J 打开助手，就可以请它使用搜索、GitHub 等工具。
                 </p>
 
                 {(aiCfg.mcpServers || []).length > 0 && (
@@ -949,7 +959,7 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2">
                     <Cpu className="h-4 w-4" />
                     <h3 className="text-sm font-semibold">
-                      浏览器原生 WebMCP (<code className="font-mono text-xs">document.modelContext</code>)
+                      让浏览器助手使用博客功能 (<code className="font-mono text-xs">document.modelContext</code>)
                     </h3>
                   </div>
                   <Badge variant={webmcpSupported ? 'success' : 'secondary'}>
@@ -957,7 +967,7 @@ export default function SettingsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  VanBlog 前台与后台均已注册标准 W3C/Chrome WebMCP 工具；支持 WebMCP 的浏览器 AI 助手可直接调用，无需模拟点击。
+                  在支持 WebMCP 的浏览器中，助手可以帮你搜索公开文章。登录后台后，还可以使用管理工具。
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {webmcpTools.map((tool) => (
@@ -977,7 +987,7 @@ export default function SettingsPage() {
               <Card className="p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold">
-                    服务端 MCP Server (<code className="font-mono text-xs">/api/mcp</code> · 50 Tools)
+                    让外部 AI 助手访问博客（MCP）
                   </h3>
                   <Button
                     size="sm"
@@ -992,7 +1002,7 @@ export default function SettingsPage() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  覆盖文章/草稿/版本、分类/标签、评论与违禁词、站点配置/菜单/友链/社交/关于/自定义页面/自定义代码、主题/插件、深度访客与内容健康分析、图床与 ISR 全链路。
+                  复制下面的配置到你信任的 AI 助手，填入访问令牌后，它就能查看文章、修改草稿、管理评论和调整博客设置。请勿公开令牌。
                 </p>
                 <pre className="rounded-lg bg-muted p-3 font-mono text-xs overflow-x-auto">
                   {mcpSnippet}
@@ -1142,16 +1152,16 @@ export default function SettingsPage() {
 
           {tab === 'img' && (
             <Card className="p-5 space-y-4">
-              <h2 className="text-sm font-semibold">图床存储与压缩设置（Local / S3 / R2 / AVIF）</h2>
+              <h2 className="text-sm font-semibold">图片保存位置和压缩方式</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <Label>存储后端</Label>
+                  <Label>保存到</Label>
                   <NativeSelect
                     value={staticCfg.storageType || 'local'}
                     onChange={(e) => setStaticCfg({ ...staticCfg, storageType: e.target.value })}
                   >
                     <option value="local">本地存储 (local)</option>
-                    <option value="s3">原生 S3 / R2 / MinIO / OSS (s3)</option>
+                    <option value="s3">对象存储（S3、R2、MinIO、OSS）</option>
                     <option value="picgo">PicGo</option>
                   </NativeSelect>
                 </div>
@@ -1181,7 +1191,7 @@ export default function SettingsPage() {
                 </div>
                 {staticCfg.enableWaterMark && (
                   <div className="sm:col-span-2">
-                    <Label>水印文字 (waterMarkText)</Label>
+                    <Label>水印文字</Label>
                     <Input
                       placeholder="例如：@Mereith"
                       value={staticCfg.waterMarkText || ''}
@@ -1544,11 +1554,11 @@ export default function SettingsPage() {
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   <Globe className="h-4 w-4" />
-                  GEO &amp; AI 爬虫策略 (<code className="font-mono text-xs">robots.txt</code> + <code className="font-mono text-xs">llms.txt</code>)
+                  搜索引擎与 AI 如何访问博客 (<code className="font-mono text-xs">robots.txt</code> + <code className="font-mono text-xs">llms.txt</code>)
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <Label>AI 爬虫策略预设 (aiCrawlerPolicy)</Label>
+                    <Label>允许哪些 AI 工具抓取公开内容</Label>
                     <NativeSelect
                       data-testid="ai-crawler-policy-select"
                       value={siteInfo.aiCrawlerPolicy || 'allow_all'}
@@ -1556,11 +1566,11 @@ export default function SettingsPage() {
                         setSiteInfo({ ...siteInfo, aiCrawlerPolicy: e.target.value })
                       }
                     >
-                      <option value="allow_all">全部允许（默认，最大化 AI 搜索与引用）</option>
+                      <option value="allow_all">允许搜索和训练（默认）</option>
                       <option value="search_only">
-                        仅允许 AI 搜索引用（允许 OAI-SearchBot/Perplexity，禁止训练爬虫）
+                        允许搜索，拒绝训练
                       </option>
-                      <option value="block_ai">禁止全部已知 AI 爬虫</option>
+                      <option value="block_ai">拒绝已知的 AI 爬虫</option>
                     </NativeSelect>
                   </div>
                   <div className="flex flex-col justify-end gap-1 text-xs">
@@ -1581,6 +1591,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
                 <div>
+                  <p className="mb-2 text-xs text-muted-foreground">这些偏好需要爬虫主动遵守。私密内容请设置访问密码。</p>
                   <Label>自定义 robots.txt（留空时按上方 AI 爬虫策略自动生成）</Label>
                   <Textarea
                     rows={4}
@@ -1593,146 +1604,125 @@ export default function SettingsPage() {
                   <Button
                     onClick={async () => {
                       const res = await api.updateSiteInfo(siteInfo);
-                      if (res?.statusCode === 200) toast.success('GEO / robots.txt 配置已保存');
+                      if (res?.statusCode === 200) toast.success('抓取偏好已保存');
                       else toast.error(res?.message || '保存失败');
                     }}
                   >
-                    保存 GEO 策略
+                    保存抓取偏好
                   </Button>
                 </div>
               </Card>
 
-              <Card data-testid="ota-hot-update-card" className="p-5 space-y-4">
+              <Card id="ota" data-testid="ota-hot-update-card" className="scroll-mt-16 p-5 space-y-4 lg:scroll-mt-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div>
                     <h3 className="text-sm font-semibold flex items-center gap-2">
                       <RefreshCw className="h-4 w-4 text-indigo-500" />
-                      系统版本与一键热更新（OTA · 国内外双线镜像）
+                      {t('updateHeading')}
                     </h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Ed25519 签名校验 + SHA256 完整性保护 + 30 秒健康检查异常自动回滚，无需 SSH 重建容器即可完成常规迭代。
-                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">{t('updateHelp')}</p>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="secondary">
-                      当前 {otaStatus?.version || '—'}
-                    </Badge>
-                    <Badge variant={otaStatus?.activeSource === 'ota' ? 'success' : 'secondary'}>
-                      {otaStatus?.activeSource === 'ota' ? 'OTA 运行中' : '基础镜像'}
-                    </Badge>
-                  </div>
+                  <Badge variant="secondary">{t('runningVersion')} {otaStatus?.version || '—'}</Badge>
                 </div>
 
-                {otaStatus?.lastError && (
-                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                    上次热更提示：{otaStatus.lastError}
-                  </div>
+                {otaStatus && (
+                  <p className="text-sm">
+                    {otaStatus.isDemo ? t('updateDemo')
+                      : !otaStatus.otaEnabled ? t('updateDisabled')
+                      : otaStatus.supervisorAvailable ? t('updateReady') : t('updateUnavailable')}
+                  </p>
                 )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                    <div className="text-muted-foreground">底层镜像 / 依赖指纹</div>
-                    <div className="font-mono font-semibold mt-0.5 truncate">
-                      {otaStatus?.baseImageVersion || '—'} · ABI v{otaStatus?.otaAbi ?? 1}
-                      {otaStatus?.depsHash ? ` · ${otaStatus.depsHash.slice(0, 8)}` : ''}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                    <div className="text-muted-foreground">守护进程 / 数据卷可用空间</div>
-                    <div className="font-semibold mt-0.5">
-                      {otaStatus?.isDemo
-                        ? '演示站已禁用'
-                        : !otaStatus?.otaEnabled
-                          ? '已通过环境变量关闭'
-                          : otaStatus?.supervisorAvailable
-                            ? `就绪${otaStatus?.dataDirFreeMiB != null ? ` · 可用 ${otaStatus.dataDirFreeMiB} MiB` : ''}`
-                            : '非容器守护模式（仅支持检查）'}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                    <div className="text-muted-foreground">已缓存可回滚版本</div>
-                    <div className="font-mono mt-0.5 truncate">
-                      {(otaStatus?.installedReleases || []).length > 0
-                        ? otaStatus.installedReleases.join(', ')
-                        : '仅基础镜像'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <Label>更新线路策略</Label>
-                    <NativeSelect
-                      value={otaSettings.region || 'auto'}
-                      onChange={(e) =>
-                        setOtaSettings({ ...otaSettings, region: e.target.value })
-                      }
-                    >
-                      <option value="auto">自动双线择优（国内 + 海外）</option>
-                      <option value="cn">国内优先（官网 / 镜像加速）</option>
-                      <option value="global">海外优先（GitHub Releases）</option>
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <Label>自定义 Manifest URL（可选）</Label>
-                    <Input
-                      placeholder="留空使用官方国内外多源自动回退"
-                      value={otaSettings.customManifestUrl || ''}
-                      onChange={(e) =>
-                        setOtaSettings({ ...otaSettings, customManifestUrl: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <Label>自定义更新包镜像前缀（可选）</Label>
-                    <Input
-                      placeholder="例如 https://cdn.example.com/vanblog-ota"
-                      value={otaSettings.customMirrorBase || ''}
-                      onChange={(e) =>
-                        setOtaSettings({ ...otaSettings, customMirrorBase: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="outline"
-                      disabled={checkingOta || applyingOta}
-                      onClick={async () => {
-                        setCheckingOta(true);
-                        try {
-                          const r = await api.checkOtaUpdate(otaSettings);
-                          if (r?.statusCode === 200 && r.data) {
-                            setOtaCheck(r.data);
-                            toast.success(
-                              r.data.hasUpdate
-                                ? `发现新版本 ${r.data.latestVersion}（${r.data.mirrorUsed} · ${r.data.latencyMs}ms）`
-                                : `已是最新版本 ${r.data.currentVersion}`,
-                            );
-                          } else {
-                            toast.error(r?.message || '检查更新失败');
-                          }
-                        } finally {
-                          setCheckingOta(false);
+                {otaStatus?.lastError && (
+                  <details className="rounded-lg bg-amber-500/10 p-3 text-xs">
+                    <summary className="cursor-pointer">{t('updatePreviousError')}</summary>
+                    <p className="mt-2 break-words">{otaStatus.lastError}</p>
+                  </details>
+                )}
+                <details className="space-y-3 text-sm">
+                  <summary className="cursor-pointer">{t('updateRoute')} · {t('updateCustom')}</summary>
+                  <fieldset
+                    className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                    disabled={!otaStatus || savingSource || applyingOta || checkingOta || rollingBackOta}
+                    onChange={() => setOtaCheck(null)}
+                  >
+                    <div>
+                      <Label>{t('updateRoute')}</Label>
+                      <NativeSelect
+                        value={otaSettings.region || 'auto'}
+                        onChange={(e) =>
+                          setOtaSettings({ ...otaSettings, region: e.target.value })
                         }
-                      }}
-                    >
-                      <RefreshCw className={`h-3.5 w-3.5 ${checkingOta ? 'animate-spin' : ''}`} />
-                      检查更新
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={async () => {
+                      >
+                        <option value="auto">{t('updateAuto')}</option>
+                        <option value="cn">{t('updateCn')}</option>
+                        <option value="global">{t('updateGlobal')}</option>
+                      </NativeSelect>
+                    </div>
+                    <div>
+                      <Label>{t('updateManifest')}</Label>
+                      <Input
+                        placeholder={t('updateOfficial')}
+                        value={otaSettings.customManifestUrl || ''}
+                        onChange={(e) =>
+                          setOtaSettings({ ...otaSettings, customManifestUrl: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('updateMirror')}</Label>
+                      <Input
+                        placeholder="例如 https://cdn.example.com/vanblog-ota"
+                        value={otaSettings.customMirrorBase || ''}
+                        onChange={(e) =>
+                          setOtaSettings({ ...otaSettings, customMirrorBase: e.target.value })
+                        }
+                      />
+                    </div>
+                  </fieldset>
+
+                  <Button
+                    variant="outline"
+                    disabled={!sourceChanged || savingSource || checkingOta || applyingOta || rollingBackOta}
+                    onClick={async () => {
+                      setSavingSource(true);
+                      setOtaCheck(null);
+                      try {
                         const r = await api.updateOtaSettings(otaSettings);
-                        if (r?.statusCode === 200) toast.success('更新线路配置已保存');
-                        else toast.error(r?.message || '保存失败');
-                      }}
-                    >
-                      保存线路设置
-                    </Button>
-                  </div>
+                        if (r?.statusCode === 200 && r.data) {
+                          setOtaSettings(r.data);
+                          setOtaStatus({ ...otaStatus, settings: r.data });
+                          toast.success(t('updateSaved'));
+                        } else toast.error(t('saveFailed'));
+                      } catch {
+                        toast.error(t('saveFailed'));
+                      } finally {
+                        setSavingSource(false);
+                      }
+                    }}
+                  >
+                    {t('updateSave')}
+                  </Button>
+                </details>
+                <div className="flex flex-wrap items-center gap-2">
+                  {sourceChanged && <p className="text-xs">{t('updateSaveFirst')}</p>}
+                  <Button variant="outline" disabled={!otaStatus || sourceChanged || savingSource || checkingOta || applyingOta || rollingBackOta}
+                    onClick={async () => {
+                      setCheckingOta(true);
+                      setOtaCheck(null);
+                      try {
+                        const r = await api.checkOtaUpdate();
+                        if (r?.statusCode === 200 && r.data) setOtaCheck(r.data);
+                        else toast.error(t('updateCheckError'));
+                      } catch {
+                        toast.error(t('updateCheckError'));
+                      } finally {
+                        setCheckingOta(false);
+                      }
+                    }}
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${checkingOta ? 'animate-spin' : ''}`} />
+                    {t(checkingOta ? 'updateChecking' : 'updateCheck')}
+                  </Button>
 
                   {(otaStatus?.activeSource === 'ota' || otaStatus?.previousVersion) &&
                     otaStatus?.supervisorAvailable && (
@@ -1744,42 +1734,41 @@ export default function SettingsPage() {
                           try {
                             const r = await api.rollbackOtaUpdate({});
                             if (r?.statusCode === 200) {
-                              toast.success(
-                                `正在回滚至 ${r.data?.targetVersion || '上一版本'}，页面将自动刷新…`,
-                              );
+                              toast.success(t('updateRestoring'));
                               setTimeout(() => window.location.reload(), 4500);
                             } else {
-                              toast.error(r?.message || '回滚失败');
+                              toast.error(t('updateRestoreFailed'));
                               setRollingBackOta(false);
                             }
                           } catch {
+                            toast.error(t('updateRestoreFailed'));
                             setRollingBackOta(false);
                           }
                         }}
                       >
-                        回滚上一版本
+                        {t('updateRestore')}
                       </Button>
                     )}
                 </div>
 
-                {otaCheck && (
+                {otaCheck && !sourceChanged && (
                   <div className="rounded-xl border border-border bg-muted/25 p-3.5 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">
-                          最新签名版本：{otaCheck.latestVersion}
+                          {t('updateLatest')} {otaCheck.latestVersion}
                         </span>
                         <Badge variant={otaCheck.hasUpdate ? 'success' : 'secondary'}>
-                          {otaCheck.hasUpdate ? '可升级' : '已是最新'}
+                          {t(otaCheck.hasUpdate ? 'newRelease' : 'updateNone')}
                         </Badge>
                         {otaCheck.bundleSize || otaCheck.manifest?.bundle?.size ? (
                           <span className="text-muted-foreground font-mono text-[11px]">
-                            {((otaCheck.manifest?.bundle?.size || 0) / 1024 / 1024).toFixed(1)} MiB
+                            {((otaCheck.manifest?.bundle?.size || otaCheck.bundleSize) / 1024 / 1024).toFixed(1)} MiB
                           </span>
                         ) : null}
                       </div>
                       <span className="text-[11px] text-muted-foreground">
-                        命中源：{otaCheck.mirrorUsed} ({otaCheck.latencyMs}ms) · Ed25519 已验签
+                        {t('updateVerified')}
                       </span>
                     </div>
 
@@ -1789,82 +1778,102 @@ export default function SettingsPage() {
                       </pre>
                     )}
 
-                    {otaCheck.canHotUpdate ? (
+                    {!otaCheck.hasUpdate ? null : otaCheck.canHotUpdate ? (
                       <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
                         <span className="text-emerald-700 dark:text-emerald-400">
-                          ✓ 兼容当前底包，支持后台一键 5 秒无感热更新（失败自动回滚）
+                          {t('updateCompatible')}
                         </span>
                         <Button
-                          disabled={applyingOta || !otaCheck.hasUpdate}
+                          disabled={applyingOta || rollingBackOta || !otaCheck.hasUpdate}
                           onClick={async () => {
                             setApplyingOta(true);
                             try {
-                              const r = await api.applyOtaUpdate({ region: otaSettings.region });
-                              if (r?.statusCode === 200) {
-                                toast.success(
-                                  `已下载验签 ${r.data?.targetVersion}（源：${r.data?.mirrorUsed}），正在平滑重启并等待健康检查…`,
-                                );
-                                // Poll until new server responds HTTP 200
+                              const r = await api.applyOtaUpdate({
+                                expectedVersion: otaCheck.latestVersion,
+                                expectedSha256: otaCheck.manifest?.bundle?.sha256,
+                              });
+                              if (r?.statusCode === 200 && r.data?.status === 'up_to_date') {
+                                setOtaCheck(null);
+                                setApplyingOta(false);
+                                toast.info(t('updateNone'));
+                                return;
+                              }
+                              if (r?.statusCode === 200 && r.data?.status === 'restarting') {
+                                toast.success(t('updateRestart'));
+                                // The old process can answer while the new version is starting.
                                 const started = Date.now();
                                 const timer = window.setInterval(async () => {
-                                  if (Date.now() - started > 45000) {
+                                  if (Date.now() - started > 75000) {
                                     window.clearInterval(timer);
                                     setApplyingOta(false);
-                                    toast.error('等待新版本重启超时，请手动刷新查看状态');
+                                    toast.error(t('updateTimeout'));
                                     return;
                                   }
                                   try {
                                     const st = await api.getOtaStatus();
-                                    if (st?.statusCode === 200 && st.data?.version) {
+                                    const target = r.data?.targetVersion || otaCheck.latestVersion;
+                                    if (st?.statusCode === 200 && st.data?.version && target &&
+                                        st.data.version.replace(/^v/, '') === target.replace(/^v/, '')) {
                                       window.clearInterval(timer);
-                                      toast.success(`热更新完成，当前版本 ${st.data.version}`);
+                                      toast.success(`${t('updateSuccess')} ${st.data.version}`);
                                       window.location.reload();
                                     }
                                   } catch {
-                                    // expected during 1-3s restart window
+                                    // Server is restarting.
                                   }
                                 }, 1500);
                               } else {
-                                toast.error(r?.message || '热更新失败');
+                                toast.error(t('updateFailed'));
+                                setOtaCheck(null);
                                 setApplyingOta(false);
                               }
                             } catch {
+                              toast.error(t('updateFailed'));
                               setApplyingOta(false);
                             }
                           }}
                         >
-                          {applyingOta ? '正在下载验签并切换…' : `一键热更新到 ${otaCheck.latestVersion}`}
+                          {applyingOta ? t('updateInstalling') : `${t('updateInstall')} ${otaCheck.latestVersion}`}
                         </Button>
                       </div>
                     ) : (
                       <div className="space-y-1.5 pt-1">
                         <div className="text-amber-700 dark:text-amber-300">
-                          ⚠ {otaCheck.incompatibilityReason || '当前环境需使用 Docker 镜像升级'}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <code className="flex-1 rounded bg-card border border-border px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
-                            {otaCheck.dockerUpgradeHint}
-                          </code>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              navigator.clipboard.writeText(otaCheck.dockerUpgradeHint || '');
-                              toast.success('升级命令已复制');
-                            }}
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                            复制
-                          </Button>
+                          {otaStatus?.isDemo ? t('updateDemo')
+                            : /空间不足/.test(otaCheck.incompatibilityReason) ? t('updateSpace')
+                            : t('updateDocker')}
                         </div>
                       </div>
                     )}
+                    <details>
+                      <summary className="cursor-pointer">{t('updateDetails')}</summary>
+                      <p className="mt-2">{t('updateSource')} · {otaCheck.mirrorUsed} ({otaCheck.latencyMs} ms)</p>
+                      <p>{t('updateBase')} · {otaStatus?.baseImageVersion || '—'}</p>
+                      {otaCheck.incompatibilityReason && <p className="break-words">{otaCheck.incompatibilityReason}</p>}
+                      {otaCheck.hasUpdate && !otaCheck.canHotUpdate && otaCheck.dockerUpgradeHint && !otaStatus?.isDemo && (
+                        <div className="flex items-center gap-2">
+                          <code className="min-w-0 flex-1 rounded bg-card border border-border px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
+                            {otaCheck.dockerUpgradeHint}
+                          </code>
+                          <Button size="sm" variant="outline" onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(otaCheck.dockerUpgradeHint);
+                              toast.success(t('updateCopied'));
+                            } catch {
+                              toast.error(t('clipboardError'));
+                            }
+                          }}>
+                            <Copy className="h-3.5 w-3.5" /> {t('updateCopy')}
+                          </Button>
+                        </div>
+                      )}
+                    </details>
                   </div>
                 )}
               </Card>
 
               <Card className="p-5 space-y-3">
-                <h3 className="text-sm font-semibold">增量静态渲染 (ISR)</h3>
+                <h3 className="text-sm font-semibold">博客页面何时刷新</h3>
                 <div className="flex flex-wrap items-center gap-3">
                   <NativeSelect
                     className="w-56"
@@ -1873,26 +1882,26 @@ export default function SettingsPage() {
                       const prev = isrMode;
                       setIsrMode(e.target.value);
                       const res = await api.updateISRConfig({ mode: e.target.value });
-                      if (res?.statusCode === 200) toast.success('ISR 模式已更新');
+                      if (res?.statusCode === 200) toast.success('页面刷新方式已保存');
                       else {
                         setIsrMode(prev);
-                        toast.error(res?.message || 'ISR 模式更新失败');
+                        toast.error(res?.message || '保存刷新方式失败');
                       }
                     }}
                   >
-                    <option value="onDemand">按需实时渲染 (onDemand)</option>
-                    <option value="delay">延时自动渲染 (delay)</option>
+                    <option value="onDemand">内容变化时刷新</option>
+                    <option value="delay">稍后自动刷新</option>
                   </NativeSelect>
                   <Button
                     variant="outline"
                     onClick={async () => {
                       const res = await api.activeISR();
-                      if (res?.statusCode === 200) toast.success('已触发全站增量渲染');
-                      else toast.error(res?.message || '触发渲染失败');
+                      if (res?.statusCode === 200) toast.success('已开始刷新博客页面');
+                      else toast.error(res?.message || '刷新页面失败');
                     }}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    立即全站渲染
+                    立即刷新全站
                   </Button>
                 </div>
               </Card>
@@ -1903,17 +1912,17 @@ export default function SettingsPage() {
             <div data-testid="headless-cms-settings" className="space-y-4">
               <Card className="p-5 space-y-4">
                 <div>
-                  <h2 className="text-sm font-semibold">Headless CMS 模式与外部前端桥接</h2>
+                  <h2 className="text-sm font-semibold">用其他网站展示文章</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    可将 VanBlog 纯粹作为写作、AI 润色、图床、MCP 与内容管理 CMS，驱动 Hexo / Astro / Next.js 外部前台
+                    继续在 VanBlog 写文章、管理图片，使用 Hexo、Astro 或 Next.js 搭建的网站展示文章。
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between rounded-lg border border-border p-3">
                   <div>
-                    <div className="text-xs font-medium">启用纯 Headless CMS 模式</div>
+                    <div className="text-xs font-medium">只使用 VanBlog 后台</div>
                     <div className="text-[11px] text-muted-foreground">
-                      开启后（或设置环境变量 VAN_BLOG_CMS_ONLY=true），首页展示 CMS 状态引导页，内容通过 /api/public/cms/export 对外提供
+                      开启后，博客首页会改为状态说明页。其他网站可从 /api/public/cms/export 获取公开内容。
                     </div>
                   </div>
                   <Switch

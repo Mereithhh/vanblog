@@ -137,6 +137,13 @@ export function validateTarEntries(entries: string[]): void {
   }
 }
 
+export interface ApplyUpdateOptions {
+  force?: boolean;
+  region?: OtaRegionMode;
+  expectedVersion?: string;
+  expectedSha256?: string;
+}
+
 @Injectable()
 export class OtaProvider {
   private readonly logger = new Logger(OtaProvider.name);
@@ -261,7 +268,7 @@ export class OtaProvider {
 
   async updateSettings(input: Partial<OtaSettings>): Promise<OtaSettings> {
     if (this.isDemoMode()) {
-      throw new BadRequestException('演示站禁止修改热更新配置');
+      throw new BadRequestException('演示站不能修改更新设置');
     }
     const prev = await this.getSettings();
     const region: OtaRegionMode =
@@ -404,18 +411,18 @@ export class OtaProvider {
     incompatibilityReason?: string;
   } {
     if (this.isDemoMode()) {
-      return { canHotUpdate: false, incompatibilityReason: '演示站模式已禁用热更新' };
+      return { canHotUpdate: false, incompatibilityReason: '演示站不能安装更新' };
     }
     if (this.isOtaDisabled()) {
       return {
         canHotUpdate: false,
-        incompatibilityReason: '已通过 VAN_BLOG_DISABLE_OTA=true 禁用容器内热更新（请用镜像/GitOps 升级）',
+        incompatibilityReason: '已关闭后台安装（VAN_BLOG_DISABLE_OTA=true），请在部署平台更新镜像。',
       };
     }
     if (!this.getSupervisorPid()) {
       return {
         canHotUpdate: false,
-        incompatibilityReason: '当前非 VanBlog 容器守护模式运行，无法执行自动热重启，请使用 Docker 镜像更新',
+        incompatibilityReason: '此安装方式无法自动重启博客，请更新 Docker 镜像。',
       };
     }
     if (!this.isRuntimeWritable()) {
@@ -460,7 +467,7 @@ export class OtaProvider {
   }
 
   async checkForUpdate(settingsOverride?: Partial<OtaSettings>): Promise<OtaCheckResult> {
-    this.setProgress({ phase: 'checking', message: '正在向国内外更新源检查签名清单…' });
+    this.setProgress({ phase: 'checking', message: '正在检查有没有可用的更新…' });
     try {
       const { manifest, mirror, latencyMs } = await this.fetchLatestSignedManifest(settingsOverride);
       const currentVersion = this.getCurrentVersion();
@@ -698,16 +705,20 @@ export class OtaProvider {
     t.unref?.();
   }
 
-  async applyUpdate(options?: { force?: boolean; region?: OtaRegionMode }) {
+  async applyUpdate(options?: ApplyUpdateOptions) {
     if (this.busy) {
-      throw new BadRequestException('已有热更新任务正在进行中，请稍候');
+      throw new BadRequestException('正在安装更新，请稍候');
     }
     this.busy = true;
     try {
       const settings = await this.getSettings();
-      const check = await this.checkForUpdate(options?.region ? { region: options.region } : undefined);
-      if (!check.canHotUpdate) {
-        throw new BadRequestException(check.incompatibilityReason || '当前环境不支持容器内热更新');
+      const check = await this.checkForUpdate({ ...settings, region: options?.region || settings.region });
+      // A mirror can advance between the user's preview and the install request.
+      if (
+        (options?.expectedVersion && options.expectedVersion !== check.latestVersion) ||
+        (options?.expectedSha256 && options.expectedSha256 !== check.manifest.bundle.sha256)
+      ) {
+        throw new BadRequestException('可用的更新已变化，请重新检查更新再安装。');
       }
       if (!check.hasUpdate && !options?.force) {
         return {
@@ -715,6 +726,10 @@ export class OtaProvider {
           version: check.currentVersion,
           message: `当前已是最新版本 ${check.currentVersion}`,
         };
+      }
+
+      if (!check.canHotUpdate) {
+        throw new BadRequestException(check.incompatibilityReason || '此安装方式不支持在后台更新');
       }
 
       const targetVersion = sanitizeVersionDirName(check.manifest.version);
@@ -783,7 +798,7 @@ export class OtaProvider {
         bytesDownloaded: dl.bytes,
       };
     } catch (err: any) {
-      this.setProgress({ phase: 'error', message: err?.message || '热更新失败' });
+      this.setProgress({ phase: 'error', message: err?.message || '更新失败' });
       throw err;
     } finally {
       this.busy = false;
@@ -795,7 +810,7 @@ export class OtaProvider {
       throw new BadRequestException('演示站禁止回滚操作');
     }
     if (this.isOtaDisabled()) {
-      throw new BadRequestException('已通过 VAN_BLOG_DISABLE_OTA=true 禁用 OTA 操作');
+      throw new BadRequestException('已关闭后台更新（VAN_BLOG_DISABLE_OTA=true）');
     }
     if (!this.getSupervisorPid()) {
       throw new BadRequestException('当前非容器守护模式，无法执行自动回滚');

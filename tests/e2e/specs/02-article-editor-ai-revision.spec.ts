@@ -118,7 +118,7 @@ test.describe('02 - Articles, Image Hosting, AI Polish & Revision History', () =
     await expect(revDrawer).toContainText('AI 润色', { timeout: 10000 });
     await page.keyboard.press('Escape');
 
-    // Save updated article via API and trigger ISR
+    // Save via the API and verify the real post-update regeneration path.
     const updateRes = await request.put(`/api/admin/article/${createdArt.id}`, {
       headers: { token },
       data: {
@@ -126,7 +126,7 @@ test.describe('02 - Articles, Image Hosting, AI Polish & Revision History', () =
       },
     });
     expect(updateRes.ok()).toBeTruthy();
-    await request.get(`/api/revalidate?path=/post/${createdArt.pathname}`);
+    expect((await updateRes.json()).data?.modifiedCount).toBe(1);
 
     // Verify export-all markdown ZIP works
     const zipRes = await request.get('/api/admin/article/export/markdown-zip', {
@@ -135,6 +135,13 @@ test.describe('02 - Articles, Image Hosting, AI Polish & Revision History', () =
     expect(zipRes.status()).toBe(200);
     const zipBuf = await zipRes.body();
     expect(zipBuf.slice(0, 2).toString('utf8')).toBe('PK');
+
+    // The server debounces regeneration. A single page load during the old
+    // generation will never update in place. Wait for the actual new HTML.
+    await expect.poll(async () => {
+      const response = await request.get('/post/' + createdArt.pathname);
+      return (await response.text()).includes('支持 Drizzle SQLite 与原生评论系统');
+    }).toBe(true);
 
     // 4. Verify article renders cleanly on public website with Quick Share bar
     await page.goto(`/post/${createdArt.pathname}`);
