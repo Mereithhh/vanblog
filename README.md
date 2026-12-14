@@ -6,11 +6,11 @@
   <img src="img/logo.svg" alt="VanBlog" width="180" />
 </p>
 
-<h1 align="center">VanBlog v2.2</h1>
+<h1 align="center">VanBlog</h1>
 
 <p align="center">
   <strong>Write, publish and answer comments on your own server.</strong><br/>
-  Run one Docker container. Write in Markdown or rich text and keep your posts, images and comments with you.
+  Run one Docker container. Write in Markdown or rich text, keep your posts, images and comments with you, and expose clean interfaces for AI agents out of the box.
 </p>
 
 <p align="center">
@@ -18,13 +18,13 @@
   <a href="https://hub.docker.com/r/mereith/van-blog"><img src="https://img.shields.io/docker/pulls/mereith/van-blog?color=0ea5e9" alt="Docker pulls" /></a>
   <a href="https://github.com/Mereithhh/vanblog/stargazers"><img src="https://img.shields.io/github/stars/Mereithhh/vanblog?color=f59e0b" alt="GitHub stars" /></a>
   <a href="https://github.com/Mereithhh/vanblog/issues"><img src="https://img.shields.io/github/issues/Mereithhh/vanblog" alt="GitHub issues" /></a>
-  <a href="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml"><img src="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml/badge.svg" alt="Release workflow" /></a>
+  <a href="https://github.com/Mereithhh/vanblog/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Mereithhh/vanblog/release.yml?label=release" alt="Release workflow" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-yellow.svg" alt="GPL v3 license" /></a>
 </p>
 
 <p align="center">
   <a href="https://vanblog.mereith.com/en/"><strong>📖 English Docs</strong></a> ·
-  <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文官网</strong></a> ·
+  <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文文档</strong></a> ·
   <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (12)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/marketplace/plugins"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
@@ -33,37 +33,45 @@
 
 ## Start here
 
-- **Try the editor.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) with `demo` for both username and password. Switch between source and rich text, then preview your post. The demo is public and some changes are disabled. Keep personal details out of it.
-- **Host a blog.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites use SQLite. Existing MongoDB sites can keep their database.
-- **Choose a layout.** Try Terminal for short notes, Editorial for essays or Atelier for a portfolio. Switching themes leaves your posts intact.
-- **Keep your Hexo site.** Use VanBlog to manage posts and images and [pull public content into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo).
+- **Try the editor.** Open the [demo admin](https://blog-demo.mereith.com/admin/user/login) with `demo` for both username and password. Switch seamlessly between Markdown source and rich text, then preview mobile drawers and outlines. The demo is public and some write actions are disabled — keep personal details out of it.
+- **Host a blog.** Follow the [installation guide](https://vanblog.mereith.com/en/guide/get-started) and create an administrator at `/admin`. New sites default to embedded SQLite; existing MongoDB sites can keep their database unchanged.
+- **Choose a structural layout.** 12 built-in themes run across 7 distinct layout shells: try Terminal for technical notes, Research Folio for an academic homepage, Editorial for essays, or Atelier Bento for a portfolio. Switching themes leaves your posts intact, and upgrading preserves your active theme.
+- **Keep your Hexo site.** Use VanBlog as a headless CMS for posts and images, and [pull public content into Hexo](https://vanblog.mereith.com/en/features/headless-cms-hexo) with automatic webhook rebuilds.
 
 ## Preview
 
-### Admin and themes (v2.0 screenshots)
+### Admin studio and dual-mode editor
 
-| Check traffic and recent posts | Preview a draft and review its title and summary |
+| Dashboard: traffic, drafts and ecosystem status | Dual-mode editor: source / rich-text switch & live SEO/GEO checks |
 | --- | --- |
-| ![v2.0 Admin Dashboard](img/v2/v2-admin-dashboard.png) | ![v2.0 Dual-Mode Editor](img/v2/v2-admin-editor.png) |
+| ![Admin Dashboard](docs/public/assets/v2/admin-dashboard-light.webp) | ![Dual-Mode Editor](docs/public/assets/v2/admin-editor-light.webp) |
 
-| Default theme for new blogs | Switch themes in the admin |
+### Distinct theme shells ([browse all 12 light & dark themes](https://vanblog.mereith.com/en/marketplace/themes))
+
+| `vanblog-v2` (default Studio shell for new blogs) | `research-folio` (Academic shell: papers, projects & notes) |
 | --- | --- |
-| ![v2.0 Storefront Theme](img/v2/v2-storefront-studio.png) | ![v2.0 Theme Marketplace](img/v2/v2-admin-themes.png) |
+| ![Studio Theme](docs/public/assets/themes/vanblog-v2-light.webp) | ![Research Folio Theme](docs/public/assets/themes/research-folio-light.webp) |
+
+| `atelier-bento` (Bento magazine grid shell) | `terminal-cyber` (Dark terminal timeline shell) |
+| --- | --- |
+| ![Atelier Bento Theme](docs/public/assets/themes/atelier-bento-light.webp) | ![Terminal Cyber Theme](docs/public/assets/themes/terminal-cyber-dark.webp) |
 
 ## Everyday tasks
 
 | Task | Where to start |
 | --- | --- |
-| Write a tutorial | Type `/` to insert tables, code or equations. Preview Markdown and Mermaid diagrams in the editor. |
-| Recover a draft | Open revision history to restore a previous version. Export posts as a Markdown ZIP. |
-| Manage images | Choose local or S3-compatible storage. Compress images, add watermarks or import remote images in the admin. |
-| Moderate comments | Review and reply from the dashboard. Comments live in the same database as your posts. |
+| Write a tutorial | Type `/` to insert tables, code or equations. Preview Markdown, KaTeX and Mermaid diagrams in the editor. |
+| Recover a draft | Open revision history to restore a previous version. Export all posts as a Markdown ZIP with Front Matter. |
+| Manage images | Choose local or S3-compatible storage (R2 / S3 / MinIO / OSS). Compress to WebP, add watermarks, clean up unreferenced files or import remote images. |
+| Moderate comments | Review and reply to native built-in comments (no external Waline container needed; legacy Waline comments migrate automatically). |
 
-## Editing with AI and MCP
+## AI editing, MCP, WebMCP and Markdown endpoints
 
-Connect an OpenAI-compatible service in settings to proofread a draft, shorten a paragraph, translate text or suggest a summary. The editor saves a revision before replacing your text.
+### 1. In-editor AI assistant
+Connect an OpenAI-compatible endpoint under **Settings → AI Assistant & MCP** to proofread drafts, rewrite selections with inline diffs, shorten paragraphs, translate text or generate summaries. A revision snapshot is saved automatically before replacing text.
 
-To manage the blog from an MCP client such as Claude Code or Cursor, create an API token in the admin. Replace the domain and token below with your own.
+### 2. Built-in MCP server (`/api/mcp`)
+To manage your blog from an MCP client such as Claude Code, Cursor or Codex, create an API token in the admin and configure:
 
 ```json
 {
@@ -79,11 +87,15 @@ To manage the blog from an MCP client such as Claude Code or Cursor, create an A
 }
 ```
 
-The client can find posts, prepare drafts, organize tags and reply to comments. Keep the token private. A client with this token can also edit and delete posts.
+Your client can search posts, prepare drafts, publish articles, organize tags and reply to comments. Keep the token private — a client with this token can also edit and delete posts. See the [MCP Guide](https://vanblog.mereith.com/en/features/ai-mcp).
 
-### Optional setup and theme development tools
+### 3. Browser WebMCP and agent-ready endpoints (GEO)
+- **Native Browser WebMCP**: In browsers supporting `navigator.modelContext` / `document.modelContext`, public pages expose tools to search posts, read the current post as Markdown, switch locale/theme and submit comments; the admin exposes draft, publish, moderation and backup tools.
+- **Direct Markdown & indexing**: Serves `/llms.txt`, `/llms-full.txt`, `/feed.json` and SSR JSON-LD out of the box. Any public post can be fetched as clean Markdown via `/post/:id.md` or `Accept: text/markdown` (encrypted and hidden posts are strictly excluded), with configurable AI crawler presets for `robots.txt`.
 
-Install both sets of instructions for help with deployment, troubleshooting and porting Hexo themes.
+### 4. Agent Skills for operations and theme development
+
+Install both official skills (`vanblog-ops` for deployment/troubleshooting and `vanblog-theme-dev` for Theme Spec v2 & Hexo migration):
 
 ```bash
 npx skills add Mereithhh/vanblog
@@ -93,11 +105,11 @@ See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-
 
 ## Themes, plugins and custom frontends
 
-- **Change the design.** Pick one of 12 themes under `/admin/site/theme`, edit CSS or move a theme between blogs with a `.vbtheme.json` file. Each theme has its own navigation. Research Folio groups papers, projects and notes by category. New blogs start with Studio. Upgrades keep your active theme.
-- **Add features.** Turn on a reading progress bar, photo lightbox or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or write a custom hook.
-- **Keep your frontend.** Enable CMS-only mode under `/admin/site/setting?tab=cms`. Pull public posts from `/api/public/cms/export` and use a webhook to trigger a rebuild.
+- **Change the design.** Pick one of 12 multilingual themes under `/admin/site/theme`, customize CSS/headers/scripts, or move a theme between blogs with `.vbtheme.json`. Each theme ships its own header and layout shell; Research Folio groups papers, projects and notes by category. New blogs start with Studio; upgrades preserve your active theme.
+- **Add features.** Enable a reading progress bar, image lightbox, AI summary card, IndexNow ping or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or run a custom sandboxed hook.
+- **Keep your frontend.** Enable pure headless CMS mode under `/admin/site/setting?tab=cms` (or `VAN_BLOG_CMS_ONLY=true`), pull public posts from `/api/public/cms/export`, and trigger external rebuilds via webhook.
 
-For local previews, run `pnpm build` and `pnpm preview:themes`. Open `dist/vanblog-preview.html` to compare pages across screen sizes in light and dark mode. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
+For local previews, run `pnpm build` and `pnpm preview:themes`, then open `dist/vanblog-preview.html` to compare themes across screen sizes in light and dark mode. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
 
 ## Docker quick start
 
@@ -114,9 +126,13 @@ docker run -d --name vanblog \
   mereith/van-blog:latest
 ```
 
-Or use [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml). Back up your database before upgrading. Existing MongoDB sites can migrate to SQLite with `node /app/cli/migrate.js`.
+Or use [docker-compose-sqlite.yml](docker-compose/docker-compose-sqlite.yml).
 
-### Guided Setup Script
+### Existing MongoDB sites
+
+Back up your database, static files and config before upgrading. To stay on MongoDB, keep your existing database connection and volumes and follow the [upgrade & rollback guide](https://vanblog.mereith.com/en/guide/update). To switch to SQLite, follow the [SQLite migration guide](https://vanblog.mereith.com/en/features/sqlite) to migrate posts and legacy Waline comments.
+
+### Guided setup script
 
 ```bash
 curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
@@ -128,7 +144,15 @@ Fallback via GitHub raw:
 curl -L https://raw.githubusercontent.com/Mereithhh/vanblog/master/scripts/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh
 ```
 
-See [Getting Started](https://vanblog.mereith.com/guide/get-started.html) and [Reverse Proxy Guide](https://vanblog.mereith.com/reference/reverse-proxy.html) for Nginx, Cloudflare, NAS, and Kubernetes setups.
+See [Getting Started](https://vanblog.mereith.com/en/guide/get-started) and [Reverse Proxy Guide](https://vanblog.mereith.com/en/reference/reverse-proxy) for Nginx, Cloudflare, NAS and Kubernetes setups.
+
+## FAQ
+
+- [Backup & Migration (MongoDB → SQLite)](https://vanblog.mereith.com/en/guide/backup)
+- [Upgrade & Rollback Guide](https://vanblog.mereith.com/en/guide/update)
+- [Built-in Comments & SMTP Notifications](https://vanblog.mereith.com/en/features/comment)
+- [Reverse Proxy & Cache Rules (Nginx / Cloudflare)](https://vanblog.mereith.com/en/reference/reverse-proxy)
+- [More Frequently Asked Questions](https://vanblog.mereith.com/en/faq/)
 
 ## Community Sites
 
@@ -147,7 +171,7 @@ Verified live as of Dec 2026. Want to showcase your VanBlog site? [Open an issue
 
 ## Community & Support
 
-- [Documentation](https://vanblog.mereith.com) · [Changelog](CHANGELOG.md) · [Development Guide](https://vanblog.mereith.com/contribution.html)
+- [Documentation](https://vanblog.mereith.com/en/) · [Changelog](CHANGELOG.md) · [Development Guide](https://vanblog.mereith.com/en/contribution)
 - [GitHub Issues](https://github.com/Mereithhh/vanblog/issues/new/choose) · [QQ Group](https://jq.qq.com/?_wv=1027&k=5NRyK2Sw)
 
 <p align="center">
