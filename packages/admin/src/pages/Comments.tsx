@@ -8,7 +8,7 @@ import {
   ShieldAlert,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, Input, Modal, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -16,7 +16,7 @@ import { useAdminLocale } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils';
 
 export default function CommentsPage() {
-  const { t } = useAdminLocale();
+  const { t, locale } = useAdminLocale();
   const [status, setStatus] = useState('');
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
@@ -85,12 +85,114 @@ export default function CommentsPage() {
     }
   };
 
+  const picker = useRef<HTMLInputElement>(null);
+  const tr = (zh: string, tw: string, en: string) =>
+    locale === 'en' ? en : locale === 'zh-TW' ? tw : zh;
+  const importFile = async (file: File) => {
+    setMigrating(true);
+    try {
+      const dump = JSON.parse(await file.text());
+      const tables = dump?.data ?? dump;
+      const comments = Array.isArray(tables) ? tables : tables?.Comment;
+      if (!Array.isArray(comments)) throw new SyntaxError();
+      // Never upload the account table or credentials from a full Waline backup.
+      const Users = Array.isArray(tables.Users)
+        ? tables.Users.map((user: any) => ({
+            objectId: user?.objectId,
+            _id: user?._id,
+            id: user?.id,
+            display_name: user?.display_name,
+            email: user?.email,
+            url: user?.url,
+          }))
+        : [];
+      const fields = [
+        'objectId',
+        '_id',
+        'id',
+        'nick',
+        'mail',
+        'link',
+        'user_id',
+        'url',
+        'comment',
+        'rawComment',
+        'pid',
+        'rid',
+        'status',
+        'sticky',
+        'like',
+        'insertedAt',
+        'createdAt',
+        'updatedAt',
+        'ua',
+        'ip',
+      ];
+      const Comment = comments.map((row) =>
+        Object.fromEntries(fields.map((field) => [field, row?.[field]])),
+      );
+      const payload = { type: dump.type, version: dump.version, data: { Comment, Users } };
+      const send = async (dryRun: boolean) => {
+        const res = await api.importWaline(payload, dryRun);
+        if (res.statusCode !== 200 || !res.data) throw new Error(res.message);
+        return res.data;
+      };
+      const { ready, skipped, invalid } = await send(true);
+      const summary = tr(
+        `可导入 ${ready} 条，重复 ${skipped} 条，无效或找不到上级评论 ${invalid} 条。`,
+        `可匯入 ${ready} 則，重複 ${skipped} 則，無效或找不到上層留言 ${invalid} 則。`,
+        `${ready} ready, ${skipped} duplicates, ${invalid} invalid or missing a parent.`,
+      );
+      if (!ready) {
+        toast.info(summary);
+        return;
+      }
+      if (
+        !window.confirm(
+          summary +
+            '\n' +
+            tr(
+              '只新增评论，不覆盖已有内容。确认导入？',
+              '只新增留言，不覆蓋已有內容。確認匯入？',
+              'Add comments without overwriting existing ones?',
+            ),
+        )
+      )
+        return;
+      const { imported } = await send(false);
+      toast.success(
+        tr(
+          `已导入 ${imported} 条评论`,
+          `已匯入 ${imported} 則留言`,
+          `Imported ${imported} comments`,
+        ),
+      );
+      setPage(1);
+      await load(status, 1, appliedKeyword);
+    } catch (error) {
+      toast.error(
+        error instanceof SyntaxError
+          ? tr(
+              '请选择 Waline 导出的 JSON 文件',
+              '請選擇 Waline 匯出的 JSON 檔',
+              'Select a Waline JSON export',
+            )
+          : (error instanceof Error && error.message) ||
+              tr('导入失败', '匯入失敗', 'Import failed'),
+      );
+    } finally {
+      setMigrating(false);
+    }
+  };
+
   const handleMigrate = async () => {
     setMigrating(true);
     try {
       const res = await api.migrateWaline();
       if (res?.statusCode === 200) {
-        toast.success(`迁移完成：导入 ${res.data?.imported || 0} 条，跳过 ${res.data?.skipped || 0} 条`);
+        toast.success(
+          `迁移完成：导入 ${res.data?.imported || 0} 条，重复 ${res.data?.skipped || 0} 条，无效 ${res.data?.invalid || 0} 条`,
+        );
         setPage(1);
         load(status, 1, appliedKeyword);
       } else {
@@ -117,9 +219,30 @@ export default function CommentsPage() {
             审核新留言、回复读者，或把重要评论置顶。
           </p>
         </div>
-        <Button size="sm" variant="outline" disabled={migrating} onClick={handleMigrate}>
-          {migrating ? '迁移中…' : '从 Waline 迁移'}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <input
+            hidden
+            type="file"
+            accept=".json,application/json"
+            ref={picker}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void importFile(file);
+            }}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={migrating}
+            onClick={() => picker.current?.click()}
+          >
+            {tr('导入 Waline JSON', '匯入 Waline JSON', 'Import Waline JSON')}
+          </Button>
+          <Button size="sm" variant="outline" disabled={migrating} onClick={handleMigrate}>
+            {tr('从旧 MongoDB 迁移', '從舊 MongoDB 遷移', 'Migrate from MongoDB')}
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -167,7 +290,10 @@ export default function CommentsPage() {
           <div className="py-12 text-center text-xs text-muted-foreground">暂无评论</div>
         ) : (
           items.map((c) => (
-            <div key={c.id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div
+              key={c.id}
+              className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+            >
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-semibold text-foreground">{c.nick}</span>

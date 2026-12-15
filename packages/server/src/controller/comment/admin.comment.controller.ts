@@ -82,6 +82,13 @@ export class AdminCommentController {
     return { statusCode: 200, data };
   }
 
+  @Post('import-waline')
+  async importWaline(@Body() body: { payload: unknown; dryRun?: boolean }) {
+    if (config.demo === 'true') return { statusCode: 403, message: '演示站禁止导入评论' };
+    const data = await this.commentProvider.importWaline(body?.payload, body?.dryRun !== false);
+    return { statusCode: 200, data };
+  }
+
   @Post('migrate-waline')
   async migrateWaline() {
     if (config.demo && config.demo == 'true') {
