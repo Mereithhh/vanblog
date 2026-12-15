@@ -10,7 +10,7 @@ order: 1
 | 主题 | ID | 版式 |
 | --- | --- | --- |
 | VanBlog 经典主题 | `default` | 文章按时间排列，侧栏展示作者信息和分类。 |
-| VanBlog Studio | `vanblog-v2` | 首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。 |
+| VanBlog Studio | `vanblog-v2` | 文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。 |
 | 书卷阅读 (Editorial) | `editorial-serif` | 暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。 |
 | 极简主义 (Minimal) | `minimal-mono` | 按日期浏览文章。单栏黑白排版，省去封面和侧栏。 |
 | 深海夜色 (Midnight Ocean) | `midnight-ocean` | 月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。 |

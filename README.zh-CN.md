@@ -49,9 +49,9 @@
 
 ## 近期变化
 
-**[v2.6.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.2)** 支持从 Waline 导入旧评论，先预览再确认，保留回复关系、点赞数和审核状态。已有的 VanBlog 评论无需重新导入。
+**[v2.6.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.3)** 的 Studio 首页改为单列文章列表，桌面端右侧显示作者资料。点击摘要里的章节链接可直达正文，返回列表时保留阅读位置。使用自定义网址的文章也能从前台进入编辑器并正常保存。
 
-[迁移评论](https://vanblog.mereith.com/features/comment) · [更新指南](https://vanblog.mereith.com/guide/update)
+[预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 
 ## 实际界面
 

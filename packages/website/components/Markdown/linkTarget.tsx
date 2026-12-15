@@ -5,11 +5,26 @@ export function isInPageHashHref(href: unknown): boolean {
   return typeof href === "string" && href.startsWith("#");
 }
 
-export const linkTargetRehypePlugin = () => (tree) => {
+export type ExcerptLinks = { href: string; target: string };
+
+export const linkTargetRehypePlugin = (article?: ExcerptLinks) => (tree) => {
   visit(tree, (node) => {
     if (node.type === "element" && node.tagName === "a") {
       if (!node.properties) {
         node.properties = {};
+      }
+      const href = node.properties.href;
+      // A preview lives on a different document. Resolve only local references,
+      // leaving schemes and protocol-relative URLs to the normal link policy.
+      if (article && typeof href === "string" && !/^(?:[a-z][a-z0-9+.-]*:|[/\\]{2})/i.test(href.trim())) {
+        const base = new URL(article.href, "https://blog.invalid");
+        const url = new URL(href, base);
+        if (url.origin === base.origin && !url.pathname.startsWith("//")) {
+          node.properties.href = url.pathname + url.search + url.hash;
+          node.properties.target = article.target;
+          if (article.target === "_blank") node.properties.rel = "noopener noreferrer";
+          return;
+        }
       }
       // Footnote refs/backrefs (and other in-page anchors) must stay on this
       // document. target=_blank would open a new page of the same article.
@@ -22,8 +37,8 @@ export const linkTargetRehypePlugin = () => (tree) => {
   });
 }
 
-export function LinkTarget(): BytemdPlugin {
+export function LinkTarget(article?: ExcerptLinks): BytemdPlugin {
   return {
-    rehype: (processor) => processor.use(linkTargetRehypePlugin),
+    rehype: (processor) => processor.use(() => linkTargetRehypePlugin(article)),
   };
 }

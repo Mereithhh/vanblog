@@ -70,7 +70,7 @@ export default function (props: { item: SocialItem }) {
           );
         }}
       >
-        <button type="button" aria-expanded={show} onClick={() => setShow(!show)}
+        <button type="button" aria-expanded={show} onBlur={(event) => { if (event.relatedTarget) setShow(false); }} onClick={() => setShow(!show)}
           onKeyDown={event => { if (event.key === "Escape") setShow(false); }}>
           {content}
         </button>

@@ -361,12 +361,12 @@ describe("PageNav jump markup", () => {
   const index = readSrc("components/PageNav/index.tsx");
 
   it("renders a focusable number input and submit button when jump is shown", () => {
-    expect(render).toMatch(/<form[\s\S]*aria-label=\{PAGE_NAV_JUMP_LABEL\}/);
+    expect(render).toMatch(/<form[\s\S]*aria-label=\{locale === "zh-CN" \? PAGE_NAV_JUMP_LABEL : t\("jumpLabel"\)\}/);
     expect(render).toMatch(/noValidate/);
     expect(render).toMatch(/handlePageNavJumpSubmit/);
     expect(render).toMatch(/handlePageNavJumpKeyDown/);
     expect(render).toMatch(/type="number"/);
-    expect(render).toMatch(/aria-label=\{PAGE_NAV_JUMP_INPUT_LABEL\}/);
+    expect(render).toMatch(/aria-label=\{locale === "zh-CN" \? PAGE_NAV_JUMP_INPUT_LABEL : t\("pageNumber"\)\}/);
     expect(render).toMatch(/PAGE_NAV_JUMP_INPUT_ATTR/);
     expect(render).toMatch(/<button type="submit"/);
     expect(render).toMatch(/PAGE_NAV_JUMP_GO_LABEL/);

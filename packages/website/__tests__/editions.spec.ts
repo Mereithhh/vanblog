@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { EditionHeader, resolveHeader } from "../components/NavBar/EditionHeader";
+import { EditionHeader, isStudioFeed, resolveHeader } from "../components/NavBar/EditionHeader";
 import MenuItem from "../components/NavBar/item";
 import { siteDateFormatter } from "../utils/siteDate";
 import { AcademicHome } from "../components/ThemeLayouts/AcademicHome";
@@ -20,6 +20,8 @@ describe("site-wide header contract", () => {
     expect(themes).toHaveLength(12);
     expect(new Set(themes.map((t) => resolveHeader(t.manifest.layout))).size).toBe(12);
     expect(resolveHeader({ shell: "studio" })).toBe("classic");
+    expect(isStudioFeed({ shell: "studio", header: "studio", cardColumns: 1 })).toBe(false);
+    expect(themes.filter(t => isStudioFeed(t.manifest.layout)).map(t => t.themeId)).toEqual(["vanblog-v2"]);
     expect(resolveHeader({ shell: "cactus", header: "unknown" })).toBe("classic");
     expect(resolveHeader({ shell: "academic" })).toBe("academic");
   });

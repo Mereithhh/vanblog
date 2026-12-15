@@ -35,7 +35,8 @@ test.describe('01 - Onboarding, Auth, Security (#615) & Responsive UI', () => {
     const activeThemeRes = await request.get('/api/public/theme/active');
     const activeTheme = (await activeThemeRes.json()).data;
     expect(activeTheme?.themeId).toBe('vanblog-v2');
-    expect(activeTheme?.compiledCss).toContain('#fafafa');
+    expect(activeTheme?.layout).toMatchObject({ shell: 'studio', header: 'studio', cardColumns: 1, authorSidebar: true });
+    expect(activeTheme?.compiledCss).toContain('#f2f5f9');
 
     // Verify /admin returns strict no-store cache headers (#140) and missing hashed assets return 404 (never HTML)
     const adminHtmlRes = await request.get('/admin/');
@@ -101,12 +102,17 @@ test.describe('01 - Onboarding, Auth, Security (#615) & Responsive UI', () => {
     );
     expect(desktopOverflow).toBe(false);
 
-    // Toggle dark mode via ThemeButton
-    const themeBtn = page.locator('button[aria-label*="主题"], button[aria-label*="切换"], [title*="模式"]').first();
-    if (await themeBtn.isVisible()) {
-      await themeBtn.click();
-      await page.waitForTimeout(300);
-    }
+    const themeBtn = page.getByRole('button', { name: '切换主题' });
+    await expect(themeBtn).toBeVisible();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await themeBtn.click();
+    await expect(page.locator('html')).toHaveClass(/light/);
+    await themeBtn.click();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await themeBtn.click();
+    await expect(page.locator('html')).toHaveClass(/light/);
 
     // Mobile viewport check
     await page.setViewportSize({ width: 390, height: 844 });

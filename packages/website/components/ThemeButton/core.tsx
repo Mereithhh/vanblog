@@ -1,4 +1,5 @@
-import { useContext, useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect } from "react";
+import { useLocale } from "../../utils/localeContext";
 import { applyTheme, getTheme, initTheme } from "../../utils/theme";
 import { ThemeContext } from "../../utils/themeContext";
 import {
@@ -7,76 +8,58 @@ import {
 } from "../NavBar/a11y";
 
 export default function (props: { defaultTheme: "auto" | "dark" | "light" }) {
-  const { current } = useRef<any>({ hasInit: false });
-  const { current: currentTimer } = useRef<any>({ timer: null });
-  const { theme, setTheme: setState } = useContext(ThemeContext);
-  const setTheme = (newTheme: "auto" | "light" | "dark") => {
-    // console.log(`[setTheme] ${newTheme}`);
-    clearTimer();
-    localStorage.setItem("theme", newTheme);
-    // 设置真实的主题，然后把真实的主题搞到 state 里。
-    const realTheme = getTheme(newTheme);
-    applyTheme(realTheme, "setTheme", true);
-    setState(realTheme);
-    if (realTheme.includes("auto")) {
-      setTimer();
+  const { locale, t } = useLocale();
+  const { theme, setTheme } = useContext(ThemeContext);
+  const selectTheme = (preference: "auto" | "dark" | "light") => {
+    try {
+      localStorage.setItem("theme", preference);
+    } catch {
+      // Storage can be unavailable in private browsing.
     }
-  };
-  const clearTimer = () => {
-    clearInterval(currentTimer.timer);
-    currentTimer.timer = null;
-  };
-  const setTimer = () => {
-    clearTimer();
-    currentTimer.timer = setInterval(() => {
-      const realTheme = getTheme("auto");
-      applyTheme(realTheme, "autoThemeTimer", true);
-    }, 10000);
-  };
-  const getThemeTitleAuto = () => {
-    if ((theme as any) == "auto") {
-      return "自动模式";
-    }
-    if (theme.includes("light")) {
-      return "自动模式-亮色";
-    } else {
-      return "自动模式-暗色";
-    }
+    const next = getTheme(preference);
+    applyTheme(next, "preference", true);
+    setTheme(next);
   };
 
   useLayoutEffect(() => {
-    if (!current.hasInit) {
-      current.hasInit = true;
-      if (!localStorage.getItem("theme")) {
-        // 第一次用默认的
-        setTheme(props.defaultTheme);
-        clearTimer();
-      } else {
-        const iTheme = initTheme();
-        setTheme(iTheme);
-        clearTimer();
-      }
+    let initial = props.defaultTheme;
+    try {
+      if (localStorage.getItem("theme")) initial = initTheme();
+    } catch {
+      // Use the site default.
     }
-    return () => {
-      clearInterval(currentTimer.timer);
+    selectTheme(initial);
+  }, [props.defaultTheme]);
+
+  const automatic = theme.startsWith("auto");
+  useLayoutEffect(() => {
+    if (!automatic) return;
+    const sync = () => {
+      const next = getTheme("auto");
+      applyTheme(next, "system", true);
+      setTheme(next);
     };
-  }, [current, setTheme, props, currentTimer, theme]);
-  const handleSwitch = () => {
-    if (theme == "light") {
-      setTheme("dark");
-    } else if (theme == "dark") {
-      setTheme("auto");
-    } else {
-      setTheme("light");
-    }
-  };
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const light = window.matchMedia?.("(prefers-color-scheme: light)");
+    dark?.addEventListener("change", sync);
+    light?.addEventListener("change", sync);
+    const timer = window.setInterval(() => {
+      if (!dark?.matches && !light?.matches) sync();
+    }, 60000);
+    return () => {
+      dark?.removeEventListener("change", sync);
+      light?.removeEventListener("change", sync);
+      window.clearInterval(timer);
+    };
+  }, [automatic, setTheme]);
+  const handleSwitch = () => selectTheme(automatic ? "light" : theme === "light" ? "dark" : "auto");
   return (
     <button
       type="button"
       className={`${ICON_ACTION_BUTTON_CLASS} flex items-center cursor-pointer hover:scale-125 transform transition-all mr-4 ml-4 sm:ml-2 lg:ml-6`}
       onClick={handleSwitch}
-      aria-label={HEADER_ACTION_LABELS.theme}
-      title={HEADER_ACTION_LABELS.theme}
+      aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.theme : t("switchTheme")}
+      title={locale === "zh-CN" ? HEADER_ACTION_LABELS.theme : t("switchTheme")}
     >
       <div
         style={{
@@ -84,7 +67,7 @@ export default function (props: { defaultTheme: "auto" | "dark" | "light" }) {
           height: 20,
         }}
         className="dark:text-dark "
-        title="亮色模式"
+        title={t("lightMode")}
       >
         <svg
           className="fill-gray-600"
@@ -104,7 +87,7 @@ export default function (props: { defaultTheme: "auto" | "dark" | "light" }) {
           display: theme == "dark" ? "block" : "none",
           height: 20,
         }}
-        title="暗色模式"
+        title={t("darkMode")}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -123,7 +106,7 @@ export default function (props: { defaultTheme: "auto" | "dark" | "light" }) {
           display: theme.includes("auto") ? "block" : "none",
           height: 20,
         }}
-        title={getThemeTitleAuto()}
+        title={t("autoMode") + " · " + t(theme.includes("dark") ? "darkMode" : "lightMode")}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

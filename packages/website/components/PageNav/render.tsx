@@ -82,23 +82,25 @@ const onPageNavKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 };
 
 const PageNavJump = (props: PageNavProps) => {
-  const { t, locale } = useLocale();
+  const { t, tf, locale } = useLocale();
   const router = useRouter();
   const [raw, setRaw] = useState("");
+  const [invalid, setInvalid] = useState(false);
   const model = describePageNavJump(props);
   const go = (href: string) => {
     void router.push(href);
   };
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    handlePageNavJumpSubmit(event, raw, props, go);
+    setInvalid(!handlePageNavJumpSubmit(event, raw, props, go).ok);
   };
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    handlePageNavJumpKeyDown(event, raw, props, go);
+    const result = handlePageNavJumpKeyDown(event, raw, props, go);
+    if (result) setInvalid(!result.ok);
   };
   return (
     <form
-      className={pageNavJumpFormCls}
-      aria-label={PAGE_NAV_JUMP_LABEL}
+      className={pageNavJumpFormCls + " flex-wrap justify-center"}
+      aria-label={locale === "zh-CN" ? PAGE_NAV_JUMP_LABEL : t("jumpLabel")}
       noValidate
       onSubmit={onSubmit}
     >
@@ -112,10 +114,12 @@ const PageNavJump = (props: PageNavProps) => {
         max={model.input.max}
         step={model.input.step}
         inputMode="numeric"
-        aria-label={PAGE_NAV_JUMP_INPUT_LABEL}
+        aria-label={locale === "zh-CN" ? PAGE_NAV_JUMP_INPUT_LABEL : t("pageNumber")}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? "page-jump-error" : undefined}
         className={pageNavJumpInputCls}
         value={raw}
-        onChange={(event) => setRaw(event.target.value)}
+        onChange={(event) => { setRaw(event.target.value); setInvalid(false); }}
         onKeyDown={onInputKeyDown}
         {...{ [PAGE_NAV_JUMP_INPUT_ATTR]: "" }}
       />
@@ -124,9 +128,14 @@ const PageNavJump = (props: PageNavProps) => {
           {locale === "zh-CN" ? PAGE_NAV_JUMP_UNIT : t("jumpUnit")}
         </span>
       ) : null}
-      <button type="submit" aria-label={PAGE_NAV_JUMP_GO_LABEL} className={pageNavJumpGoCls}>
+      <button type="submit" aria-label={locale === "zh-CN" ? PAGE_NAV_JUMP_GO_LABEL : t("jumpGo")} className={pageNavJumpGoCls}>
         {locale === "zh-CN" ? PAGE_NAV_JUMP_GO_LABEL : t("jumpGo")}
       </button>
+      {invalid && (
+        <span id="page-jump-error" role="alert" className="basis-full text-center text-red-700 dark:text-red-300">
+          {tf("pageInvalid", { max: model.input.max })}
+        </span>
+      )}
     </form>
   );
 };

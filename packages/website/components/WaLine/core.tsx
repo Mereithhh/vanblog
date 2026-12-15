@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocale } from "../../utils/localeContext";
 
@@ -124,6 +124,7 @@ async function populateCommentCounts() {
 export default function BuiltinComment(props: {
   enable: "true" | "false";
   visible: boolean;
+  path?: string;
 }) {
   const { t, tf } = useLocale();
   const [config, setConfig] = useState<CommentConfig>({
@@ -132,6 +133,8 @@ export default function BuiltinComment(props: {
     pageSize: 10,
     enableReaction: true,
   });
+  const request = useRef<AbortController | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -148,6 +151,10 @@ export default function BuiltinComment(props: {
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const loginButton = useRef<HTMLButtonElement>(null);
+  const loginEmail = useRef<HTMLInputElement>(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [replyTarget, setReplyTarget] = useState<{ id: number; rid: number; nick: string } | null>(null);
 
@@ -160,9 +167,48 @@ export default function BuiltinComment(props: {
 
   const router = useRouter();
   const currentPath = (
+    props.path ||
     router?.asPath ||
     (typeof window !== "undefined" ? window.location.pathname : "/")
   ).split(/[?#]/)[0] || "/";
+
+  const closeLogin = () => {
+    setAuthModalMode(null);
+    loginButton.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!authModalMode) return;
+    loginEmail.current?.focus();
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeLogin();
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [authModalMode]);
+
+  useEffect(() => {
+    if (!showPreview) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setPreview(null);
+    fetch("/api/comment/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comment: content }),
+      signal,
+    }).then(async (response) => {
+      const json = await response.json();
+      if (!response.ok || typeof json.data !== "string") throw new Error("Invalid preview");
+      if (!signal.aborted) setPreview(json.data);
+    }).catch(() => {
+      if (!signal.aborted) {
+        setShowPreview(false);
+        toast.error(t("previewFailed"));
+      }
+    });
+    return () => controller.abort();
+  }, [showPreview, content, t]);
 
   // Restore saved guest profile
   useEffect(() => {
@@ -181,22 +227,31 @@ export default function BuiltinComment(props: {
   }, []);
 
   const loadComments = useCallback(
-    async (targetPage = page, targetSort = sortBy) => {
+    async (targetPage = page, targetSort = sortBy, size = config.pageSize || 10) => {
       if (!props.visible) return;
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
+      const { signal } = controller;
       setLoading(true);
+      setLoadFailed(false);
       try {
         const res = await fetch(
-          `/api/comment?path=${encodeURIComponent(currentPath)}&page=${targetPage}&pageSize=${config.pageSize || 10}&sortBy=${targetSort}`,
-          { headers: authHeaders() },
+          `/api/comment?path=${encodeURIComponent(currentPath)}&page=${targetPage}&pageSize=${size}&sortBy=${targetSort}`,
+          { headers: authHeaders(), signal },
         );
         const json = await res.json();
-        setComments(Array.isArray(json?.data) ? json.data : []);
-        setTotalCount(Number(json?.count || 0));
-        setTotalPages(Number(json?.totalPages || 1));
+        if (!res.ok || !Array.isArray(json.data)) throw new Error("Invalid comment list");
+        if (signal.aborted) return;
+        setComments(json.data);
+        setPage(targetPage);
+        setSortBy(targetSort);
+        setTotalCount(Number(json.count || 0));
+        setTotalPages(Number(json.totalPages || 1));
       } catch {
-        // ignore
+        if (!signal.aborted) setLoadFailed(true);
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     },
     [props.visible, currentPath, page, sortBy, config.pageSize],
@@ -242,19 +297,32 @@ export default function BuiltinComment(props: {
       return () => window.cancelAnimationFrame(raf);
     }
 
-    fetch("/api/comment/config")
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setPage(1);
+    setTotalPages(1);
+    setComments([]);
+    setTotalCount(0);
+    setReplyTarget(null);
+    fetch("/api/comment/config", { signal })
       .then((r) => r.json())
-      .then((json) => {
-        if (json?.data) {
-          setConfig(json.data);
-        }
-      })
-      .catch(() => {});
+      .then((json) => json?.data as CommentConfig | undefined)
+      .catch(() => undefined)
+      .then((settings) => {
+        if (signal.aborted) return;
+        const next = settings || { pageSize: 10 };
+        setConfig(next);
+        void loadComments(1, sortBy, next.pageSize || 10);
+      });
 
     loadAuthUser();
     loadReactions();
-    loadComments(1, sortBy);
-    return () => window.cancelAnimationFrame(raf);
+    return () => {
+      controller.abort();
+      request.current?.abort();
+      window.cancelAnimationFrame(raf);
+    };
   }, [props.enable, props.visible, currentPath]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -317,7 +385,6 @@ export default function BuiltinComment(props: {
         toast.success(t("commentSuccess"));
       }
       await loadComments(1, sortBy);
-      setPage(1);
       populateCommentCounts();
     } catch {
       toast.error(t("commentFailed"));
@@ -506,8 +573,8 @@ export default function BuiltinComment(props: {
                   rid: item.rid || item.id,
                   nick: item.nick,
                 });
-                const el = document.getElementById("vanblog-comment-textarea");
-                el?.focus();
+                setShowPreview(false);
+                requestAnimationFrame(() => textarea.current?.focus());
               }}
               className="hover:text-gray-800 dark:hover:text-dark transition"
             >
@@ -622,11 +689,13 @@ export default function BuiltinComment(props: {
 
         <div className="p-3">
           {showPreview ? (
-            <div className="min-h-[96px] text-sm text-gray-700 dark:text-dark whitespace-pre-wrap">
-              {content.trim() || "..."}
-            </div>
+            <div className="min-h-[96px] text-sm text-gray-700 dark:text-dark break-words markdown-body"
+              aria-busy={preview === null}
+              dangerouslySetInnerHTML={{ __html: preview || "…" }}
+            />
           ) : (
             <textarea
+              ref={textarea}
               id="vanblog-comment-textarea"
               rows={4}
               value={content}
@@ -679,6 +748,8 @@ export default function BuiltinComment(props: {
             {!authUser && (
               <button
                 type="button"
+                ref={loginButton}
+                aria-expanded={!!authModalMode}
                 onClick={() => setAuthModalMode("login")}
                 className="hover:text-gray-800 dark:hover:text-dark"
               >
@@ -710,7 +781,8 @@ export default function BuiltinComment(props: {
             </span>
             <button
               type="button"
-              onClick={() => setAuthModalMode(null)}
+              aria-label={t("closeLogin")}
+              onClick={closeLogin}
               className="text-xs text-gray-400 hover:text-gray-700"
             >
               ×
@@ -730,6 +802,7 @@ export default function BuiltinComment(props: {
             <input
               type="email"
               required
+              ref={loginEmail}
               value={authEmail}
               onChange={(e) => setAuthEmail(e.target.value)}
               placeholder={t("emailLabel")}
@@ -783,9 +856,7 @@ export default function BuiltinComment(props: {
           <button
             type="button"
             onClick={() => {
-              setSortBy("insertedAt_desc");
               loadComments(1, "insertedAt_desc");
-              setPage(1);
             }}
             className={sortBy === "insertedAt_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
           >
@@ -794,9 +865,7 @@ export default function BuiltinComment(props: {
           <button
             type="button"
             onClick={() => {
-              setSortBy("like_desc");
               loadComments(1, "like_desc");
-              setPage(1);
             }}
             className={sortBy === "like_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
           >
@@ -808,6 +877,11 @@ export default function BuiltinComment(props: {
       {/* Comment Items */}
       {loading ? (
         <div className="py-8 text-center text-sm text-gray-400">{t("loadingComments")}</div>
+      ) : loadFailed ? (
+        <div role="alert" className="py-8 text-center">
+          {t("commentLoadError")}
+          <button type="button" className="ml-2 underline" onClick={() => loadComments()}>{t("retry")}</button>
+        </div>
       ) : comments.length === 0 ? (
         <div className="py-8 text-center text-sm text-gray-400">
           {t("noCommentsYet")}
@@ -824,7 +898,6 @@ export default function BuiltinComment(props: {
             disabled={page <= 1}
             onClick={() => {
               const p = Math.max(1, page - 1);
-              setPage(p);
               loadComments(p, sortBy);
             }}
             className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"
@@ -839,7 +912,6 @@ export default function BuiltinComment(props: {
             disabled={page >= totalPages}
             onClick={() => {
               const p = Math.min(totalPages, page + 1);
-              setPage(p);
               loadComments(p, sortBy);
             }}
             className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"

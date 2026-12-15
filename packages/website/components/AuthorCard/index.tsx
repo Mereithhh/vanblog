@@ -24,18 +24,18 @@ export interface AuthorCardProps {
 }
 
 const covers = {
-  "vanblog-v2": "orbit",
+  "vanblog-v2": "coast",
   "nordic-calm": "north",
   "atelier-bento": "tiles",
   "swiss-brutalist": "tiles",
 } as const;
 
-export default function AuthorCard(props: { option: AuthorCardProps }) {
+export default function AuthorCard(props: { option: AuthorCardProps; studio?: boolean; children?: React.ReactNode }) {
   const { theme } = useContext(ThemeContext);
   const { t } = useLocale();
   const { author, desc, logoDark, logo, siteLogo, themeId, showSubMenu } = props.option;
   const logoUrl = (theme.includes("dark") && logoDark) || logo;
-  const cover = covers[themeId as keyof typeof covers];
+  const cover = props.studio ? "coast" : covers[themeId as keyof typeof covers];
   useStickySidebar("author-card", showSubMenu);
   const stats = [
     ["/timeline", props.option.postNum, t("posts")],
@@ -48,7 +48,7 @@ export default function AuthorCard(props: { option: AuthorCardProps }) {
       <div className="author-panel bg-white card-shadow dark:bg-dark dark:card-shadow-dark">
         {cover && <div className="author-art"><CoverArt variant={cover} seed={0} /></div>}
         <div className="author-intro">
-          <ProfileImage name={author} size={68} className="author-avatar"
+          <ProfileImage name={author} size={props.studio ? 80 : 68} className="author-avatar"
             src={logoUrl} fallbackSrc={logoUrl === logoDark && logo ? logo : siteLogo} zoom />
           <strong>{author}</strong>
           {desc && <p>{desc}</p>}
@@ -59,6 +59,7 @@ export default function AuthorCard(props: { option: AuthorCardProps }) {
           ))}
         </div>
         <SocialCard socials={props.option.socials} />
+        {props.children}
       </div>
     </aside>
   );

@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { searchArticles } from "../../api/search";
-import { useDebounce } from "react-use";
+import type { Article } from "../../types/article";
 import ArticleList from "../ArticleList";
 import KeyCard from "../KeyCard";
 import { useLocale } from "../../utils/localeContext";
@@ -31,7 +31,7 @@ import {
 } from "./a11y";
 
 export type SearchCardHandle = {
-  openFromUserGesture: () => boolean;
+  openFromUserGesture: (trigger?: HTMLElement) => boolean;
 };
 
 const SearchCard = forwardRef<
@@ -42,11 +42,13 @@ const SearchCard = forwardRef<
     openArticleLinksInNewWindow: boolean;
   }
 >(function SearchCard(props, ref) {
-  const { t } = useLocale();
-  const [result, setResult] = useState<any>([]);
+  const { t, locale } = useLocale();
+  const [result, setResult] = useState<Article[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
-  const [typing, setTyping] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const opener = useRef<HTMLElement | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,13 +62,17 @@ const SearchCard = forwardRef<
     setVisibleRef.current(false);
   };
 
-  const openFromUserGesture = () =>
-    openSearchFromUserGesture({
+  const openFromUserGesture = (trigger?: HTMLElement) => {
+    if (!visibleRef.current) {
+      opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    }
+    return openSearchFromUserGesture({
       overlay: overlayRef.current,
       dialog: innerRef.current,
       input: inputRef.current,
       setVisible: (v) => setVisibleRef.current(v),
     });
+  };
 
   useImperativeHandle(ref, () => ({
     openFromUserGesture,
@@ -110,50 +116,49 @@ const SearchCard = forwardRef<
         querySelector: (selector) =>
           innerRef.current?.querySelector(selector) ?? inputRef.current,
       });
+    } else if (opener.current) {
+      opener.current.focus({ preventScroll: true });
+      opener.current = null;
     }
   }, [props.visible]);
-  const onSearch = async (search: string) => {
-    setTyping(false);
-    setLoading(true);
-    const resultFromServer = await searchArticles(search);
-    setResult(resultFromServer);
-    setLoading(false);
-  };
-  useDebounce(
-    () => {
-      if (search.trim() !== "") {
-        onSearch(search);
-      }
-    },
-    500,
-    [search]
-  );
 
-  const showClear = useMemo(() => {
-    return search.trim() !== "";
-  }, [search]);
-  const renderResult = () => {
-    let text = "";
-    if (loading) {
-      text = t("searching");
-    } else {
-      if (search.trim() == "") {
-        text = t("searchPrompt");
-      } else {
-        // 有数字，有结果
-        if (result.length) {
-          text = "__HAS_RESULT__";
-        } else {
-          // 可能是暂无结果或者输入中
-          if (typing) {
-            text = t("searchTyping");
-          } else {
-            text = t("searchNoResult");
-          }
-        }
+  useEffect(() => {
+    setResult([]);
+    setFailed(false);
+    const active = props.visible && !!search.trim();
+    setLoading(active);
+    if (!active) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = window.setTimeout(async () => {
+      try {
+        const articles = await searchArticles(search, signal);
+        if (!signal.aborted) setResult(articles);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
       }
+    }, 500);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [props.visible, search, retry]);
+
+  const showClear = useMemo(() => !!search.trim(), [search]);
+  const renderResult = () => {
+    if (failed) {
+      return (
+        <div className="py-6 text-center" role="alert">
+          {t("searchError")}
+          <button type="button" className="ml-2 underline" onClick={() => setRetry((n) => n + 1)}>
+            {t("retry")}
+          </button>
+        </div>
+      );
     }
-    if (text == "__HAS_RESULT__") {
+    if (result.length) {
       return (
         <div>
           <ArticleList
@@ -166,8 +171,9 @@ const SearchCard = forwardRef<
         </div>
       );
     } else {
+      const text = loading ? t("searching") : showClear ? t("searchNoResult") : t("searchPrompt");
       return (
-        <div className="mt-16 text-center">
+        <div role="status" className="mt-8 text-center">
           <div className="text-gray-600 dark:text-dark select-none">{text}</div>
         </div>
       );
@@ -195,22 +201,20 @@ const SearchCard = forwardRef<
         ref={innerRef}
         role={describeSearchDialog().role}
         aria-modal={props.visible}
-        aria-label={SEARCH_DIALOG_LABEL}
+        aria-label={locale === "zh-CN" ? SEARCH_DIALOG_LABEL : t("search")}
         aria-hidden={!props.visible}
         className="bg-white w-3/4 p-4 rounded-xl overflow-hidden card-shadow dark:card-shadow-dark transition-all dark:bg-dark"
         style={{
-          minHeight: "280px",
+          display: "flex",
+          flexDirection: "column",
+          minHeight: "min(280px, 100dvh - 2rem)",
+          maxHeight: "calc(100dvh - 2rem)",
           minWidth: "min(360px, calc(100vw - 2rem))",
           maxWidth: "710px",
           transform: props.visible ? "scale(100%)" : "scale(0)",
         }}
-        onTransitionEnd={() => {
-          if (props.visible) {
-            inputRef.current?.focus();
-          }
-        }}
       >
-        <div className="flex items-center dark:text-dark text-gray-600">
+        <div className="flex items-center shrink-0 dark:text-dark text-gray-600">
           <svg
             viewBox="0 0 1024 1024"
             version="1.1"
@@ -243,10 +247,9 @@ const SearchCard = forwardRef<
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            aria-label={SEARCH_INPUT_LABEL}
+            aria-label={locale === "zh-CN" ? SEARCH_INPUT_LABEL : t("searchPlaceholder")}
             {...{ [SEARCH_DIALOG_INPUT_ATTR]: "" }}
             onChange={(ev) => {
-              setTyping(true);
               setSearch(ev.currentTarget.value);
               if (ev.currentTarget.value.trim() == "") {
                 setResult([]);
@@ -265,7 +268,7 @@ const SearchCard = forwardRef<
 
           <button
             type="button"
-            aria-label={SEARCH_CLEAR_LABEL}
+            aria-label={locale === "zh-CN" ? SEARCH_CLEAR_LABEL : t("clearSearch")}
             tabIndex={showClear ? 0 : -1}
             className={SEARCH_CLEAR_BUTTON_CLASS}
             style={{
@@ -299,8 +302,8 @@ const SearchCard = forwardRef<
         <hr className="my-2 dark:border-hr-dark"></hr>
         <div
           className="dark:text-dark"
-          aria-label={SEARCH_RESULTS_LABEL}
-          style={{ maxHeight: 400, overflowY: "auto" }}
+          aria-label={locale === "zh-CN" ? SEARCH_RESULTS_LABEL : t("results")}
+          style={{ minHeight: 0, maxHeight: 400, overflowY: "auto" }}
         >
           {renderResult()}
         </div>

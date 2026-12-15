@@ -62,9 +62,9 @@ export function normalizeNavPath(path: string): string {
   return p || "/";
 }
 
-/** Same split the nav uses: values containing "http" render as external `<a>`. */
+/** Keep local routes like /category/http in the site navigation. */
 export function isExternalNavHref(href: string): boolean {
-  return (href || "").includes("http");
+  return /^(?:https?:)?\/\//i.test(href || "");
 }
 
 /** Home listing pages: `/` and `/page/n`. */

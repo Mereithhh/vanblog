@@ -63,6 +63,7 @@ module.exports = withBundleAnalyzer({
   reactStrictMode: true,
   output: "standalone",
   experimental: {
+    scrollRestoration: true,
     largePageDataBytes: 1024 * 1024 * 10,
   },
   images: {

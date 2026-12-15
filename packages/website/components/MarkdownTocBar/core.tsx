@@ -140,6 +140,7 @@ export default function (props: {
         href={headingHashHref(each.anchor || each.text)}
         aria-current={currIndex == each.index ? "true" : undefined}
         onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
           jumpToItem(each);
         }}
@@ -166,6 +167,7 @@ export default function (props: {
           <strong>{t("toc")}</strong>
         ) : (
           <button type="button" onClick={() => {
+            window.history.replaceState(window.history.state, "", location.pathname + location.search);
             scrollTo(window, {
               top: 0,
               easing: "ease-in-out",

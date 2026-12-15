@@ -1,3 +1,4 @@
+import { t, type SiteLocale } from "../../utils/i18n";
 import { BytemdPlugin } from "bytemd";
 import { visit } from "unist-util-visit";
 import copy from 'copy-to-clipboard';
@@ -28,7 +29,7 @@ export {
   describeCodeCopyControl,
 } from "./codeCopyA11y";
 
-export const codeBlockPlugin = () => (tree) => {
+export const codeBlockPlugin = (locale: SiteLocale = "zh-CN") => (tree) => {
   visit(tree, (node) => {
     if (node.type === "element" && node.tagName === "pre") {
       const code = node.children.find((child: any) => child.tagName === "code");
@@ -52,8 +53,8 @@ export const codeBlockPlugin = () => (tree) => {
         properties: {
           class: CODE_COPY_CLASS,
           type: "button",
-          ariaLabel: CODE_COPY_LABEL,
-          title: CODE_COPY_LABEL,
+          ariaLabel: t("copyCode", locale),
+          title: t("copyCode", locale),
         },
         children: [],
       };
@@ -114,10 +115,10 @@ export function copyCodeFromButton(
 ) {
   const code = readCodeFromCopyButton(copyBtn);
   if (deps.copy(code) === false) {
-    toast.error("复制失败，请选中代码手动复制");
+    toast.error(t("copyFailed", document.documentElement.lang));
     return;
   }
-  deps.toastSuccess("复制成功", {
+  deps.toastSuccess(t("codeCopied", typeof document === "undefined" ? "zh-CN" : document.documentElement.lang), {
     className: "toast",
   });
 }
@@ -136,10 +137,10 @@ export function bindCodeCopyButtons(markdownBody: ParentNode) {
   });
 }
 
-export function customCodeBlock(): BytemdPlugin {
+export function customCodeBlock(locale: SiteLocale = "zh-CN"): BytemdPlugin {
   return {
     rehype: (processor) =>
-      processor.use(codeBlockPlugin),
+      processor.use(() => codeBlockPlugin(locale)),
     viewerEffect: ({ markdownBody }) => {
       bindCodeCopyButtons(markdownBody);
     }

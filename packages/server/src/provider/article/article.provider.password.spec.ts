@@ -316,6 +316,16 @@ describe('ArticleProvider public reads omit locked content', () => {
     expect('content' in locked).toBe(false);
   });
 
+  it('searches for literal punctuation in public titles', async () => {
+    const { provider } = createProvider(
+      [article({ id: 1, title: 'C++ [notes]', private: false })],
+      [{ name: '随笔', private: false }],
+    );
+    for (const term of ['C++', '[notes']) {
+      expect((await provider.searchByString(term, false)).map((a) => a.id)).toEqual([1]);
+    }
+  });
+
   it('does not reveal locked bodies through public search, including content-only hits', async () => {
     const { provider } = createProvider(
       [

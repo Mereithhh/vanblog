@@ -17,6 +17,8 @@ import { Model } from 'mongoose';
 import nodemailer from 'nodemailer';
 import axios from 'axios';
 import { MongoClient } from 'mongodb';
+import { ArticleDocument } from 'src/scheme/article.schema';
+import { tryParseNumericId } from 'src/utils/numericId';
 import { CommentDocument, CommentStatus } from 'src/scheme/comment.schema';
 import { CommentUserDocument } from 'src/scheme/commentUser.schema';
 import { CommentReactionDocument } from 'src/scheme/commentReaction.schema';
@@ -90,6 +92,7 @@ export class CommentProvider {
     private readonly settingProvider: SettingProvider,
     private readonly metaProvider: MetaProvider,
     private readonly jwtService: JwtService,
+    @InjectModel('Article') private readonly articleModel: Model<ArticleDocument>,
     @Optional() private readonly pipelineProvider?: PipelineProvider,
     @Optional() @Inject(DATABASE_CONFIG_TOKEN) private readonly dbConfig?: ResolvedDatabaseConfig,
   ) {}
@@ -379,6 +382,52 @@ export class CommentProvider {
     };
   }
 
+  // Legacy archives linked to numeric IDs. Match the article router's pathname-first
+  // lookup, including the case where a different article owns a numeric pathname.
+  private async discussionPaths(paths: string[]): Promise<string[][]> {
+    const keys = paths.map((path) => {
+      const slug = /^\/post\/([^/]+)$/.exec(path)?.[1];
+      if (!slug) return '';
+      try {
+        return decodeURIComponent(slug);
+      } catch {
+        return '';
+      }
+    });
+    const names = [...new Set(keys.filter(Boolean))];
+    if (!names.length) return paths.map((path) => [path]);
+    const ids = names.map(tryParseNumericId).filter((id) => id !== null);
+    const articles = await this.articleModel
+      .find({ deleted: { $ne: true }, $or: [{ pathname: { $in: names } }, { id: { $in: ids } }] },
+        { id: 1, pathname: 1 })
+      .exec();
+    const byName = new Map(articles.map((a) => [a.pathname, a]));
+    const byId = new Map(articles.map((a) => [a.id, a]));
+    const check = articles.map((a) => String(a.id)).filter((id) => !names.includes(id));
+    if (check.length) {
+      const owners = await this.articleModel
+        .find({ deleted: { $ne: true }, pathname: { $in: check } }, { pathname: 1, id: 1 })
+        .exec();
+      for (const owner of owners) byName.set(owner.pathname, owner);
+    }
+
+    return paths.map((path, index) => {
+      const key = keys[index];
+      const numericId = tryParseNumericId(key);
+      const article = byName.get(key) || (numericId == null ? undefined : byId.get(numericId));
+      if (!key || !article) return [path];
+      const aliases = new Set<string>();
+      if (article.pathname) {
+        aliases.add(`/post/${article.pathname}`);
+        aliases.add(`/post/${encodeURIComponent(article.pathname)}`);
+      }
+      const owner = byName.get(String(article.id));
+      if (!owner || owner.id === article.id) aliases.add(`/post/${article.id}`);
+      aliases.add(path);
+      return [...aliases];
+    });
+  }
+
   async listPublicComments(params: {
     path: string;
     page?: number;
@@ -392,8 +441,9 @@ export class CommentProvider {
     const pageSize = Math.min(50, Math.max(1, Number(params.pageSize) || cfg.pageSize || 10));
     const sortBy = params.sortBy || 'insertedAt_desc';
 
+    const [paths] = await this.discussionPaths([url]);
     const allApproved = await this.commentModel
-      .find({ url, status: 'approved' })
+      .find({ url: { $in: paths }, status: 'approved' })
       .sort({ createdAt: 1 })
       .exec();
 
@@ -423,13 +473,16 @@ export class CommentProvider {
 
   async getCommentCounts(urls: string[]): Promise<number[]> {
     const normalized = urls.map((u) => normalizeCommentUrl(u));
-    const all = await this.commentModel.find({ status: 'approved' }).exec();
+    const groups = await this.discussionPaths(normalized);
+    const all = await this.commentModel
+      .find({ status: 'approved', url: { $in: groups.flat() } }, { url: 1 })
+      .exec();
     const map = new Map<string, number>();
     for (const c of all) {
       const key = normalizeCommentUrl(c.url);
       map.set(key, (map.get(key) || 0) + 1);
     }
-    return normalized.map((u) => map.get(u) || 0);
+    return groups.map((paths) => paths.reduce((sum, path) => sum + (map.get(path) || 0), 0));
   }
 
   async getRecentComments(count = 10) {
@@ -493,7 +546,7 @@ export class CommentProvider {
       this.rateLimitMap.set(rateKey, now);
     }
 
-    const url = normalizeCommentUrl(input.url);
+    const [paths] = await this.discussionPaths([normalizeCommentUrl(input.url)]);
     const hasForbidden =
       containsForbiddenWord(rawComment, cfg.forbiddenWords) ||
       containsForbiddenWord(nick, cfg.forbiddenWords);
@@ -501,10 +554,12 @@ export class CommentProvider {
     const parentId = Number(input.pid || input.rid);
     const parentComment =
       Number.isSafeInteger(parentId) && parentId > 0
-        ? await this.commentModel.findOne({ id: parentId, url }).exec()
+        ? await this.commentModel.findOne({ id: parentId, url: { $in: paths } }).exec()
         : null;
     if ((input.pid || input.rid) && !parentComment)
       throw new BadRequestException('找不到本页要回复的评论');
+    // Keep the thread intact even if the article's pathname changes later.
+    const url = parentComment?.url ?? paths[0];
     const pid = parentComment?.id;
     const rid = parentComment?.rid || pid;
     const uaInfo = parseUserAgentSummary(meta.ua);
@@ -520,7 +575,7 @@ export class CommentProvider {
           parent: parentComment,
           duplicate: () =>
             this.commentModel
-              .findOne({ url, nick, mail, link, rawComment, pid: pid ?? null })
+              .findOne({ url: { $in: paths }, nick, mail, link, rawComment, pid: pid ?? null })
               .exec(),
           persist: async (status) =>
             this.commentModel.create({

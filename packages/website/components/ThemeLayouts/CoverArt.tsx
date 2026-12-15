@@ -1,8 +1,20 @@
 // Decorative, deterministic artwork for entries without photography.
 export function CoverArt({ variant, seed }: {
-  variant: "orbit" | "north" | "tide" | "tiles";
+  variant: "orbit" | "coast" | "north" | "tide" | "tiles";
   seed: number;
 }) {
+  if (variant === "coast") return (
+    <svg viewBox="0 0 300 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="studio-coast">
+      <rect width="300" height="112" fill="var(--sky)" />
+      <circle cx="212" cy="42" r="21" fill="var(--sun)" />
+      <path fill="var(--mist)" d="M0 41Q36 23 74 42T155 54Q177 44 195 53T246 51Q272 39 300 46V112H0Z" />
+      <path fill="var(--cape)" d="M0 36Q31 37 69 56T162 74Q190 69 233 60T300 26V112H0Z" />
+      <path fill="var(--water)" d="M0 67H300V112H0Z" />
+      <path stroke="var(--sun)" strokeWidth="1.5" strokeLinecap="round" d="M192 70h33m-18 4h26m-36 4h21m-12 5h20m-24 5h9" />
+      <path fill="var(--shore)" d="M0 53Q18 51 43 65T104 82L50 86Q108 88 153 107Q210 92 245 91L222 86Q260 84 300 59V112H0Z" />
+      <path stroke="var(--shore)" strokeWidth="1.6" strokeLinecap="round" fill="none" d="M63 24q6-1 9 4 2-6 8-7m10 11q4-1 7 2 1-4 6-5m-3-13q3-1 5 2 1-3 4-4" />
+    </svg>
+  );
   const colors = ["#3954bf", "#016b63", "#9a452f", "#584596"];
   return (
     <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

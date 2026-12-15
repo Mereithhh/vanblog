@@ -923,13 +923,16 @@ export class ArticleProvider {
   }
 
   async searchByString(str: string, includeHidden: boolean): Promise<Article[]> {
+    if (typeof str !== 'string' || !str.trim()) return [];
+    // Match literal text in both MongoDB and the SQLite adapter.
+    const pattern = str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const $and: any = [
       {
         $or: [
-          { content: { $regex: `${str}`, $options: 'i' } },
-          { title: { $regex: `${str}`, $options: 'i' } },
-          { category: { $regex: `${str}`, $options: 'i' } },
-          { tags: { $regex: `${str}`, $options: 'i' } },
+          { content: { $regex: pattern, $options: 'i' } },
+          { title: { $regex: pattern, $options: 'i' } },
+          { category: { $regex: pattern, $options: 'i' } },
+          { tags: { $regex: pattern, $options: 'i' } },
         ],
       },
       {

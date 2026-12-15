@@ -18,6 +18,12 @@ test.describe('05 - Full i18n, 12 Themes, 12 Plugins & Marketplaces', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('body')).toContainText('Home');
+    await expect(page.locator('#nav button[aria-label="Switch theme"]')).toBeVisible();
+    const search = page.locator('#nav button[aria-label="Search"]');
+    await search.click();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
     await expect(page.locator('body')).toContainText(/posts/i);
     await expect(page.locator('body')).toContainText('Categories');
 

@@ -30,6 +30,25 @@ describe.each(themes.filter(theme => theme.manifest.layout.shell !== "classic"))
     return renderToStaticMarkup(createElement(LocaleProvider, { defaultLocale: locale,
       children: createElement(ThemedHomeView, props) }));
   };
+  if (theme.themeId === "vanblog-v2") {
+    it("puts the title before metadata, keeps the author and only uses explicit public covers", () => {
+      for (const page of [1, 2]) {
+        const html = render(page);
+        expect(html).toContain("studio-feed");
+        expect(html).toContain('id="author-card"');
+        expect(html).toContain("一页一日");
+        expect(html).not.toMatch(/journal-cover|journal-mast|data-lead/);
+        expect(html.indexOf("海边日记")).toBeLessThan(html.indexOf("journal-meta"));
+      }
+      const html = render(1, [{ ...post, cover: "/coast.jpg",
+        content: "读**完**再走\n\n~~~js\nlet a = 1;\n~~~\n\n<!-- more -->\nHIDDEN" }]);
+      expect(html).toContain('src="/coast.jpg"');
+      expect(html).toContain("<strong>完</strong>");
+      expect(html).toContain("code-block-wrapper");
+      expect(html).not.toContain("HIDDEN");
+    });
+  }
+
   it("keeps each title once, including page two, and never renders locked content", () => {
     for (const page of [1, 2]) {
       const html = render(page);

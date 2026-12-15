@@ -44,7 +44,7 @@
 | `shell` | Homepage Architecture | Supported Layout Options |
 | --- | --- | --- |
 | `classic` | Classic 2-col feed + right `AuthorCard` | `cardColumns: 1` |
-| `studio` | Editorial masthead + featured asymmetric lead post + 2-col hairline grid | `cardColumns: 2` |
+| `studio` | Studio header with a single feed and author sidebar, or a featured lead and two-column grid | `header: "studio", cardColumns: 1, authorSidebar: true` for the feed, `cardColumns: 2` for the grid |
 | `fluid` | Full-bleed hero banner + overlapping elevated container + alternating L/R magazine cards | `heroGradient`, `heroDarkGradient`, `cardColumns: 2` |
 | `next-rail` | Sticky left `260px` dark brand header & author rail + centered literary reading stream | `railBg` (CSS color) |
 | `cactus` | Zero sidebar, compact intro + dense chronological `date · title · category` list | `terminalPrompt: true \| false` |

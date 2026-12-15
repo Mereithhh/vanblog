@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/themes",
-  "updatedAt": "2026-12-15T04:32:08.195Z",
+  "updatedAt": "2026-12-15T18:40:46.608Z",
   "count": 12,
   "themes": [
     {
@@ -13,8 +13,8 @@
       "description": "文章按时间排列，侧栏展示作者信息和分类。",
       "builtin": true,
       "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp?v=2.6.3",
       "shell": "classic",
       "manifest": {
         "category": "classic",
@@ -110,17 +110,17 @@
     {
       "themeId": "vanblog-v2",
       "name": "VanBlog Studio",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "author": "Mereith",
-      "description": "首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。",
+      "description": "文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.6.3",
       "shell": "studio",
       "manifest": {
         "category": "modern",
-        "inspiration": "VanBlog 2.0 · Linear & Vercel Studio",
+        "inspiration": "VanBlog 0.54.0 · Studio",
         "tags": [
           "v2-flagship",
           "modern",
@@ -128,21 +128,21 @@
           "minimal"
         ],
         "previewColor": "#18181b",
-        "previewBg": "#fafafa",
+        "previewBg": "#f2f5f9",
         "previewCard": "#ffffff",
         "supportsDark": true,
         "i18n": {
           "zh-CN": {
             "name": "VanBlog Studio",
-            "description": "首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。"
+            "description": "文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。"
           },
           "en": {
             "name": "VanBlog Studio",
-            "description": "Feature your latest story above a two-column digest. Posts without a cover get an illustration."
+            "description": "A single column of posts with centered titles and an author sidebar on desktop. Only covers you choose appear."
           },
           "zh-TW": {
             "name": "VanBlog Studio",
-            "description": "首頁突出第一篇文章，其餘文章分兩欄展示。沒有封面時自動產生插圖。"
+            "description": "文章單欄排列，標題置中，桌面版右側顯示作者資料。只顯示你設定的封面。"
           }
         },
         "configSchema": [
@@ -188,7 +188,8 @@
         "layout": {
           "shell": "studio",
           "header": "studio",
-          "cardColumns": 2
+          "cardColumns": 1,
+          "authorSidebar": true
         }
       },
       "config": {
@@ -197,7 +198,7 @@
         "fontFamily": "-apple-system, BlinkMacSystemFont, \"Inter\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
         "accentColor": "#2563eb"
       },
-      "customCss": "html:not(.dark) body { background-color: #fafafa; color: #09090b; }\nhtml:not(.dark) #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e4e4e7 !important; box-shadow: none !important; }\nhtml:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #ffffff !important; border: 1px solid #e4e4e7 !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }\nhtml:not(.dark) body .post-card:not([data-post-type=\"article\"] > .post-card):hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }\nhtml.dark body { background-color: #09090b; color: #fafafa; }\nhtml.dark #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #27272a !important; box-shadow: none !important; }\nhtml.dark .post-card, html.dark .card-shadow { background-color: #111113 !important; border: 1px solid #27272a !important; border-radius: 12px !important; box-shadow: none !important; }\nhtml.dark .post-card:not([data-post-type=\"article\"] > .post-card):hover { border-color: #3f3f46 !important; }\n.post-card h1, .post-card h2 { letter-spacing: -0.025em; font-weight: 700; }\n.markdown-body { line-height: 1.85; font-size: 1rem; }\n.markdown-body pre { border-radius: 10px !important; border: 1px solid rgba(148, 163, 184, 0.2); }\n.markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #2563eb); border-radius: 0 8px 8px 0; background: rgba(37, 99, 235, 0.04); padding: 0.65rem 1rem; }",
+      "customCss": "html:not(.dark) body { background-color: #f2f5f9; color: #202b3c; }\nhtml:not(.dark) #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e2e7ee !important; box-shadow: none !important; }\nhtml:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #ffffff !important; border: 1px solid #e2e7ee !important; border-radius: 12px !important; box-shadow: 0 2px 6px rgba(32, 43, 60, 0.055) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }\nhtml:not(.dark) body .post-card:not([data-post-type=\"article\"] > .post-card):hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }\nhtml.dark body { background-color: #10141b; color: #fafafa; }\nhtml.dark #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #2c3441 !important; box-shadow: none !important; }\nhtml.dark .post-card, html.dark .card-shadow { background-color: #191e27 !important; border: 1px solid #2c3441 !important; border-radius: 12px !important; box-shadow: none !important; }\nhtml.dark .post-card:not([data-post-type=\"article\"] > .post-card):hover { border-color: #3f3f46 !important; }\n.post-card h1, .post-card h2 { letter-spacing: 0; font-weight: 600; }\n.markdown-body { line-height: 1.85; font-size: 1rem; }\n.markdown-body pre { border-radius: 10px !important; border: 1px solid rgba(148, 163, 184, 0.2); }\n.markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #2563eb); border-radius: 0 8px 8px 0; background: rgba(37, 99, 235, 0.04); padding: 0.65rem 1rem; }",
       "customHead": "",
       "customScript": ""
     },
@@ -209,8 +210,8 @@
       "description": "暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。",
       "builtin": true,
       "category": "editorial",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.6.3",
       "shell": "next-rail",
       "manifest": {
         "category": "editorial",
@@ -303,8 +304,8 @@
       "description": "按日期浏览文章。单栏黑白排版，省去封面和侧栏。",
       "builtin": true,
       "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.6.3",
       "shell": "cactus",
       "manifest": {
         "category": "minimal",
@@ -397,8 +398,8 @@
       "description": "月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp?v=2.6.3",
       "shell": "fluid",
       "manifest": {
         "category": "modern",
@@ -492,8 +493,8 @@
       "description": "用醒目编号、粗边框和大标题排列文章，适合系列作品。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.6.3",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -586,8 +587,8 @@
       "description": "首篇文章占两列，封面拼成作品墙，适合摄影和设计作品集。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.6.3",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -680,8 +681,8 @@
       "description": "作者资料和分类固定在左侧，右侧按篇阅读，适合整理学习笔记。",
       "builtin": true,
       "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.6.3",
       "shell": "next-rail",
       "manifest": {
         "category": "classic",
@@ -774,8 +775,8 @@
       "description": "山景横幅下按左右交替排列图文，适合旅行和照片日记。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp?v=2.6.3",
       "shell": "fluid",
       "manifest": {
         "category": "modern",
@@ -869,8 +870,8 @@
       "description": "用终端提示符和等宽字体排出更新日志，方便快速浏览技术笔记。",
       "builtin": true,
       "category": "developer",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.6.3",
       "shell": "cactus",
       "manifest": {
         "category": "developer",
@@ -963,8 +964,8 @@
       "description": "雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。",
       "builtin": true,
       "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp?v=2.6.3",
       "shell": "studio",
       "manifest": {
         "category": "minimal",
@@ -1056,8 +1057,8 @@
       "description": "展示个人简介与研究方向，按论文、项目和研究笔记整理文章。可添加简历和学术主页链接。",
       "builtin": true,
       "category": "academic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.6.2",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.6.2",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.6.3",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.6.3",
       "shell": "academic",
       "manifest": {
         "category": "academic",

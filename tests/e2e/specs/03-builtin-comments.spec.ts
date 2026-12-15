@@ -27,6 +27,9 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
     await page
       .locator('#vanblog-comment-textarea')
       .fill('太棒了！<script>window.__comment_xss=1</script> 支持 Markdown **加粗**');
+    await page.getByRole('button', { name: '预览', exact: true }).click();
+    await expect(page.locator('#waline form strong')).toHaveText('加粗');
+    await expect(page.locator('#waline form script')).toHaveCount(0);
     await page.getByRole('button', { name: '提交评论' }).click();
 
     await expect(page.locator('#waline')).toContainText('访客小明', { timeout: 10000 });
@@ -34,6 +37,14 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
 
     const xss = await page.evaluate(() => Boolean((window as any).__comment_xss));
     expect(xss).toBe(false);
+
+    // Reply from preview must retain the draft and move focus into the editor.
+    const draft = page.locator('#vanblog-comment-textarea');
+    await draft.fill('**继续写**');
+    await page.getByRole('button', { name: '预览', exact: true }).click();
+    await page.locator('#waline').getByRole('button', { name: '回复', exact: true }).first().click();
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('**继续写**');
 
     // Toggle Like: click once -> 1, click again -> 0 (deduped, fixes #257)
     const likeBtn = page.locator('button[aria-label="点赞评论"]').first();

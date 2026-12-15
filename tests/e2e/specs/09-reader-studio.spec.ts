@@ -41,7 +41,7 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
       data: {
         title: '在一篇长文章里验证目录、代码换行和横向滚动 · ' + 'long-title-'.repeat(7),
         category: '技术分享',
-        tags: ['VanBlog', 'Mobile'],
+        tags: ['VanBlog', 'Mobile', 'C++'],
         pathname: slug,
         content: [
           ':::info{title="说明"}\n访问 https://blog-demo.mereith.com<br/>\n:::',
@@ -58,6 +58,29 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
 
   test.afterAll(async ({ request }) => {
     await activate(request, await getAdminToken(request), 'vanblog-v2');
+  });
+
+  test('literal search and narrow landscape results, with recovery after a failed request', async ({ page, request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+    await page.setViewportSize({ width: 667, height: 320 });
+    await page.goto('/');
+    const opener = page.locator('#nav button[aria-label="搜索"]');
+    await opener.click();
+    const input = page.getByRole('searchbox');
+    await page.route('**/api/public/search?*', route => route.abort(), { times: 1 });
+    await input.fill('C++');
+    await page.getByRole('button', { name: '重试' }).click();
+    await expect(page.getByRole('dialog').locator('a[href="' + postUrl + '"]')).toBeVisible();
+    await page.route('**/api/public/search?*', route => route.fulfill({
+      json: { data: { data: Array.from({ length: 20 }, (_, id) => ({
+        id, title: '日记 ' + id, createdAt: '2026-01-01',
+      })) } },
+    }));
+    await input.fill('日记');
+    await expect(page.getByRole('dialog').locator('a')).toHaveCount(20);
+    await expect(input).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
   });
 
   for (const { themeId, manifest } of themes) {
@@ -116,6 +139,17 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
               if (themeId !== 'default') {
                 await expect(page.locator('.journal-entry').first()).toBeVisible();
                 await expect(page.locator('.journal')).not.toContainText(/:::info|<br\//);
+              }
+              if (themeId === 'vanblog-v2') {
+                const first = page.locator('.journal-entry').first();
+                const author = page.locator('#author-card');
+                await expect(header.locator('.edition-brand span')).toBeVisible();
+                await expect(page.locator('.journal-mast, .journal-cover svg')).toHaveCount(0);
+                await expect(first.locator('h2')).toHaveCSS('text-align', 'center');
+                const card = (await first.boundingBox())!;
+                const profile = (await author.boundingBox())!;
+                if (size.width >= 1024) expect(profile.x).toBeGreaterThan(card.x + card.width);
+                else expect(profile.y).toBeGreaterThanOrEqual(card.y + card.height);
               }
               if (size.width === 1440) {
                 await info.attach(themeId + '-' + mode + '.png', {

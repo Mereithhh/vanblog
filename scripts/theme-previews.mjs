@@ -77,6 +77,8 @@ const entries = BUILTIN_THEMES.map(theme => {
     headerLeftContent: 'siteName', showAdminButton: 'false', showSubMenu: 'false', showRSS: 'true',
     showFriends: 'false', showCopyRight: 'false', showDonateButton: 'false', enableComment: 'false',
     defaultTheme: 'auto', menus, categories, articlesPerPage: 5, socials: [],
+    // Offline previews have no endpoint to resolve the view counter.
+    ...(id === 'vanblog-v2' ? { showViewCount: 'false' } : {}),
     activeThemeId: id, activeThemeLayout: theme.manifest.layout || THEME_LAYOUT_BLUEPRINTS[id],
   };
   const authorCardProps = {

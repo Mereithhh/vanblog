@@ -1,5 +1,4 @@
 import { Article } from "../types/article";
-import { encodeQuerystring } from "../utils/encode";
 import { config } from "../utils/loadConfig";
 export type SortOrder = "asc" | "desc";
 export interface GetArticleOption {
@@ -15,12 +14,10 @@ export interface GetArticleOption {
 export const getArticlesByOption = async (
   option: GetArticleOption
 ): Promise<{ articles: Article[]; total: number; totalWordCount?: number }> => {
-  let queryString = "";
-  for (const [k, v] of Object.entries(option)) {
-    queryString += `${k}=${v}&`;
+  const queryString = new URLSearchParams();
+  for (const [key, value] of Object.entries(option)) {
+    if (value != null) queryString.set(key, String(value));
   }
-  queryString = queryString.substring(0, queryString.length - 1);
-  queryString = encodeQuerystring(queryString);
   try {
     const url = `${config.baseUrl}api/public/article?${queryString}`;
     const res = await fetch(url);

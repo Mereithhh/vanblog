@@ -10,7 +10,7 @@ Open **Themes** in the dashboard. Select a theme and activate it. New blogs star
 | Theme | ID | Layout |
 | --- | --- | --- |
 | VanBlog Classic | `default` | A chronological list of posts with the author profile and categories in a sidebar. |
-| VanBlog Studio | `vanblog-v2` | Feature your latest story above a two-column digest. Posts without a cover get an illustration. |
+| VanBlog Studio | `vanblog-v2` | A single column of posts with centered titles and an author sidebar on desktop. Only covers you choose appear. |
 | Editorial Serif | `editorial-serif` | A warm page, serif type and longer excerpts for essays and long reads. |
 | Minimal Mono | `minimal-mono` | Browse by date in a single monochrome column without covers or sidebars. |
 | Midnight Ocean | `midnight-ocean` | A moonlit seascape and blue markers with a deep navy night mode. |
