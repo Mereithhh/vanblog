@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.6.2](https://github.com/Mereithhh/vanblog/compare/v2.6.1...v2.6.2) (2026-12-15)
+
+### 把旧站的 Waline 评论搬回博客
+
+- 打开「评论管理 → 导入 Waline JSON」，选择旧站导出的文件。确认前先看能导入多少条、有多少条重复或缺少上级评论。SQLite 和 MongoDB 都可以用。
+- 保留回复关系、发表时间、审核状态、置顶和点赞数。按旧评论编号去重，同一站点的备份可以重复导入。缺少上级的回复可补齐后重试。
+- 评论列表和发帖接入 Waline Core。原有评论继续保存在 VanBlog，已有用户无需重新导入。旧账号、密码和管理员权限不迁移，旧留言中的 HTML 按文字显示。
+
+[评论迁移说明](https://vanblog.mereith.com/features/comment) · [在后台检查更新](https://vanblog.mereith.com/guide/update)，安装时博客会短暂重启。
+
 ## [2.6.1](https://github.com/Mereithhh/vanblog/compare/v2.6.0...v2.6.1) (2026-12-15)
 
 ### 为改稿和博客助手分别选模型
