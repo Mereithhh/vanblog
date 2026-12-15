@@ -9,10 +9,14 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
     const token = await getAdminToken(request);
 
     // Disable IP QPS rate limit for rapid E2E test actions
-    await request.put('/api/admin/comment/setting', {
+    const setting = await request.put('/api/admin/comment/setting', {
       headers: { token },
       data: { ipQps: 0, enableReaction: true },
     });
+
+    expect((await setting.json()).statusCode).toBe(200);
+    const saved = await request.get('/api/admin/comment/setting', { headers: { token } });
+    expect((await saved.json()).data.ipQps).toBe(0);
 
     await page.goto('/post/vanblog-v1-arch');
     await expect(page.locator('#waline')).toBeVisible({ timeout: 15000 });
