@@ -80,9 +80,9 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 近期变化
 
-**[v2.6.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.0)** 把 `more` 放回了工具栏。点一下，首页摘要就停在光标这里。选中文字可以加带标题的提示框。想把照片用在另一篇文章里？点「复制图片」再粘贴就好。
+**[v2.6.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.1)** 可以为润色、扩写、摘要和博客助手分别选模型。填好密钥就能搜索模型，测试它能不能回复文字、调用工具。原来的连接会保留为默认模型。
 
-长文可以按目录跳转，边写边看预览。文章发布后，读者也能看图注、放大照片。后台会提醒你有新版本，编辑器底部可以直接反馈问题。[看一篇游记怎么排版](https://vanblog.mereith.com/blog/vanblog-2-6) · [更新指南](https://vanblog.mereith.com/guide/update)
+[试试免费或本地模型](https://vanblog.mereith.com/features/ai-mcp) · [更新指南](https://vanblog.mereith.com/guide/update)
 
 ## 实际界面
 

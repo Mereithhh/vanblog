@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { modelEndpoint, modelOptions, ModelError, requestStream } from './ai-connection';
 import * as crypto from 'node:crypto';
 import {
   AiProvider,
+  forUsage,
   AiSetting,
   CustomAgentSkill,
   ExternalMcpServerConfig,
@@ -35,6 +37,7 @@ export interface AgentChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
   content: string | null;
   tool_calls?: AgentToolCall[];
+  reasoning_content?: string;
   tool_call_id?: string;
   name?: string;
 }
@@ -101,7 +104,16 @@ export interface ResolvedToolEntry {
   };
 }
 
+function sessionScope(cfg: AiSetting) {
+  return crypto.createHash('sha256').update(JSON.stringify([cfg.routes?.agent || '', cfg.model, cfg.baseUrl])).digest('hex');
+}
+
+function connectionId(cfg: AiSetting) {
+  return crypto.createHash('sha256').update(JSON.stringify([cfg.model, cfg.baseUrl, cfg.apiKey])).digest('hex');
+}
+
 export interface PendingApproval {
+  connectionId: string;
   id: string;
   userId: string;
   user: any;
@@ -486,7 +498,7 @@ export class AgentHarnessProvider {
 
   async getMeta() {
     const isDemo = Boolean(config.demo && config.demo == 'true');
-    const setting = await this.aiProvider.getSetting(true);
+    const setting = forUsage(await this.aiProvider.getSetting(true), 'agent');
     const configured = Boolean(
       !isDemo && setting?.enabled && setting?.apiKey && setting?.baseUrl && setting?.model,
     );
@@ -499,6 +511,7 @@ export class AgentHarnessProvider {
       isDemo,
       enabled: Boolean(setting?.enabled),
       model: setting?.model || '',
+      sessionScope: sessionScope(setting),
       skills: allSkills.map(({ prompt: _p, ...rest }) => rest),
       tools: MCP_TOOLS.map((t) => ({
         name: t.name,
@@ -513,7 +526,7 @@ export class AgentHarnessProvider {
     if (config.demo && config.demo == 'true') {
       throw new BadRequestException('演示站模式已禁用内置 Agent 执行，请自部署后配置自己的 API Key 使用');
     }
-    const cfg = await this.aiProvider.getSetting(false);
+    const cfg = forUsage(await this.aiProvider.getSetting(false), 'agent');
     if (!cfg?.enabled) {
       throw new BadRequestException('AI 功能尚未启用，请先在「系统设置 -> AI 助手 & MCP」中开启并配置');
     }
@@ -529,6 +542,7 @@ export class AgentHarnessProvider {
       skillId?: AgentSkillId;
       pageContext?: AgentPageContext;
       autoApprove?: boolean;
+      sessionScope?: string;
     },
     user: any,
     emit: AgentEmitFn,
@@ -543,6 +557,9 @@ export class AgentHarnessProvider {
       return;
     }
     const cfg = await this.loadExecutableSetting();
+    if (params.sessionScope && params.sessionScope !== sessionScope(cfg)) {
+      throw new BadRequestException('助手模型已切换，请重新打开助手后再试');
+    }
     const skillId: AgentSkillId = params.skillId || 'general';
     const autoApprove = Boolean(params.autoApprove);
 
@@ -612,6 +629,9 @@ export class AgentHarnessProvider {
       throw new BadRequestException('无权操作其他用户的审批单');
     }
     this.pendingApprovals.delete(pending.id);
+    if (pending.connectionId !== connectionId(cfg)) {
+      throw new BadRequestException('助手的模型或密钥已更换，请重新发起指令');
+    }
 
     const {
       messages,
@@ -761,6 +781,10 @@ export class AgentHarnessProvider {
       };
       if (streamRes.toolCalls.length > 0) {
         assistantMsg.tool_calls = streamRes.toolCalls;
+        // DeepSeek expects this on the next tool turn, including after approval.
+        if (streamRes.reasoning && /deepseek/i.test(cfg.model)) {
+          assistantMsg.reasoning_content = streamRes.reasoning;
+        }
       }
       messages.push(assistantMsg);
 
@@ -859,6 +883,7 @@ export class AgentHarnessProvider {
         });
 
         this.pendingApprovals.set(approvalId, {
+          connectionId: connectionId(cfg),
           id: approvalId,
           userId: String(user?.id ?? user?.name ?? 'admin'),
           user,
@@ -913,6 +938,19 @@ export class AgentHarnessProvider {
     }
   }
 
+  async probeTools(cfg: AiSetting) {
+    const signal = AbortSignal.timeout(30000);
+    try {
+      const result = await this.defaultStreamLlm(cfg,
+        [{ role: 'user', content: 'Call vanblog_ping exactly once with no arguments.' }],
+        [{ name: 'vanblog_ping', description: 'Check tool calling', inputSchema: { type: 'object', properties: {} } }],
+        () => {}, signal);
+      return result.toolCalls.some(call => call.function.name === 'vanblog_ping');
+    } catch {
+      return false;
+    }
+  }
+
   private async defaultStreamLlm(
     cfg: AiSetting,
     messages: AgentChatMessage[],
@@ -921,34 +959,23 @@ export class AgentHarnessProvider {
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
-    const isAnthropic = /anthropic\.com/i.test(baseUrl);
-    if (isAnthropic) {
-      return this.streamAnthropic(cfg, baseUrl, messages, tools, onDelta, signal, onThinkingDelta);
-    }
-    return this.streamOpenAiCompat(cfg, baseUrl, messages, tools, onDelta, signal, onThinkingDelta);
+    const url = modelEndpoint(cfg.baseUrl, true);
+    const result = url.hostname === 'api.anthropic.com'
+      ? await this.streamAnthropic(cfg, url, messages, tools, onDelta, signal, onThinkingDelta)
+      : await this.streamOpenAiCompat(cfg, url, messages, tools, onDelta, signal, onThinkingDelta);
+    if (!result.content.trim() && !result.toolCalls.length) throw new ModelError('empty', url.hostname);
+    return result;
   }
 
   private async streamOpenAiCompat(
     cfg: AiSetting,
-    baseUrl: string,
+    url: URL,
     messages: AgentChatMessage[],
     tools: McpToolDefinition[],
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    let url = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
-    if (!baseUrl.endsWith('/chat/completions')) {
-      try {
-        const parsed = new URL(baseUrl);
-        if (!parsed.pathname || parsed.pathname === '/') {
-          url = `${baseUrl}/v1/chat/completions`;
-        }
-      } catch {
-        // keep default url
-      }
-    }
     const openaiTools = tools.map((t) => ({
       type: 'function',
       function: {
@@ -958,36 +985,19 @@ export class AgentHarnessProvider {
       },
     }));
 
-    const isReasonerModel = /deepseek-reasoner|^o[134]/i.test(cfg.model || '');
-    const bodyPayload: Record<string, any> = {
+    const res = await requestStream(url, { Authorization: `Bearer ${cfg.apiKey}` }, {
       model: cfg.model,
       stream: true,
       messages,
       tools: openaiTools,
       tool_choice: 'auto',
-    };
-    if (!isReasonerModel) {
-      bodyPayload.temperature = cfg.temperature ?? 0.4;
-    }
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${cfg.apiKey}`,
-      },
-      body: JSON.stringify(bodyPayload),
-      signal,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 240)}`);
-    }
+      ...modelOptions(cfg, 'agent'),
+    }, signal);
 
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('text/event-stream')) {
-      const data: any = await res.json();
+      const data: any = await res.json().catch(() => null);
+      if (data?.error) throw new ModelError('other', url.hostname);
       const msg = data?.choices?.[0]?.message || {};
       const reasoning = typeof msg.reasoning_content === 'string' ? msg.reasoning_content : '';
       if (reasoning && onThinkingDelta) onThinkingDelta(reasoning);
@@ -1024,6 +1034,7 @@ export class AgentHarnessProvider {
         } catch {
           continue;
         }
+        if (chunk?.error) throw new ModelError('other', url.hostname);
         const delta = chunk?.choices?.[0]?.delta;
         if (!delta) continue;
         if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) {
@@ -1065,14 +1076,13 @@ export class AgentHarnessProvider {
 
   private async streamAnthropic(
     cfg: AiSetting,
-    baseUrl: string,
+    url: URL,
     messages: AgentChatMessage[],
     tools: McpToolDefinition[],
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
     onThinkingDelta?: (delta: string) => void,
   ): Promise<LlmStreamResult> {
-    const url = baseUrl.endsWith('/v1') ? `${baseUrl}/messages` : `${baseUrl}/v1/messages`;
     const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
     const anthMessages: any[] = [];
     for (const m of messages) {
@@ -1111,29 +1121,17 @@ export class AgentHarnessProvider {
       input_schema: t.inputSchema,
     }));
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': cfg.apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: 4096,
-        temperature: cfg.temperature ?? 0.4,
-        system: systemMsg,
-        messages: anthMessages,
-        tools: anthTools,
-        stream: true,
-      }),
-      signal,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Anthropic HTTP ${res.status}: ${errText.slice(0, 240)}`);
-    }
+    const res = await requestStream(url, {
+      'x-api-key': cfg.apiKey,
+      'anthropic-version': '2023-06-01',
+    }, {
+      model: cfg.model,
+      max_tokens: 4096,
+      system: systemMsg,
+      messages: anthMessages,
+      tools: anthTools,
+      stream: true,
+    }, signal);
 
     const reader = res.body?.getReader();
     if (!reader) throw new Error('Anthropic 响应流不可读');
@@ -1160,6 +1158,7 @@ export class AgentHarnessProvider {
         } catch {
           continue;
         }
+        if (ev.type === 'error') throw new ModelError('other', url.hostname);
         if (ev.type === 'content_block_start' && ev.content_block?.type === 'tool_use') {
           toolMap.set(ev.index ?? 0, {
             id: ev.content_block.id,

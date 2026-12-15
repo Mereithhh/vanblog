@@ -188,6 +188,7 @@ export const api = {
   // AI Polish & Settings
   getAiSetting: () => apiFetch('/api/admin/ai/setting'),
   updateAiSetting: (body: any) => apiFetch('/api/admin/ai/setting', { method: 'PUT', body }),
+  listAiModels: (body: any) => apiFetch('/api/admin/ai/models', { method: 'POST', body }),
   testAiConnection: (body: any = {}) => apiFetch('/api/admin/ai/test', { method: 'POST', body }),
   testExternalMcp: (body: any) => apiFetch('/api/admin/ai/mcp/test', { method: 'POST', body }),
 

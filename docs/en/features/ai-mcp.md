@@ -13,7 +13,32 @@ VanBlog is a self-hosted **AI-native blog**. Edit selected text with AI right in
 
 ## Connect a model
 
-In Settings, choose an AI service such as DeepSeek, OpenAI, Anthropic, OpenRouter or Ollama. Enter the connection details, test the connection and save. The model you choose receives the content you submit. The public demo does not make live model calls.
+1. In **Settings → AI Assistant & MCP**, choose a model to fill in its API address and model ID, or enter your own OpenAI-compatible endpoint.
+2. Select **Get API key** and paste the key issued by that provider. Enter a new key when switching services. Never enter a key on the public demo.
+3. Leaving the key field fetches the provider’s models. Search and select one, or use **Refresh models**. If the provider has no catalog, enter the ID manually.
+4. Select **Test connection**. It requests a text reply and then checks a dummy tool call. This can incur up to two billable requests. The test reads no posts and performs no blog operations. Text editing can work even if the tool check fails.
+5. Enable AI and select **Save**. Edits send selected text or the full draft to the chosen provider. The agent also sends tool results.
+
+### Choose models by task
+
+Your existing connection remains the default. Select **Add model** to configure another endpoint, key and optional label. The top selector changes which connection you edit. Choose the model for each task before saving. For example, use GLM for editing and translation, DeepSeek for expansion and custom prompts, and a tool-capable model for VanBlog Agent. Titles, summaries and tags share one setting.
+
+Unassigned tasks use the default. Removing a model and saving resets its tasks to the default. If the agent’s model, endpoint or key changes during approval, start the task again.
+
+### Try it for free
+
+- **GLM-4.7-Flash**. Get a [Zhipu API key](https://bigmodel.cn/usercenter/proj-mgmt/apikey) and choose `glm-4.7-flash`. Text input and output are currently free. Concurrency depends on the account. FlashX is a separate paid model. [Check pricing](https://docs.bigmodel.cn/cn/guide/start/pricing).
+- **OpenRouter Free**. Get an [OpenRouter key](https://openrouter.ai/settings/keys) and use `openrouter/free`. The router picks an available free model for each request. Speed and quality vary. Requests are limited and a single agent task may use several. [How routing works](https://openrouter.ai/openrouter/free).
+- **Local Ollama**. Install [Ollama](https://ollama.com/library/qwen3.5:4b), run `ollama run qwen3.5:4b` and enter `ollama` as the key. You supply the hardware and pay no cloud API fee. Inside Docker, `127.0.0.1` refers to the VanBlog container. If Ollama is a service named `ollama` on the same Docker network, use `http://ollama:11434/v1`.
+
+Free tiers and limits can change. A text reply alone does not confirm support for agent tools.
+
+### Connect DeepSeek
+
+Use the [official API](https://api-docs.deepseek.com/) at `https://api.deepseek.com`. Existing addresses ending in `/v1` also work. Choose `deepseek-flash` for editing or `deepseek-v4-pro` for more complex work. If you have `deepseek-chat` or `deepseek-reasoner` saved, select a current preset, test it and save. You need a [DeepSeek API key](https://platform.deepseek.com/api_keys). Usage is billed separately.
+
+- **DNS errors** (`ENOTFOUND` or `EAI_AGAIN`). Check spelling and DNS on the blog server or container. Your browser may resolve `api.deepseek.com` even when the server cannot. VanBlog retries failed name resolution once with an absolute domain name without resending the prompt.
+- **401 or 403**. Check the key and model access. **402** indicates insufficient credit. For **429**, check limits or try again later.
 
 ## Ask a question beside a draft
 
