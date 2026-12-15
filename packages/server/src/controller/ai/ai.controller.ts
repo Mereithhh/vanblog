@@ -36,12 +36,23 @@ export class AiController {
     return { statusCode: 200, data };
   }
 
+  @Post('models')
+  async models(@Body() body: any) {
+    if (config.demo === 'true') return { statusCode: 403, message: '演示站不调用模型' };
+    return { statusCode: 200, data: await this.aiProvider.models(body) };
+  }
+
   @Post('test')
   async test(@Body() body: any) {
     if (config.demo === 'true') {
       return { statusCode: 403, message: '演示站不调用模型，请在自己的博客中测试' };
     }
-    const data = await this.aiProvider.testConnection(body);
+    const cfg = await this.aiProvider.probeSetting(body);
+    const data = await this.aiProvider.testResolved(cfg);
+    if (data.ok && body.checkTools === true) {
+      const tools = await this.agentHarness.probeTools(cfg);
+      return { statusCode: 200, data: { ...data, tools } };
+    }
     return { statusCode: 200, data };
   }
 
@@ -85,6 +96,7 @@ export class AiController {
       skillId?: AgentSkillId;
       pageContext?: AgentPageContext;
       autoApprove?: boolean;
+      sessionScope?: string;
     },
     @Req() req: Request,
     @Res() res: Response,

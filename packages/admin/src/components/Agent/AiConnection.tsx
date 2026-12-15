@@ -1,11 +1,29 @@
 import { ArrowUpRight, CheckCircle2, CircleAlert, Loader2, Sparkles } from 'lucide-react';
-import { useState } from 'react';
-import { Button, Card, Input, Label, Switch, Textarea } from '@/components/ui';
+import { useRef, useState } from 'react';
+import { Button, Card, Input, Label, NativeSelect, Switch, Textarea } from '@/components/ui';
+import { useAgentSession } from '@/lib/agentContext';
 import { api } from '@/lib/api';
-import { aiPresets, aiService, changeBase, choosePreset, type AiPreset } from '@/lib/aiPresets';
+import {
+  aiPresets,
+  aiService,
+  parseBase,
+  changeBase,
+  choosePreset,
+  type AiPreset,
+} from '@/lib/aiPresets';
 import { useAdminLocale } from '@/lib/i18n';
 
+interface Profile {
+  id: string;
+  name: string;
+  model: string;
+  baseUrl: string;
+  apiKey: string;
+}
+
 interface Connection {
+  profiles?: Profile[];
+  routes?: Record<string, string>;
   isDemo?: boolean;
   enabled?: boolean;
   model?: string;
@@ -15,17 +33,42 @@ interface Connection {
 }
 
 export function AiConnection({
-  cfg,
+  cfg: settings,
   onChange,
 }: {
   cfg: Connection;
   onChange: (next: Connection) => void;
 }) {
+  const { refreshMeta } = useAgentSession();
   const { locale, t } = useAdminLocale();
   const tr = (zh: string, en: string, tw: string) =>
     locale === 'en' ? en : locale === 'zh-TW' ? tw : zh;
   const [busy, setBusy] = useState<'test' | 'save'>();
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
+  const [selected, setSelected] = useState('');
+  const [models, setModels] = useState<string[]>();
+  const [search, setSearch] = useState('');
+  const [fetching, setFetching] = useState(false);
+  const [listError, setListError] = useState('');
+  const sequence = useRef(0);
+  const profiles = settings.profiles || [];
+  const active = profiles.find((p) => p.id === selected);
+  const cfg = active ? { ...settings, ...active } : settings;
+  const purposes = [
+    ['editing', tr('润色、精简和翻译', 'Editing and translation', '潤飾、精簡和翻譯')],
+    ['writing', tr('扩写和自定义指令', 'Expansion and custom prompts', '擴寫和自訂指令')],
+    ['metadata', tr('标题、摘要和标签', 'Titles, summaries and tags', '標題、摘要和標籤')],
+    ['agent', tr('博客助手', 'VanBlog Agent', '部落格助手')],
+  ];
+  const filtered = (models || []).filter((m) =>
+    m.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const target = {
+    profileId: active?.id,
+    baseUrl: cfg.baseUrl,
+    apiKey: cfg.apiKey,
+    model: cfg.model,
+  };
   const { base, preset, service } = aiService(cfg);
   const loading = cfg.enabled === undefined;
   const disabled = loading || !!busy || cfg.isDemo;
@@ -116,9 +159,73 @@ export function AiConnection({
     ),
   };
 
+  function resetList() {
+    sequence.current++;
+    setModels(undefined);
+    setFetching(false);
+    setListError('');
+    setSearch('');
+  }
+  function select(id: string) {
+    resetList();
+    setNotice(undefined);
+    setSelected(id);
+  }
   function update(next: Connection) {
     setNotice(undefined);
-    onChange(next);
+    if (next.baseUrl !== cfg.baseUrl || next.apiKey !== cfg.apiKey) resetList();
+    if (!active) return onChange(next);
+    const { model, baseUrl, apiKey, systemPrompt, enabled } = next;
+    onChange({
+      ...settings,
+      enabled,
+      systemPrompt,
+      profiles: profiles.map((p) => (p === active ? { ...p, model, baseUrl, apiKey } : p)),
+    });
+  }
+  function add() {
+    const id = 'p-' + Date.now().toString(36);
+    const profile = {
+      id,
+      name: '',
+      baseUrl: aiPresets[0].baseUrl,
+      apiKey: '',
+      model: aiPresets[0].model,
+    };
+    onChange({ ...settings, profiles: [...profiles, profile] });
+    select(id);
+  }
+  function remove() {
+    const routes = Object.fromEntries(
+      Object.entries(settings.routes || {}).filter(([, id]) => id !== selected),
+    );
+    onChange({ ...settings, routes, profiles: profiles.filter((p) => p !== active) });
+    select('');
+    setNotice({
+      ok: true,
+      text: tr(
+        '保存后将删除此模型，相关用途改用默认模型。',
+        'Save to remove this model and reset its tasks to the default.',
+        '儲存後將移除此模型，相關用途改用預設模型。',
+      ),
+    });
+  }
+  async function loadModels() {
+    if (!base || !cfg.apiKey?.trim() || disabled) return;
+    const seq = ++sequence.current;
+    setFetching(true);
+    setSearch('');
+    setListError('');
+    try {
+      const { data } = await api.listAiModels(target);
+      if (seq !== sequence.current) return;
+      setModels(data?.models || []);
+      setListError(failures[data?.reason] || '');
+    } catch {
+      if (seq === sequence.current) setModels([]);
+    } finally {
+      if (seq === sequence.current) setFetching(false);
+    }
   }
 
   async function submit(action: 'test' | 'save') {
@@ -144,21 +251,70 @@ export function AiConnection({
         ),
       );
     }
+    if (action === 'save') {
+      const incomplete = (p: Connection) =>
+        !parseBase(p.baseUrl) || !p.model?.trim() || !p.apiKey?.trim();
+      if (settings.enabled && incomplete(settings)) {
+        select('');
+        return error(
+          tr(
+            '请先补全默认模型的地址、模型名称和密钥。',
+            'Complete the default model settings first.',
+            '請先填妥預設模型的位址、模型名稱及金鑰。',
+          ),
+        );
+      }
+      const missing = profiles.find(incomplete);
+      if (missing) {
+        select(missing.id);
+        return error(
+          tr(
+            '请补全这个模型的地址、模型名称和密钥。',
+            'Complete the URL, model ID and key for this model.',
+            '請填妥這個模型的位址、模型名稱及金鑰。',
+          ),
+        );
+      }
+    }
     setBusy(action);
     setNotice(undefined);
     try {
       const res =
-        action === 'test' ? await api.testAiConnection(cfg) : await api.updateAiSetting(cfg);
+        action === 'test'
+          ? await api.testAiConnection({ ...target, checkTools: true })
+          : await api.updateAiSetting({
+              enabled: settings.enabled,
+              baseUrl: settings.baseUrl,
+              model: settings.model,
+              apiKey: settings.apiKey,
+              systemPrompt: settings.systemPrompt,
+              profiles,
+              routes: settings.routes || {},
+            });
       const data = res?.data;
       if (res?.statusCode !== 200 || !data) return error(res?.message || failures.other);
       if (action === 'save') {
-        onChange(data);
+        const { enabled, baseUrl, model, apiKey, systemPrompt, profiles, routes } = data;
+        onChange({ ...settings, enabled, baseUrl, model, apiKey, systemPrompt, profiles, routes });
+        refreshMeta();
         setNotice({ ok: true, text: tr('AI 设置已保存', 'AI settings saved', 'AI 設定已儲存') });
       } else if (data.ok) {
         setNotice({
           ok: true,
           text: [
             data.model,
+            tr(
+              '网络已连通 · 接口接受了请求',
+              'Connected · Request accepted',
+              '網路已連通 · 介面已接受請求',
+            ),
+            data.tools
+              ? tr('工具调用通过', 'Tool call verified', '工具呼叫通過')
+              : tr(
+                  '未验证工具调用，助手可能无法操作博客',
+                  'Tool call unconfirmed. Agent actions may be unavailable.',
+                  '未驗證工具呼叫，助手可能無法操作部落格',
+                ),
             data.latencyMs + ' ms',
             tr(
               '已收到文字回复。保存后生效。',
@@ -171,6 +327,7 @@ export function AiConnection({
         error(
           [
             data.host,
+            data.status && tr('网络已连通', 'Server reachable', '網路已連通'),
             data.status && 'HTTP ' + data.status,
             failures[data.reason] || data.message || failures.other,
           ]
@@ -226,6 +383,53 @@ export function AiConnection({
           onCheckedChange={(enabled) => update({ ...cfg, enabled })}
         />
       </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <NativeSelect
+          id="ai-profiles"
+          aria-label={tr('已配置模型', 'Model profiles', '已設定模型')}
+          className="min-w-0 flex-1 basis-40"
+          disabled={disabled}
+          value={selected}
+          onChange={(e) => select(e.target.value)}
+        >
+          <option value="">
+            {tr('默认模型', 'Default', '預設模型')} · {settings.model}
+          </option>
+          {profiles.map((p, i) => (
+            <option key={p.id} value={p.id}>
+              {i + 1}. {p.name || p.model}
+            </option>
+          ))}
+        </NativeSelect>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled || profiles.length >= 30}
+          onClick={add}
+        >
+          {tr('添加模型', 'Add model', '新增模型')}
+        </Button>
+        {active && (
+          <Button variant="ghost" size="sm" disabled={disabled} onClick={remove}>
+            {tr('移除', 'Remove', '移除')}
+          </Button>
+        )}
+      </div>
+      {active && (
+        <Input
+          disabled={disabled}
+          aria-label={tr('备注名', 'Label', '備註名稱')}
+          maxLength={60}
+          placeholder={tr('备注名（可选）', 'Optional label', '備註名稱（選填）')}
+          value={active.name}
+          onChange={(e) =>
+            onChange({
+              ...settings,
+              profiles: profiles.map((p) => (p === active ? { ...p, name: e.target.value } : p)),
+            })
+          }
+        />
+      )}
       <div className="space-y-2">
         {group(
           tr('常用模型', 'Popular', '常用模型'),
@@ -306,6 +510,9 @@ export function AiConnection({
           <Input
             id="ai-key"
             type="password"
+            onBlur={() => {
+              if (!cfg.apiKey?.includes('********') && !models && !fetching) void loadModels();
+            }}
             autoComplete="new-password"
             placeholder={tr(
               '填写当前服务的密钥',
@@ -316,6 +523,90 @@ export function AiConnection({
             onChange={(e) => update({ ...cfg, apiKey: e.target.value })}
           />
         </div>
+        <div className="sm:col-span-2 space-y-2 text-xs text-muted-foreground">
+          <button
+            type="button"
+            className="font-medium text-blue-600 dark:text-blue-400 disabled:opacity-50"
+            disabled={fetching || !cfg.apiKey?.trim() || !base}
+            onClick={loadModels}
+          >
+            {fetching
+              ? tr('正在获取…', 'Loading…', '載入中…')
+              : tr('刷新模型列表', 'Refresh models', '重新整理模型清單')}
+          </button>
+          {models?.length === 0 && (
+            <p>
+              {listError}{' '}
+              {tr(
+                '未获取到模型列表，可手动填写模型名称。',
+                'No list available. Enter the model ID manually.',
+                '未取得模型清單，可手動填寫模型名稱。',
+              )}
+            </p>
+          )}
+          {!!models?.length && (
+            <details open>
+              <summary className="cursor-pointer">
+                {tr('选择模型', 'Choose model', '選擇模型')} · {models.length}
+              </summary>
+              <Input
+                className="mt-2"
+                id="ai-model-search"
+                placeholder={tr('搜索模型', 'Search models', '搜尋模型')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <div className="max-h-36 overflow-auto overscroll-contain mt-1">
+                {!filtered.length && (
+                  <p className="p-2">{tr('没有匹配的模型', 'No matches', '沒有相符的模型')}</p>
+                )}
+                {filtered.map((m) => (
+                  <button
+                    type="button"
+                    key={m}
+                    className="w-full break-all text-left p-2 hover:bg-muted aria-pressed:text-blue-600"
+                    aria-pressed={m === cfg.model}
+                    onClick={(e) => {
+                      update({ ...cfg, model: m });
+                      e.currentTarget.closest('details').open = false;
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+        {!!profiles.length && (
+          <div className="sm:col-span-2 grid gap-3 sm:grid-cols-2 rounded-lg bg-muted/50 p-3">
+            <p className="sm:col-span-2 text-xs font-medium">
+              {tr('按用途选择模型', 'Choose a model by task', '依用途選擇模型')}
+            </p>
+            {purposes.map(([id, name]) => (
+              <div className="min-w-0" key={id}>
+                <Label htmlFor={'route-' + id}>{name}</Label>
+                <NativeSelect
+                  id={'route-' + id}
+                  value={settings.routes?.[id] || ''}
+                  onChange={(e) => {
+                    setNotice(undefined);
+                    onChange({ ...settings, routes: { ...settings.routes, [id]: e.target.value } });
+                  }}
+                >
+                  <option value="">
+                    {tr('默认', 'Default', '預設')} · {settings.model}
+                  </option>
+                  {profiles.map((p, i) => (
+                    <option key={p.id} value={p.id}>
+                      {i + 1}. {p.name || p.model}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            ))}
+          </div>
+        )}
         <details className="sm:col-span-2" open={!!cfg.systemPrompt || undefined}>
           <summary className="text-xs cursor-pointer text-muted-foreground">
             {tr(
@@ -354,9 +645,9 @@ export function AiConnection({
           {cfg.isDemo
             ? null
             : tr(
-                '测试会发一条简短请求，可能计费。改稿内容会发给所选服务。',
-                'A short test request may incur a charge. Edits send your text to the provider.',
-                '測試會送出一條簡短請求，可能計費。改稿內容會傳給所選服務。',
+                '测试文字和工具调用，最多两次请求，可能计费。不会读取博客内容。',
+                'Tests send up to two billable requests without blog content.',
+                '測試文字及工具呼叫，最多兩次請求，可能計費。不讀取部落格內容。',
               )}
         </p>
         <div className="flex gap-2 ml-auto">

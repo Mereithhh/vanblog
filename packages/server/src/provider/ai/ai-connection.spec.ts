@@ -65,6 +65,9 @@ describe('AI connection settings', () => {
     const masked = await ai.getSetting();
     expect(masked.apiKey).toContain('********');
     const changed = { ...masked, baseUrl: 'https://openrouter.ai/api/v1' };
+    await expect(
+      ai.testConnection({ ...masked, baseUrl: 'https://api.deepseek.com/tenant2' }),
+    ).rejects.toThrow('API Key');
     await expect(ai.testConnection(changed)).rejects.toThrow('API Key');
     await expect(ai.updateSetting(changed)).rejects.toThrow('API Key');
     await expect(ai.testConnection({ baseUrl: changed.baseUrl })).rejects.toThrow('API Key');
@@ -151,7 +154,7 @@ describe('AI requests against a local service', () => {
   const server = createServer(async (req, res) => {
     let raw = '';
     for await (const part of req) raw += part;
-    calls.push({ path: req.url, auth: req.headers.authorization, ...JSON.parse(raw) });
+    calls.push({ path: req.url, auth: req.headers.authorization, ...JSON.parse(raw || '{}') });
     reply(res);
   });
   let ai: AiProvider;
@@ -167,6 +170,109 @@ describe('AI requests against a local service', () => {
   });
   beforeEach(() => {
     calls.length = 0;
+  });
+
+  it('isolates saved keys, lists models and routes actual editing and agent requests', async () => {
+    const baseUrl = (await ai.getSetting()).baseUrl;
+    const extra = {
+      id: 'writer',
+      name: 'extra',
+      baseUrl,
+      model: 'writer-v2',
+      apiKey: 'private-second-key',
+    };
+    const multi = provider({ ...deepSeek, baseUrl });
+    const saved = await multi.updateSetting({
+      profiles: [extra],
+      routes: { writing: 'writer', agent: 'writer', metadata: 'writer' },
+    });
+    expect(JSON.stringify(saved)).not.toContain(extra.apiKey);
+    expect(saved.profiles[0].apiKey).toBe('********');
+    await multi.updateSetting(saved);
+    await expect(
+      multi.updateSetting({
+        profiles: [{ ...saved.profiles[0], baseUrl: 'https://example.test' }],
+      }),
+    ).rejects.toThrow('API Key');
+    await expect(multi.updateSetting({ profiles: [] })).rejects.toThrow('模型');
+    reply = (res) => res.end(JSON.stringify({ data: [{ id: 'B' }, { id: 'A' }, { id: 'B' }, {}] }));
+    expect(await multi.models({ ...saved.profiles[0], profileId: 'writer' })).toEqual({
+      models: ['A', 'B'],
+    });
+    expect(calls.shift()).toMatchObject({ path: '/v1/models', auth: 'Bearer ' + extra.apiKey });
+    reply = (res) => res.end(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+    for (const action of ['polish', 'expand', 'title'] as const)
+      await multi.polish({ action, content: 'hello' });
+    const harness = new AgentHarnessProvider(multi, { executeTool: jest.fn() } as any);
+    expect((await harness.getMeta()).model).toBe(extra.model);
+    await expect(
+      harness.runChat(
+        { sessionScope: 'previous', messages: [{ role: 'user', content: 'secret' }] },
+        { id: 7 },
+        () => {},
+      ),
+    ).rejects.toThrow('切换');
+    await harness.runChat({ messages: [{ role: 'user', content: 'hi' }] }, { id: 7 }, () => {});
+    expect(calls.map((c) => c.model)).toEqual([
+      'deepseek-flash',
+      'writer-v2',
+      'writer-v2',
+      'writer-v2',
+    ]);
+    expect(calls.map((c) => c.auth)).toEqual(
+      [deepSeek.apiKey, extra.apiKey, extra.apiKey, extra.apiKey].map((k) => 'Bearer ' + k),
+    );
+    await multi.updateSetting({ profiles: [], routes: {} });
+    expect((await harness.getMeta()).model).toBe('deepseek-flash');
+  });
+
+  it('keeps manual configuration available if model listing fails, without echoing private errors', async () => {
+    reply = (res) => res.writeHead(401).end('private details');
+    expect(await ai.models({})).toEqual({ models: [], reason: 'key', status: 401 });
+    reply = (res) => res.end('<html>no model catalog</html>');
+    expect(await ai.models({})).toEqual({ models: [] });
+    await expect(ai.models({ profileId: 'missing', apiKey: '********' })).rejects.toThrow(
+      'API Key',
+    );
+  });
+
+  it('probes a dummy tool without running real blog operations', async () => {
+    const executeTool = jest.fn();
+    const harness = new AgentHarnessProvider(ai, { executeTool } as any);
+    reply = (res) =>
+      res.end(
+        JSON.stringify({
+          choices: [{ message: { tool_calls: [{ function: { name: 'vanblog_ping' } }] } }],
+        }),
+      );
+    expect(await harness.probeTools(await ai.getSetting(false))).toBe(true);
+    expect(calls[0].tools.map((t) => t.function.name)).toEqual(['vanblog_ping']);
+    expect(executeTool).not.toHaveBeenCalled();
+  });
+
+  it('rejects approvals before execution if the connection has changed', async () => {
+    const multi = provider({ ...deepSeek, baseUrl: (await ai.getSetting()).baseUrl });
+    const executeTool = jest.fn();
+    const harness = new AgentHarnessProvider(multi, { executeTool } as any);
+    harness.setLlmInvokerForTest(async () => ({
+      content: '',
+      toolCalls: [
+        {
+          type: 'function',
+          id: 'test',
+          function: { name: 'delete_comment', arguments: '{"id":7}' },
+        },
+      ],
+    }));
+    let approvalId = '';
+    await harness.runChat({ messages: [{ role: 'user', content: 'hi' }] }, { id: 7 }, (ev) => {
+      if (ev.type === 'approval_required') approvalId = ev.approvalId;
+    });
+    await multi.updateSetting({ model: 'different' });
+    await expect(harness.resolveApproval(approvalId, true, { id: 7 }, () => {})).rejects.toThrow(
+      '更换',
+    );
+    expect(executeTool).not.toHaveBeenCalled();
   });
 
   it('tests the unsaved model and polishes with the saved one, preserving usage', async () => {

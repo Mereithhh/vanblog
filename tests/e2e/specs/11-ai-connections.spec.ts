@@ -7,6 +7,9 @@ test('AI presets, local text probe, DNS failure, language and narrow screens', a
 }) => {
   const token = await getAdminToken(request);
   await page.addInitScript((tok) => localStorage.setItem('token', tok), token);
+  await page.route('**/api/admin/ai/models', (route) =>
+    route.fulfill({ json: { statusCode: 200, data: { models: ['first-model', 'second-model'] } } }),
+  );
   await page.goto('/admin/site/setting?tab=ai');
   const card = page.getByTestId('ai-connection');
   const base = card.locator('#ai-base');
@@ -67,4 +70,48 @@ test('AI presets, local text probe, DNS failure, language and narrow screens', a
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1);
   }
+});
+
+test('save two connections, choose a discovered model per task, then remove it', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  await page.addInitScript((tok) => localStorage.setItem('token', tok), token);
+  await page.route('**/api/admin/ai/models', (route) =>
+    route.fulfill({ json: { statusCode: 200, data: { models: ['fast-local', 'writer-local'] } } }),
+  );
+  await page.goto('/admin/site/setting?tab=ai');
+  const card = page.getByTestId('ai-connection');
+  const profiles = card.locator('#ai-profiles');
+  await card.getByRole('button', { name: '添加模型' }).click();
+  const partialSave = page.waitForResponse(
+    (r) => r.url().endsWith('/ai/setting') && r.request().method() === 'PUT',
+  );
+  await page.getByRole('button', { name: '保存 Skills', exact: true }).click();
+  const partial = await partialSave;
+  expect(Object.keys(partial.request().postDataJSON())).toEqual(['customSkills']);
+  expect((await partial.json()).data.profiles).toEqual([]);
+  await expect(profiles).not.toHaveValue('');
+  await card.locator('#ai-base').fill('http://127.0.0.1:3189/v1');
+  await card.locator('#ai-key').fill('local-fixture');
+  await card.locator('#ai-key').blur();
+  await card.locator('#ai-model-search').fill('writer');
+  await expect(card.getByText('fast-local')).toHaveCount(0);
+  await card.getByRole('button', { name: 'writer-local' }).click();
+  await card.locator('#route-agent').selectOption({ index: 1 });
+  const save = card.getByRole('button', { name: '保存', exact: true });
+  await save.click();
+  await expect(card.getByRole('status')).toContainText('已保存');
+  await page.reload();
+  await expect(card.locator('#route-agent')).not.toHaveValue('');
+  await profiles.selectOption({ index: 1 });
+  await expect(card.locator('#ai-model')).toHaveValue('writer-local');
+  await expect(card.locator('#ai-key')).toHaveValue('********');
+  await card.getByRole('button', { name: '移除' }).click();
+  await save.click();
+  await expect(card.getByRole('status')).toContainText('已保存');
+  await page.reload();
+  await expect(profiles).toBeEnabled();
+  await expect(profiles.locator('option')).toHaveCount(1);
 });

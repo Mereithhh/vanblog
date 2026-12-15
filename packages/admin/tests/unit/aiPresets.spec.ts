@@ -28,6 +28,8 @@ describe('AI connection presets', () => {
 
   it('keeps same-service credentials for legacy addresses and clears them on service changes', () => {
     expect(changeBase(cfg, 'api.deepseek.com/v1/').apiKey).toBe(cfg.apiKey);
+    expect(changeBase(cfg, 'https://api.deepseek.com/other').apiKey).toBe('');
+    expect(changeBase(cfg, 'https://api.deepseek.com/v1?tenant=other').apiKey).toBe('');
     expect(changeBase(cfg, 'http://api.deepseek.com').apiKey).toBe('');
     expect(changeBase(cfg, 'https://api.deepseek.com.invalid').apiKey).toBe('');
     expect(changeBase({ ...cfg, apiKey: 'typed' }, 'https://other.example').apiKey).toBe('');

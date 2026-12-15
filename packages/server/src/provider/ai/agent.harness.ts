@@ -3,6 +3,7 @@ import { modelEndpoint, modelOptions, ModelError, requestStream } from './ai-con
 import * as crypto from 'node:crypto';
 import {
   AiProvider,
+  forUsage,
   AiSetting,
   CustomAgentSkill,
   ExternalMcpServerConfig,
@@ -103,7 +104,16 @@ export interface ResolvedToolEntry {
   };
 }
 
+function sessionScope(cfg: AiSetting) {
+  return crypto.createHash('sha256').update(JSON.stringify([cfg.routes?.agent || '', cfg.model, cfg.baseUrl])).digest('hex');
+}
+
+function connectionId(cfg: AiSetting) {
+  return crypto.createHash('sha256').update(JSON.stringify([cfg.model, cfg.baseUrl, cfg.apiKey])).digest('hex');
+}
+
 export interface PendingApproval {
+  connectionId: string;
   id: string;
   userId: string;
   user: any;
@@ -488,7 +498,7 @@ export class AgentHarnessProvider {
 
   async getMeta() {
     const isDemo = Boolean(config.demo && config.demo == 'true');
-    const setting = await this.aiProvider.getSetting(true);
+    const setting = forUsage(await this.aiProvider.getSetting(true), 'agent');
     const configured = Boolean(
       !isDemo && setting?.enabled && setting?.apiKey && setting?.baseUrl && setting?.model,
     );
@@ -501,6 +511,7 @@ export class AgentHarnessProvider {
       isDemo,
       enabled: Boolean(setting?.enabled),
       model: setting?.model || '',
+      sessionScope: sessionScope(setting),
       skills: allSkills.map(({ prompt: _p, ...rest }) => rest),
       tools: MCP_TOOLS.map((t) => ({
         name: t.name,
@@ -515,7 +526,7 @@ export class AgentHarnessProvider {
     if (config.demo && config.demo == 'true') {
       throw new BadRequestException('演示站模式已禁用内置 Agent 执行，请自部署后配置自己的 API Key 使用');
     }
-    const cfg = await this.aiProvider.getSetting(false);
+    const cfg = forUsage(await this.aiProvider.getSetting(false), 'agent');
     if (!cfg?.enabled) {
       throw new BadRequestException('AI 功能尚未启用，请先在「系统设置 -> AI 助手 & MCP」中开启并配置');
     }
@@ -531,6 +542,7 @@ export class AgentHarnessProvider {
       skillId?: AgentSkillId;
       pageContext?: AgentPageContext;
       autoApprove?: boolean;
+      sessionScope?: string;
     },
     user: any,
     emit: AgentEmitFn,
@@ -545,6 +557,9 @@ export class AgentHarnessProvider {
       return;
     }
     const cfg = await this.loadExecutableSetting();
+    if (params.sessionScope && params.sessionScope !== sessionScope(cfg)) {
+      throw new BadRequestException('助手模型已切换，请重新打开助手后再试');
+    }
     const skillId: AgentSkillId = params.skillId || 'general';
     const autoApprove = Boolean(params.autoApprove);
 
@@ -614,6 +629,9 @@ export class AgentHarnessProvider {
       throw new BadRequestException('无权操作其他用户的审批单');
     }
     this.pendingApprovals.delete(pending.id);
+    if (pending.connectionId !== connectionId(cfg)) {
+      throw new BadRequestException('助手的模型或密钥已更换，请重新发起指令');
+    }
 
     const {
       messages,
@@ -865,6 +883,7 @@ export class AgentHarnessProvider {
         });
 
         this.pendingApprovals.set(approvalId, {
+          connectionId: connectionId(cfg),
           id: approvalId,
           userId: String(user?.id ?? user?.name ?? 'admin'),
           user,
@@ -916,6 +935,19 @@ export class AgentHarnessProvider {
       const oldestKey = this.pendingApprovals.keys().next().value;
       if (!oldestKey) break;
       this.pendingApprovals.delete(oldestKey);
+    }
+  }
+
+  async probeTools(cfg: AiSetting) {
+    const signal = AbortSignal.timeout(30000);
+    try {
+      const result = await this.defaultStreamLlm(cfg,
+        [{ role: 'user', content: 'Call vanblog_ping exactly once with no arguments.' }],
+        [{ name: 'vanblog_ping', description: 'Check tool calling', inputSchema: { type: 'object', properties: {} } }],
+        () => {}, signal);
+      return result.toolCalls.some(call => call.function.name === 'vanblog_ping');
+    } catch {
+      return false;
     }
   }
 

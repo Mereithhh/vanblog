@@ -15,9 +15,15 @@ VanBlog is a self-hosted **AI-native blog**. Edit selected text with AI right in
 
 1. In **Settings → AI Assistant & MCP**, choose a model to fill in its API address and model ID, or enter your own OpenAI-compatible endpoint.
 2. Select **Get API key** and paste the key issued by that provider. Enter a new key when switching services. Never enter a key on the public demo.
-3. Select **Test connection**. This sends a short prompt, which may incur a small charge. After receiving a text reply, enable AI and select **Save**. Ask the agent to list your three most recent posts to check tool support.
+3. Leaving the key field fetches the provider’s models. Search and select one, or use **Refresh models**. If the provider has no catalog, enter the ID manually.
+4. Select **Test connection**. It requests a text reply and then checks a dummy tool call. This can incur up to two billable requests. The test reads no posts and performs no blog operations. Text editing can work even if the tool check fails.
+5. Enable AI and select **Save**. Edits send selected text or the full draft to the chosen provider. The agent also sends tool results.
 
-Edits send the selected text or full draft to the provider. The agent also sends tool results. Review the provider’s data policy before sharing private drafts.
+### Choose models by task
+
+Your existing connection remains the default. Select **Add model** to configure another endpoint, key and optional label. The top selector changes which connection you edit. Choose the model for each task before saving. For example, use GLM for editing and translation, DeepSeek for expansion and custom prompts, and a tool-capable model for VanBlog Agent. Titles, summaries and tags share one setting.
+
+Unassigned tasks use the default. Removing a model and saving resets its tasks to the default. If the agent’s model, endpoint or key changes during approval, start the task again.
 
 ### Try it for free
 

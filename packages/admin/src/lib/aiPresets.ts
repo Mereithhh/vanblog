@@ -81,12 +81,19 @@ export function aiService(cfg: { baseUrl?: string; model?: string }) {
   return { base, preset, service: preset || candidates[0] };
 }
 
+function credentialScope(url: URL) {
+  let path = url.pathname.replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+  if (url.origin === 'https://api.deepseek.com' && path === '/v1') path = '';
+  return url.origin + path + url.search;
+}
+
 export function changeBase<T extends { baseUrl?: string; apiKey?: string }>(
   cfg: T,
   baseUrl: string,
 ) {
-  const origin = parseBase(baseUrl)?.origin;
-  const keep = origin && origin === parseBase(cfg.baseUrl)?.origin;
+  const prev = parseBase(cfg.baseUrl);
+  const next = parseBase(baseUrl);
+  const keep = prev && next && credentialScope(prev) === credentialScope(next);
   return { ...cfg, baseUrl, apiKey: keep ? cfg.apiKey : '' };
 }
 

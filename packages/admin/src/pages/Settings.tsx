@@ -728,9 +728,9 @@ export default function SettingsPage() {
                       <Button
                         size="sm"
                         onClick={async () => {
-                          const res = await api.updateAiSetting(aiCfg);
+                          const res = await api.updateAiSetting({ mcpServers: aiCfg.mcpServers });
                           if (res?.statusCode === 200) {
-                            if (res.data) setAiCfg(res.data);
+                            if (res.data) setAiCfg((prev: any) => ({ ...prev, mcpServers: res.data.mcpServers }));
                             toast.success('外部 MCP 配置已保存');
                           } else {
                             toast.error(res?.message || '保存失败');
@@ -832,9 +832,9 @@ export default function SettingsPage() {
                   <Button
                     size="sm"
                     onClick={async () => {
-                      const res = await api.updateAiSetting(aiCfg);
+                      const res = await api.updateAiSetting({ customSkills: aiCfg.customSkills });
                       if (res?.statusCode === 200) {
-                        if (res.data) setAiCfg(res.data);
+                        if (res.data) setAiCfg((prev: any) => ({ ...prev, customSkills: res.data.customSkills }));
                         toast.success('自定义 Skills 已保存');
                       } else {
                         toast.error(res?.message || '保存失败');

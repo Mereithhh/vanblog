@@ -168,3 +168,27 @@ export async function requestStream(
     throw modelFailure(err, url);
   }
 }
+
+export async function discoverModels(cfg: AiSetting) {
+  const url = modelEndpoint(cfg.baseUrl);
+  url.pathname = url.pathname.replace(/\/chat\/completions$/, '/models');
+  const headers =
+    url.hostname === 'api.anthropic.com'
+      ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
+      : { Authorization: 'Bearer ' + cfg.apiKey };
+  try {
+    const { data } = await modelHttp.get(url.href, {
+      headers,
+      timeout: 12000,
+      maxContentLength: 8 * 1024 * 1024,
+    });
+    if (!Array.isArray(data?.data)) return [];
+    const models = new Set<string>();
+    for (const item of data.data) {
+      if (typeof item?.id === 'string' && item.id.trim()) models.add(item.id.trim());
+    }
+    return [...models].sort();
+  } catch (err) {
+    throw modelFailure(err, url);
+  }
+}

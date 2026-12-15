@@ -15,6 +15,7 @@ export interface AgentSkillMeta {
 }
 
 export interface AgentMeta {
+  sessionScope?: string;
   ready: boolean;
   isDemo: boolean;
   enabled: boolean;
@@ -47,6 +48,7 @@ export interface ApprovalPrompt {
 }
 
 export interface ChatTurn {
+  sessionScope?: string;
   id: string;
   role: 'user' | 'assistant';
   content: string;
@@ -392,12 +394,15 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       if (!content || streaming) return;
       setInput('');
 
+      const sessionScope = meta?.sessionScope;
       const userTurn: ChatTurn = {
+        sessionScope,
         id: `u_${Date.now()}`,
         role: 'user',
         content,
       };
       const assistantTurn: ChatTurn = {
+        sessionScope,
         id: `a_${Date.now() + 1}`,
         role: 'assistant',
         content: '',
@@ -406,7 +411,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
 
       const historyMessages = [
         ...turns
-          .filter((t) => t.content.trim())
+          .filter((t) => sessionScope && t.sessionScope === sessionScope && t.content.trim())
           .map((t) => ({ role: t.role, content: t.content })),
         { role: 'user' as const, content },
       ];
@@ -414,11 +419,11 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       setTurns((prev) => [...prev, userTurn, assistantTurn]);
       await consumeSseStream(
         '/api/admin/ai/agent/chat',
-        { messages: historyMessages, skillId, pageContext, autoApprove },
+        { messages: historyMessages, sessionScope, skillId, pageContext, autoApprove },
         assistantTurn.id,
       );
     },
-    [input, streaming, turns, skillId, pageContext, autoApprove, consumeSseStream],
+    [input, streaming, turns, meta, skillId, pageContext, autoApprove, consumeSseStream],
   );
 
   const handleApproval = useCallback(
