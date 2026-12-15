@@ -49,9 +49,9 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.6.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.0)** brings `more` back to the toolbar. Click to end the homepage excerpt at the cursor, turn a paragraph into a titled callout, or copy a photo straight into another draft.
+**[v2.6.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.1)** lets you use one model for editing, another for summaries and a tool-capable model for VanBlog Agent. Search the models available to your account and test text replies and tool calls. Existing settings remain the default.
 
-Use the outline to jump between sections while the preview scrolls with you. Readers can open photos and see their captions. The dashboard now announces new versions, and you can send feedback from the editor. [See a photo essay take shape](https://vanblog.mereith.com/en/blog/vanblog-2-6) · [How to update](https://vanblog.mereith.com/en/guide/update)
+[Try free or local models](https://vanblog.mereith.com/en/features/ai-mcp) · [How to update](https://vanblog.mereith.com/en/guide/update)
 
 ## A look inside
 

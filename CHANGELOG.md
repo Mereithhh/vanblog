@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.6.1](https://github.com/Mereithhh/vanblog/compare/v2.6.0...v2.6.1) (2026-12-15)
+
+### 为改稿和博客助手分别选模型
+
+VanBlog 是开源、自托管的 AI-Native Blog。现在可以让一个模型帮你改稿，让另一个擅长调用工具的模型查旧文、管评论。
+
+- 在「系统设置 → AI 助手 & MCP」保存多个连接，分别为润色翻译、扩写、标题摘要标签和博客助手选模型。原来的连接会保留为默认模型。
+- 填好密钥后可以搜索服务商提供的模型，也可以手填。新增智谱 GLM-4.7-Flash、OpenRouter Free 和本地 Ollama 等选项。[查看免费选项和使用限制](https://vanblog.mereith.com/features/ai-mcp)
+- 测试连接会检查文字回复和工具调用，不读取博客内容。修复了部分容器找不到 DeepSeek 域名，以及助手调用工具后无法继续对话的问题。
+- 切换服务时隔离密钥和对话历史。如果审批期间更换助手连接，请重新发起任务。
+- 修复 Studio 主题在部分桌面宽度下，菜单较多时最后几个链接换行的问题。
+
+在后台检查更新即可安装，期间博客会短暂重启。[更新指南](https://vanblog.mereith.com/guide/update)
+
 ## [2.6.0](https://github.com/Mereithhh/vanblog/compare/v2.5.0...v2.6.0) (2026-12-15)
 
 VanBlog 是开源、自托管的 AI-Native Blog。选中段落，逐行对比 AI 改稿。也可以让 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 找旧文、存草稿、处理评论。这个版本重点改进了从写作到发布的排版体验。
