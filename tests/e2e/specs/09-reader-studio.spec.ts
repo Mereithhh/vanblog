@@ -60,6 +60,22 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await activate(request, await getAdminToken(request), 'vanblog-v2');
   });
 
+  test('collapsed archive years exclude article links from keyboard navigation', async ({ page }) => {
+    await page.goto('/timeline');
+    await expect(page.locator('#nav button[aria-label="切换主题"]')).toBeVisible();
+    const year = page.locator('button[aria-controls^="timeline-articles-"]').first();
+    if (await year.getAttribute('aria-expanded') !== 'true') await year.click();
+    const panel = page.locator('[id^="timeline-articles-"]').first();
+    await expect(panel).toHaveJSProperty('inert', false);
+    await year.click();
+    await expect(panel).toHaveJSProperty('inert', true);
+    await page.keyboard.press('Tab');
+    await expect(panel.locator('a:focus')).toHaveCount(0);
+    await year.click();
+    await page.keyboard.press('Tab');
+    await expect(panel.locator('a').first()).toBeFocused();
+  });
+
   test('literal search and narrow landscape results, with recovery after a failed request', async ({ page, request }) => {
     await activate(request, await getAdminToken(request), 'vanblog-v2');
     await page.setViewportSize({ width: 667, height: 320 });

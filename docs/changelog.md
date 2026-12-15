@@ -6,7 +6,7 @@ redirectFrom: /ref/changelog.html
 ---
 
 
-## [2.6.3](https://github.com/Mereithhh/vanblog/compare/v2.6.2...v2.6.3) (2026-12-16)
+## [2.6.4](https://github.com/Mereithhh/vanblog/compare/v2.6.2...v2.6.4) (2026-12-16)
 
 ### Studio 首页与文章阅读
 

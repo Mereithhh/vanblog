@@ -49,7 +49,7 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.6.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.3)** brings a single column of posts and an author sidebar to VanBlog Studio. Follow a link in an excerpt to the right section, then return to your place in the list. Articles with custom URLs now save correctly from the public edit link.
+**[v2.6.4](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.4)** brings a single column of posts and an author sidebar to VanBlog Studio. Follow a link in an excerpt to the right section, then return to your place in the list. Articles with custom URLs now save correctly from the public edit link.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)
 
