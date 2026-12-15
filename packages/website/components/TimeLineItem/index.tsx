@@ -67,6 +67,7 @@ export default function (props: {
         id={panelId}
         className="transition-all z-0 "
         aria-hidden={!visible}
+        {...(!visible ? { inert: "" } : {})}
         style={{ maxHeight: visible ? `${calMaxHeight}px` : "0" }}
       >
         <ArticleList

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -12,7 +13,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { CommentProvider } from 'src/provider/comment/comment.provider';
-import { hashVisitorIdentity } from 'src/provider/comment/comment.utils';
+import { hashVisitorIdentity, renderCommentMarkdown } from 'src/provider/comment/comment.utils';
 import { pickClientIp } from 'src/provider/log/utils';
 
 @ApiTags('comment')
@@ -32,6 +33,14 @@ export class PublicCommentController {
   async getConfig() {
     const data = await this.commentProvider.getPublicCommentConfig();
     return { statusCode: 200, data };
+  }
+
+  @Post('preview')
+  preview(@Body('comment') comment: string) {
+    if (typeof comment !== 'string' || comment.length > 65536) {
+      throw new BadRequestException('Invalid comment');
+    }
+    return { statusCode: 200, data: renderCommentMarkdown(comment.trim()) };
   }
 
   @Get('reaction')

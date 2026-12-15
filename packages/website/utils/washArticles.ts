@@ -21,6 +21,7 @@ export const washArticlesByKey = (
       .map((each) => ({
         title: each.title,
         id: each.id,
+        pathname: each.pathname,
         createdAt: each.createdAt,
         updatedAt: each.updatedAt,
       }))

@@ -7,7 +7,10 @@ import {
   ICON_ACTION_BUTTON_CLASS,
 } from "../NavBar/a11y";
 
+import { useLocale } from "../../utils/localeContext";
+
 export default function (props: { showAdminButton: boolean }) {
+  const { locale, t } = useLocale();
   const [url, setUrl] = useState("");
   useEffect(() => {
     setUrl(`${location.protocol}//${location.host}/feed.xml`);
@@ -16,15 +19,15 @@ export default function (props: { showAdminButton: boolean }) {
     <CopyToClipboard
       text={url}
       onCopy={() => {
-        toast.success("已复制 RSS 订阅地址到剪切板！", {
+        toast.success(t("rssCopied"), {
           className: "toast",
         });
       }}
     >
       <button
         type="button"
-        title={HEADER_ACTION_LABELS.rss}
-        aria-label={HEADER_ACTION_LABELS.rss}
+        title={locale === "zh-CN" ? HEADER_ACTION_LABELS.rss : t("rss")}
+        aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.rss : t("rss")}
         className={`${ICON_ACTION_BUTTON_CLASS} nav-rss flex items-center justify-center cursor-pointer hover:scale-125 transform transition-all ${
           props.showAdminButton
             ? "mr-4 md:mr-6 lg:mr-2 "

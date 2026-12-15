@@ -104,7 +104,9 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
         version: '1.1.0', customCss: original, config: { fontFamily: 'Georgia' },
       });
       await model.updateOne({ themeId: 'vanblog-v2' }, {
-        version: '2.0.0', customCss: 'body { color: #123456 }',
+        version: '2.0.1', customCss: 'body { color: #123456 }',
+        manifest: { layout: { shell: 'studio', header: 'studio', cardColumns: 2 } },
+        config: { accentColor: '#006644' },
       });
       await themes.ensureBuiltinThemes();
       await themes.ensureBuiltinThemes();
@@ -112,7 +114,11 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
       expect(active.themeId).toBe('minimal-mono');
       expect(active.compiledCss).toContain('html:not(.dark) body');
       expect(active.compiledCss).toContain('Georgia');
-      expect((await themes.exportThemePackage('vanblog-v2')).customCss).toBe('body { color: #123456 }');
+      expect(await themes.exportThemePackage('vanblog-v2')).toMatchObject({
+        customCss: 'body { color: #123456 }',
+        config: { accentColor: '#006644' },
+        manifest: { layout: { shell: 'studio', header: 'studio', cardColumns: 1, authorSidebar: true } },
+      });
     } finally {
       conn.sqlite.close();
     }

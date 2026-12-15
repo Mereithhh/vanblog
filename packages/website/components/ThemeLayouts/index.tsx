@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { AuthorCardProps } from "../AuthorCard";
+import AuthorCard, { AuthorCardProps } from "../AuthorCard";
 import { Article } from "../../types/article";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { LayoutProps, ThemeLayoutBlueprint } from "../../utils/getLayoutProps";
 import { useLocale } from "../../utils/localeContext";
 
 import { normalizeArticleCover } from "../../utils/articleCover";
-import { articleSummary } from "../../utils/summary";
+import { articleSummary, studioExcerpt } from "../../utils/summary";
+import Markdown from "../Markdown";
 import { getTarget } from "../Link/tools";
 import { AcademicHome } from "./AcademicHome";
-import { resolveHeader } from "../NavBar/EditionHeader";
+import { isStudioFeed, resolveHeader } from "../NavBar/EditionHeader";
 import { ProfileImage, ResilientImage } from "../ImageBox/ResilientImage";
 import SocialCard from "../SocialCard";
 import { CoverArt } from "./CoverArt";
@@ -76,6 +77,21 @@ export function HeadlessCmsLanding(props: { option: LayoutProps }) {
   );
 }
 
+function StudioIcon({ name }: { name: "date" | "folder" | "arrow" | "pin" }) {
+  const paths = {
+    date: "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18",
+    folder: "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18",
+    pin: "m15 3 6 6-2 1-4 4v4l-9-9h4l4-4zM10.5 13.5 4 20",
+    arrow: "M4 12h16m-6-6 6 6-6 6",
+  };
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
 export interface ThemedHomeProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
@@ -91,6 +107,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const { shell } = bp;
   if (shell === "academic") return <AcademicHome {...{ layoutProps: site, authorCardProps: author, currPage, articles, pageNav }} />;
   const header = resolveHeader(bp);
+  const feed = isStudioFeed(bp);
   const hasMasthead = header !== "classic" && header !== "studio" && header !== "academic";
   const id = site.activeThemeId;
   const categories = site.categories || [];
@@ -130,29 +147,45 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   );
 
   const post = (art: Article, index: number) => {
-    const lead = currPage === 1 && index === 0 && (shell === "studio" || shell === "bento");
+    const lead = !feed && currPage === 1 && index === 0 && (shell === "studio" || shell === "bento");
     const cover = !art.private && normalizeArticleCover(art.cover);
     const visual = !!cover || (!bp.brutalist && (shell === "bento" || (lead && header !== "glacier")));
     const articlePath = getArticlePath(art);
     const href = `/post/${articlePath}`;
     const date = fmtDate(art.createdAt);
-    const summary = art.private ? t("privatePost") :
-      articleSummary(art.content, shell === "next-rail" ? 260 : lead ? 175 : 120);
+    const excerpt = feed && !art.private && studioExcerpt(art.content);
+    const summary = art.private
+      ? t("privatePost")
+      : !excerpt && articleSummary(art.content, shell === "next-rail" ? 260 : lead ? 175 : 120);
+    const title = <h2><Link href={href} target={target}>{art.title}</Link></h2>;
+    const tags = (art.tags || []).slice(0, 3).map(tag =>
+      <Link key={tag} href={`/tag/${encodeURIComponent(tag)}`}>#{tag}</Link>
+    );
     const number = (currPage - 1) * (site.articlesPerPage || 10) + index + 1;
     return (
       <article key={art.id} className="journal-entry" data-lead={lead || undefined}>
+        {feed && !!art.top && (
+          <span className="studio-pin" title={t("pinnedPost")}>
+            <StudioIcon name="pin" /><span className="sr-only">{t("pinnedPost")}</span>
+          </span>
+        )}
         {bp.brutalist && <b className="journal-index" aria-hidden="true">{String(number).padStart(2, "0")}</b>}
         {visual && shell !== "cactus" && (
           <Link href={href} target={target} className="journal-cover" tabIndex={-1} aria-hidden="true">
             <ResilientImage src={cover || undefined} alt="" loading={index === 0 ? "eager" : "lazy"}
-              fallback={<CoverArt variant={id === "nordic-calm" ? "north" : shell === "bento" ? "tiles" : "orbit"} seed={art.id} />} />
+              fallback={feed ? null : <CoverArt variant={id === "nordic-calm" ? "north" : shell === "bento" ? "tiles" : "orbit"} seed={art.id} />} />
           </Link>
         )}
         <div className="journal-copy">
+          {feed && title}
           <div className="journal-meta">
-            {art.top ? <strong>{t("pinnedPost")}</strong> : lead && <strong>{t("latestPost")}</strong>}
-            {date && <time dateTime={date}>{date}</time>}
-            {art.category && <Link href={`/category/${encodeURIComponent(art.category)}`}>{art.category}</Link>}
+            {!feed && (art.top ? <strong>{t("pinnedPost")}</strong> : lead && <strong>{t("latestPost")}</strong>)}
+            {date && <time dateTime={date}>
+              {feed && <StudioIcon name="date" />}{date}
+            </time>}
+            {art.category && <Link href={`/category/${encodeURIComponent(art.category)}`}>
+              {feed && <StudioIcon name="folder" />}{art.category}
+            </Link>}
             {site.showViewCount !== "false" && (
               <span className="journal-metric">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -172,15 +205,15 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
                 </span>
               </span>
             )}
+            {feed && tags.length > 0 && <span className="studio-tags">{tags}</span>}
           </div>
-          <h2><Link href={href} target={target}>{art.title}</Link></h2>
+          {!feed && title}
+          {excerpt && <div className="studio-excerpt post-content"><Markdown content={excerpt} article={{ href, target }} /></div>}
           {summary && <p>{summary}</p>}
           {shell !== "cactus" && (
             <div className="journal-links">
-              {(art.tags || []).slice(0, 3).map(tag =>
-                <Link key={tag} href={`/tag/${encodeURIComponent(tag)}`}>#{tag}</Link>
-              )}
-              <Link href={href} target={target} className="journal-read">{t("readMore")} →</Link>
+              {!feed && tags}
+              <Link href={href} target={target} className="journal-read">{t("readMore")} {feed ? <StudioIcon name="arrow" /> : "→"}</Link>
             </div>
           )}
         </div>
@@ -196,6 +229,22 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const common = { "data-theme-shell": shell, "data-layout-header": header, className: "journal" };
   switch (shell) {
     case "studio":
+      if (feed) return (
+        <div {...common} className="journal studio-feed">
+          <div>{stream}{pageNav}</div>
+          <div className="vanblog-sider">
+            <AuthorCard studio option={{ ...author, desc: author.desc || site.siteDesc }}>
+              {site.siteDesc && author.desc && site.siteDesc !== author.desc && (
+                <p className="studio-description">{site.siteDesc}</p>
+              )}
+              {topics && <div className="studio-categories" data-submenu={site.showSubMenu}>
+                <h2><StudioIcon name="folder" />{t("categories")}</h2>
+                {topics}
+              </div>}
+            </AuthorCard>
+          </div>
+        </div>
+      );
       return <div {...common}>
         <div className="journal-mast">{masthead}{profile}</div>
         {topics}{stream}{pageNav}

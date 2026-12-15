@@ -17,6 +17,22 @@ describe("isInPageHashHref", () => {
 });
 
 describe("linkTarget plugin", () => {
+  it("resolves excerpt links from the article while keeping outgoing links separate", () => {
+    const links = ["#结论", "walk", "?page=1", "/post/foo", "https://example.com/"];
+    const tree: FixtureNode = {
+      type: "root",
+      children: links.map((href) => ({ type: "element", tagName: "a", properties: { href }, children: [] })),
+    };
+    linkTargetRehypePlugin({ href: "/post/coast", target: "_self" })(tree);
+    expect(tree.children.map(({ properties }) => [properties.href, properties.target])).toEqual([
+      ["/post/coast#" + encodeURIComponent("结论"), "_self"],
+      ["/post/walk", "_self"],
+      ["/post/coast?page=1", "_self"],
+      ["/post/foo", "_self"],
+      ["https://example.com/", "_blank"],
+    ]);
+  });
+
   it("does not force target=_blank on footnote hash links", () => {
     const tree: FixtureNode = {
       type: "root",

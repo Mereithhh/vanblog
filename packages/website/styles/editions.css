@@ -31,7 +31,7 @@ html body #nav.edition {
   margin-inline: auto;
 }
 .edition-topics > div > div { display: none; }
-.edition-inner { isolation: isolate; }
+.edition-inner { isolation: isolate; z-index: 1; }
 .edition-row, .edition-tools, .edition-capsule, .edition-tray, .edition-deck, .edition-block, .edition-institution {
   display: flex; justify-content: space-between; gap: 1rem; align-items: center;
 }
@@ -375,6 +375,7 @@ html body #nav.edition {
   flex-direction: column;
   gap: 2px;
 }
+.nav-parent[data-dismissed] > .nav-children { display: none; }
 .nav-parent:last-child > .nav-children { right: 0; left: auto; }
 .nav-children > li {
   border-radius: 0.5rem;

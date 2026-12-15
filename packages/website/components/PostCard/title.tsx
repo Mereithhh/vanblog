@@ -9,6 +9,7 @@ import { COUNT_LOADING_PLACEHOLDER } from "../../utils/countPlaceholder";
 import { useLocale } from "../../utils/localeContext";
 
 export function Title(props: {
+  articleId?: number;
   type: "article" | "about" | "overview";
   id: number | string;
   title: string;
@@ -46,7 +47,7 @@ export function Title(props: {
           href={
             props.type === "about"
               ? "/admin/editor?type=about"
-              : `/admin/editor?type=article&id=${props.id}`
+              : `/admin/editor?type=article&id=${props.articleId ?? props.id}`
           }
           target="_blank"
         >

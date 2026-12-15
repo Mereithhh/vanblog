@@ -13,7 +13,6 @@ import AdminButton from "../AdminButton";
 import { ThemeContext } from "../../utils/themeContext";
 import RssButton from "../RssButton";
 import Item from "./item";
-import { encodeQuerystring } from "../../utils/encode";
 import { HEADER_ACTION_LABELS, ICON_ACTION_BUTTON_CLASS } from "./a11y";
 import { SEARCH_ICON_STROKE_WIDTH } from "../SearchCard/a11y";
 import { describeNavLink, withNavCurrentClass } from "./active";
@@ -24,6 +23,8 @@ import {
   NAV_SITE_NAME_MOBILE,
   NAV_SITE_NAME_MOBILE_CLASS,
 } from "./layout";
+import { useLocale } from "../../utils/localeContext";
+
 export default function (props: {
   layout?: ThemeLayoutBlueprint;
   journalHome?: boolean;
@@ -44,6 +45,7 @@ export default function (props: {
   subMenuOffset: number;
   openArticleLinksInNewWindow: boolean;
 }) {
+  const { locale, t } = useLocale();
   const [showSearch, setShowSearch] = useState(false);
   const header = resolveHeader(props.layout);
   const headroom = useRef<Headroom | null>(null);
@@ -77,7 +79,7 @@ export default function (props: {
     <button
       type="button"
       className={`${ICON_ACTION_BUTTON_CLASS} cursor-pointer block lg:hidden`}
-      aria-label={HEADER_ACTION_LABELS.menu}
+      aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.menu : t("openMenu")}
       aria-expanded={props.isOpen}
       aria-controls="nav-mobile"
       onClick={() => {
@@ -118,11 +120,11 @@ export default function (props: {
     <div className="flex nav-action ml-auto">
       <button
         type="button"
-        onClick={() => {
-          searchCardRef.current?.openFromUserGesture();
+        onClick={(event) => {
+          searchCardRef.current?.openFromUserGesture(event.currentTarget);
         }}
-        title={HEADER_ACTION_LABELS.search}
-        aria-label={HEADER_ACTION_LABELS.search}
+        title={locale === "zh-CN" ? HEADER_ACTION_LABELS.search : t("search")}
+        aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.search : t("search")}
         className={`${ICON_ACTION_BUTTON_CLASS} flex group transform hover:scale-110 transition-all select-none cursor-pointer`}
       >
         <div className="flex items-center mr-0 sm:mr-2 hover:cursor-pointer   transition-all dark:text-dark fill-gray-600">
@@ -165,7 +167,7 @@ export default function (props: {
       <div className="mx-5" style={{ width: 52 + props.subMenuOffset }}></div>
       <ul className="flex h-full items-center whitespace-nowrap text-sm text-gray-600 dark:text-dark ">
         {props.categories.map((catelog) => {
-          const href = `/category/${encodeQuerystring(catelog)}`;
+          const href = `/category/${encodeURIComponent(catelog)}`;
           const state = describeNavLink(href, asPath);
           return (
             <li

@@ -440,11 +440,11 @@ describe("search dialog markup", () => {
   it("uses dialog semantics and focuses the input on open", () => {
     expect(card).toMatch(/role=\{describeSearchDialog\(\)\.role\}/);
     expect(card).toMatch(/aria-modal=\{props\.visible\}/);
-    expect(card).toMatch(/aria-label=\{SEARCH_DIALOG_LABEL\}/);
+    expect(card).toMatch(/aria-label=\{locale === "zh-CN" \? SEARCH_DIALOG_LABEL : t\("search"\)\}/);
     expect(card).toMatch(/focusSearchDialogInput/);
     expect(card).toMatch(/handleSearchDialogKeyDown/);
     expect(card).toMatch(/handleSearchShortcutKeyDown/);
-    expect(card).toMatch(/aria-label=\{SEARCH_INPUT_LABEL\}/);
+    expect(card).toMatch(/aria-label=\{locale === "zh-CN" \? SEARCH_INPUT_LABEL : t\("searchPlaceholder"\)\}/);
   });
 
   it("opens from the header tap via the same-turn focus helper (iOS Safari)", () => {
@@ -457,7 +457,7 @@ describe("search dialog markup", () => {
     expect(card).toMatch(/autoCapitalize="off"/);
     expect(card).toMatch(/autoCorrect="off"/);
     expect(card).not.toMatch(/readOnly|readonly/);
-    expect(nav).toMatch(/searchCardRef\.current\?\.openFromUserGesture\(\)/);
+    expect(nav).toMatch(/searchCardRef\.current\?\.openFromUserGesture\(event\.currentTarget\)/);
     expect(nav).not.toMatch(
       /setShowSearch\(true\);\s+document\.body\.style\.overflow/
     );
@@ -465,7 +465,7 @@ describe("search dialog markup", () => {
 
   it("makes the clear control a native button, not a click-only div", () => {
     expect(card).toMatch(/<button[\s\S]*type="button"[\s\S]*SEARCH_CLEAR_LABEL/);
-    expect(card).toMatch(/aria-label=\{SEARCH_CLEAR_LABEL\}/);
+    expect(card).toMatch(/aria-label=\{locale === "zh-CN" \? SEARCH_CLEAR_LABEL : t\("clearSearch"\)\}/);
     expect(card).toMatch(/className=\{SEARCH_CLEAR_BUTTON_CLASS\}/);
     expect(card).not.toMatch(/hover:scale-125/);
     expect(card).not.toMatch(

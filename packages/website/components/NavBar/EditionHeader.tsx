@@ -26,6 +26,10 @@ export function resolveHeader(layout?: ThemeLayoutBlueprint): HeaderVariant {
   return layout?.shell === "academic" ? "academic" : "classic";
 }
 
+export function isStudioFeed(layout?: ThemeLayoutBlueprint) {
+  return layout?.shell === "studio" && layout.header === "studio" && layout.authorSidebar === true;
+}
+
 interface HeaderProps {
   variant: Exclude<HeaderVariant, "classic">;
   layout?: ThemeLayoutBlueprint;
@@ -75,13 +79,14 @@ function Mark({ variant }: Pick<HeaderProps, "variant">) {
 export function EditionHeader(props: HeaderProps) {
   const { variant, home, name, description, logo, menuButton, actions, topics, layout } = props;
   const large = home && variant !== "studio" && variant !== "academic";
-  const Heading = large ? "h1" : "div";
+  const feed = isStudioFeed(layout);
+  const Heading = large || (home && feed) ? "h1" : "div";
   const identity = (
     <div className="edition-identity">
       <Heading>
         <Link className="edition-brand" href="/">
           {logo ? <ProfileImage name={name} size={30} src={logo} /> : <Mark variant={variant} />}
-          <span className={home && variant === "studio" ? "sr-only md:not-sr-only" : undefined}>
+          <span className={home && variant === "studio" && !feed ? "sr-only md:not-sr-only" : undefined}>
             {name}
           </span>
         </Link>
@@ -223,6 +228,7 @@ export function EditionHeader(props: HeaderProps) {
     <header
       id="nav"
       data-header={variant}
+      data-studio-feed={feed || undefined}
       className="edition"
       data-home={home || undefined}
       style={

@@ -53,3 +53,28 @@ export function articleSummary(content: string, limit = 140) {
   const chars = Array.from(plain);
   return chars.length > limit ? chars.slice(0, limit).join("").trimEnd() + "…" : plain;
 }
+
+const previewNodes = new Set([
+  "root", "paragraph", "text", "break", "emphasis", "strong", "delete",
+  "inlineCode", "link", "blockquote", "code",
+]);
+
+// Preserve short, author-delimited previews and short code notes. Don't mount
+// media, interactive diagrams or article-local IDs on a page with many posts.
+export function studioExcerpt(content: string): string | undefined {
+  const source = (content || "").slice(0, 4096);
+  const excerpt = excerptSource(source);
+  if (excerpt === source && !/^(?:`{3}|~{3})/m.test(source)) return;
+  const markdown = excerpt.trim();
+  if (!markdown || markdown.length > 512 || markdown.split("\n").length > 10) return;
+
+  let supported = true;
+  visit(parser.parse(markdown), (node: { type: string; lang?: string }) => {
+    if (!previewNodes.has(node.type) ||
+      (node.type === "code" && node.lang?.toLowerCase() === "mermaid")) {
+      supported = false;
+      return EXIT;
+    }
+  });
+  return supported ? markdown : undefined;
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MenuItem } from "../../api/getAllData";
-import { describeNavItem, NavItemState, withNavCurrentClass } from "./active";
+import { isExternalNavHref, describeNavItem, NavItemState, withNavCurrentClass } from "./active";
 import { useLocale } from "../../utils/localeContext";
 
 function LinkItemAtom(props: {
@@ -22,9 +22,26 @@ function LinkItemAtom(props: {
     props.variant,
   );
   const clsA = `h-full flex items-center px-2 xl:px-4 `;
-  if (item.value.includes("http")) {
+  const menuEvents = props.children ? {
+    onKeyDown(event: React.KeyboardEvent<HTMLLIElement>) {
+      const parent = event.currentTarget;
+      if (event.key === "Escape") {
+        parent.dataset.dismissed = "true";
+        parent.querySelector("a")?.focus();
+      } else if (event.key === "Tab") {
+        delete parent.dataset.dismissed;
+      }
+    },
+    onMouseEnter(event: React.MouseEvent<HTMLLIElement>) {
+      delete event.currentTarget.dataset.dismissed;
+    },
+    onBlur(event: React.FocusEvent<HTMLLIElement>) {
+      if (!event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.dismissed;
+    },
+  } : {};
+  if (isExternalNavHref(item.value)) {
     return (
-      <li key={item.id} className={cls}>
+      <li key={item.id} className={cls} {...menuEvents}>
         <a
           className={props.clsA ? props.clsA : clsA}
           href={item.value}
@@ -38,7 +55,7 @@ function LinkItemAtom(props: {
     );
   } else {
     return (
-      <li key={item.id} className={cls}>
+      <li key={item.id} className={cls} {...menuEvents}>
         <Link href={item.value} style={{ height: "100%" }} aria-current={state.ariaCurrent}>
           <div className={props.clsA ? props.clsA : clsA}>{displayName}</div>
         </Link>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
+import { useLocale } from "../../utils/localeContext";
 import mediumZoom from "medium-zoom";
 
 interface Props extends ImgHTMLAttributes<HTMLImageElement> {
@@ -21,7 +22,27 @@ export function ResilientImage({ src, fallbackSrc, fallback, zoom, ...attrs }: P
     }
     if (zoom) {
       const instance = mediumZoom(image);
+      const keydown = (event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          void instance.toggle({ target: image });
+        }
+      };
+      const trapTab = (event: KeyboardEvent) => {
+        if (event.key === "Tab") event.preventDefault();
+      };
+      instance.on("open", () => {
+        image.focus({ preventScroll: true });
+        document.addEventListener("keydown", trapTab);
+      });
+      instance.on("closed", () => {
+        document.removeEventListener("keydown", trapTab);
+        image.focus({ preventScroll: true });
+      });
+      image.addEventListener("keydown", keydown);
       return () => {
+        image.removeEventListener("keydown", keydown);
+        document.removeEventListener("keydown", trapTab);
         instance.detach();
       };
     }
@@ -31,6 +52,7 @@ export function ResilientImage({ src, fallbackSrc, fallback, zoom, ...attrs }: P
     <img
       key={current}
       {...attrs}
+      {...(zoom ? { role: "button", tabIndex: 0 } : {})}
       ref={ref}
       src={current}
       onError={() => setFailed((prev) => [...prev, current])}
@@ -47,6 +69,7 @@ export function ProfileImage({
   name: string;
   size: number;
 }) {
+  const { t } = useLocale();
   const letter = Array.from((name || "").trim())[0]?.toUpperCase() || "•";
   const fallback = (
     <span
@@ -59,7 +82,7 @@ export function ProfileImage({
   );
   return (
     <ResilientImage
-      alt=""
+      alt={props.zoom ? t("zoomImage") + " · " + name : ""}
       width={size}
       height={size}
       className={className}

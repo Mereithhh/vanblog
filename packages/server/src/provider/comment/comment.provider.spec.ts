@@ -14,6 +14,7 @@ function makeModels() {
     );
   return {
     conn,
+    ArticleModel: get('Article'),
     CommentModel: get('Comment'),
     CommentUserModel: get('CommentUser'),
     CommentReactionModel: get('CommentReaction'),
@@ -45,7 +46,7 @@ describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
   });
 
   it('supports threaded comments, deduped likes (#257), required email (#66), and reactions (#393)', async () => {
-    const { conn, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
+    const { conn, ArticleModel, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
     let walineSetting: any = { ipQps: 0, requireEmail: true };
     const provider = new CommentProvider(
       CommentModel,
@@ -54,6 +55,7 @@ describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
       { getWalineSetting: async () => walineSetting } as any,
       { getSiteInfo: async () => ({ siteName: 'TestBlog', baseUrl: 'http://localhost' }) } as any,
       { sign: () => 'jwt-token', verify: () => null } as any,
+      ArticleModel,
     );
 
     // Require email when enabled (#66)
@@ -107,8 +109,39 @@ describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
 
     conn.sqlite.close();
   });
+  it('joins numeric and named discussions without crossing numeric pathname collisions', async () => {
+    const { conn, ArticleModel, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
+    const provider = new CommentProvider(
+      CommentModel, CommentUserModel, CommentReactionModel,
+      { getWalineSetting: async () => ({ ipQps: 0 }) } as any,
+      { getSiteInfo: async () => ({ siteName: 'Test' }) } as any,
+      {} as any, ArticleModel,
+    );
+    try {
+      await ArticleModel.create({ id: 4, title: 'Walk', pathname: 'walk' });
+      const post = (url: string, comment: string, pid?: number) =>
+        provider.createComment({ url, nick: 'Reader', comment, pid }, {});
+      const root = await post('/post/4', 'Old comment');
+      await CommentModel.updateOne({ id: root.id }, { url: '/post/4' });
+      await post('/post/walk', 'New reply', root.id);
+      await post('/post/walk', 'New root');
+      expect(await provider.getCommentCounts(['/post/walk', '/post/4'])).toEqual([3, 3]);
+      const list = await provider.listPublicComments({ path: '/post/4', pageSize: 1 });
+      expect(list.totalPages).toBe(2);
+      expect(list.count).toBe(3);
+      await ArticleModel.create({ id: 9, title: 'Other', pathname: '4' });
+      expect(await provider.getCommentCounts(['/post/walk', '/post/4'])).toEqual([1, 2]);
+      const legacy = await provider.listPublicComments({ path: '/post/4' });
+      expect(legacy.data[0].children).toHaveLength(1);
+      expect(legacy.data[0].children[0].replyTo).toBe('Reader');
+      await expect(post('/post/walk', 'Wrong thread', root.id)).rejects.toThrow();
+    } finally {
+      conn.sqlite.close();
+    }
+  });
+
   it('previews and merges a Waline export without granting privileges or exposing private data', async () => {
-    const { conn, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
+    const { conn, ArticleModel, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
     const provider = new CommentProvider(
       CommentModel,
       CommentUserModel,
@@ -122,6 +155,7 @@ describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
       } as any,
       { getSiteInfo: async () => ({ siteName: 'Test', baseUrl: 'http://localhost' }) } as any,
       {} as any,
+      ArticleModel,
     );
     const post = { url: '/post', comment: 'test', nick: 'guest' };
     const payload = {

@@ -65,10 +65,11 @@ export default function (props: {
           <p className="mb-2 text-gray-600 dark:text-dark ">
             {locale === "zh-CN" ? LOCKED_ARTICLE_PROMPT : t("lockedPrompt")}
           </p>
-          <div className="flex items-center">
+          <form className="flex items-center" onSubmit={(event) => { event.preventDefault(); void handleClick(); }}>
             <div className=" bg-gray-100 rounded-md dark:bg-dark-2 overflow-hidden flex-grow">
               <input
                 type="password"
+                aria-label={t("passwordPlaceholder")}
                 value={value}
                 onChange={(ev) => {
                   setValue(ev.currentTarget.value);
@@ -85,12 +86,12 @@ export default function (props: {
               ></input>
             </div>
             <button
-              onClick={handleClick}
+              type="submit"
               className="flex-grow-0 text-gray-500 dark:text-dark ml-2 rounded-md dark:bg-dark-2 bg-gray-200 transition-all hover:text-lg  w-20 h-8"
             >
               {t("confirm")}
             </button>
-          </div>
+          </form>
         </div>
       </Loading>
     </>

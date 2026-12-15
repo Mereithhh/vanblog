@@ -18,6 +18,7 @@ import { useLocale } from "../../utils/localeContext";
 
 export default function (props: {
   id: number | string;
+  articleId?: number;
   title: string;
   updatedAt: Date;
   createdAt: Date;
@@ -87,11 +88,12 @@ export default function (props: {
         id="post-card"
         className="overflow-hidden post-card bg-white card-shadow py-4 px-1 sm:px-3 md:py-6 md:px-5 dark:bg-dark  dark:nav-shadow-dark"
       >
-        {props.type == "article" && (
+        {props.type == "article" && !lock && (
           <ArticleCover src={props.cover} alt={props.title} />
         )}
         {props.top != 0 && <TopPinIcon></TopPinIcon>}
         <Title
+          articleId={props.articleId}
           type={props.type}
           id={props.id}
           title={props.title}
@@ -180,7 +182,8 @@ export default function (props: {
         ></div>
       </div>
       {props.type != "overview" && (
-        <WaLine enable={props.enableComment} visible={true} />
+        <WaLine enable={props.enableComment} visible={true}
+          path={props.type === "article" ? `/post/${encodeURIComponent(props.id)}` : undefined} />
       )}
     </div>
   );

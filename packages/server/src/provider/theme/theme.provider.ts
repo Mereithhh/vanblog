@@ -12,6 +12,7 @@ export interface ThemeLayoutBlueprint {
   heroDarkGradient?: string;
   heroTagline?: string;
   cardColumns?: 1 | 2 | 3;
+  authorSidebar?: boolean;
   railBg?: string;
   terminalPrompt?: boolean;
   brutalist?: boolean;
@@ -19,7 +20,7 @@ export interface ThemeLayoutBlueprint {
 
 export const THEME_LAYOUT_BLUEPRINTS: Record<string, ThemeLayoutBlueprint> = {
   default: { shell: 'classic', header: 'classic', cardColumns: 1 },
-  'vanblog-v2': { shell: 'studio', header: 'studio', cardColumns: 2 },
+  'vanblog-v2': { shell: 'studio', header: 'studio', cardColumns: 1, authorSidebar: true },
   'editorial-serif': { shell: 'next-rail', header: 'folio', railBg: '#2b241f', cardColumns: 1 },
   'minimal-mono': { shell: 'cactus', header: 'line', terminalPrompt: false, cardColumns: 1 },
   'midnight-ocean': {
@@ -151,31 +152,31 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
   {
     themeId: 'vanblog-v2',
     name: 'VanBlog Studio',
-    version: '2.0.1',
+    version: '2.1.0',
     author: 'Mereith',
-    description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
+    description: '文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。',
     active: false,
     builtin: true,
     manifest: {
       category: 'modern',
-      inspiration: 'VanBlog 2.0 · Linear & Vercel Studio',
+      inspiration: 'VanBlog 0.54.0 · Studio',
       tags: ['v2-flagship', 'modern', 'i18n', 'minimal'],
       previewColor: '#18181b',
-      previewBg: '#fafafa',
+      previewBg: '#f2f5f9',
       previewCard: '#ffffff',
       supportsDark: true,
       i18n: {
         'zh-CN': {
           name: 'VanBlog Studio',
-          description: '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。',
+          description: '文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。',
         },
         en: {
           name: 'VanBlog Studio',
-          description: 'Feature your latest story above a two-column digest. Posts without a cover get an illustration.',
+          description: 'A single column of posts with centered titles and an author sidebar on desktop. Only covers you choose appear.',
         },
         'zh-TW': {
           name: 'VanBlog Studio',
-          description: '首頁突出第一篇文章，其餘文章分兩欄展示。沒有封面時自動產生插圖。',
+          description: '文章單欄排列，標題置中，桌面版右側顯示作者資料。只顯示你設定的封面。',
         },
       },
       configSchema: SHARED_CONFIG_SCHEMA,
@@ -187,15 +188,15 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
         '-apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", sans-serif',
       accentColor: '#2563eb',
     },
-    customCss: `html:not(.dark) body { background-color: #fafafa; color: #09090b; }
-html:not(.dark) #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e4e4e7 !important; box-shadow: none !important; }
-html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #ffffff !important; border: 1px solid #e4e4e7 !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+    customCss: `html:not(.dark) body { background-color: #f2f5f9; color: #202b3c; }
+html:not(.dark) #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(255, 255, 255, 0.82) !important; border-bottom: 1px solid #e2e7ee !important; box-shadow: none !important; }
+html:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #ffffff !important; border: 1px solid #e2e7ee !important; border-radius: 12px !important; box-shadow: 0 2px 6px rgba(32, 43, 60, 0.055) !important; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
 html:not(.dark) body .post-card:not([data-post-type="article"] > .post-card):hover { border-color: #d4d4d8 !important; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.05) !important; }
-html.dark body { background-color: #09090b; color: #fafafa; }
-html.dark #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #27272a !important; box-shadow: none !important; }
-html.dark .post-card, html.dark .card-shadow { background-color: #111113 !important; border: 1px solid #27272a !important; border-radius: 12px !important; box-shadow: none !important; }
+html.dark body { background-color: #10141b; color: #fafafa; }
+html.dark #nav { backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); background-color: rgba(9, 9, 11, 0.82) !important; border-bottom: 1px solid #2c3441 !important; box-shadow: none !important; }
+html.dark .post-card, html.dark .card-shadow { background-color: #191e27 !important; border: 1px solid #2c3441 !important; border-radius: 12px !important; box-shadow: none !important; }
 html.dark .post-card:not([data-post-type="article"] > .post-card):hover { border-color: #3f3f46 !important; }
-.post-card h1, .post-card h2 { letter-spacing: -0.025em; font-weight: 700; }
+.post-card h1, .post-card h2 { letter-spacing: 0; font-weight: 600; }
 .markdown-body { line-height: 1.85; font-size: 1rem; }
 .markdown-body pre { border-radius: 10px !important; border: 1px solid rgba(148, 163, 184, 0.2); }
 .markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #2563eb); border-radius: 0 8px 8px 0; background: rgba(37, 99, 235, 0.04); padding: 0.65rem 1rem; }`,
@@ -683,10 +684,13 @@ html.dark body { background: #15191c; }
   },
 ];
 
-// Fingerprints of the unmodified v2.1.0 catalog. Upgrades must never
+// Fingerprints of previously shipped, unmodified styles. Upgrades must never
 // overwrite CSS edited in the admin, even when the metadata version changes.
-const PREVIOUS_BUILTIN_CSS: Record<string, string> = {
-  'vanblog-v2': 'ec612447ce9116257fd457d588a0f353b569efc27ea9d4ae6bf1b31f9bd08c3d',
+const PREVIOUS_BUILTIN_CSS: Record<string, string | string[]> = {
+  'vanblog-v2': [
+    'ec612447ce9116257fd457d588a0f353b569efc27ea9d4ae6bf1b31f9bd08c3d',
+    '126e559d282473253ec21e96311e0bb81706ac9f62848935e686484723612c76',
+  ],
   'editorial-serif': 'eaecb619edab5cb2f259884da2ab7a40b4060a53e73fdb5ab3a8150c75b76677',
   'minimal-mono': '6eb89b0db804545799eb003e7e5b45e576bf4799545039e88ce2c472d4238ae4',
   'midnight-ocean': 'e0a48800cfee8845dffe1b932a3d07449260f8e51c58f91ac0abbe30ed931fcd',
@@ -836,12 +840,15 @@ export class ThemeProvider {
           (found.manifest as any)?.layout?.shell !== seed.manifest.layout.shell ||
           !(found.manifest as any)?.layout?.header;
         if (needsMetadataSync && found.builtin) {
-          const upgradeCss = PREVIOUS_BUILTIN_CSS[seed.themeId] ===
-            createHash('sha256').update(found.customCss || '').digest('hex');
+          const previous = PREVIOUS_BUILTIN_CSS[seed.themeId];
+          const hash = createHash('sha256').update(found.customCss || '').digest('hex');
+          const upgradeCss = Array.isArray(previous) ? previous.includes(hash) : previous === hash;
           await this.themeModel.updateOne(
             { themeId: seed.themeId },
             {
               ...(upgradeCss ? { customCss: seed.customCss } : {}),
+              ...(seed.themeId === 'vanblog-v2' && found.description === '首页突出第一篇文章，其余文章分两栏展示。如果没配封面，会自动生成插图。'
+                ? { description: seed.description } : {}),
               author: seed.author,
               version: seed.version,
               manifest: {
@@ -896,6 +903,9 @@ export class ThemeProvider {
       chunks.push(
         `@media (min-width: 1024px) { .vanblog-main-grid:not(:has(#toc-card)) { max-width: 820px; margin-left: auto; margin-right: auto; } }`,
       );
+    }
+    if (cfg.centeredLayout && theme.themeId === 'vanblog-v2') {
+      chunks.push('.studio-feed { --studio-columns: minmax(0, 1fr); }');
     }
     const codeThemeCss = compileCodeThemeCss(cfg.codeTheme);
     if (codeThemeCss) {

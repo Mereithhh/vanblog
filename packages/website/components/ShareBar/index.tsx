@@ -12,7 +12,10 @@ export default function ShareBar(props: { title: string }) {
   const handleCopy = () => {
     const url = getUrl();
     if (!url) return;
-    copy(url);
+    if (!copy(url)) {
+      toast.error(t("copyFailed"));
+      return;
+    }
     setCopied(true);
     toast.success(t("copiedToast"));
     setTimeout(() => setCopied(false), 2000);
@@ -24,8 +27,8 @@ export default function ShareBar(props: { title: string }) {
       try {
         await navigator.share({ title: props.title, url });
         return;
-      } catch {
-        // user canceled
+      } catch (error) {
+        if ((error as Error)?.name === "AbortError") return;
       }
     }
     handleCopy();

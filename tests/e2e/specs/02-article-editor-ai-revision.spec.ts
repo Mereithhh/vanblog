@@ -148,5 +148,13 @@ test.describe('02 - Articles, Image Hosting, AI Polish & Revision History', () =
     await expect(page.locator('body')).toContainText('VanBlog v1.0 架构解析');
     await expect(page.locator('body')).toContainText('支持 Drizzle SQLite 与原生评论系统');
     await expect(page.locator('.vanblog-share-bar')).toContainText('快捷分享');
+    // The public slug must never become the numeric write identifier.
+    await expect(page.locator('.post-edit')).toHaveAttribute('href', `/admin/editor?type=article&id=${createdArt.id}`);
+    const offset = await page.locator('.reader-title').evaluate(title => {
+      const card = title.closest('.post-card')!.getBoundingClientRect();
+      const text = title.getBoundingClientRect();
+      return Math.abs((card.left + card.right - text.left - text.right) / 2);
+    });
+    expect(offset).toBeLessThan(1);
   });
 });

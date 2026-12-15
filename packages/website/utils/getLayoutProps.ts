@@ -17,6 +17,7 @@ export interface ThemeLayoutBlueprint {
   heroDarkGradient?: string;
   heroTagline?: string;
   cardColumns?: 1 | 2 | 3;
+  authorSidebar?: boolean;
   railBg?: string;
   terminalPrompt?: boolean;
   brutalist?: boolean;

@@ -1,14 +1,17 @@
 import { HEADER_ACTION_LABELS } from "../NavBar/a11y";
 
+import { useLocale } from "../../utils/localeContext";
+
 export default function () {
+  const { locale, t } = useLocale();
   return (
     <a
       href="/admin"
       target="_blank"
       rel="noopener noreferrer"
       className="hidden md:flex items-center cursor-pointer hover:scale-125 transform transition-all mr-4 sm:-ml-2 lg:ml-2 fill-gray-600 dark:text-dark"
-      title={HEADER_ACTION_LABELS.admin}
-      aria-label={HEADER_ACTION_LABELS.admin}
+      title={locale === "zh-CN" ? HEADER_ACTION_LABELS.admin : t("admin")}
+      aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.admin : t("admin")}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
