@@ -8,7 +8,10 @@ import { pickClientIp, getNetIp } from '../log/utils';
 function makeModels() {
   const conn = createSqliteConnection(':memory:');
   const get = (name: string) =>
-    createSqliteModel(conn.db, SQLITE_TABLE_MAPPINGS.find((m) => m.name === name)!);
+    createSqliteModel(
+      conn.db,
+      SQLITE_TABLE_MAPPINGS.find((m) => m.name === name)!,
+    );
   return {
     conn,
     CommentModel: get('Comment'),
@@ -19,7 +22,9 @@ function makeModels() {
 
 describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
   it('escapes raw HTML and blocks javascript: URLs in comment markdown', () => {
-    const html = renderCommentMarkdown('Hello <script>alert(1)</script> [click](javascript:alert(2))');
+    const html = renderCommentMarkdown(
+      'Hello <script>alert(1)</script> [click](javascript:alert(2))',
+    );
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('<a ');
     expect(html).not.toContain('href="javascript:');
@@ -101,5 +106,102 @@ describe('Built-in Comment System & Security (#615, #257, #66, #393)', () => {
     expect(list.data[0].children[0].replyTo).toBe('Alice');
 
     conn.sqlite.close();
+  });
+  it('previews and merges a Waline export without granting privileges or exposing private data', async () => {
+    const { conn, CommentModel, CommentUserModel, CommentReactionModel } = makeModels();
+    const provider = new CommentProvider(
+      CommentModel,
+      CommentUserModel,
+      CommentReactionModel,
+      {
+        getWalineSetting: async () => ({
+          ipQps: 0,
+          commentAudit: true,
+          otherConfig: JSON.stringify({ SMTP_PASS: 'private', lang: 'en' }),
+        }),
+      } as any,
+      { getSiteInfo: async () => ({ siteName: 'Test', baseUrl: 'http://localhost' }) } as any,
+      {} as any,
+    );
+    const post = { url: '/post', comment: 'test', nick: 'guest' };
+    const payload = {
+      type: 'waline',
+      version: 1,
+      data: {
+        Users: [
+          {
+            objectId: 8,
+            email: 'private@example.org',
+            display_name: 'Writer',
+            password: 'secret',
+            type: 'administrator',
+          },
+        ],
+        Comment: [
+          { ...post, objectId: 3, pid: 2 },
+          { ...post, objectId: 2, pid: 'a', nick: 'Bob' },
+          {
+            ...post,
+            _id: { $oid: 'a' },
+            user_id: 8,
+            url: 'https://old.example/post/?q=2',
+            sticky: '0',
+            like: '4',
+            comment: '<script>unsafe</script>',
+            insertedAt: { $date: '2020-01-01T00:00:00Z' },
+          },
+          { ...post, objectId: 4, status: 'waiting' },
+          { ...post, objectId: 5, status: 'spam' },
+          { ...post, objectId: 6, pid: 999 },
+          { ...post, objectId: 7, pid: 7 },
+          { ...post, objectId: 9, pid: 'a', url: '/elsewhere' },
+          { ...post, objectId: 5 },
+        ],
+      },
+    };
+    try {
+      const config = await provider.getPublicCommentConfig();
+      expect(config).toHaveProperty('lang', 'en');
+      expect(config).not.toHaveProperty('SMTP_PASS');
+      await expect(provider.importWaline({ data: { Users: [] } }, false)).rejects.toThrow();
+      expect(await provider.importWaline(payload)).toEqual({
+        ready: 5,
+        invalid: 3,
+        skipped: 1,
+        imported: 0,
+      });
+      expect(await provider.getCommentCounts(['/post'])).toEqual([0]);
+      expect((await provider.importWaline(payload, false)).imported).toBe(5);
+      expect((await provider.importWaline(payload, false)).skipped).toBe(6);
+      const list = await provider.listPublicComments({ path: '/post' });
+      expect(list.count).toBe(3);
+      expect(JSON.stringify(list)).not.toContain('private@example.org');
+      const [root] = list.data;
+      expect(root).toMatchObject({
+        nick: 'Writer',
+        sticky: false,
+        like: 4,
+        isAdmin: false,
+        time: 1577836800000,
+      });
+      expect(root.comment).not.toContain('<script>');
+      expect(root.children[1]).toMatchObject({
+        rid: root.id,
+        pid: root.children[0].id,
+        replyTo: 'Bob',
+      });
+      const meta = { ip: '127.0.0.1', ua: '' };
+      await expect(
+        provider.createComment({ ...post, url: '/wrong', pid: root.id }, meta),
+      ).rejects.toThrow();
+      expect((await provider.createComment({ ...post, comment: 'new' }, meta)).status).toBe(
+        'waiting',
+      );
+      await expect(provider.createComment({ ...post, comment: 'new' }, meta)).rejects.toThrow(
+        /已经发过/,
+      );
+    } finally {
+      conn.sqlite.close();
+    }
   });
 });

@@ -46,6 +46,21 @@ export class AdminCommentController {
     return { statusCode: 200, data };
   }
 
+  @Get('setting')
+  async getSetting() {
+    const data = await this.settingProvider.getWalineSetting();
+    return { statusCode: 200, data };
+  }
+
+  @Put('setting')
+  async updateSetting(@Body() body: any) {
+    if (config.demo && config.demo == 'true') {
+      return { statusCode: 401, message: '演示站禁止修改此项！' };
+    }
+    const data = await this.settingProvider.updateWalineSetting(body);
+    return { statusCode: 200, data };
+  }
+
   @Put(':id')
   async update(@Param('id') id: string, @Body() body: any) {
     if (config.demo && config.demo == 'true') {
@@ -82,27 +97,19 @@ export class AdminCommentController {
     return { statusCode: 200, data };
   }
 
+  @Post('import-waline')
+  async importWaline(@Body() body: { payload: unknown; dryRun?: boolean }) {
+    if (config.demo === 'true') return { statusCode: 403, message: '演示站禁止导入评论' };
+    const data = await this.commentProvider.importWaline(body?.payload, body?.dryRun !== false);
+    return { statusCode: 200, data };
+  }
+
   @Post('migrate-waline')
   async migrateWaline() {
     if (config.demo && config.demo == 'true') {
       return { statusCode: 401, message: '演示站禁止修改此项！' };
     }
     const data = await this.commentProvider.migrateFromLegacyWaline();
-    return { statusCode: 200, data };
-  }
-
-  @Get('setting')
-  async getSetting() {
-    const data = await this.settingProvider.getWalineSetting();
-    return { statusCode: 200, data };
-  }
-
-  @Put('setting')
-  async updateSetting(@Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
-    const data = await this.settingProvider.updateWalineSetting(body);
     return { statusCode: 200, data };
   }
 }

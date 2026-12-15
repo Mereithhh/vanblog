@@ -9,10 +9,14 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
     const token = await getAdminToken(request);
 
     // Disable IP QPS rate limit for rapid E2E test actions
-    await request.put('/api/admin/comment/setting', {
+    const setting = await request.put('/api/admin/comment/setting', {
       headers: { token },
       data: { ipQps: 0, enableReaction: true },
     });
+
+    expect((await setting.json()).statusCode).toBe(200);
+    const saved = await request.get('/api/admin/comment/setting', { headers: { token } });
+    expect((await saved.json()).data.ipQps).toBe(0);
 
     await page.goto('/post/vanblog-v1-arch');
     await expect(page.locator('#waline')).toBeVisible({ timeout: 15000 });
@@ -61,11 +65,61 @@ test.describe('03 - Native Built-in Comment System E2E', () => {
     await page.getByRole('button', { name: '回复' }).first().click();
     await page.locator('[role="dialog"] textarea').fill('谢谢支持，这是博主回复！');
     await page.getByRole('button', { name: '发送回复' }).click();
-    await expect(page.locator('body')).toContainText('谢谢支持，这是博主回复！', { timeout: 10000 });
+    await expect(page.locator('body')).toContainText('谢谢支持，这是博主回复！', {
+      timeout: 10000,
+    });
 
     // Confirm threaded author reply appears on public article with 博主 badge
     await page.goto('/post/vanblog-v1-arch');
-    await expect(page.locator('#waline')).toContainText('谢谢支持，这是博主回复！', { timeout: 10000 });
+    await expect(page.locator('#waline')).toContainText('谢谢支持，这是博主回复！', {
+      timeout: 10000,
+    });
     await expect(page.locator('#waline')).toContainText('博主');
   });
+});
+
+test('previews Waline JSON locally, confirms once and renders imported comments', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  const url = '/post/vanblog-v1-arch';
+  const endpoint = '/api/admin/comment/import-waline';
+  const payload = {
+    type: 'waline',
+    version: 1,
+    data: {
+      Users: [{ objectId: 'writer', display_name: '旧站读者', password: 'must-not-upload' }],
+      Comment: [{ url, objectId: 'first', comment: '从旧站带来的 **留言**', user_id: 'writer' }],
+    },
+  };
+  const unauth = await request.post(endpoint, { data: { payload, dryRun: false } });
+  expect((await unauth.json()).statusCode).not.toBe(200);
+  await page.addInitScript((tok) => localStorage.setItem('token', tok), token);
+  await page.goto('/admin/site/comment');
+  const requests: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().endsWith(endpoint)) requests.push(req.postData() || '');
+  });
+  const file = {
+    name: 'waline.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(payload)),
+  };
+  const input = page.locator('input[type="file"][accept*=".json"]');
+  for (const accept of [false, true]) {
+    const dialog = page.waitForEvent('dialog');
+    const upload = input.setInputFiles(file);
+    const preview = await dialog;
+    expect(preview.message()).toContain('可导入 1');
+    if (accept) await preview.accept();
+    else await preview.dismiss();
+    await upload;
+    await expect(page.getByRole('button', { name: '导入 Waline JSON' })).toBeEnabled();
+  }
+  expect(requests.map((body) => JSON.parse(body).dryRun)).toEqual([true, true, false]);
+  expect(requests.join('')).not.toContain('must-not-upload');
+  await page.goto(url);
+  await expect(page.locator('#waline')).toContainText('旧站读者');
+  await expect(page.locator('#waline strong').filter({ hasText: '留言' })).toBeVisible();
 });

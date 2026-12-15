@@ -1,3 +1,5 @@
+import { planWalineImport } from './waline.migration';
+import { listThreads, saveComment } from './waline.adapter';
 import {
   BadRequestException,
   ForbiddenException,
@@ -23,7 +25,10 @@ import { MetaProvider } from '../meta/meta.provider';
 import { PipelineProvider } from '../pipeline/pipeline.provider';
 import { makeSalt, encryptPassword } from 'src/utils/crypto';
 import { isForceLoginCommentEnabled } from 'src/utils/walineLogin';
-import { parseWalineOtherConfig } from 'src/utils/walineExtra';
+import {
+  buildWalineClientOptionsFromOtherConfig,
+  parseWalineOtherConfig,
+} from 'src/utils/walineExtra';
 import { config as appConfig } from 'src/config';
 import { DATABASE_CONFIG_TOKEN, ResolvedDatabaseConfig } from 'src/database/database.module';
 import {
@@ -96,15 +101,15 @@ export class CommentProvider {
 
     const requireEmail = Boolean(
       raw.requireEmail === true ||
-        raw.requireEmail === 'true' ||
-        (Array.isArray(extra.requiredMeta) && extra.requiredMeta.includes('mail')),
+      raw.requireEmail === 'true' ||
+      (Array.isArray(extra.requiredMeta) && extra.requiredMeta.includes('mail')),
     );
 
     const requiredMeta: string[] = Array.isArray(extra.requiredMeta)
       ? extra.requiredMeta.map(String)
       : requireEmail
-      ? ['nick', 'mail']
-      : ['nick'];
+        ? ['nick', 'mail']
+        : ['nick'];
 
     const meta: string[] = Array.isArray(extra.meta)
       ? extra.meta.map(String)
@@ -123,19 +128,20 @@ export class CommentProvider {
     const pageSize = Math.min(50, Math.max(1, Number(raw.pageSize ?? extra.pageSize ?? 10) || 10));
     const commentAudit = Boolean(
       raw.commentAudit === true ||
-        raw.commentAudit === 'true' ||
-        extra.COMMENT_AUDIT === true ||
-        extra.COMMENT_AUDIT === 'true',
+      raw.commentAudit === 'true' ||
+      extra.COMMENT_AUDIT === true ||
+      extra.COMMENT_AUDIT === 'true',
     );
     const enableReaction =
       raw.enableReaction === false || raw.enableReaction === 'false' || extra.reaction === false
         ? false
         : true;
-    const reactions = Array.isArray(raw.reactions) && raw.reactions.length
-      ? raw.reactions.map(String)
-      : Array.isArray(extra.reaction) && extra.reaction.length
-      ? extra.reaction.map(String)
-      : DEFAULT_REACTIONS;
+    const reactions =
+      Array.isArray(raw.reactions) && raw.reactions.length
+        ? raw.reactions.map(String)
+        : Array.isArray(extra.reaction) && extra.reaction.length
+          ? extra.reaction.map(String)
+          : DEFAULT_REACTIONS;
 
     return {
       forceLoginComment,
@@ -159,7 +165,7 @@ export class CommentProvider {
       authorEmail: String(raw.authorEmail || ''),
       senderName: String(raw['sender.name'] || ''),
       senderEmail: String(raw['sender.email'] || ''),
-      extraClientOptions: extra,
+      extraClientOptions: buildWalineClientOptionsFromOtherConfig(raw.otherConfig),
     };
   }
 
@@ -182,6 +188,18 @@ export class CommentProvider {
     };
   }
 
+  // Imports and posts both allocate sequential IDs from the same collection.
+  private commentWrites: Promise<void> = Promise.resolve();
+
+  private serializeCommentWrite<T>(write: () => Promise<T>) {
+    const result = this.commentWrites.then(write);
+    this.commentWrites = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  }
+
   private async getNextCommentId(): Promise<number> {
     const [last] = await this.commentModel.find({}).sort({ id: -1 }).limit(1).exec();
     return last ? Number(last.id) + 1 : 1;
@@ -192,7 +210,10 @@ export class CommentProvider {
     return last ? Number(last.id) + 1 : 1;
   }
 
-  verifyAuthHeader(authHeader?: string, tokenHeader?: string): {
+  verifyAuthHeader(
+    authHeader?: string,
+    tokenHeader?: string,
+  ): {
     isAdmin: boolean;
     userId?: number;
     nick?: string;
@@ -238,7 +259,9 @@ export class CommentProvider {
     password: string;
     url?: string;
   }) {
-    const email = String(dto.email || '').trim().toLowerCase();
+    const email = String(dto.email || '')
+      .trim()
+      .toLowerCase();
     const displayName = String(dto.displayName || '').trim();
     const password = String(dto.password || '');
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -294,7 +317,9 @@ export class CommentProvider {
   }
 
   async loginCommentUser(dto: { email: string; password: string }) {
-    const email = String(dto.email || '').trim().toLowerCase();
+    const email = String(dto.email || '')
+      .trim()
+      .toLowerCase();
     const password = String(dto.password || '');
     const user = await this.commentUserModel.findOne({ email }).exec();
     if (!user) {
@@ -372,57 +397,27 @@ export class CommentProvider {
       .sort({ createdAt: 1 })
       .exec();
 
-    const roots = allApproved.filter((c) => !c.rid && !c.pid);
-    const childrenByRoot = new Map<number, any[]>();
-    for (const c of allApproved) {
-      if (c.rid || c.pid) {
-        const rootId = Number(c.rid || c.pid);
-        if (!childrenByRoot.has(rootId)) {
-          childrenByRoot.set(rootId, []);
-        }
-        childrenByRoot.get(rootId).push(c);
-      }
-    }
-
-    const sortedRoots = [...roots].sort((a, b) => {
-      if (Boolean(a.sticky) !== Boolean(b.sticky)) {
-        return a.sticky ? -1 : 1;
-      }
-      if (sortBy === 'like_desc') {
-        const diff = Number(b.like || 0) - Number(a.like || 0);
-        if (diff !== 0) return diff;
-      }
-      const ta = new Date(a.createdAt).getTime();
-      const tb = new Date(b.createdAt).getTime();
-      if (sortBy === 'insertedAt_asc') return ta - tb;
-      return tb - ta;
-    });
-
-    const totalRoots = sortedRoots.length;
-    const totalPages = Math.max(1, Math.ceil(totalRoots / pageSize));
-    const slice = sortedRoots.slice((page - 1) * pageSize, page * pageSize);
-
-    const data = slice.map((root) => {
-      const formatted = this.formatPublicComment(root, params.visitorKey || '', cfg);
-      const kids = (childrenByRoot.get(Number(root.id)) || []).map((k) => {
-        const kf = this.formatPublicComment(k, params.visitorKey || '', cfg);
-        const parent = allApproved.find((p) => Number(p.id) === Number(k.pid));
-        return {
-          ...kf,
-          replyTo: parent ? parent.nick : undefined,
-        };
-      });
-      formatted.children = kids;
-      return formatted;
-    });
-
+    const result = await listThreads(
+      allApproved,
+      url,
+      Number.isSafeInteger(page) ? page : 1,
+      Math.floor(pageSize),
+      sortBy,
+    );
+    const byId = new Map(allApproved.map((row) => [Number(row.id), row]));
+    const format = (id: unknown) =>
+      this.formatPublicComment(byId.get(Number(id)), params.visitorKey || '', cfg);
     return {
-      count: allApproved.length,
-      rootCount: totalRoots,
-      page,
-      pageSize,
-      totalPages,
-      data,
+      ...result,
+      data: result.data.map((root) => ({
+        ...format(root.objectId),
+        children: (
+          root.children as Array<{ objectId: number; reply_user?: { nick?: string } }>
+        ).map((child) => ({
+          ...format(child.objectId),
+          replyTo: child.reply_user?.nick,
+        })),
+      })),
     };
   }
 
@@ -499,58 +494,62 @@ export class CommentProvider {
     }
 
     const url = normalizeCommentUrl(input.url);
-    const hasForbidden = containsForbiddenWord(rawComment, cfg.forbiddenWords) ||
+    const hasForbidden =
+      containsForbiddenWord(rawComment, cfg.forbiddenWords) ||
       containsForbiddenWord(nick, cfg.forbiddenWords);
 
-    let status: CommentStatus = 'approved';
-    if (hasForbidden) {
-      status = 'spam';
-    } else if (cfg.commentAudit && !meta.authUser?.isAdmin) {
-      status = 'waiting';
-    }
-
-    let pid: number | undefined = input.pid ? Number(input.pid) : undefined;
-    let rid: number | undefined = input.rid ? Number(input.rid) : undefined;
-    let parentComment: any = null;
-    if (pid) {
-      parentComment = await this.commentModel.findOne({ id: pid }).exec();
-      if (parentComment) {
-        rid = parentComment.rid || parentComment.id;
-      } else {
-        pid = undefined;
-        rid = undefined;
-      }
-    }
-
-    const id = await this.getNextCommentId();
+    const parentId = Number(input.pid || input.rid);
+    const parentComment =
+      Number.isSafeInteger(parentId) && parentId > 0
+        ? await this.commentModel.findOne({ id: parentId, url }).exec()
+        : null;
+    if ((input.pid || input.rid) && !parentComment)
+      throw new BadRequestException('找不到本页要回复的评论');
+    const pid = parentComment?.id;
+    const rid = parentComment?.rid || pid;
     const uaInfo = parseUserAgentSummary(meta.ua);
     const renderedHtml = renderCommentMarkdown(rawComment);
     const avatar = resolveCommentAvatar(mail, meta.authUser?.avatar, cfg.avatarCdn);
 
-    const created = await this.commentModel.create({
-      id,
-      url,
-      nick,
-      mail,
-      link,
-      ip: meta.ip || '',
-      ua: meta.ua || '',
-      os: uaInfo.os,
-      browser: uaInfo.browser,
-      comment: renderedHtml,
-      rawComment,
-      status,
-      pid,
-      rid,
-      sticky: false,
-      like: 0,
-      likedBy: [],
-      userId: meta.authUser?.userId,
-      isAdmin: Boolean(meta.authUser?.isAdmin),
-      avatar,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    const created = await this.serializeCommentWrite(() =>
+      saveComment(
+        { url, nick, mail, link, pid, rid, comment: rawComment },
+        {
+          audit: cfg.commentAudit && !meta.authUser?.isAdmin,
+          spam: hasForbidden,
+          parent: parentComment,
+          duplicate: () =>
+            this.commentModel
+              .findOne({ url, nick, mail, link, rawComment, pid: pid ?? null })
+              .exec(),
+          persist: async (status) =>
+            this.commentModel.create({
+              id: await this.getNextCommentId(),
+              url,
+              nick,
+              mail,
+              link,
+              ip: meta.ip || '',
+              ua: meta.ua || '',
+              os: uaInfo.os,
+              browser: uaInfo.browser,
+              comment: renderedHtml,
+              rawComment,
+              status,
+              pid,
+              rid,
+              sticky: false,
+              like: 0,
+              likedBy: [],
+              userId: meta.authUser?.userId,
+              isAdmin: Boolean(meta.authUser?.isAdmin),
+              avatar,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+            }),
+        },
+      ),
+    );
 
     // Fire async notifications without blocking HTTP response
     this.dispatchNotifications(created, parentComment, cfg).catch((err) => {
@@ -648,7 +647,11 @@ export class CommentProvider {
       }
 
       // Notify parent commenter on reply
-      if (parentComment?.mail && parentComment.mail !== comment.mail && comment.status === 'approved') {
+      if (
+        parentComment?.mail &&
+        parentComment.mail !== comment.mail &&
+        comment.status === 'approved'
+      ) {
         await transporter.sendMail({
           from,
           to: parentComment.mail,
@@ -818,7 +821,14 @@ export class CommentProvider {
 
   async updateAdminComment(
     id: number,
-    patch: { status?: CommentStatus; sticky?: boolean; rawComment?: string; nick?: string; mail?: string; link?: string },
+    patch: {
+      status?: CommentStatus;
+      sticky?: boolean;
+      rawComment?: string;
+      nick?: string;
+      mail?: string;
+      link?: string;
+    },
   ) {
     const doc = await this.commentModel.findOne({ id: Number(id) }).exec();
     if (!doc) {
@@ -909,8 +919,8 @@ export class CommentProvider {
       const existing = item.legacyId
         ? await this.commentModel.findOne({ legacyId: item.legacyId }).exec()
         : item.id
-        ? await this.commentModel.findOne({ id: Number(item.id) }).exec()
-        : null;
+          ? await this.commentModel.findOne({ id: Number(item.id) }).exec()
+          : null;
       if (existing) continue;
       const id = item.id ? Number(item.id) : nextId++;
       if (id >= nextId) nextId = id + 1;
@@ -930,11 +940,30 @@ export class CommentProvider {
     return imported;
   }
 
+  async importWaline(payload: unknown, dryRun = true) {
+    return this.serializeCommentWrite(async () => {
+      const existing = await this.commentModel.find({}).exec();
+      const { rows, skipped, invalid } = planWalineImport(
+        payload,
+        existing,
+        await this.getNextCommentId(),
+      );
+      let imported = 0;
+      if (!dryRun) {
+        for (const row of rows) {
+          await this.commentModel.create(row);
+          imported++;
+        }
+      }
+      return { ready: rows.length, skipped, invalid, imported };
+    });
+  }
+
   /**
    * Automatically imports historical comments from legacy Waline MongoDB database (`waline.Comment`)
-   * so existing MongoDB users keep 100% of their comments when upgrading to the built-in system.
+   * using the same validation and deduplication as the JSON importer.
    */
-  async migrateFromLegacyWaline(): Promise<{ imported: number; skipped: number; source: string }> {
+  async migrateFromLegacyWaline() {
     const mongoUrl = this.dbConfig?.mongoUrl || appConfig.mongoUrl;
     const walineDbName = appConfig.walineDB || 'waline';
     if (!mongoUrl || !mongoUrl.startsWith('mongodb')) {
@@ -949,8 +978,8 @@ export class CommentProvider {
       const targetCol = colNames.includes('Comment')
         ? 'Comment'
         : colNames.includes('comments')
-        ? 'comments'
-        : null;
+          ? 'comments'
+          : null;
       if (!targetCol) {
         return { imported: 0, skipped: 0, source: walineDbName };
       }
@@ -959,72 +988,24 @@ export class CommentProvider {
         return { imported: 0, skipped: 0, source: `${walineDbName}.${targetCol}` };
       }
 
-      const existingLegacy = await this.commentModel.find({ legacyId: { $exists: true } }).exec();
-      const legacyIdToNewId = new Map<string, number>();
-      for (const e of existingLegacy) {
-        if (e.legacyId) legacyIdToNewId.set(String(e.legacyId), Number(e.id));
-      }
-
-      let nextId = await this.getNextCommentId();
-      let imported = 0;
-      let skipped = 0;
-
-      // First pass: assign IDs
-      for (const wc of docs) {
-        const lid = String(wc._id);
-        if (!legacyIdToNewId.has(lid)) {
-          legacyIdToNewId.set(lid, nextId++);
-        }
-      }
-
-      for (const wc of docs) {
-        const lid = String(wc._id);
-        const already = existingLegacy.find((e) => String(e.legacyId) === lid);
-        if (already) {
-          skipped++;
-          continue;
-        }
-        const id = legacyIdToNewId.get(lid)!;
-        const pid = wc.pid ? legacyIdToNewId.get(String(wc.pid)) : undefined;
-        const rid = wc.rid ? legacyIdToNewId.get(String(wc.rid)) : undefined;
-        const uaInfo = parseUserAgentSummary(wc.ua);
-        const rawText = String(wc.comment || '');
-        const rendered = /<[a-z][\s\S]*>/i.test(rawText) ? rawText : renderCommentMarkdown(rawText);
-
-        await this.commentModel.create({
-          id,
-          url: normalizeCommentUrl(wc.url || '/'),
-          nick: wc.nick || '匿名',
-          mail: wc.mail || '',
-          link: sanitizeLinkUrl(wc.link || ''),
-          ip: wc.ip || '',
-          ua: wc.ua || '',
-          os: uaInfo.os,
-          browser: uaInfo.browser,
-          comment: rendered,
-          rawComment: rawText,
-          status: wc.status === 'waiting' || wc.status === 'spam' ? wc.status : 'approved',
-          pid,
-          rid,
-          sticky: Boolean(wc.sticky),
-          like: Number(wc.like || 0),
-          likedBy: [],
-          isAdmin: wc.type === 'administrator',
-          avatar: resolveCommentAvatar(wc.mail || ''),
-          legacyId: lid,
-          createdAt: wc.insertedAt ? new Date(wc.insertedAt) : wc.createdAt ? new Date(wc.createdAt) : new Date(),
-          updatedAt: wc.updatedAt ? new Date(wc.updatedAt) : new Date(),
-        });
-        imported++;
-      }
-
-      if (imported > 0) {
-        this.logger.log(`自动迁移历史 Waline 评论完成：导入 ${imported} 条，跳过 ${skipped} 条`);
-      }
-      return { imported, skipped, source: `${walineDbName}.${targetCol}` };
-    } catch (err: any) {
-      this.logger.warn(`迁移 Waline 评论跳过: ${err?.message || err}`);
-      return { imported: 0, skipped: 0, source: walineDbName };
+      const Users = colNames.includes('Users')
+        ? await walineDb
+            .collection('Users')
+            .find(
+              {},
+              {
+                projection: { objectId: 1, display_name: 1, email: 1, url: 1 },
+              },
+            )
+            .toArray()
+        : [];
+      const result = await this.importWaline({ Comment: docs, Users }, false);
+      return { ...result, source: `${walineDbName}.${targetCol}` };
+    } catch {
+      this.logger.warn('无法完成旧 Waline 评论迁移，请检查 MongoDB 连接和数据后重试');
+      throw new BadRequestException(
+        '迁移未完成。检查旧数据库连接和数据后可重试，已导入的评论会跳过。',
+      );
     } finally {
       if (client) {
         await client.close().catch(() => {});

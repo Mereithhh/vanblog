@@ -221,6 +221,8 @@ export const api = {
     apiFetch(`/api/admin/comment/${id}/reply`, { method: 'POST', body: { comment } }),
   deleteComment: (id: number | string) =>
     apiFetch(`/api/admin/comment/${id}`, { method: 'DELETE' }),
+  importWaline: (payload: unknown, dryRun: boolean) =>
+    apiFetch('/api/admin/comment/import-waline', { method: 'POST', body: { payload, dryRun } }),
   migrateWaline: () => apiFetch('/api/admin/comment/migrate-waline', { method: 'POST' }),
 
   // Images / Media

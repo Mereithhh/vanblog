@@ -76,9 +76,9 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.6.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.1)** lets you use one model for editing, another for summaries and a tool-capable model for VanBlog Agent. Search the models available to your account and test text replies and tool calls. Existing settings remain the default.
+**[v2.6.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.2)** lets you preview a Waline export and import comments with replies, likes and moderation status. Existing VanBlog comments stay in place.
 
-[Try free or local models](https://vanblog.mereith.com/en/features/ai-mcp) · [How to update](https://vanblog.mereith.com/en/guide/update)
+[Import comments](https://vanblog.mereith.com/en/guide/backup) · [How to update](https://vanblog.mereith.com/en/guide/update)
 
 ## A look inside
 

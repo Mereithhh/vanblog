@@ -80,9 +80,9 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 近期变化
 
-**[v2.6.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.1)** 可以为润色、扩写、摘要和博客助手分别选模型。填好密钥就能搜索模型，测试它能不能回复文字、调用工具。原来的连接会保留为默认模型。
+**[v2.6.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.2)** 支持从 Waline 导入旧评论，先预览再确认，保留回复关系、点赞数和审核状态。已有的 VanBlog 评论无需重新导入。
 
-[试试免费或本地模型](https://vanblog.mereith.com/features/ai-mcp) · [更新指南](https://vanblog.mereith.com/guide/update)
+[迁移评论](https://vanblog.mereith.com/features/comment) · [更新指南](https://vanblog.mereith.com/guide/update)
 
 ## 实际界面
 
