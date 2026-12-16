@@ -157,6 +157,15 @@ export class SettingProvider {
   toPlainWalineSetting(value: any): WalineSetting {
     const raw = value && typeof value.toObject === 'function' ? value.toObject() : value;
     const plain = raw && typeof raw === 'object' ? { ...raw } : {};
+    // Older settings may store nested objects. Prefer explicit flat values, including false.
+    for (const key of ['enabled', 'host', 'port', 'user', 'password']) {
+      if (plain.smtp?.[key] != null) plain[`smtp.${key}`] ??= plain.smtp[key];
+    }
+    for (const key of ['name', 'email']) {
+      if (plain.sender?.[key] != null) plain[`sender.${key}`] ??= plain.sender[key];
+    }
+    delete plain.smtp;
+    delete plain.sender;
     return {
       email: process.env.EMAIL || undefined,
       'smtp.enabled': false,

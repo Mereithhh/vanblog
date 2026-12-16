@@ -18,6 +18,7 @@ import { DraftProvider } from 'src/provider/draft/draft.provider';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { config } from 'src/config';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
+import { PluginProvider } from 'src/provider/plugin/plugin.provider';
 import { ApiToken } from 'src/provider/swagger/token';
 import { sanitizePagination } from 'src/utils/pagination';
 
@@ -30,6 +31,7 @@ export class DraftController {
     private readonly draftProvider: DraftProvider,
     private readonly isrProvider: ISRProvider,
     private readonly pipelineProvider: PipelineProvider,
+    private readonly pluginProvider: PluginProvider,
   ) {}
 
   @Get('/')
@@ -131,6 +133,7 @@ export class DraftController {
     const data = await this.draftProvider.publish(id, publishDto);
     this.isrProvider.activeAll('发布草稿触发增量渲染！');
     this.pipelineProvider.dispatchEvent('afterUpdateArticle', data);
+    this.pluginProvider.articlePublished(data);
     return {
       statusCode: 200,
       data,

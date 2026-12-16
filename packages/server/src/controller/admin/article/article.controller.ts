@@ -201,7 +201,7 @@ export class ArticleController {
       postId: data.id,
     });
     this.pipelineProvider.dispatchEvent('afterUpdateArticle', data);
-    this.pluginProvider?.runHook('afterCreateArticle', { article: data }).catch(() => {});
+    this.pluginProvider?.articlePublished(data);
     return {
       statusCode: 200,
       data,

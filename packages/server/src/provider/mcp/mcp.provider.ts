@@ -10,7 +10,7 @@ import { AnalysisProvider } from '../analysis/analysis.provider';
 import { ISRProvider } from '../isr/isr.provider';
 import { RevisionProvider } from '../revision/revision.provider';
 import { ThemeProvider } from '../theme/theme.provider';
-import { PluginProvider } from '../plugin/plugin.provider';
+import { pluginConfigWithoutWebhook, PluginProvider } from '../plugin/plugin.provider';
 import { AiProvider } from '../ai/ai.provider';
 import { SettingProvider } from '../setting/setting.provider';
 import { CustomPageProvider } from '../customPage/customPage.provider';
@@ -662,7 +662,7 @@ function sanitizeWalineSetting(raw: any): Record<string, any> {
   if (!raw || typeof raw !== 'object') return {};
   const clone: Record<string, any> = { ...raw };
   for (const key of Object.keys(clone)) {
-    if (/pass|secret|token|key/i.test(key) && clone[key]) {
+    if (/pass|secret|token|key|webhook/i.test(key) && clone[key]) {
       clone[key] = '********';
     }
   }
@@ -1036,6 +1036,7 @@ export class McpProvider {
         } as any);
         await this.metaProvider.updateTotalWords('MCP 创建文章');
         this.isrProvider.activeAll('MCP 创建文章触发增量渲染');
+        this.pluginProvider.articlePublished(created);
         return created;
       }
 
@@ -1119,6 +1120,7 @@ export class McpProvider {
         await this.draftProvider.deleteById(id);
         await this.metaProvider.updateTotalWords('MCP 发布草稿');
         this.isrProvider.activeAll('MCP 发布草稿触发增量渲染');
+        this.pluginProvider.articlePublished(published);
         return published;
       }
 
@@ -1383,7 +1385,7 @@ export class McpProvider {
           description: p.description,
           enabled: Boolean(p.enabled),
           builtin: Boolean(p.builtin),
-          config: p.config || {},
+          config: pluginConfigWithoutWebhook(p),
           configSchema: p.manifest?.configSchema || [],
         }));
       }
@@ -1398,7 +1400,7 @@ export class McpProvider {
           pluginId: updated?.pluginId,
           name: updated?.name,
           enabled: Boolean(updated?.enabled),
-          config: updated?.config,
+          config: pluginConfigWithoutWebhook(updated),
         };
       }
 

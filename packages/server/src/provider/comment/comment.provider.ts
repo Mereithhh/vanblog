@@ -14,8 +14,8 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { Model } from 'mongoose';
-import nodemailer from 'nodemailer';
-import axios from 'axios';
+import { postNotificationWebhook } from 'src/utils/notificationWebhook';
+import { sendCommentMail } from './comment.notifications';
 import { MongoClient } from 'mongodb';
 import { ArticleDocument } from 'src/scheme/article.schema';
 import { tryParseNumericId } from 'src/utils/numericId';
@@ -25,6 +25,7 @@ import { CommentReactionDocument } from 'src/scheme/commentReaction.schema';
 import { SettingProvider } from '../setting/setting.provider';
 import { MetaProvider } from '../meta/meta.provider';
 import { PipelineProvider } from '../pipeline/pipeline.provider';
+import { PluginProvider } from '../plugin/plugin.provider';
 import { makeSalt, encryptPassword } from 'src/utils/crypto';
 import { isForceLoginCommentEnabled } from 'src/utils/walineLogin';
 import {
@@ -35,6 +36,7 @@ import { config as appConfig } from 'src/config';
 import { DATABASE_CONFIG_TOKEN, ResolvedDatabaseConfig } from 'src/database/database.module';
 import {
   containsForbiddenWord,
+  escapeCommentHtml,
   hashVisitorIdentity,
   normalizeCommentUrl,
   parseUserAgentSummary,
@@ -95,6 +97,7 @@ export class CommentProvider {
     @InjectModel('Article') private readonly articleModel: Model<ArticleDocument>,
     @Optional() private readonly pipelineProvider?: PipelineProvider,
     @Optional() @Inject(DATABASE_CONFIG_TOKEN) private readonly dbConfig?: ResolvedDatabaseConfig,
+    @Optional() private readonly pluginProvider?: PluginProvider,
   ) {}
 
   async getRuntimeSetting(): Promise<CommentRuntimeSetting> {
@@ -159,15 +162,15 @@ export class CommentProvider {
       avatarCdn: String(raw.avatarCdn || extra.GRAVATAR_STR || 'https://cravatar.cn/avatar'),
       meta,
       requiredMeta,
-      webhook: String(raw.webhook || ''),
+      webhook: String(raw.webhook || '').trim(),
       smtpEnabled: Boolean(raw['smtp.enabled'] === true || raw['smtp.enabled'] === 'true'),
-      smtpHost: String(raw['smtp.host'] || ''),
-      smtpPort: Number(raw['smtp.port'] || 465),
-      smtpUser: String(raw['smtp.user'] || ''),
+      smtpHost: String(raw['smtp.host'] || '').trim(),
+      smtpPort: Number(raw['smtp.port'] ?? 465),
+      smtpUser: String(raw['smtp.user'] || '').trim(),
       smtpPassword: String(raw['smtp.password'] || ''),
-      authorEmail: String(raw.authorEmail || ''),
-      senderName: String(raw['sender.name'] || ''),
-      senderEmail: String(raw['sender.email'] || ''),
+      authorEmail: String(raw.authorEmail || '').trim(),
+      senderName: String(raw['sender.name'] || '').trim(),
+      senderEmail: String(raw['sender.email'] || '').trim(),
       extraClientOptions: buildWalineClientOptionsFromOtherConfig(raw.otherConfig),
     };
   }
@@ -615,105 +618,109 @@ export class CommentProvider {
     return this.formatPublicComment(created, visitorKey, cfg);
   }
 
+  async testNotification(channel: 'smtp' | 'webhook') {
+    const cfg = await this.getRuntimeSetting();
+    const siteInfo = await this.metaProvider.getSiteInfo();
+    const siteName = siteInfo?.siteName || 'VanBlog';
+    if (channel === 'smtp') {
+      return sendCommentMail(cfg, siteName, {
+        to: cfg.authorEmail,
+        subject: `[${siteName}] 评论通知测试`,
+        html: '<p>这是 VanBlog 发送的测试邮件，未创建评论。</p>',
+      });
+    }
+    if (channel === 'webhook') {
+      return postNotificationWebhook(cfg.webhook, {
+        type: 'new_comment',
+        data: {
+          test: true,
+          comment: {
+            id: 0,
+            url: '/',
+            pageUrl: siteInfo?.baseUrl || '/',
+            nick: 'VanBlog',
+            comment: '评论通知测试',
+            status: 'approved',
+            createdAt: new Date(),
+          },
+          reply: null,
+        },
+      });
+    }
+    throw new BadRequestException('请选择 SMTP 或 Webhook');
+  }
+
   private async dispatchNotifications(
-    comment: any,
-    parentComment: any,
+    comment: CommentDocument,
+    parent: CommentDocument | null,
     cfg: CommentRuntimeSetting,
   ) {
+    const payload = {
+      comment: {
+        id: comment.id,
+        url: comment.url,
+        nick: comment.nick,
+        content: comment.rawComment,
+        status: comment.status,
+      },
+    };
+    // A slow or failing hook must not delay mail or another channel.
+    this.pipelineProvider
+      ?.dispatchEvent('afterComment', payload)
+      .catch(() => this.logger.warn('Comment pipeline failed'));
+    this.pluginProvider
+      ?.runHook('afterComment', payload)
+      .catch(() => this.logger.warn('Comment plugin dispatch failed'));
+    if (!cfg.webhook && !cfg.smtpEnabled) return;
+
     const siteInfo = await this.metaProvider.getSiteInfo();
     const siteName = siteInfo?.siteName || 'VanBlog';
     const baseUrl = (siteInfo?.baseUrl || '').replace(/\/+$/, '');
     const pageUrl = `${baseUrl}${comment.url}`;
-
-    // Webhook
     if (cfg.webhook) {
-      try {
-        await axios.post(
-          cfg.webhook,
-          {
-            type: 'new_comment',
-            data: {
-              comment: {
-                id: comment.id,
-                url: comment.url,
-                pageUrl,
-                nick: comment.nick,
-                mail: comment.mail,
-                comment: comment.rawComment,
-                status: comment.status,
-                createdAt: comment.createdAt,
-              },
-              reply: parentComment
-                ? {
-                    id: parentComment.id,
-                    nick: parentComment.nick,
-                    comment: parentComment.rawComment,
-                  }
-                : null,
-            },
-          },
-          { timeout: 5000 },
-        );
-      } catch (err: any) {
-        this.logger.warn(`Comment webhook failed: ${err?.message}`);
-      }
-    }
-
-    // Pipeline hook
-    if (this.pipelineProvider) {
-      try {
-        await this.pipelineProvider.dispatchEvent('afterComment' as any, {
+      postNotificationWebhook(cfg.webhook, {
+        type: 'new_comment',
+        data: {
           comment: {
             id: comment.id,
             url: comment.url,
+            pageUrl,
             nick: comment.nick,
-            content: comment.rawComment,
+            mail: comment.mail,
+            comment: comment.rawComment,
             status: comment.status,
+            createdAt: comment.createdAt,
           },
-        });
-      } catch {
-        // best-effort pipeline dispatch
-      }
-    }
-
-    // SMTP Email notification
-    if (cfg.smtpEnabled && cfg.smtpHost && cfg.smtpUser && cfg.smtpPassword) {
-      const transporter = nodemailer.createTransport({
-        host: cfg.smtpHost,
-        port: cfg.smtpPort,
-        secure: cfg.smtpPort === 465,
-        auth: {
-          user: cfg.smtpUser,
-          pass: cfg.smtpPassword,
+          reply: parent ? { id: parent.id, nick: parent.nick, comment: parent.rawComment } : null,
         },
-      });
-      const fromAddr = cfg.senderEmail || cfg.smtpUser;
-      const fromName = cfg.senderName || siteName;
-      const from = `"${fromName}" <${fromAddr}>`;
+      }).catch((err) => this.logger.warn(err.message));
+    }
+    if (!cfg.smtpEnabled) return;
 
-      // Notify author if commenter is not author
-      if (cfg.authorEmail && !comment.isAdmin && comment.mail !== cfg.authorEmail) {
-        await transporter.sendMail({
-          from,
-          to: cfg.authorEmail,
-          subject: `[${siteName}] 收到来自 ${comment.nick} 的新评论`,
-          html: `<p><strong>${comment.nick}</strong> 在 <a href="${pageUrl}">${comment.url}</a> 发表了评论：</p><blockquote>${comment.comment}</blockquote><p><a href="${baseUrl}/admin/site/comment">前往后台管理评论</a></p>`,
-        });
-      }
-
-      // Notify parent commenter on reply
-      if (
-        parentComment?.mail &&
-        parentComment.mail !== comment.mail &&
-        comment.status === 'approved'
-      ) {
-        await transporter.sendMail({
-          from,
-          to: parentComment.mail,
-          subject: `[${siteName}] ${comment.nick} 回复了您的评论`,
-          html: `<p><strong>${comment.nick}</strong> 回复了您在 <a href="${pageUrl}">${comment.url}</a> 的评论：</p><blockquote>${comment.comment}</blockquote><p><a href="${pageUrl}">查看完整对话</a></p>`,
-        });
-      }
+    const nick = escapeCommentHtml(comment.nick);
+    const link = `<a href="${escapeCommentHtml(pageUrl)}">${escapeCommentHtml(comment.url)}</a>`;
+    const quote = `<blockquote>${comment.comment}</blockquote>`;
+    // A visitor can type any address, including the author's. Only trust the authenticated role.
+    const notifyAuthor = !comment.isAdmin && !!cfg.authorEmail;
+    if (notifyAuthor) {
+      sendCommentMail(cfg, siteName, {
+        to: cfg.authorEmail,
+        subject: `[${siteName}] 收到来自 ${comment.nick} 的新评论`,
+        html: `<p><strong>${nick}</strong> 在 ${link} 发表了评论：</p>${quote}<p><a href="${escapeCommentHtml(baseUrl)}/admin/site/comment">前往后台管理评论</a></p>`,
+      }).catch((err) => this.logger.warn(err.message));
+    }
+    const replyTo = parent?.mail?.trim();
+    if (
+      replyTo &&
+      comment.status === 'approved' &&
+      replyTo.toLowerCase() !== comment.mail?.toLowerCase() &&
+      !(notifyAuthor && replyTo.toLowerCase() === cfg.authorEmail.toLowerCase())
+    ) {
+      sendCommentMail(cfg, siteName, {
+        to: replyTo,
+        subject: `[${siteName}] ${comment.nick} 回复了您的评论`,
+        html: `<p><strong>${nick}</strong> 回复了您在 ${link} 的评论：</p>${quote}<p><a href="${escapeCommentHtml(pageUrl)}">查看完整对话</a></p>`,
+      }).catch((err) => this.logger.warn(err.message));
     }
   }
 

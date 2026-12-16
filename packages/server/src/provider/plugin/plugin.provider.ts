@@ -4,6 +4,9 @@ import { Model } from 'mongoose';
 import * as vm from 'node:vm';
 import axios from 'axios';
 import { PluginDocument } from 'src/scheme/plugin.schema';
+import { Article } from 'src/scheme/article.schema';
+import { withoutArticleSecrets } from 'src/utils/articleAccess';
+import { postNotificationWebhook } from 'src/utils/notificationWebhook';
 import { ISRProvider } from '../isr/isr.provider';
 
 export type PluginHookName =
@@ -18,6 +21,13 @@ export type PluginHookName =
 
 function safeJson(obj: any): string {
   return JSON.stringify(obj ?? {}).replace(/</g, '\\u003c');
+}
+
+// A webhook URL can contain a token. Omitting it also keeps partial config updates safe.
+export function pluginConfigWithoutWebhook(plugin: Pick<PluginDocument, 'pluginId' | 'config'>) {
+  const config = { ...plugin.config };
+  if (plugin.pluginId === 'vanblog-webhook-notifier') delete config.webhookUrl;
+  return config;
 }
 
 export const BUILTIN_PLUGINS = [
@@ -801,7 +811,7 @@ export class PluginProvider {
       activePlugins: enabled.map((p) => ({
         pluginId: p.pluginId,
         name: p.name,
-        config: p.config || {},
+        config: pluginConfigWithoutWebhook(p),
       })),
     };
 
@@ -827,8 +837,13 @@ export class PluginProvider {
     return slots;
   }
 
-  async runHook(hook: PluginHookName, payload: Record<string, any> = {}) {
-    const plugins = await this.listPlugins();
+  articlePublished(article: Article) {
+    this.runHook('afterCreateArticle', { article })
+      .catch(() => this.logger.warn('Failed to dispatch article publish hooks'));
+  }
+
+  async runHook(hook: PluginHookName, payload: Record<string, any> = {}, target?: PluginDocument) {
+    const plugins = target ? [target] : await this.listPlugins();
     const enabled = plugins.filter((p) => p.enabled);
     const results: Array<{ pluginId: string; status: 'ok' | 'error'; output?: any; error?: string }> = [];
 
@@ -844,11 +859,14 @@ export class PluginProvider {
             ((hook === 'afterCreateArticle' && plugin.config?.notifyOnArticle !== false) ||
               (hook === 'afterComment' && plugin.config?.notifyOnComment !== false));
           if (shouldSend) {
-            await axios.post(
-              url,
-              { event: hook, data: payload, timestamp: new Date().toISOString() },
-              { timeout: 5000 },
-            );
+            const data = payload.article
+              ? { ...payload, article: withoutArticleSecrets(payload.article, true) }
+              : payload;
+            await postNotificationWebhook(url, {
+              event: hook,
+              data,
+              timestamp: new Date().toISOString(),
+            });
           }
           results.push({
             pluginId: plugin.pluginId,

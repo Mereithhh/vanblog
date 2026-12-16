@@ -274,6 +274,8 @@ export const api = {
   testCmsWebhook: () => apiFetch('/api/admin/cms/webhook/test', { method: 'POST' }),
 
   listPlugins: () => apiFetch('/api/admin/plugin'),
+  testWebhookPlugin: () =>
+    apiFetch('/api/admin/plugin/vanblog-webhook-notifier/test', { method: 'POST' }),
   updatePlugin: (pluginId: string, body: any) =>
     apiFetch(`/api/admin/plugin/${encodeURIComponent(pluginId)}`, { method: 'PUT', body }),
   installPlugin: (body: any) => apiFetch('/api/admin/plugin', { method: 'POST', body }),
@@ -325,6 +327,8 @@ export const api = {
   getLayoutConfig: () => apiFetch('/api/admin/setting/layout'),
   updateLayoutConfig: (body: any) => apiFetch('/api/admin/setting/layout', { method: 'PUT', body }),
   getWalineConfig: () => apiFetch('/api/admin/setting/waline'),
+  testCommentNotification: (channel: 'smtp' | 'webhook') =>
+    apiFetch('/api/admin/comment/setting/test', { method: 'POST', body: { channel } }),
   updateWalineConfig: (body: any) => apiFetch('/api/admin/setting/waline', { method: 'PUT', body }),
   getISRConfig: () => apiFetch('/api/admin/isr'),
   updateISRConfig: (body: any) => apiFetch('/api/admin/isr', { method: 'PUT', body }),

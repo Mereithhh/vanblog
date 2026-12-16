@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Post,
@@ -17,6 +18,7 @@ import { ApiToken } from 'src/provider/swagger/token';
 import { CommentProvider } from 'src/provider/comment/comment.provider';
 import { SettingProvider } from 'src/provider/setting/setting.provider';
 import { config } from 'src/config';
+import { isTrue } from 'src/utils/isTrue';
 
 @ApiTags('admin-comment')
 @UseGuards(...AdminGuard)
@@ -59,6 +61,13 @@ export class AdminCommentController {
     }
     const data = await this.settingProvider.updateWalineSetting(body);
     return { statusCode: 200, data };
+  }
+
+  @Post('setting/test')
+  async testNotification(@Body() body: { channel: 'smtp' | 'webhook' }) {
+    if (isTrue(config.demo)) throw new ForbiddenException('演示站禁止发送测试通知');
+    await this.commentProvider.testNotification(body?.channel);
+    return { statusCode: 200, data: { sent: true } };
   }
 
   @Put(':id')

@@ -44,6 +44,8 @@ export function normalizeCommentUrl(raw?: string): string {
   return cleaned;
 }
 
+export const escapeCommentHtml = md.utils.escapeHtml;
+
 export function renderCommentMarkdown(raw: string): string {
   const source = String(raw || '');
   return md.render(source);
