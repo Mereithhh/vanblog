@@ -6,6 +6,17 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.6.5](https://github.com/Mereithhh/vanblog/compare/v2.6.4...v2.6.5) (2026-12-16)
+
+### 评论与回复
+
+- 评论区与文章正文对齐，调整深色模式下的文字、分隔线和输入框。头像加载失败时显示昵称首字。
+- 手机上连续回复只缩进一层，长昵称自动换行。进入评论区后，悬浮目录和返回顶部按钮会让开，在评论末尾仍可返回顶部。
+- 表情插在光标位置。切换预览、回复或取消回复时保留草稿，点赞和表情回应失败时会显示提示。
+- 修复旧版 Waline 评论中部分表情过大、回复对象重复显示的问题。已有评论无需重新导入。
+
+[在后台检查更新](https://vanblog.mereith.com/guide/update)，安装时博客会短暂重启。
+
 ## [2.6.4](https://github.com/Mereithhh/vanblog/compare/v2.6.2...v2.6.4) (2026-12-16)
 
 ### Studio 首页与文章阅读
