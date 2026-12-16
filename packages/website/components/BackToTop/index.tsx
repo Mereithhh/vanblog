@@ -38,7 +38,7 @@ export default () => {
   return (
     <>
       {display && (
-        <button type="button"
+        <button type="button" data-back-to-top
           title={t("backTop")} aria-label={t("backTop")}
           className={`${style.backToTop} dark:nav-shadow-dark text-gray-600 rounded-xl transform  transition-all  dark:bg-dark hover:scale-110 fill-dark dark:text-dark`}
           onClick={scrollToTop}

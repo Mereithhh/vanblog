@@ -134,3 +134,88 @@ test('previews Waline JSON locally, confirms once and renders imported comments'
   await expect(page.locator('#waline')).toContainText('旧站读者');
   await expect(page.locator('#waline strong').filter({ hasText: '留言' })).toBeVisible();
 });
+
+test('keeps comment controls and replies usable on narrow screens', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  const nick = 'reader'.repeat(10);
+  const message = {
+    id: 101, nick, comment: '<p>' + 'hello'.repeat(30) + '</p>',
+    createdAt: '2025-01-01T00:00:00Z', avatar: '', like: 0,
+  };
+  await page.route('**/api/comment?**', async (route) => {
+    if (!new URL(route.request().url()).searchParams.has('path')) return route.continue();
+    await route.fulfill({
+      json: { count: 2, totalPages: 1, data: [{
+        ...message,
+        children: [{
+          ...message, id: 102, nick: '作者', isAdmin: true, rid: 101, replyTo: nick,
+          comment: '<p><a href="#101">@' + nick + '</a> <img class="wl-emoji" alt="笑" width="56" height="56"></p>',
+        }],
+      }] },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/post/vanblog-v1-arch');
+  const panel = page.locator('#waline');
+  const child = panel.locator('[data-comment-id="102"]');
+  await expect(child).toBeVisible();
+  await expect(child.locator('.comment-byline')).not.toContainText('@' + nick);
+  await expect(child.locator('.wl-emoji')).toHaveCSS('display', 'inline-block');
+  expect((await child.locator('.wl-emoji').boundingBox())!.height).toBeLessThanOrEqual(28);
+  const reactions = panel.locator('.comment-reactions button');
+  await expect(reactions).toHaveCount(6);
+  expect(await reactions.evaluateAll(nodes => new Set(nodes.map(el => el.offsetTop)).size)).toBe(1);
+
+  await panel.evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await expect(panel).toHaveAttribute('data-in-view', '');
+  await expect(page.locator('.toc-drawer-fab:visible, [data-back-to-top]:visible')).toHaveCount(0);
+  await panel.getByRole('link', { name: '返回顶部' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+
+  const draft = panel.locator('textarea');
+  await draft.fill('你好');
+  await draft.evaluate(el => el.setSelectionRange(1, 1));
+  const emoji = panel.getByRole('button', { name: '表情', exact: true });
+  await emoji.click();
+  await panel.getByRole('button', { name: '😄', exact: true }).click();
+  await expect(draft).toHaveValue('你😄好');
+  await expect(draft).toBeFocused();
+  expect(await draft.evaluate(el => el.selectionStart)).toBe(3);
+  await emoji.click();
+  await page.keyboard.press('Escape');
+  await expect(emoji).toHaveAttribute('aria-expanded', 'false');
+  await expect(emoji).toBeFocused();
+  await panel.getByRole('button', { name: '预览', exact: true }).click();
+  await child.getByRole('button', { name: '回复' }).click();
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveValue('你😄好');
+  await expect(panel.getByRole('status')).toContainText('作者');
+  await panel.getByRole('button', { name: '取消回复' }).click();
+  await expect(draft).toHaveValue('你😄好');
+
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    if (width <= 390) {
+      const inset = await child.evaluate(el => el.closest('#waline')!.clientWidth -
+        el.querySelector('.comment-text')!.clientWidth);
+      expect(inset).toBeLessThan(70);
+    }
+  }
+  await page.route('**/api/comment/config', route => route.fulfill({
+    json: { data: { wordLimit: 1000, requireEmail: true } },
+  }));
+  await page.evaluate(() => localStorage.setItem('vanblog_site_locale', 'en'));
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.reload();
+  const submit = panel.getByRole('button', { name: 'Post Comment' });
+  await expect(submit).toBeVisible();
+  await expect(panel.getByLabel('Comment email')).toHaveAttribute('aria-required', 'true');
+  await expect(panel.locator('.comment-limit')).toHaveText('0/1000');
+  const preview = panel.getByRole('button', { name: 'Preview', exact: true });
+  expect((await preview.boundingBox())!.y).toEqual((await submit.boundingBox())!.y);
+  await panel.getByRole('button', { name: 'Sign In / Sign Up' }).click();
+  await expect(panel.locator('.comment-auth input[type="email"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel.getByRole('button', { name: 'Sign In / Sign Up' })).toBeFocused();
+});

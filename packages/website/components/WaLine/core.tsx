@@ -2,29 +2,8 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocale } from "../../utils/localeContext";
-
-interface CommentItem {
-  id: number;
-  objectId: string;
-  url: string;
-  nick: string;
-  link?: string;
-  avatar: string;
-  comment: string;
-  rawComment?: string;
-  os?: string;
-  browser?: string;
-  pid?: number | null;
-  rid?: number | null;
-  sticky?: boolean;
-  like: number;
-  liked?: boolean;
-  isAdmin?: boolean;
-  label?: string;
-  replyTo?: string;
-  createdAt: string;
-  children?: CommentItem[];
-}
+import CommentIcon from "./Icon";
+import CommentThread, { CommentItem } from "./CommentThread";
 
 interface ReactionItem {
   index: number;
@@ -78,22 +57,6 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-function formatRelativeTime(
-  iso: string,
-  t: (key: string) => string,
-  tf: (key: string, vars: Record<string, string | number>) => string,
-): string {
-  const ts = new Date(iso).getTime();
-  if (Number.isNaN(ts)) return "";
-  const diff = Math.floor((Date.now() - ts) / 1000);
-  if (diff < 60) return t("justNow");
-  if (diff < 3600) return tf("minsAgo", { n: Math.floor(diff / 60) });
-  if (diff < 86400) return tf("hoursAgo", { n: Math.floor(diff / 3600) });
-  if (diff < 86400 * 30) return tf("daysAgo", { n: Math.floor(diff / 86400) });
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 async function populateCommentCounts() {
   if (typeof document === "undefined") return;
   const nodes = Array.from(
@@ -140,7 +103,7 @@ export default function BuiltinComment(props: {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [sortBy, setSortBy] = useState<"insertedAt_desc" | "like_desc">("insertedAt_desc");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [reactions, setReactions] = useState<ReactionItem[]>([]);
   const [reactionsEnabled, setReactionsEnabled] = useState(true);
@@ -155,6 +118,13 @@ export default function BuiltinComment(props: {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const loginButton = useRef<HTMLButtonElement>(null);
   const loginEmail = useRef<HTMLInputElement>(null);
+  const emojiPanel = useRef<HTMLDivElement>(null);
+  const emojiButton = useRef<HTMLButtonElement>(null);
+  const nickInput = useRef<HTMLInputElement>(null);
+  const mailInput = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const listHeader = useRef<HTMLDivElement>(null);
+  const [reacting, setReacting] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [replyTarget, setReplyTarget] = useState<{ id: number; rid: number; nick: string } | null>(null);
 
@@ -171,6 +141,17 @@ export default function BuiltinComment(props: {
     router?.asPath ||
     (typeof window !== "undefined" ? window.location.pathname : "/")
   ).split(/[?#]/)[0] || "/";
+
+  // Keep fixed reader tools clear of mobile comment actions and the keyboard.
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      node.toggleAttribute("data-in-view", entry.isIntersecting);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [props.visible, props.enable]);
 
   const closeLogin = () => {
     setAuthModalMode(null);
@@ -325,24 +306,69 @@ export default function BuiltinComment(props: {
     };
   }, [props.enable, props.visible, currentPath]);
 
+  useEffect(() => {
+    if (!showEmoji) return;
+    const dismiss = (event: Event) => {
+      if (!emojiPanel.current?.contains(event.target as Node)) setShowEmoji(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [showEmoji]);
+
+  const focusEditor = (caret?: number) => {
+    setShowPreview(false);
+    setShowEmoji(false);
+    requestAnimationFrame(() => {
+      const field = textarea.current;
+      if (!field) return;
+      field.focus();
+      if (caret !== undefined) field.setSelectionRange(caret, caret);
+    });
+  };
+
+  const insertEmoji = (emoji: string) => {
+    const field = textarea.current;
+    if (!field) return;
+    const { selectionStart: start, selectionEnd: end } = field;
+    setContent(content.slice(0, start) + emoji + content.slice(end));
+    focusEditor(start + emoji.length);
+  };
+
+  const requireEmail = Boolean(config.requireEmail || config.requiredMeta?.includes("mail"));
+  const loginRequired = Boolean(config.forceLoginComment && !authUser);
+  const limit = Number(config.wordLimit) || 0;
+  const overLimit = limit > 0 && content.trim().length > limit;
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (config.forceLoginComment && !authUser) {
+    if (submitting) return;
+    if (loginRequired) {
       setAuthModalMode("login");
       toast.error(t("needLogin"));
       return;
     }
+    if (overLimit) {
+      focusEditor();
+      toast.error(tf("commentTooLong", { n: limit }));
+      return;
+    }
     if (!content.trim()) {
+      focusEditor();
       toast.error(t("needContent"));
       return;
     }
     const submitNick = authUser?.nick || authUser?.displayName || nick.trim();
     const submitMail = authUser?.mail || authUser?.email || mail.trim();
     if (!submitNick) {
+      nickInput.current?.focus();
       toast.error(t("needNick"));
       return;
     }
-    if (!authUser && (config.requireEmail || config.requiredMeta?.includes("mail")) && !submitMail) {
+    if (!authUser && requireEmail && !submitMail) {
+      mailInput.current?.focus();
       toast.error(t("needMail"));
       return;
     }
@@ -376,6 +402,7 @@ export default function BuiltinComment(props: {
         toast.error(json?.message || json?.errmsg || t("commentFailed"));
         return;
       }
+      setShowEmoji(false);
       setContent("");
       setReplyTarget(null);
       setShowPreview(false);
@@ -412,13 +439,16 @@ export default function BuiltinComment(props: {
           children: item.children ? item.children.map(updateItem) : undefined,
         });
         setComments((prev) => prev.map(updateItem));
+      } else {
+        toast.error(t("commentActionFailed"));
       }
     } catch {
-      // ignore
+      toast.error(t("commentActionFailed"));
     }
   };
 
   const handleReaction = async (index: number) => {
+    setReacting(true);
     try {
       const res = await fetch("/api/comment/reaction", {
         method: "POST",
@@ -429,11 +459,12 @@ export default function BuiltinComment(props: {
         body: JSON.stringify({ url: currentPath, index }),
       });
       const json = await res.json();
-      if (json?.data?.items) {
-        setReactions(json.data.items);
-      }
+      if (!res.ok || !Array.isArray(json?.data?.items)) throw new Error("Invalid reaction");
+      setReactions(json.data.items);
     } catch {
-      // ignore
+      toast.error(t("commentActionFailed"));
+    } finally {
+      setReacting(false);
     }
   };
 
@@ -467,6 +498,7 @@ export default function BuiltinComment(props: {
       setAuthModalMode(null);
       setAuthPassword("");
       await loadAuthUser();
+      focusEditor();
       toast.success(authModalMode === "register" ? t("registerSuccess") : t("loginSuccess"));
     } catch {
       toast.error(t("authFailed"));
@@ -487,305 +519,65 @@ export default function BuiltinComment(props: {
     return <div id="waline" style={{ display: "none" }} />;
   }
 
-  const requireEmail = Boolean(
-    config.requireEmail || config.requiredMeta?.includes("mail"),
-  );
+  const reply = (item: CommentItem) => {
+    setReplyTarget({ id: item.id, rid: item.rid || item.id, nick: item.nick });
+    if (loginRequired) {
+      setAuthModalMode("login");
+      loginEmail.current?.focus();
+    } else {
+      focusEditor();
+    }
+  };
 
-  const renderCommentNode = (item: CommentItem, isChild = false) => (
-    <div
-      key={item.id}
-      data-comment-id={item.id}
-      className={`${
-        isChild
-          ? "mt-3 pl-3 border-l-2 border-gray-200 dark:border-dark-border"
-          : "py-4 border-b border-gray-100 dark:border-dark-border"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <img
-          src={item.avatar}
-          alt={item.nick}
-          className="w-9 h-9 rounded-full object-cover flex-shrink-0 bg-gray-100 dark:bg-dark-1"
-          loading="lazy"
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            {item.link ? (
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-semibold text-gray-800 dark:text-dark hover:underline"
-              >
-                {item.nick}
-              </a>
-            ) : (
-              <span className="font-semibold text-gray-800 dark:text-dark">
-                {item.nick}
-              </span>
-            )}
-            {item.isAdmin && (
-              <span className="px-1.5 py-0.5 text-xs rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900">
-                {t("authorBadge")}
-              </span>
-            )}
-            {item.sticky && (
-              <span className="px-1.5 py-0.5 text-xs rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                {t("stickyBadge")}
-              </span>
-            )}
-            {item.replyTo && (
-              <span className="text-xs text-gray-400 dark:text-dark-400">
-                {t("replyBtn")} @{item.replyTo}
-              </span>
-            )}
-            <span className="text-xs text-gray-400 dark:text-dark-400">
-              {formatRelativeTime(item.createdAt, t, tf)}
-            </span>
-            {(item.os || item.browser) && (
-              <span className="text-xs text-gray-400 dark:text-dark-400 hidden sm:inline">
-                {[item.os, item.browser].filter(Boolean).join(" · ")}
-              </span>
-            )}
-          </div>
-          <div
-            className="mt-1.5 text-sm leading-relaxed text-gray-700 dark:text-dark break-words markdown-body"
-            style={{ background: "transparent", fontSize: "0.925rem" }}
-            dangerouslySetInnerHTML={{ __html: item.comment }}
-          />
-          <div className="mt-2 flex items-center gap-4 text-xs text-gray-500 dark:text-dark-400">
-            <button
-              type="button"
-              onClick={() => handleLike(item.id)}
-              aria-label="点赞评论"
-              className={`inline-flex items-center gap-1 hover:text-gray-800 dark:hover:text-dark transition ${
-                item.liked ? "text-red-500 dark:text-red-400 font-medium" : ""
-              }`}
-            >
-              <span>{item.liked ? "♥" : "♡"}</span>
-              <span>{item.like || 0}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setReplyTarget({
-                  id: item.id,
-                  rid: item.rid || item.id,
-                  nick: item.nick,
-                });
-                setShowPreview(false);
-                requestAnimationFrame(() => textarea.current?.focus());
-              }}
-              className="hover:text-gray-800 dark:hover:text-dark transition"
-            >
-              {t("replyBtn")}
-            </button>
-          </div>
-          {!isChild && item.children && item.children.length > 0 && (
-            <div className="mt-2">
-              {item.children.map((child) => renderCommentNode(child, true))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  const changePage = (target: number) => {
+    void loadComments(target, sortBy);
+    listHeader.current?.focus({ preventScroll: true });
+    listHeader.current?.scrollIntoView({ block: "start" });
+  };
 
   return (
-    <div id="waline" className="mt-4 vanblog-comment">
-      {/* Article Emoji Reactions */}
+    <section ref={panel} id="waline" className="vanblog-comment card-shadow" aria-label={t("commentHeading")}>
       {reactionsEnabled && reactions.length > 0 && (
-        <div className="mb-5 flex flex-wrap items-center justify-center gap-2 py-2">
+        <div className="comment-reactions">
           {reactions.map((r) => (
-            <button
-              key={r.index}
-              type="button"
-              onClick={() => handleReaction(r.index)}
-              aria-label={`表情反应 ${r.emoji}`}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition ${
-                r.active
-                  ? "border-gray-700 bg-gray-100 dark:border-gray-300 dark:bg-dark-1 font-medium"
-                  : "border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500"
-              }`}
-            >
-              <span>{r.emoji}</span>
-              <span className="text-xs text-gray-600 dark:text-dark-400">
-                {r.count}
-              </span>
+            <button type="button" key={r.index} onClick={() => handleReaction(r.index)}
+              disabled={reacting} aria-pressed={r.active} aria-label={t("commentReaction") + " " + r.emoji}>
+              <span>{r.emoji}</span>{r.count}
             </button>
           ))}
         </div>
       )}
 
-      {/* Comment Composer (Declarative WebMCP form) */}
-      <form
-        onSubmit={handleSubmit}
-        {...({
-          toolname: "post_comment",
-          tooldescription: "Submit a comment on the current VanBlog article",
-        } as any)}
-        className="border border-gray-200 dark:border-dark-border rounded-md bg-white dark:bg-dark-2 overflow-hidden"
-      >
-        {replyTarget && (
-          <div className="px-3 py-1.5 text-xs bg-gray-50 dark:bg-dark-1 border-b border-gray-200 dark:border-dark-border flex items-center justify-between">
-            <span className="text-gray-600 dark:text-dark-400">
-              {tf("replyingTo", { nick: replyTarget.nick })}
-            </span>
-            <button
-              type="button"
-              onClick={() => setReplyTarget(null)}
-              className="text-gray-400 hover:text-gray-700 dark:hover:text-dark"
-            >
-              {t("cancelReply")}
-            </button>
-          </div>
-        )}
-
-        {!authUser ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-gray-200 dark:border-dark-border text-sm">
-            <input
-              type="text"
-              value={nick}
-              onChange={(e) => setNick(e.target.value)}
-              placeholder={t("nickPlaceholder")}
-              aria-label="评论昵称"
-              disabled={Boolean(config.forceLoginComment)}
-              className="px-3 py-2 bg-transparent outline-none border-b sm:border-b-0 sm:border-r border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark placeholder-gray-400"
-            />
-            <input
-              type="email"
-              value={mail}
-              onChange={(e) => setMail(e.target.value)}
-              placeholder={requireEmail ? t("mailPlaceholderRequired") : t("mailPlaceholderOptional")}
-              aria-label="评论邮箱"
-              disabled={Boolean(config.forceLoginComment)}
-              className="px-3 py-2 bg-transparent outline-none border-b sm:border-b-0 sm:border-r border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark placeholder-gray-400"
-            />
-            <input
-              type="text"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              placeholder={t("websitePlaceholder")}
-              aria-label="评论网址"
-              disabled={Boolean(config.forceLoginComment)}
-              className="px-3 py-2 bg-transparent outline-none text-gray-800 dark:text-dark placeholder-gray-400"
-            />
-          </div>
-        ) : (
-          <div className="px-3 py-2 border-b border-gray-200 dark:border-dark-border flex items-center justify-between text-xs text-gray-600 dark:text-dark-400">
-            <span>
-              {t("loggedInAs")}<strong>{authUser.nick || authUser.displayName}</strong>
-              {authUser.isAdmin ? ` (${t("authorBadge")})` : ""}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="hover:underline text-gray-500"
-            >
-              {t("logout")}
-            </button>
-          </div>
-        )}
-
-        <div className="p-3">
-          {showPreview ? (
-            <div className="min-h-[96px] text-sm text-gray-700 dark:text-dark break-words markdown-body"
-              aria-busy={preview === null}
-              dangerouslySetInnerHTML={{ __html: preview || "…" }}
-            />
-          ) : (
-            <textarea
-              ref={textarea}
-              id="vanblog-comment-textarea"
-              rows={4}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder={
-                config.forceLoginComment && !authUser
-                  ? t("forceLoginNotice")
-                  : replyTarget
-                  ? tf("commentPlaceholderReply", { nick: replyTarget.nick })
-                  : t("commentPlaceholder")
-              }
-              aria-label="评论内容"
-              disabled={Boolean(config.forceLoginComment && !authUser)}
-              className="w-full resize-y bg-transparent outline-none text-sm text-gray-800 dark:text-dark placeholder-gray-400"
-            />
-          )}
-        </div>
-
-        {showEmoji && (
-          <div className="px-3 pb-2 flex flex-wrap gap-1.5 border-t border-gray-100 dark:border-dark-border pt-2">
-            {QUICK_EMOJIS.map((em) => (
-              <button
-                key={em}
-                type="button"
-                onClick={() => setContent((c) => c + em)}
-                className="px-1.5 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-dark-1 text-base"
-              >
-                {em}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="px-3 py-2 bg-gray-50 dark:bg-dark-1 border-t border-gray-200 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-3 text-gray-500 dark:text-dark-400">
-            <button
-              type="button"
-              onClick={() => setShowEmoji((v) => !v)}
-              className="hover:text-gray-800 dark:hover:text-dark"
-            >
-              😀 {t("emoji")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowPreview((v) => !v)}
-              className="hover:text-gray-800 dark:hover:text-dark"
-            >
-              {showPreview ? t("closePreview") : t("preview")}
-            </button>
-            {!authUser && (
-              <button
-                type="button"
-                ref={loginButton}
-                aria-expanded={!!authModalMode}
-                onClick={() => setAuthModalMode("login")}
-                className="hover:text-gray-800 dark:hover:text-dark"
-              >
-                {t("loginOrRegister")}
-              </button>
-            )}
-            {config.wordLimit ? (
-              <span>
-                {content.length}/{config.wordLimit}
-              </span>
-            ) : null}
-          </div>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="px-4 py-1.5 rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 hover:opacity-90 disabled:opacity-50 transition font-medium"
-          >
-            {submitting ? t("submitting") : t("submitComment")}
+      <div className="comment-heading">
+        <h2>{t("commentHeading")}</h2>
+        {!authUser && (
+          <button type="button" ref={loginButton} aria-expanded={!!authModalMode}
+            onClick={() => authModalMode ? closeLogin() : setAuthModalMode("login")}>
+            <CommentIcon name="person" />{t("loginOrRegister")}
           </button>
-        </div>
-      </form>
+        )}
+        {authUser && (
+          <div className="comment-account">
+            <span>{authUser.nick || authUser.displayName}</span>
+            {authUser.isAdmin && <span className="comment-badge">{t("authorBadge")}</span>}
+            <button type="button" onClick={handleLogout}>{t("logout")}</button>
+          </div>
+        )}
+      </div>
 
-      {/* Comment User Login/Register Inline Box */}
       {authModalMode && (
-        <div className="mt-3 p-4 border border-gray-200 dark:border-dark-border rounded-md bg-gray-50 dark:bg-dark-1 text-sm">
+        <div className="comment-auth">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-semibold text-gray-800 dark:text-dark">
+            <span className="font-semibold">
               {authModalMode === "register" ? t("registerTitle") : t("loginTitle")}
             </span>
             <button
               type="button"
               aria-label={t("closeLogin")}
               onClick={closeLogin}
-              className="text-xs text-gray-400 hover:text-gray-700"
+              className="comment-close"
             >
-              ×
+              <CommentIcon name="close" />
             </button>
           </div>
           <form onSubmit={handleAuthSubmit} className="space-y-2.5">
@@ -795,8 +587,7 @@ export default function BuiltinComment(props: {
                 required
                 value={authDisplayName}
                 onChange={(e) => setAuthDisplayName(e.target.value)}
-                placeholder={t("displayNameLabel")}
-                className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
+                aria-label={t("displayNameLabel")} placeholder={t("displayNameLabel")}
               />
             )}
             <input
@@ -805,8 +596,7 @@ export default function BuiltinComment(props: {
               ref={loginEmail}
               value={authEmail}
               onChange={(e) => setAuthEmail(e.target.value)}
-              placeholder={t("emailLabel")}
-              className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
+              aria-label={t("emailLabel")} placeholder={t("emailLabel")}
             />
             <input
               type="password"
@@ -814,32 +604,27 @@ export default function BuiltinComment(props: {
               minLength={6}
               value={authPassword}
               onChange={(e) => setAuthPassword(e.target.value)}
-              placeholder={t("passwordLabel")}
-              className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
+              aria-label={t("passwordLabel")} placeholder={t("passwordLabel")}
             />
             {authModalMode === "register" && (
               <input
                 type="text"
                 value={authSiteUrl}
                 onChange={(e) => setAuthSiteUrl(e.target.value)}
-                placeholder={t("siteUrlLabel")}
-                className="w-full px-3 py-1.5 rounded border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-2 text-gray-800 dark:text-dark"
+                aria-label={t("siteUrlLabel")} placeholder={t("siteUrlLabel")}
               />
             )}
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
                 onClick={() =>
                   setAuthModalMode(authModalMode === "login" ? "register" : "login")
                 }
-                className="text-xs text-gray-500 hover:underline"
+                className="comment-switch"
               >
                 {authModalMode === "login" ? t("switchToRegister") : t("switchToLogin")}
               </button>
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 text-xs font-medium"
-              >
+              <button type="submit" className="comment-primary">
                 {authModalMode === "register" ? t("registerBtn") : t("loginBtn")}
               </button>
             </div>
@@ -847,79 +632,137 @@ export default function BuiltinComment(props: {
         </div>
       )}
 
-      {/* Comment List Header */}
-      <div className="mt-5 pb-2 flex items-center justify-between border-b border-gray-200 dark:border-dark-border text-sm">
-        <span className="font-semibold text-gray-800 dark:text-dark">
-          {tf("commentCount", { n: totalCount })}
-        </span>
-        <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-dark-400">
-          <button
-            type="button"
-            onClick={() => {
-              loadComments(1, "insertedAt_desc");
-            }}
-            className={sortBy === "insertedAt_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
-          >
-            {t("sortLatest")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              loadComments(1, "like_desc");
-            }}
-            className={sortBy === "like_desc" ? "font-semibold text-gray-900 dark:text-dark" : ""}
-          >
-            {t("sortHottest")}
-          </button>
+      <form
+        onSubmit={handleSubmit}
+        {...({
+          toolname: "post_comment",
+          tooldescription: "Submit a comment on the current VanBlog article",
+        } as any)}
+        className="comment-form"
+      >
+        {replyTarget && (
+          <div className="comment-target" role="status">
+            <span>{tf("replyingTo", { nick: replyTarget.nick })}</span>
+            <button type="button" onClick={() => {
+              setReplyTarget(null);
+              if (loginRequired) loginButton.current?.focus();
+              else focusEditor();
+            }}>{t("cancelReply")}</button>
+          </div>
+        )}
+        {loginRequired ? (
+          <p className="comment-notice">{t("forceLoginNotice")}</p>
+        ) : (
+          <>
+            {!authUser && (
+              <div className="comment-profile">
+                <label>
+                  <CommentIcon name="person" />
+                  <input ref={nickInput} type="text" autoComplete="nickname" aria-required="true"
+                    value={nick} onChange={(e) => setNick(e.target.value)}
+                    aria-label={t("commentName")} placeholder={t("nickPlaceholder")} />
+                </label>
+                <label>
+                  <CommentIcon name="mail" />
+                  <input ref={mailInput} type="email" autoComplete="email" aria-required={requireEmail}
+                    value={mail} onChange={(e) => setMail(e.target.value)}
+                    aria-label={t("commentEmail")}
+                    title={requireEmail ? t("mailPlaceholderRequired") : t("mailPlaceholderOptional")}
+                    placeholder={requireEmail ? t("mailPlaceholderRequired") : t("mailOptional")} />
+                </label>
+                <label>
+                  <CommentIcon name="link" />
+                  <input type="text" inputMode="url" autoComplete="url"
+                    value={link} onChange={(e) => setLink(e.target.value)}
+                    aria-label={t("commentWebsite")} placeholder={t("websitePlaceholder")} />
+                </label>
+              </div>
+            )}
+            {showPreview ? (
+              <div className="comment-preview comment-text markdown-body" aria-busy={preview === null}
+                dangerouslySetInnerHTML={{ __html: preview || "…" }} />
+            ) : (
+              <textarea ref={textarea} id="vanblog-comment-textarea" rows={3}
+                value={content} onChange={(e) => setContent(e.target.value)}
+                placeholder={replyTarget ? tf("commentPlaceholderReply", { nick: replyTarget.nick }) : t("commentPlaceholder")}
+                aria-label={t("commentBody")} aria-required="true" aria-invalid={overLimit}
+                readOnly={submitting} />
+            )}
+            {limit > 0 && (
+              <div className="comment-limit" data-over={overLimit}>
+                {content.trim().length}/{limit}
+              </div>
+            )}
+            <div className="comment-toolbar">
+              <div className="comment-emoji" ref={emojiPanel} onKeyDown={(e) => {
+                if (showEmoji && e.key === "Escape") {
+                  setShowEmoji(false);
+                  emojiButton.current?.focus();
+                }
+              }}>
+                <button type="button" aria-expanded={showEmoji} ref={emojiButton}
+                  aria-label={t("emoji")} title={t("emoji")} disabled={showPreview || submitting}
+                  onClick={() => setShowEmoji(!showEmoji)}>
+                  <CommentIcon name="smile" /><span>{t("emoji")}</span>
+                </button>
+                {showEmoji && (
+                  <div className="comment-picker">
+                    {QUICK_EMOJIS.map((emoji) => (
+                      <button key={emoji} type="button" onClick={() => insertEmoji(emoji)}>{emoji}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button type="button" className="comment-preview-toggle"
+                aria-label={showPreview ? t("closePreview") : t("preview")}
+                title={showPreview ? t("closePreview") : t("preview")}
+                aria-pressed={showPreview} disabled={!content.trim() && !showPreview}
+                onClick={() => showPreview ? focusEditor() : setShowPreview(true)}>
+                <CommentIcon name="eye" /><span>{showPreview ? t("closePreview") : t("preview")}</span>
+              </button>
+              <button type="submit" disabled={submitting} className="comment-primary">
+                {submitting ? t("submitting") : t("submitComment")}
+              </button>
+            </div>
+          </>
+        )}
+      </form>
+
+      <div className="comment-list-heading" ref={listHeader} tabIndex={-1}>
+        <h2>{tf("commentCount", { n: totalCount })}</h2>
+        <div className="comment-sort">
+          <button type="button" onClick={() => loadComments(1, "insertedAt_desc")}
+            aria-pressed={sortBy === "insertedAt_desc"}>{t("sortLatest")}</button>
+          <button type="button" onClick={() => loadComments(1, "like_desc")}
+            aria-pressed={sortBy === "like_desc"}>{t("sortHottest")}</button>
         </div>
       </div>
-
-      {/* Comment Items */}
       {loading ? (
-        <div className="py-8 text-center text-sm text-gray-400">{t("loadingComments")}</div>
+        <div role="status" className="comment-notice">{t("loadingComments")}</div>
       ) : loadFailed ? (
-        <div role="alert" className="py-8 text-center">
+        <div role="alert" className="comment-notice">
           {t("commentLoadError")}
           <button type="button" className="ml-2 underline" onClick={() => loadComments()}>{t("retry")}</button>
         </div>
       ) : comments.length === 0 ? (
-        <div className="py-8 text-center text-sm text-gray-400">
-          {t("noCommentsYet")}
-        </div>
+        <div className="comment-notice">{t("noCommentsYet")}</div>
       ) : (
-        <div>{comments.map((c) => renderCommentNode(c, false))}</div>
+        comments.map((item) => (
+          <CommentThread key={item.id} item={item} onLike={handleLike} onReply={reply} />
+        ))
       )}
-
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-3 text-xs">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => {
-              const p = Math.max(1, page - 1);
-              loadComments(p, sortBy);
-            }}
-            className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"
-          >
+        <div className="comment-pages">
+          <button type="button" disabled={page <= 1 || loading} onClick={() => changePage(page - 1)}>
             {t("prevPage")}
           </button>
-          <span className="text-gray-500 dark:text-dark-400">
-            {page} / {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => {
-              const p = Math.min(totalPages, page + 1);
-              loadComments(p, sortBy);
-            }}
-            className="px-3 py-1 rounded border border-gray-200 dark:border-dark-border disabled:opacity-40"
-          >
+          <span>{page} / {totalPages}</span>
+          <button type="button" disabled={page >= totalPages || loading} onClick={() => changePage(page + 1)}>
             {t("nextPage")}
           </button>
         </div>
       )}
-    </div>
+      <a href="#top" className="comment-back-top">{t("backTop")}</a>
+    </section>
   );
 }

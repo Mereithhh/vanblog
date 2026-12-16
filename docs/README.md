@@ -80,7 +80,7 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 近期变化
 
-**[v2.6.4](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.4)** 的 Studio 首页改为单列文章列表，桌面端右侧显示作者资料。点击摘要里的章节链接可直达正文，返回列表时保留阅读位置。使用自定义网址的文章也能从前台进入编辑器并正常保存。
+**[v2.6.5](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.5)** 调整了评论区的排版。手机上连续回复只缩进一层，悬浮按钮会让开评论区。表情插在光标位置，从预览切到回复时也能接着写。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

@@ -14,6 +14,7 @@ import "../styles/reader.css";
 import "../styles/journal.css";
 import "../styles/editions.css";
 import "../styles/studio.css";
+import "../styles/comments.css";
 import type { AppProps } from "next/app";
 import { GlobalContext, GlobalState } from "../utils/globalContext";
 import { useCallback, useEffect, useRef, useState } from "react";
