@@ -1,4 +1,5 @@
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
+import { webhookSettingsForAdmin } from 'src/utils/notificationWebhook';
 import {
   BadRequestException,
   Body,
@@ -34,12 +35,16 @@ export class PublicPluginController {
 export class AdminPluginController {
   constructor(private readonly pluginProvider: PluginProvider) {}
 
+  private forAdmin(plugin: Awaited<ReturnType<PluginProvider['getPlugin']>>) {
+    if (isDemoSite()) return { ...plugin.toObject(), config: publicPluginConfig(plugin) };
+    if (plugin.pluginId !== 'vanblog-webhook-notifier') return plugin;
+    return { ...plugin.toObject(), config: webhookSettingsForAdmin(plugin.config) };
+  }
+
   @Get()
   async list() {
     const plugins = await this.pluginProvider.listPlugins();
-    const data = isDemoSite()
-      ? plugins.map((p) => ({ ...p.toObject(), config: publicPluginConfig(p) }))
-      : plugins;
+    const data = plugins.map((p) => this.forAdmin(p));
     return { statusCode: 200, data };
   }
 
@@ -54,7 +59,7 @@ export class AdminPluginController {
   async update(@Param('pluginId') pluginId: string, @Body() body: any) {
     rejectDemoWrite();
     const data = await this.pluginProvider.updatePlugin(pluginId, body);
-    return { statusCode: 200, data };
+    return { statusCode: 200, data: this.forAdmin(data) };
   }
 
   @Post(':pluginId/test')

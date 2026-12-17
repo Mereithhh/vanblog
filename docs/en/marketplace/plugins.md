@@ -26,9 +26,13 @@ Open **Plugins** in the dashboard to change settings or turn individual plugins 
 
 ## Post and comment alerts
 
-In **Plugins**, configure **Post and comment alerts** with your webhook URL and choose which events to receive. Save, turn on the plugin and click **Test webhook**. The test sends one request with `data.test` set to `true` without creating a post or comment.
+1. In **Plugins**, open **Post and comment alerts** and paste the webhook URL. VanBlog recognizes DingTalk, WeCom, Feishu, Lark, Slack and Discord URLs. For a proxy, choose the **Message format** manually.
+2. If your DingTalk, Feishu or Lark bot requires a keyword, set it to `VanBlog` or use the same custom keyword on both sides. If signing is enabled, enter the bot's signing secret. You can use both together.
+3. Select the events and click **Save, enable and test** or **Save and test** if the plugin is already enabled. Look for a sample message in your group. Testing creates no posts or comments. If the bot rejects the message, check its security settings and try again.
 
-Your endpoint receives JSON via HTTP POST. The `event` field is `afterCreateArticle` for a new post or `afterComment` for a new comment. Look for post metadata in `data.article` (no body or password) and comments in `data.comment`. A successful test means the endpoint returned a 2xx response. Spam comments do not trigger a notification. Use the final destination URL. Only same-origin 307 and 308 redirects are allowed. If you use a chat bot, check that it accepts this JSON format.
+Email works independently. Configure each bot URL once. If both the plugin and comment settings use the same bot URL for comments, the comment settings take precedence. Keep webhook URLs and signing secrets private.
+
+**Generic JSON** sends an HTTP POST with `event` set to `afterCreateArticle` or `afterComment`. Post metadata in `data.article` excludes the body and password. Comments are in `data.comment`. Spam is skipped. Test requests set `data.test` to `true` and expect a 2xx response. The two generic integrations send different payloads, so using the same URL for both sends two comment events. Only same-origin 307 and 308 redirects are allowed.
 
 ## Custom plugins
 

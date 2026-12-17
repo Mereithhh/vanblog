@@ -6,6 +6,20 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.6.7](https://github.com/Mereithhh/vanblog/compare/v2.6.6...v2.6.7) (2026-12-17)
+
+### 群机器人通知
+
+- 在「插件管理 → 新文章和评论通知」粘贴钉钉、企业微信、飞书、Lark、Slack 或 Discord 的机器人地址，选好事件即可保存、启用并测试（[#625](https://github.com/Mereithhh/vanblog/issues/625)）。只收评论提醒也可以用「评论设置」。
+- 钉钉和飞书 / Lark 支持关键词和加签。默认关键词为 `VanBlog`，可在两边改成相同的词。机器人拒收时，后台会显示错误码和排查提示。
+- 邮件和 Webhook 可以同时开启。两处填写同一机器人地址时，评论只推送一次，以「评论设置」为准。自建服务仍能使用原有的通用 JSON 格式。
+
+### 导航菜单
+
+- 在「数据管理 → 导航菜单」恢复「添加子菜单」。一级和二级菜单均可编辑、隐藏和排序。重新显示一级菜单后，单独隐藏的子菜单仍然隐藏。
+
+[在后台检查更新](https://vanblog.mereith.com/guide/update)，安装时博客会短暂重启。
+
 ## [2.6.6](https://github.com/Mereithhh/vanblog/compare/v2.6.5...v2.6.6) (2026-12-17)
 
 ### 评论和发文通知

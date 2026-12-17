@@ -16,6 +16,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { api } from '@/lib/api';
+import { detectRobot, WebhookFields } from '@/components/WebhookFields';
 import { NotificationTestButton } from '@/components/NotificationTestButton';
 import { useAdminLocale } from '@/lib/i18n';
 
@@ -27,6 +28,7 @@ export default function PluginsPage() {
   const [marketPlugins, setMarketPlugins] = useState<any[]>([]);
   const [category, setCategory] = useState('all');
   const [editing, setEditing] = useState<any>(null);
+  const [testing, setTesting] = useState(false);
   const [editConfig, setEditConfig] = useState<Record<string, any>>({});
   const [editConfigRaw, setEditConfigRaw] = useState('{}');
   const [editScript, setEditScript] = useState('');
@@ -91,7 +93,8 @@ export default function PluginsPage() {
     setEditScript(plugin.script || '');
   };
 
-  const handleSaveEdit = async () => {
+  const isNotifier = editing?.pluginId === 'vanblog-webhook-notifier';
+  const handleSaveEdit = async (enable = false) => {
     let configPayload = editConfig;
     const hasSchema = Array.isArray(editing?.manifest?.configSchema) && editing.manifest.configSchema.length > 0;
     if (!hasSchema) {
@@ -99,20 +102,23 @@ export default function PluginsPage() {
         configPayload = editConfigRaw.trim() ? JSON.parse(editConfigRaw) : {};
       } catch {
         toast.error('配置 JSON 格式无效，请检查语法');
-        return;
+        return false;
       }
     }
     const res = await api.updatePlugin(editing.pluginId, {
+      ...(enable ? { enabled: true } : {}),
       config: configPayload,
       script: editScript,
     });
     if (res?.statusCode === 200) {
-      toast.success('插件配置已更新');
-      setEditing(null);
-      loadPlugins();
-    } else {
-      toast.error(res?.message || '更新失败');
+      toast.success(enable ? t('alertsSaved') : t('configSaved'));
+      if (enable) openEdit(res.data);
+      else setEditing(null);
+      setPlugins((current) => current.map((p) => p.pluginId === editing.pluginId ? res.data : p));
+      return true;
     }
+    toast.error(res?.message || t('saveFailed'));
+    return false;
   };
 
   const handleInstallCustom = async () => {
@@ -313,24 +319,59 @@ export default function PluginsPage() {
 
       <Modal
         open={Boolean(editing)}
-        onOpenChange={(v) => !v && setEditing(null)}
-        title={`配置插件：${editing ? localizeItem(editing).name : ''}`}
+        onOpenChange={(v) => !v && !testing && setEditing(null)}
+        title={`${t('configure')} · ${editing ? localizeItem(editing).name : ''}`}
         footer={
           <>
-            <Button variant="outline" onClick={() => setEditing(null)}>
-              取消
+            <Button
+              variant="outline"
+              size={isNotifier ? 'sm' : 'default'}
+              disabled={testing}
+              onClick={() => setEditing(null)}
+            >
+              {t('cancel')}
             </Button>
-            <Button onClick={handleSaveEdit}>{t('saveAndApply')}</Button>
+            <Button
+              variant={isNotifier ? 'outline' : 'default'}
+              size={isNotifier ? 'sm' : 'default'}
+              disabled={testing}
+              onClick={() => handleSaveEdit()}
+            >
+              {t(isNotifier && !editing.enabled ? 'saveOnly' : 'saveAndApply')}
+            </Button>
+            {isNotifier && (
+              <NotificationTestButton
+                channel="plugin"
+                label={t(editing.enabled ? 'saveTest' : 'enableSaveTest')}
+                disabled={
+                  !detectRobot(editConfig.webhookUrl) ||
+                  (editConfig.notifyOnArticle === false && editConfig.notifyOnComment === false)
+                }
+                beforeTest={() => {
+                  setTesting(true);
+                  return handleSaveEdit(true);
+                }}
+                onTestEnd={(sent) => {
+                  setTesting(false);
+                  if (sent) setEditing(null);
+                }}
+              />
+            )}
           </>
         }
       >
-        <div className="space-y-3">
-          {editing?.pluginId === 'vanblog-webhook-notifier' && !editing.enabled && (
-            <p className="text-xs text-muted-foreground">{t('enableNotificationPlugin')}</p>
+        <fieldset disabled={testing} className="space-y-3 min-w-0">
+          {isNotifier && (
+            <WebhookFields
+              config={editConfig}
+              saved={editing.config}
+              onChange={setEditConfig}
+              plugin
+            />
           )}
           {Array.isArray(editing?.manifest?.configSchema) &&
           editing.manifest.configSchema.length > 0 ? (
-            editing.manifest.configSchema.map((field: any) => (
+            editing.manifest.configSchema.filter((field: any) => !isNotifier || !field.key.startsWith('webhook')).map((field: any) => (
               <div key={field.key}>
                 {field.type === 'boolean' ? (
                   <div className="flex items-center justify-between py-1">
@@ -380,7 +421,7 @@ export default function PluginsPage() {
               />
             </div>
           )}
-        </div>
+        </fieldset>
       </Modal>
 
       <Modal

@@ -104,6 +104,24 @@ describe('Notification delivery (#623)', () => {
     expect(sendMail).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['dingtalk', 1],
+    ['generic', 2],
+  ] as const)('handles a shared %s destination without dropping email or custom events', async (webhookProvider, count) => {
+    post.mockResolvedValue({ status: 200, data: { errcode: 0 } });
+    await settings.updateWalineSetting({ webhookProvider } as any);
+    await plugins.updatePlugin(pluginId, { config: { webhookUrl: webhook, webhookProvider } });
+    await comments.createComment(visitor, {});
+    await flushHooks();
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(count);
+    if (webhookProvider === 'generic') {
+      expect(post.mock.calls.map(([, body]) => body.type || body.event).sort()).toEqual(['afterComment', 'new_comment']);
+    } else {
+      expect(post.mock.calls[0][1].text.content).toContain('Hello');
+    }
+  });
+
   it('keeps reply delivery independent of author mail and does not notify admins of their own comments', async () => {
     const root = await comments.createComment(visitor, {});
     await flushHooks();

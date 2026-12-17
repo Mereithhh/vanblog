@@ -3,7 +3,8 @@ export interface MenuItem {
   name: string;
   value: string;
   level: number;
-  children?: MenuItem;
+  hidden?: boolean;
+  children?: MenuItem[];
 }
 export const defaultMenu: MenuItem[] = [
   {

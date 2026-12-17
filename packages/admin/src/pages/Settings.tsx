@@ -13,6 +13,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { AiConnection } from '@/components/Agent/AiConnection';
+import { WebhookFields } from '@/components/WebhookFields';
 import { NotificationTestButton } from '@/components/NotificationTestButton';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
@@ -1020,15 +1021,8 @@ export default function SettingsPage() {
                     onChange={(e) => setWalineCfg({ ...walineCfg, authorEmail: e.target.value })}
                   />
                 </div>
-                <div>
-                  <Label>评论通知 Webhook（可选）</Label>
-                  <Input
-                    placeholder="https://..."
-                    value={walineCfg.webhook || ''}
-                    onChange={(e) => setWalineCfg({ ...walineCfg, webhook: e.target.value })}
-                  />
-                </div>
               </div>
+              <WebhookFields config={walineCfg} saved={savedWalineCfg} onChange={setWalineCfg} />
               <p className="text-xs text-muted-foreground">{t('saveBeforeTesting')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <NotificationTestButton
@@ -1050,7 +1044,10 @@ export default function SettingsPage() {
                           .filter(Boolean);
                     const res = await api.updateWalineConfig({ ...walineCfg, forbiddenWords });
                     if (res?.statusCode === 200) {
-                      setSavedWalineCfg(walineCfg);
+                      const { webhookSecret, ...saved } = walineCfg;
+                      if (webhookSecret !== undefined) saved.webhookSecretSet = Boolean(webhookSecret.trim());
+                      setWalineCfg(saved);
+                      setSavedWalineCfg(saved);
                       toast.success('评论配置已保存');
                     } else toast.error(res?.message || '保存失败');
                   }}

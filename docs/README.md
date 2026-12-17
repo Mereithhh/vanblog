@@ -80,7 +80,7 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 近期变化
 
-**[v2.6.6](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.6)** 修复了部分评论和发文通知收不到的问题。现在可以在后台分别测试邮件和 Webhook，无需发文章或留言。
+**[v2.6.7](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.7)** 支持把发文和评论提醒发到钉钉、企业微信、飞书、Lark、Slack 和 Discord。后台可以添加二级菜单，两级菜单都能编辑、隐藏和排序。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

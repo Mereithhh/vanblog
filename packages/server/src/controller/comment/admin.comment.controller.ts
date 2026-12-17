@@ -1,4 +1,5 @@
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
+import { webhookSettingsForAdmin } from 'src/utils/notificationWebhook';
 import {
   Body,
   Controller,
@@ -50,14 +51,14 @@ export class AdminCommentController {
   async getSetting() {
     if (isDemoSite()) return { statusCode: 200, data: {} };
     const data = await this.settingProvider.getWalineSetting();
-    return { statusCode: 200, data };
+    return { statusCode: 200, data: webhookSettingsForAdmin(data) };
   }
 
   @Put('setting')
   async updateSetting(@Body() body: any) {
     rejectDemoWrite();
-    const data = await this.settingProvider.updateWalineSetting(body);
-    return { statusCode: 200, data };
+    await this.settingProvider.updateWalineSetting(body);
+    return { statusCode: 200, data: { saved: true } };
   }
 
   @Post('setting/test')
