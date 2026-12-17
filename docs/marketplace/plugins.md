@@ -28,7 +28,7 @@ order: 2
 
 在「插件管理」找到「新文章和评论通知」，填写 Webhook 地址，选择要接收的事件，保存后打开插件开关。点卡片上的「测试 Webhook」会发送一条标有 `data.test: true` 的请求，不会创建文章或评论。
 
-接收端需支持 HTTP POST 和 JSON。发文时 `event` 为 `afterCreateArticle`，文章信息在 `data.article`，不含正文和密码。新评论的 `event` 为 `afterComment`，留言在 `data.comment`。测试成功表示接收端返回了 2xx，若使用聊天机器人，还需确认它支持这种消息格式。
+接收端需支持 HTTP POST 和 JSON。发文时 `event` 为 `afterCreateArticle`，文章信息在 `data.article`，不含正文和密码。新评论的 `event` 为 `afterComment`，留言在 `data.comment`。测试成功表示接收端返回了 2xx，若使用聊天机器人，还需确认它支持这种消息格式。垃圾评论不触发推送。请填写最终接收地址，仅支持同源的 307 或 308 跳转。
 
 ## 自定义插件
 
