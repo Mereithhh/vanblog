@@ -86,12 +86,9 @@ PS: 不好意思中间有段时间没管，有些记录找不到了，后续有�
 这些博客由 VanBlog 搭建。想展示自己的博客，可以[提交站点](https://github.com/Mereithhh/vanblog/issues/new?template=add-website.yml)。
 
 - [Mereith's Blog](https://www.mereith.com)
-- [oldmoon](https://www.oldmoon.top/)
 - [SnailBlog](https://blog.mldd521.com)
 - [我本无罪的博客](https://blog.rnaan.com/)
 - [青菜的杂货铺](https://211222.xyz)
 - [花菜的博客](https://blog.huacai.one)
 - [没想好的个人博客](https://blog.shizhuoran.top/)
-- [Zelda110's Blog](https://blog.zelda-110.link/)
 - [周得水的小木屋 (极域)](https://zhoudeshui.top/)
-- [落花博客](https://blog.brightweb.top)

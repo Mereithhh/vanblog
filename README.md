@@ -186,15 +186,12 @@ See [Getting Started](https://vanblog.mereith.com/en/guide/get-started) and [Rev
 These blogs use VanBlog. [Submit your blog](https://github.com/Mereithhh/vanblog/issues/new?template=add-website.yml) to share it here.
 
 - [Mereith's Blog](https://www.mereith.com)
-- [oldmoon](https://www.oldmoon.top/)
 - [SnailBlog](https://blog.mldd521.com)
 - [我本无罪的博客](https://blog.rnaan.com/)
 - [青菜的杂货铺](https://211222.xyz)
 - [花菜的博客](https://blog.huacai.one)
 - [没想好的个人博客](https://blog.shizhuoran.top/)
-- [Zelda110's Blog](https://blog.zelda-110.link/)
 - [周得水的小木屋 (极域)](https://zhoudeshui.top/)
-- [落花博客](https://blog.brightweb.top)
 
 ## Community & Support
 
