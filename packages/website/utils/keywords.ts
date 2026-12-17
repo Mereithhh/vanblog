@@ -1,6 +1,6 @@
 import { Article } from "../types/article";
 
-export const getArticlesKeyWord = (articles: Article[]) => {
+export const getArticlesKeyWord = (articles: Pick<Article, "category" | "tags">[]) => {
   // 文章标签分类生成 keywords
   try {
     const keywords: string[] = [];

@@ -16,6 +16,7 @@
     "dev:admin": "pnpm --filter @vanblog/admin dev",
     "docs:build": "pnpm run -r docs:build",
     "docs:dev": "pnpm run -r docs:dev",
+    "check:reader-size": "node scripts/check-reader-size.mjs",
     "check:positioning": "node scripts/check-positioning.mjs",
     "test:server": "pnpm --filter @vanblog/server test",
     "test:website": "pnpm --filter @vanblog/theme-default exec vitest run",

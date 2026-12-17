@@ -1,15 +1,15 @@
 import { getProcessor } from "bytemd";
 import gfm from "@bytemd/plugin-gfm";
-import { visit } from "unist-util-visit";
 import { customContainer } from "../Markdown/customContainer";
 import rawHTML from "../Markdown/rawHTML";
-import { Heading } from "../Markdown/heading";
+import { Heading, type RenderedHeading } from "../Markdown/heading";
 import { sanitizeMarkdownSchema } from "../../utils/markdownSanitize";
 import { normalizeHeadingText } from "../../utils/headingText";
 
 export interface NavItem {
   index: number;
   anchor?: string;
+  mathHtml?: string;
   level: number;
   listNo: string;
   text: string;
@@ -87,48 +87,19 @@ function unwrapUnderscoreEmphasis(source: string): string {
   return source.replace(/__?([^_\n]+)__?/g, "$1");
 }
 
-function headingDataId(node: { properties?: Record<string, unknown> }): string {
-  const props = node.properties || {};
-  return normalizeHeadingText(
-    (props["data-id"] ?? props.dataId) as string | undefined
-  );
-}
-
-/** Same heading pipeline as the public article Viewer, so TOC matches rendered h1–h6. */
-function extractRenderedHeadings(source: string) {
-  const headings: { level: number; text: string; anchor: string }[] = [];
+/** Parse headings without expanding math, for source labels and plain Markdown callers. */
+export const parseNavStructure = (source: string): NavItem[] => {
+  const headings: RenderedHeading[] = [];
   getProcessor({
-    plugins: [
-      rawHTML(),
-      gfm(),
-      customContainer(),
-      Heading(),
-      {
-        rehype: (processor) =>
-          processor.use(() => (tree) => {
-            visit(tree, (node: any) => {
-              if (node?.type !== "element") return;
-              const tag = String(node.tagName || "");
-              if (!/^h[1-6]$/.test(tag)) return;
-              const text = headingDataId(node);
-              if (!text) return;
-              headings.push({
-                level: Number(tag.slice(1)),
-                anchor: node.properties.id,
-                text,
-              });
-            });
-          }),
-      },
-    ],
+    plugins: [rawHTML(), gfm(), customContainer(), Heading(headings)],
     remarkRehype: { allowDangerousHtml: true },
     sanitize: sanitizeMarkdownSchema,
   }).processSync(source || "");
-  return headings;
-}
+  return numberHeadings(headings);
+};
 
-export const parseNavStructure = (source: string): NavItem[] => {
-  const navData = extractRenderedHeadings(source).map((item, i) => ({
+export const numberHeadings = (headings: RenderedHeading[]): NavItem[] => {
+  const navData = headings.map((item, i) => ({
     index: i,
     level: item.level,
     anchor: item.anchor,
@@ -189,31 +160,5 @@ const trimArrZero = (arr: any) => {
   }
   return arr.slice(start, end + 1);
 };
-export const getEl = (item: NavItem, all: NavItem[]): HTMLElement | undefined => {
-  const tagName = `h${item.level}`;
-  const target = normalizeHeadingText(item.text);
-  const els = Array.from(
-    document.querySelectorAll<HTMLElement>(`${tagName}[data-id]`)
-  ).filter(
-    (el) => normalizeHeadingText(el.getAttribute("data-id")) === target
-  );
-  if (els.length > 1) {
-    // 相同的规则找 index
-    const index = all
-      .filter((j) => {
-        return (
-          j.level == item.level &&
-          normalizeHeadingText(j.text) === target
-        );
-      })
-      .findIndex((val) => {
-        if (val.index == item.index) {
-          return true;
-        }
-        return false;
-      });
-    return els[index];
-  } else {
-    return els[0];
-  }
-};
+
+export { getEl } from "./getEl";

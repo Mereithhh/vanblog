@@ -109,7 +109,7 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
   });
 
   test('verifies dynamic robots.txt, encrypted article protection (#613), and backup export', async ({
-    request,
+    page, request,
   }) => {
     const token = await getAdminToken(request);
 
@@ -124,7 +124,7 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
       headers: { token },
       data: {
         title: '机密文章',
-        content: 'SUPER_SECRET_CONTENT_999',
+        content: '## Locked heading\n\nSUPER_SECRET_CONTENT_999',
         category: '技术分享',
         private: true,
         password: 'correct-password',
@@ -143,6 +143,20 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
     });
     const rightText = await rightUnlock.text();
     expect(rightText).toContain('SUPER_SECRET_CONTENT_999');
+
+    const protectedPath = '/post/' + encArt.id;
+    await request.get('/api/revalidate', { params: { path: protectedPath } });
+    const html = await (await request.get(protectedPath)).text();
+    expect(html).not.toMatch(/SUPER_SECRET_CONTENT_999|Locked heading|vanblog-ssr-article-jsonld/);
+    await page.goto(protectedPath);
+    const password = page.locator('.post-content input[type="password"]');
+    await password.fill('correct-password');
+    await password.press('Enter');
+    await expect(page.locator('.post-content .markdown-body').first()).toContainText('SUPER_SECRET_CONTENT_999');
+    await expect(page.locator('#toc-container .title-anchor')).toHaveText('Locked heading');
+    await page.reload();
+    await expect(password).toBeVisible();
+    await expect(page.locator('#toc-container')).toHaveCount(0);
 
     // Full backup export includes articles AND comments
     const backupRes = await request.get('/api/admin/backup/export', { headers: { token } });

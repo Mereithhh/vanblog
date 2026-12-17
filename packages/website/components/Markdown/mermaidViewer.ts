@@ -21,18 +21,29 @@ export function mermaidForViewer(
     ...official,
     viewerEffect(ctx: BytemdViewerContext) {
       const { markdownBody } = ctx;
-      const isDark =
-        detectPaintIsDark(markdownBody) || isDarkPaintTheme(options?.theme);
-      const themed = createPlugin(mermaidInitConfig(isDark));
-      applyMermaidThemeToTree(markdownBody, isDark);
-      const cleanup = themed.viewerEffect?.(ctx);
-      const stopWatch = watchMermaidContainers(markdownBody, isDark);
-      return () => {
-        if (typeof cleanup === "function") {
-          cleanup();
-        }
-        stopWatch();
-      };
+      return bindMermaid(markdownBody, options?.theme, createPlugin, ctx);
     },
+  };
+}
+
+
+export function bindMermaid(
+  markdownBody: HTMLElement,
+  theme?: string,
+  createPlugin: MermaidPluginFactory = mermaidPlugin,
+  // The official effect reads the original code nodes, not the source file.
+  ctx: BytemdViewerContext = { markdownBody } as BytemdViewerContext,
+) {
+  const isDark =
+    detectPaintIsDark(markdownBody) || isDarkPaintTheme(theme);
+  const themed = createPlugin(mermaidInitConfig(isDark));
+  applyMermaidThemeToTree(markdownBody, isDark);
+  const cleanup = themed.viewerEffect?.(ctx);
+  const stopWatch = watchMermaidContainers(markdownBody, isDark);
+  return () => {
+    if (typeof cleanup === "function") {
+      cleanup();
+    }
+    stopWatch();
   };
 }

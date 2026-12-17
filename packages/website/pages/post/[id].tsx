@@ -1,24 +1,22 @@
 import {ReadingLinks} from '../../components/ReadingLinks';
 import Head from "next/head";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getArticlesByOption } from "../../api/getArticles";
 import Layout from "../../components/Layout";
 import PostCard from "../../components/PostCard";
 import Toc from "../../components/Toc";
-import { Article } from "../../types/article";
 import { articleShareImageMeta } from "../../utils/articleCover";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { getPostPagesProps } from "../../utils/getPageProps";
-import { hasToc } from "../../utils/hasToc";
+import { useLocale } from "../../utils/localeContext";
 import { getArticlesKeyWord } from "../../utils/keywords";
-import { buildArticleJsonLd } from "../../utils/seoJsonLd";
+import type { preparePost } from "../../utils/readerProps";
 import { revalidate } from "../../utils/loadConfig";
 import Custom404 from "../404";
 
-export interface PostPagesProps {
+export type PostPagesProps = ReturnType<typeof preparePost> & {
   layoutProps: LayoutProps;
-  article: Article;
   pay: string[];
   payDark: string[];
   author: string;
@@ -36,14 +34,19 @@ export interface PostPagesProps {
   siteUrl: string;
 }
 const PostPages = (props: PostPagesProps) => {
-  const [content, setContent] = useState(props?.article?.content || "");
-  useEffect(() => {
-    // nextjs 切换页面时，不会重新设置 content ，需要手动更新
-    setContent(props?.article?.content || "")
-  }, [props.article])
-  if (!props.article) {
-    return <Custom404 name="文章" />;
-  }
+  if (!props.article) return <Custom404 name="文章" />;
+  // Remount on navigation so an outstanding unlock cannot paint a different post.
+  return <Reader key={props.article.id} {...props} />;
+};
+
+function Reader(props: PostPagesProps) {
+  const { locale } = useLocale();
+  const [unlocked, setUnlocked] = useState<PostPagesProps["reading"]>(null);
+  const reading = props.reading ?? unlocked;
+  const onUnlock = async (source: string) => {
+    const { compileReading } = await import("../../components/Markdown/compile");
+    setUnlocked(compileReading(source, locale));
+  };
   const articleSlug = String(getArticlePath(props.article));
   const origin = String(props.siteUrl || "").replace(/\/+$/, "");
   const canonicalUrl = origin
@@ -52,22 +55,7 @@ const PostPages = (props: PostPagesProps) => {
   const markdownUrl = origin
     ? `${origin}/post/${encodeURIComponent(articleSlug)}.md`
     : `/post/${encodeURIComponent(articleSlug)}.md`;
-  const articleJsonLd = !props.article.private
-    ? buildArticleJsonLd({
-        title: props.article.title,
-        slug: articleSlug,
-        content: props.article.content || "",
-        category: props.article.category,
-        tags: props.article.tags,
-        cover: props.article.cover,
-        author: props.author,
-        createdAt: props.article.createdAt,
-        updatedAt: props.article.updatedAt,
-        siteName: props.layoutProps.siteName,
-        siteUrl: props.siteUrl,
-        siteLanguage: props.layoutProps.siteLanguage,
-      })
-    : null;
+  const { articleJsonLd } = props;
   const description = articleJsonLd?.["@graph"][0]?.description;
   return (
     <Layout
@@ -75,8 +63,8 @@ const PostPages = (props: PostPagesProps) => {
       title={props.article.title}
       description={description}
       sideBar={
-        hasToc(content) ? (
-          <Toc content={content} showSubMenu={props.showSubMenu} />
+        reading?.toc.length ? (
+          <Toc items={reading.toc} showSubMenu={props.showSubMenu} />
         ) : null
       }
     >
@@ -133,8 +121,9 @@ const PostPages = (props: PostPagesProps) => {
         updatedAt={new Date(props.article.updatedAt)}
         createdAt={new Date(props.article.createdAt)}
         catelog={props.article.category}
-        content={content}
-        setContent={setContent}
+        html={reading?.html}
+        toc={reading?.toc}
+        onUnlock={onUnlock}
         type={"article"}
         pay={props.pay}
         payDark={props.payDark}
@@ -151,7 +140,7 @@ const PostPages = (props: PostPagesProps) => {
       {!props.article.private && <ReadingLinks id={props.article.id}/>}
     </Layout>
   );
-};
+}
 
 export default PostPages;
 

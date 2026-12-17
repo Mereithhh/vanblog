@@ -1,5 +1,6 @@
 import { scrollTo } from "../../utils/scroll";
-import { getEl, NavItem } from "./tools";
+import type { NavItem } from "./tools";
+import { getEl } from "./getEl";
 
 export type HeadingLookup = (
   item: NavItem,

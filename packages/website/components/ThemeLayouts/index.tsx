@@ -1,13 +1,12 @@
 import Link from "next/link";
 import AuthorCard, { AuthorCardProps } from "../AuthorCard";
-import { Article } from "../../types/article";
+import type { FeedArticle } from "../../utils/readerProps";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { LayoutProps, ThemeLayoutBlueprint } from "../../utils/getLayoutProps";
 import { useLocale } from "../../utils/localeContext";
 
 import { normalizeArticleCover } from "../../utils/articleCover";
-import { articleSummary, studioExcerpt } from "../../utils/summary";
-import Markdown from "../Markdown";
+import StaticMarkdown from "../Markdown";
 import { getTarget } from "../Link/tools";
 import { AcademicHome } from "./AcademicHome";
 import { isStudioFeed, resolveHeader } from "../NavBar/EditionHeader";
@@ -95,7 +94,7 @@ function StudioIcon({ name }: { name: "date" | "folder" | "arrow" | "pin" }) {
 export interface ThemedHomeProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
-  articles: Article[];
+  articles: FeedArticle[];
   currPage: number;
   pageNav: React.ReactNode;
 }
@@ -118,9 +117,9 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
       <div>
         <strong>{author.author}</strong>
         <div className="journal-stats">
-          <Link href="/timeline">{author.postNum} {t("posts")}</Link>
-          <Link href="/category">{author.catelogNum} {t("categories")}</Link>
-          <Link href="/tag">{author.tagNum} {t("tags")}</Link>
+          <Link prefetch={false} href="/timeline">{author.postNum} {t("posts")}</Link>
+          <Link prefetch={false} href="/category">{author.catelogNum} {t("categories")}</Link>
+          <Link prefetch={false} href="/tag">{author.tagNum} {t("tags")}</Link>
         </div>
         {author.socials && author.socials.length > 0 && (
           <div className="journal-socials">
@@ -133,9 +132,9 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const topics = categories.length > 0 && (
     <nav aria-label={t("categories")} className="journal-topics">
       {categories.slice(0, 7).map((cat) => (
-        <Link key={cat} href={`/category/${encodeURIComponent(cat)}`}>{cat}</Link>
+        <Link prefetch={false} key={cat} href={`/category/${encodeURIComponent(cat)}`}>{cat}</Link>
       ))}
-      {categories.length > 7 && <Link href="/category">+{categories.length - 7}</Link>}
+      {categories.length > 7 && <Link prefetch={false} href="/category">+{categories.length - 7}</Link>}
     </nav>
   );
   const masthead = !hasMasthead && (
@@ -146,20 +145,18 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
     </div>
   );
 
-  const post = (art: Article, index: number) => {
+  const post = (art: FeedArticle, index: number) => {
     const lead = !feed && currPage === 1 && index === 0 && (shell === "studio" || shell === "bento");
     const cover = !art.private && normalizeArticleCover(art.cover);
     const visual = !!cover || (!bp.brutalist && (shell === "bento" || (lead && header !== "glacier")));
     const articlePath = getArticlePath(art);
     const href = `/post/${articlePath}`;
     const date = fmtDate(art.createdAt);
-    const excerpt = feed && !art.private && studioExcerpt(art.content);
-    const summary = art.private
-      ? t("privatePost")
-      : !excerpt && articleSummary(art.content, shell === "next-rail" ? 260 : lead ? 175 : 120);
+    const excerpt = !art.private && art.preview.html;
+    const summary = art.private ? t("privatePost") : art.preview.summary;
     const title = <h2><Link href={href} target={target}>{art.title}</Link></h2>;
     const tags = (art.tags || []).slice(0, 3).map(tag =>
-      <Link key={tag} href={`/tag/${encodeURIComponent(tag)}`}>#{tag}</Link>
+      <Link prefetch={false} key={tag} href={`/tag/${encodeURIComponent(tag)}`}>#{tag}</Link>
     );
     const number = (currPage - 1) * (site.articlesPerPage || 10) + index + 1;
     return (
@@ -183,7 +180,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
             {date && <time dateTime={date}>
               {feed && <StudioIcon name="date" />}{date}
             </time>}
-            {art.category && <Link href={`/category/${encodeURIComponent(art.category)}`}>
+            {art.category && <Link prefetch={false} href={`/category/${encodeURIComponent(art.category)}`}>
               {feed && <StudioIcon name="folder" />}{art.category}
             </Link>}
             {site.showViewCount !== "false" && (
@@ -208,7 +205,7 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
             {feed && tags.length > 0 && <span className="studio-tags">{tags}</span>}
           </div>
           {!feed && title}
-          {excerpt && <div className="studio-excerpt post-content"><Markdown content={excerpt} article={{ href, target }} /></div>}
+          {excerpt && <div className="studio-excerpt post-content"><StaticMarkdown html={excerpt} /></div>}
           {summary && <p>{summary}</p>}
           {shell !== "cactus" && (
             <div className="journal-links">

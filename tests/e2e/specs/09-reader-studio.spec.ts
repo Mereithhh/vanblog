@@ -60,6 +60,56 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await activate(request, await getAdminToken(request), 'vanblog-v2');
   });
 
+  test('the server sends readable HTML and a working mobile menu before the JS bundles', async ({ page, request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' && /hydration|Minified React error/.test(message.text())) errors.push(message.text());
+    });
+    let resume!: () => void;
+    const gate = new Promise<void>(resolve => { resume = resolve; });
+    await page.route('**/_next/static/**/*.js', async route => {
+      await gate;
+      await route.continue();
+    });
+    const menu = page.locator('button[aria-controls="nav-mobile"]');
+    const panel = page.locator('#nav-mobile');
+    try {
+      await page.goto(postUrl, { waitUntil: 'commit' });
+      await expect(page.locator('.post-content .code-copy-btn').first()).toBeVisible();
+      await expect(page.locator('head style[data-n-href]').first()).toBeAttached();
+      await expect(page.locator('head link[rel="stylesheet"][href^="/_next/static/css/"]')).toHaveCount(0);
+      await expect(page.locator('.post-content h2')).toHaveCount(31);
+      await expect(page.locator('#toc-container .title-anchor')).toHaveCount(31);
+      await menu.click();
+      await expect(panel).toHaveJSProperty('open', true);
+      await panel.locator('.vb-drawer-close').click();
+      await expect(panel).toHaveJSProperty('open', false);
+      await menu.click();
+      await expect(panel).toHaveJSProperty('open', true);
+      expect(await page.evaluate(() => Boolean((window as any).next))).toBe(false);
+    } finally {
+      resume();
+    }
+    // Dismiss at the earliest opportunity. Waiting for unrelated API calls
+    // can hide the frame where the native dialog hands off to React.
+    await page.waitForLoadState('load');
+    await expect(panel).toHaveJSProperty('open', true);
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(page.locator('[data-article-viewer]').first()).toHaveAttribute('aria-busy', 'false');
+    await expect(panel).toHaveJSProperty('open', false);
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    await menu.click();
+    await expect(panel).toHaveJSProperty('open', true);
+    await panel.locator('a[href="/timeline"]').first().click();
+    await expect(page).toHaveURL(/\/timeline$/);
+    expect(errors).toEqual([]);
+  });
+
   test('collapsed archive years exclude article links from keyboard navigation', async ({ page }) => {
     await page.goto('/timeline');
     await expect(page.locator('#nav button[aria-label="切换主题"]')).toBeVisible();

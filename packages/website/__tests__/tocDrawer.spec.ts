@@ -101,8 +101,9 @@ describe("mobile TOC drawer markup", () => {
 
   it("reuses MarkdownTocBar and only mounts on article pages that already have a TOC", () => {
     expect(postCard).toMatch(/import TocDrawer from "\.\.\/TocDrawer"/);
-    expect(postCard).toMatch(/showToc && <TocDrawer content=\{calContent\} \/>/);
-    expect(drawer).toContain("parseNavStructure(props.content)");
+    expect(postCard).toContain('props.toc?.length > 0 && <TocDrawer items={props.toc} />');
+    expect(drawer).not.toContain("parseNavStructure");
+    expect(tocBar).not.toContain("parseNavStructure");
     expect(drawer).toContain("const visible = items.length > 0");
     expect(drawer).toContain('import TocList from "../MarkdownTocBar/core"');
     expect(drawer).toMatch(/<TocList\s+items=\{items\}/);
@@ -155,7 +156,7 @@ describe("mobile TOC drawer markup", () => {
   it("keeps the desktop sticky TOC separate", () => {
     expect(desktopToc).toMatch(/id="toc-card"/);
     expect(desktopToc).toMatch(/id="toc-container"/);
-    expect(desktopToc).toMatch(/<MarkdownTocBar content=\{props\.content\} headingOffset=\{56\} \/>/);
+    expect(desktopToc).toMatch(/<MarkdownTocBar items=\{props\.items\} headingOffset=\{56\} \/>/);
     expect(desktopToc).not.toMatch(/TocDrawer/);
   });
 });

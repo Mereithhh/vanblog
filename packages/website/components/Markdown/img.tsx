@@ -66,41 +66,43 @@ async function toPng(image: HTMLImageElement) {
 export function Img(locale: SiteLocale = "zh-CN"): BytemdPlugin {
   return {
     rehype: (processor) => processor.use(imagePlugin(locale)),
-    viewerEffect: ({ markdownBody }) => {
-      const pictures = markdownBody.querySelectorAll<HTMLImageElement>("img.img-zoom");
-      const viewer = zoom(pictures, { margin: 16 });
-      const onKeyDown = (event: KeyboardEvent) => {
-        const target = event.target;
-        if (!(target instanceof HTMLImageElement) || !target.matches(".reader-image > img")) return;
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        void viewer.open({ target });
-      };
-      const onCopy = async (event: MouseEvent) => {
-        const button = (event.target as Element).closest(".reader-image-actions button");
-        const image = button?.closest(".reader-image")?.querySelector("img");
-        if (!image?.src) return;
-        const asLink = button.classList.contains("reader-copy-link");
-        try {
-          if (asLink) {
-            const url = image.currentSrc || image.src;
-            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
-            else if (!copy(url)) throw new Error();
-          } else {
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(image) })]);
-          }
-          toast.success(t(asLink ? "imageLinkCopied" : "copySuccess", locale));
-        } catch {
-          toast.error(t(asLink ? "copyFailed" : "imageCopyFailed", locale));
-        }
-      };
-      markdownBody.addEventListener("keydown", onKeyDown);
-      markdownBody.addEventListener("click", onCopy);
-      return () => {
-        markdownBody.removeEventListener("keydown", onKeyDown);
-        markdownBody.removeEventListener("click", onCopy);
-        viewer.detach();
-      };
-    },
+    viewerEffect: ({ markdownBody }) => bindImages(markdownBody, locale),
+  };
+}
+
+export function bindImages(markdownBody: HTMLElement, locale: SiteLocale) {
+  const pictures = markdownBody.querySelectorAll<HTMLImageElement>("img.img-zoom");
+  const viewer = zoom(pictures, { margin: 16 });
+  const onKeyDown = (event: KeyboardEvent) => {
+    const target = event.target;
+    if (!(target instanceof HTMLImageElement) || !target.matches(".reader-image > img")) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    void viewer.open({ target });
+  };
+  const onCopy = async (event: MouseEvent) => {
+    const button = (event.target as Element).closest(".reader-image-actions button");
+    const image = button?.closest(".reader-image")?.querySelector("img");
+    if (!image?.src) return;
+    const asLink = button.classList.contains("reader-copy-link");
+    try {
+      if (asLink) {
+        const url = image.currentSrc || image.src;
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else if (!copy(url)) throw new Error();
+      } else {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(image) })]);
+      }
+      toast.success(t(asLink ? "imageLinkCopied" : "copySuccess", locale));
+    } catch {
+      toast.error(t(asLink ? "copyFailed" : "imageCopyFailed", locale));
+    }
+  };
+  markdownBody.addEventListener("keydown", onKeyDown);
+  markdownBody.addEventListener("click", onCopy);
+  return () => {
+    markdownBody.removeEventListener("keydown", onKeyDown);
+    markdownBody.removeEventListener("click", onCopy);
+    viewer.detach();
   };
 }

@@ -47,6 +47,7 @@ export function PostBottom(props: {
           {props.tags.map((tag) => (
             <div key={`article-tag-${tag}`}>
               <Link
+                prefetch={false}
                 href={`/tag/${encodeQuerystring(tag)}`}
                 target={getTarget(props.openArticleLinksInNewWindow)}
                 data-article-tag={tag}

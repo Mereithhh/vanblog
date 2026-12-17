@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
+import { compileMarkdown } from "../components/Markdown/compile";
 import { getProcessor } from "bytemd";
 import gfm from "@bytemd/plugin-gfm";
 import rawHTML from "../components/Markdown/rawHTML";
@@ -125,11 +126,10 @@ describe("markdown HTML sanitization (#490)", () => {
 
 describe("public Viewer and admin preview stay on the same HTML path (#490)", () => {
   it("public Markdown Viewer passes allowDangerousHtml and the shared sanitizer", () => {
-    const src = readSrc("components/Markdown/index.tsx");
-    expect(src).toMatch(/rawHTML\(\)/);
-    expect(src).toMatch(/remarkRehype=\{\{\s*allowDangerousHtml:\s*true/);
-    expect(src).toMatch(/sanitize={sanitize}/);
-    expect(src).toMatch(/sanitizeMarkdownSchema/);
+    const html = compileMarkdown('<u>visible</u><script>unsafe()</script><img src="/ok" onerror="unsafe()">', "zh-CN");
+    expect(html).toContain("<u>visible</u>");
+    expect(html).toContain('src="/ok"');
+    expect(html).not.toMatch(/script|unsafe|onerror/);
   });
 
   it("keeps underline rules in the site CSS and the RSS copy", () => {

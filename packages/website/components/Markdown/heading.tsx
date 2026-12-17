@@ -52,7 +52,9 @@ export function isFootnotesHeading(node): boolean {
   return classes.includes("sr-only");
 }
 
-export const headingRehypePlugin = () => (tree) => {
+export type RenderedHeading = { level: number; anchor: string; text: string };
+
+export const headingRehypePlugin = (outline?: RenderedHeading[]) => (tree) => {
   const ids = new Set<string>();
   const nextSuffix = new Map<string, number>();
   visit(tree, (node) => {
@@ -70,6 +72,7 @@ export const headingRehypePlugin = () => (tree) => {
       while (ids.has(anchor)) anchor = title + "-" + suffix++;
       ids.add(anchor);
       nextSuffix.set(title, suffix);
+      outline?.push({ level: Number(node.tagName.slice(1)), anchor, text: title });
       node.properties['data-id'] = title;
       node.properties['id'] = anchor;
       node.properties['class'] = 'markdown-heading';
@@ -92,8 +95,8 @@ export const headingRehypePlugin = () => (tree) => {
   });
 }
 
-export function Heading(): BytemdPlugin {
+export function Heading(outline?: RenderedHeading[]): BytemdPlugin {
   return {
-    rehype: (processor) => processor.use(headingRehypePlugin),
+    rehype: (processor) => processor.use(() => headingRehypePlugin(outline)),
   };
 }

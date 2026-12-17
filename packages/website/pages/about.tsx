@@ -1,5 +1,6 @@
 import { siteDateFormatter } from "../utils/siteDate";
-import { useMemo } from "react";
+import { compileMarkdown, type ReaderHtml } from "../components/Markdown/compile";
+import { resolveLocale } from "../utils/i18n";
 import { DonateItem } from "../api/getAllData";
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import Layout from "../components/Layout";
@@ -36,15 +37,11 @@ const getDonateTableMarkdown = (donates: DonateItem[], timeZone = "UTC") => {
   }
   return content;
 };
-const AboutPage = (props: AboutPageProps) => {
-  const content = useMemo(() => {
-    if (props.donates.length == 0 || props.showDonateInfo == "false") {
-      return props.about.content;
-    } else {
-      return `${props.about.content}${getDonateTableMarkdown(props.donates, props.layoutProps.timeZone)}`;
-    }
-  }, [props]);
+type RenderedAbout = Omit<AboutPageProps, "donates" | "about"> & {
+  about: { updatedAt: string; html: ReaderHtml };
+};
 
+const AboutPage = (props: RenderedAbout) => {
   return (
     <Layout
       title={props.layoutProps.aboutTitle}
@@ -52,7 +49,6 @@ const AboutPage = (props: AboutPageProps) => {
       sideBar={<AuthorCard option={props.authorCardProps} />}
     >
       <PostCard
-        setContent={() => {}}
         showExpirationReminder={
           props.layoutProps.showExpirationReminder == "true"
         }
@@ -66,7 +62,7 @@ const AboutPage = (props: AboutPageProps) => {
         pay={props.pay}
         payDark={props.payDark}
         catelog={"about"}
-        content={content}
+        html={props.about.html}
         type={"about"}
         enableComment={props.layoutProps.enableComment}
         top={0}
@@ -81,11 +77,17 @@ const AboutPage = (props: AboutPageProps) => {
 
 export default AboutPage;
 export async function getStaticProps(): Promise<{
-  props: AboutPageProps;
+  props: RenderedAbout;
   revalidate?: number;
 }> {
+  const props = await getAboutPageProps();
+  const { donates, about, ...rest } = props;
+  const table = donates.length && props.showDonateInfo !== "false"
+    ? getDonateTableMarkdown(donates, props.layoutProps.timeZone)
+    : "";
+  const html = compileMarkdown(props.about.content + table, resolveLocale(props.layoutProps.siteLanguage));
   return {
-    props: await getAboutPageProps(),
+    props: { ...rest, about: { updatedAt: about.updatedAt, html } },
     ...revalidate,
   };
 }

@@ -34,7 +34,7 @@ export default function (props: {
       </div>
       <div id={panelId} hidden={!show}>
         <div className="flex flex-wrap justify-center gap-4 mb-4">
-          {methods.map(({ name, src }) => (
+          {show && methods.map(({ name, src }) => (
             <img key={name} alt={name} src={src} width={180} height={250} />
           ))}
         </div>

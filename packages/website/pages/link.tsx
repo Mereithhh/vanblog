@@ -1,9 +1,11 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
+import { compileMarkdown, type ReaderHtml } from "../components/Markdown/compile";
+import { resolveLocale } from "../utils/i18n";
 import { LinkItem } from "../api/getAllData";
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import Layout from "../components/Layout";
 import LinkCard from "../components/LinkCard";
-import Markdown from "../components/Markdown";
+import StaticMarkdown from "../components/Markdown";
 import WaLine from "../components/WaLine";
 import { LayoutProps } from "../utils/getLayoutProps";
 import { getLinkPageProps } from "../utils/getPageProps";
@@ -17,32 +19,30 @@ export interface LinkPageProps {
   links: LinkItem[];
 }
 
-const LinkPage = (props: LinkPageProps) => {
-  const { t } = useLocale();
-  const [url, setUrl] = useState("");
+function application(props: LinkPageProps, url: string) {
+  return renderFriendLinkApplyContent(props.layoutProps.friendLinkApplyContent, {
+    siteName: props.layoutProps.siteName,
+    description: props.layoutProps.description,
+    url,
+    logo: props.layoutProps.logo || props.authorCardProps.logo || `${url}/logo.svg`,
+  });
+}
+
+type Page = LinkPageProps & { origin: string; html: ReaderHtml };
+
+const LinkPage = (props: Page) => {
+  const { t, locale } = useLocale();
+  const [alternate, setAlternate] = useState<{ original: ReaderHtml; html: ReaderHtml }>();
   useEffect(() => {
-    setUrl(window.location.origin);
-  }, [setUrl]);
-  const logo = useMemo(() => {
-    let logo = props.layoutProps.logo;
-    if (props.layoutProps.logo == "") {
-      logo = props.authorCardProps.logo || "";
-    }
-    if (logo == "") {
-      logo = `${url}/logo.svg`;
-    }
-    return logo;
-  }, [props, url]);
-  const requireContent = useMemo(
-    () =>
-      renderFriendLinkApplyContent(props.layoutProps.friendLinkApplyContent, {
-        siteName: props.layoutProps.siteName,
-        description: props.layoutProps.description,
-        url,
-        logo,
-      }),
-    [props.layoutProps, url, logo]
-  );
+    // A mirror may have a different origin from the configured public URL.
+    const source = application(props, window.location.origin);
+    if (source === application(props, props.origin)) return;
+    let active = true;
+    void import("../components/Markdown/compile").then(({ compileMarkdown }) => {
+      if (active) setAlternate({ original: props.html, html: compileMarkdown(source, locale) });
+    }).catch(() => { /* Keep the pre-rendered application if the chunk is offline. */ });
+    return () => { active = false; };
+  }, [props.layoutProps, props.authorCardProps, props.origin, props.html, locale]);
   return (
     <Layout
       option={props.layoutProps}
@@ -64,7 +64,7 @@ const LinkPage = (props: LinkPageProps) => {
           </div>
           <hr className="mt-8 dark:border-hr-dark" />
           <div className="mt-4 text-sm md:text-base ">
-            <Markdown content={requireContent} />
+            <StaticMarkdown html={alternate?.original === props.html ? alternate.html : props.html} />
           </div>
         </div>
       </div>
@@ -75,11 +75,19 @@ const LinkPage = (props: LinkPageProps) => {
 
 export default LinkPage;
 export async function getStaticProps(): Promise<{
-  props: LinkPageProps;
+  props: Page;
   revalidate?: number;
 }> {
+  const props = await getLinkPageProps();
+  let origin = "";
+  try {
+    origin = new URL(props.layoutProps.baseUrl).origin;
+  } catch {
+    // Installations without a canonical URL resolve it in the browser.
+  }
+  const html = compileMarkdown(application(props, origin), resolveLocale(props.layoutProps.siteLanguage));
   return {
-    props: await getLinkPageProps(),
+    props: { ...props, origin, html },
     ...revalidate,
   };
 }

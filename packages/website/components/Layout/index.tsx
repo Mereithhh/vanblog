@@ -7,7 +7,7 @@ import GaAnalysis from "../gaAnalysis";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { RealThemeType, ThemeContext } from "../../utils/themeContext";
 import { LocaleProvider, useLocale } from "../../utils/localeContext";
-import { buildWebsiteJsonLd } from "../../utils/seoJsonLd";
+import { buildWebsiteJsonLd } from "../../utils/websiteJsonLd";
 import { mountStorefrontWebMcp } from "../../utils/webmcp";
 import CustomLayout from "../CustomLayout";
 import { Toaster } from "react-hot-toast";

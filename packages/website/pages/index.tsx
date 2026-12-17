@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import PageNav from "../components/PageNav";
 import PostCard from "../components/PostCard";
 import { HeadlessCmsLanding, ThemedHomeView } from "../components/ThemeLayouts";
-import { Article } from "../types/article";
+import type { FeedArticle } from "../utils/readerProps";
 import { LayoutProps } from "../utils/getLayoutProps";
 import { getIndexPageProps } from "../utils/getPageProps";
 import { revalidate } from "../utils/loadConfig";
@@ -17,7 +17,7 @@ export interface IndexPageProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
   currPage: number;
-  articles: Article[];
+  articles: FeedArticle[];
 }
 
 function DemoNotice() {
@@ -79,7 +79,6 @@ const Home = (props: IndexPageProps) => {
             {props.articles.map((article) => (
               <PostCard
                 showEditButton={props.layoutProps.showEditButton === "true"}
-                setContent={() => {}}
                 showExpirationReminder={
                   props.layoutProps.showExpirationReminder == "true"
                 }
@@ -95,7 +94,7 @@ const Home = (props: IndexPageProps) => {
                 updatedAt={new Date(article.updatedAt)}
                 createdAt={new Date(article.createdAt)}
                 catelog={article.category}
-                content={article.content || ""}
+                html={article.preview.html}
                 type={"overview"}
                 enableComment={props.layoutProps.enableComment}
                 copyrightAggreement={props.layoutProps.copyrightAggreement}

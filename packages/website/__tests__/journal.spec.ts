@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { prepareFeed } from "../utils/readerProps";
 import { ThemedHomeView, ThemedHomeProps } from "../components/ThemeLayouts";
 import { LocaleProvider } from "../utils/localeContext";
 import { ThemeLayoutBlueprint } from "../utils/getLayoutProps";
@@ -20,12 +21,13 @@ const posts = [post, { ...post, id: 2, pathname: "hidden", title: "上锁的日�
 
 describe.each(themes.filter(theme => theme.manifest.layout.shell !== "classic"))("$themeId journal", theme => {
   const render = (currPage = 1, articles = posts, locale = "zh-CN") => {
+    const layoutProps = { activeThemeId: theme.themeId, activeThemeLayout: theme.manifest.layout,
+      siteName: "日记", siteDesc: "一页一日", categories: ["Notes"], openArticleLinksInNewWindow: "true" } as ThemedHomeProps["layoutProps"];
     const props: ThemedHomeProps = {
-      layoutProps: { activeThemeId: theme.themeId, activeThemeLayout: theme.manifest.layout,
-        siteName: "日记", siteDesc: "一页一日", categories: ["Notes"], openArticleLinksInNewWindow: "true" } as ThemedHomeProps["layoutProps"],
+      layoutProps,
       authorCardProps: { author: "M", logo: "", desc: "", logoDark: "", socials: [],
         postNum: 2, catelogNum: 1, tagNum: 1, showSubMenu: "false", showRSS: "true" },
-      articles, currPage, pageNav: "PAGE_NAV",
+      articles: prepareFeed(articles, layoutProps, currPage), currPage, pageNav: "PAGE_NAV",
     };
     return renderToStaticMarkup(createElement(LocaleProvider, { defaultLocale: locale,
       children: createElement(ThemedHomeView, props) }));

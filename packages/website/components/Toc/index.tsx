@@ -1,7 +1,8 @@
 import { useStickySidebar } from "../../utils/useStickySidebar";
+import type { NavItem } from "../MarkdownTocBar/tools";
 import MarkdownTocBar from "../MarkdownTocBar";
 export default function (props: {
-  content: string;
+  items: NavItem[];
   showSubMenu: "true" | "false";
 }) {
   useStickySidebar("toc-card", props.showSubMenu);
@@ -11,7 +12,7 @@ export default function (props: {
         id="toc-container"
         className="bg-white card-shadow dark:card-shadow-dark dark:bg-dark overflow-y-auto"
       >
-        <MarkdownTocBar content={props.content} headingOffset={56} />
+        <MarkdownTocBar items={props.items} headingOffset={56} />
       </div>
     </div>
   );

@@ -1,20 +1,16 @@
-import { useMemo } from "react";
 import Core from "./core";
-import { NavItem, parseNavStructure } from "./tools";
+import type { NavItem } from "./tools";
 
 export default function (props: {
-  content: string;
+  items: NavItem[];
   headingOffset?: number;
   mobile?: boolean;
   onClose?: () => void;
   onNavigate?: (item: NavItem) => void;
 }) {
-  const navData = useMemo(() => {
-    return parseNavStructure(props.content);
-  }, [props.content]);
   return (
     <Core
-      items={navData}
+      items={props.items}
       mobile={props.mobile}
       onClose={props.onClose}
       headingOffset={props.headingOffset || 0}

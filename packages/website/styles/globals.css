@@ -228,3 +228,8 @@ body .ua-link::before {
 #nav li a {
   word-break: keep-all;
 }
+
+/* Keep the document still while the native menu is open before hydration. */
+html:has(#nav-mobile[open]) {
+  overflow: hidden;
+}

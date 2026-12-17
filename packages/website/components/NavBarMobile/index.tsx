@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { MenuItem } from "../../api/getAllData";
 import { showDrawer } from "../../utils/drawer";
 import { useLocale } from "../../utils/localeContext";
@@ -8,6 +8,10 @@ import { usePageScrollLock } from "../../utils/pageScrollLock";
 import { ThemeContext } from "../../utils/themeContext";
 import { ProfileImage } from "../ImageBox/ResilientImage";
 import { describeNavMenu, isExternalNavHref, NavItemState, withNavCurrentClass } from "../NavBar/active";
+
+// Adopt the native dialog and install cancel handlers in one commit.
+// A passive effect leaves a frame where Escape can close it before React reopens it.
+const useDrawerLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const paths: Record<string, string> = {
   "/": "M3 10 12 3l9 7v10H15v-7H9v7H3Z",
@@ -48,7 +52,11 @@ export default function NavBarMobile(props: {
   const { isOpen, setIsOpen } = props;
   const ref = useRef<HTMLDialogElement>(null);
   usePageScrollLock(isOpen);
-  useEffect(() => {
+  useDrawerLayout(() => {
+    document.dispatchEvent(new Event("vanblog:nav-ready"));
+    if (ref.current?.open) setIsOpen(true);
+  }, [setIsOpen]);
+  useDrawerLayout(() => {
     if (isOpen && ref.current) return showDrawer(ref.current, () => setIsOpen(false));
   }, [isOpen, setIsOpen]);
 
@@ -60,7 +68,7 @@ export default function NavBarMobile(props: {
           const Tag = external ? "a" : Link;
           return (
             <li key={i}>
-              <Tag href={state.href} aria-current={state.ariaCurrent}
+              <Tag {...(external ? {} : { prefetch: false })} href={state.href} aria-current={state.ariaCurrent}
                 className={withNavCurrentClass("vb-drawer-link", state.current, "sidebar")}
                 target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
                 onClick={() => setIsOpen(false)}>
@@ -77,9 +85,9 @@ export default function NavBarMobile(props: {
   }
 
   return (
-    <dialog ref={ref} id="nav-mobile" className="vb-drawer" aria-label={t("menu")}>
+    <dialog ref={ref} suppressHydrationWarning id="nav-mobile" className="vb-drawer" aria-label={t("menu")}>
       <div className="vb-drawer-head">
-        <ProfileImage name={props.siteName} size={36} className="vb-drawer-logo" rounded
+        <ProfileImage loading="lazy" name={props.siteName} size={36} className="vb-drawer-logo" rounded
           src={(theme.includes("dark") && props.logoDark) || props.logo} fallbackSrc={props.logo} />
         <strong>{props.siteName}</strong>
         <button type="button" className="vb-drawer-close" aria-label={t("closeMenu")} onClick={() => setIsOpen(false)} />

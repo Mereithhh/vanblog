@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import AlertCard from "../AlertCard";
 import ArticleCover from "../ArticleCover";
 import CopyRight from "../CopyRight";
@@ -12,8 +12,8 @@ import { PostBottom } from "./bottom";
 import { SubTitle, Title } from "./title";
 import { getTarget } from "../Link/tools";
 import TocDrawer from "../TocDrawer";
-import Markdown from "../Markdown";
-import { articleOverviewMarkdown } from "../../utils/articleExcerpt";
+import StaticMarkdown from "../Markdown";
+import type { ReaderHtml, Reading } from "../Markdown/compile";
 import { useLocale } from "../../utils/localeContext";
 
 export default function (props: {
@@ -23,8 +23,9 @@ export default function (props: {
   updatedAt: Date;
   createdAt: Date;
   catelog: string;
-  content: string;
-  setContent: (content: string) => void;
+  html?: ReaderHtml;
+  toc?: Reading["toc"];
+  onUnlock?: (content: string) => Promise<void>;
   type: "overview" | "article" | "about";
   pay?: string[];
   payDark?: string[];
@@ -48,8 +49,7 @@ export default function (props: {
   cover?: string | null;
 }) {
   const { t } = useLocale();
-  const [lock, setLock] = useState(props.type != "overview" && props.private);
-  const { content, setContent } = props;
+  const lock = props.type === "article" && props.private && props.html == null;
   const showDonate = useMemo(() => {
     if (lock) {
       return false;
@@ -68,20 +68,6 @@ export default function (props: {
     }
     return false;
   }, [props, lock]);
-
-  const calContent = useMemo(() => {
-    if (props.type == "overview") {
-      if (props.private) {
-        return "该文章已加密，点击 `阅读全文` 并输入密码后方可查看。";
-      }
-      return articleOverviewMarkdown(content);
-    }
-    // The viewer removes HTML comments, but preserves them inside code.
-    return content;
-  }, [props.type, props.private, content]);
-
-  // The drawer checks for headings. Skip parsing the entire article on list pages.
-  const showToc = props.type === "article";
 
   return (
     <div className="post-card-wrapper" data-post-type={props.type}>
@@ -122,15 +108,12 @@ export default function (props: {
             ></AlertCard>
           )}
           {lock ? (
-            <UnLockCard
-              setLock={setLock}
-              setContent={setContent}
-              id={props.id}
-            />
+            <UnLockCard onUnlock={props.onUnlock} id={props.id} />
           ) : (
             <>
-              {showToc && <TocDrawer content={calContent} />}
-              <Markdown content={calContent}></Markdown>
+              {props.type === "overview" && props.private && <p>{t("privatePost")}</p>}
+              {props.toc?.length > 0 && <TocDrawer items={props.toc} />}
+              {props.html != null && <StaticMarkdown html={props.html} />}
             </>
           )}
         </div>

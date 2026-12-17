@@ -6,7 +6,7 @@ import PageNav from "../../components/PageNav";
 import PostCard from "../../components/PostCard";
 import { ThemedHomeView } from "../../components/ThemeLayouts";
 import Waline from "../../components/WaLine";
-import { Article } from "../../types/article";
+import type { FeedArticle } from "../../utils/readerProps";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { getPagePagesProps } from "../../utils/getPageProps";
@@ -20,7 +20,7 @@ export interface PagePagesProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
   currPage: number;
-  articles: Article[];
+  articles: FeedArticle[];
 }
 
 const PagePages = (props: PagePagesProps) => {
@@ -70,7 +70,6 @@ const PagePages = (props: PagePagesProps) => {
             {props.articles.map((article) => (
               <PostCard
                 showEditButton={props.layoutProps.showEditButton === "true"}
-                setContent={() => {}}
                 showExpirationReminder={
                   props.layoutProps.showExpirationReminder == "true"
                 }
@@ -86,7 +85,7 @@ const PagePages = (props: PagePagesProps) => {
                 updatedAt={new Date(article.updatedAt)}
                 createdAt={new Date(article.createdAt)}
                 catelog={article.category}
-                content={article.content || ""}
+                html={article.preview.html}
                 type={"overview"}
                 enableComment={props.layoutProps.enableComment}
                 private={article.private}

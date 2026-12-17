@@ -84,7 +84,7 @@ export function EditionHeader(props: HeaderProps) {
   const identity = (
     <div className="edition-identity">
       <Heading>
-        <Link className="edition-brand" href="/">
+        <Link prefetch={false} className="edition-brand" href="/">
           {logo ? <ProfileImage name={name} size={30} src={logo} /> : <Mark variant={variant} />}
           <span className={home && variant === "studio" && !feed ? "sr-only md:not-sr-only" : undefined}>
             {name}

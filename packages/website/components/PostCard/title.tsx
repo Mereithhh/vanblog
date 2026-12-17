@@ -150,6 +150,7 @@ export function SubTitle(props: {
             </svg>
           </span>
           <Link
+            prefetch={false}
             href={`/category/${encodeQuerystring(props.catelog)}`}
             target={getTarget(props.openArticleLinksInNewWindow)}
           >
