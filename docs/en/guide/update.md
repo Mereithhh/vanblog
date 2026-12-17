@@ -5,6 +5,8 @@ description: Check for updates, install compatible versions and recover from a f
 
 ## Check before installing
 
+Upgrading from v2.7.x or earlier to v2.8.0 requires a new Docker image because the server dependencies changed. Back up your data, then follow the installer or Docker instructions below. Existing comments stay in VanBlog.
+
 Since v2.5.0 you can check for updates in the advanced section of Settings. Checking never installs anything. The public demo cannot install updates.
 
 1. Save drafts and [back up your data](./backup.md).

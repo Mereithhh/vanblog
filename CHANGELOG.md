@@ -2,6 +2,10 @@
 
 ## [2.8.0](https://github.com/Mereithhh/vanblog/compare/v2.7.1...v2.8.0) (2026-12-18)
 
+### 升级说明
+
+从 v2.7.x 或更早版本升级，请先备份数据，再[拉取新版 Docker 镜像并重建容器](https://vanblog.mereith.com/guide/update)。本版服务端使用正式发布的 `@waline/core`（[@lizheming 的 PR #630](https://github.com/Mereithhh/vanblog/pull/630)），并新增附件格式检查依赖。旧镜像无法直接安装本版热更新包。已有评论仍保存在 VanBlog，无需重新导入。
+
 ### 主题编辑器与阅读体验
 
 - 在后台「主题管理」中预览正文字体、字号、行距和强调色，切换手机和深色预览，或恢复默认排版。当前主题保存后会更新前台。
