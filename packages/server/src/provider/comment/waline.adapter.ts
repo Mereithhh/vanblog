@@ -1,10 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import {
-  createWalineCore,
-  WalineComment,
-  WalineError,
-  WalineModel,
-} from '../../vendor/waline-core';
+import { createWalineCore, WalineComment, WalineError, WalineModel } from '@waline/core';
 import { CommentDocument } from '../../scheme/comment.schema';
 
 const unsupported = async (): Promise<never> => {
