@@ -1,4 +1,4 @@
-import { useLocale } from "../utils/localeContext";
+import { DemoNotice } from "../components/DemoNotice";
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import Layout from "../components/Layout";
 import PageNav from "../components/PageNav";
@@ -18,16 +18,6 @@ export interface IndexPageProps {
   authorCardProps: AuthorCardProps;
   currPage: number;
   articles: FeedArticle[];
-}
-
-function DemoNotice() {
-  const { t } = useLocale();
-  return (
-    <aside className="mx-auto mb-4 max-w-5xl border-l-2 border-blue-500 px-4 py-2 text-sm leading-6 text-gray-700 dark:text-gray-200">
-      {t("demoHint")}{" "}
-      <a className="underline underline-offset-4" href="/admin/user/login">{t("tryAdmin")} →</a>
-    </aside>
-  );
 }
 
 const Home = (props: IndexPageProps) => {
@@ -62,7 +52,7 @@ const Home = (props: IndexPageProps) => {
           content={getArticlesKeyWord(props.articles).join(",")}
         ></meta>
       </Head>
-      {props.layoutProps.demo && !isHeadlessCms && props.currPage === 1 && <DemoNotice />}
+      {props.layoutProps.demo && !isHeadlessCms && props.currPage === 1 && <DemoNotice baseUrl={props.layoutProps.baseUrl} />}
       {isHeadlessCms ? (
         <HeadlessCmsLanding option={props.layoutProps} />
       ) : isCustomShell ? (

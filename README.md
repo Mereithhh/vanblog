@@ -53,6 +53,8 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 ## What’s new
 
+**[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** delivers public posts and highlighted code in the initial HTML. Readers can open the mobile menu while scripts download. [See the slow-network test](https://vanblog.mereith.com/en/blog/vanblog-2-8-1).
+
 **[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** adds a live typography preview, article sidebar widgets and scheduled imports from public GitHub repositories into drafts.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)

@@ -3,6 +3,12 @@ title: VanBlog 官方博客
 description: VanBlog 是开源的 AI-Native Blog。用真实的文章试试如何和 AI 一起写作、管理博客，看看每个版本带来的变化。
 ---
 
+## [打开就能读，VanBlog 2.8.1 提速了](/blog/vanblog-2-8-1)
+
+2026 年 12 月 18 日 · VanBlog 2.8.1
+
+我们把手机网速调低，试了试打开一篇文章要等多久。看看正文、代码和手机菜单各自快在哪。
+
 ## [用一篇游记试试新版编辑器](/blog/vanblog-2-6)
 
 2026 年 12 月 15 日 · VanBlog 2.6

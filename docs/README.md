@@ -84,6 +84,8 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
+**[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** 让正文和代码高亮随页面一起显示，手机菜单也能提早点开。[看看弱网下的实测](https://vanblog.mereith.com/blog/vanblog-2-8-1)。
+
 **[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** 可以在主题编辑器里预览文章排版、设置侧栏，也能定时把公开 GitHub 仓库里的笔记同步为草稿。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)

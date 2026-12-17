@@ -11,7 +11,9 @@ export function pageTitle(title: string) {
 export function shareCard(slug: string, version: string) {
   const path = slug.replace(/^en\//, '');
   const blog = path === 'blog' || path.startsWith('blog/');
-  const screenshot = blog || path === 'features/editor' ? 'admin-editor-light' : 'agent-split-editor-light';
+  const screenshot = path === 'blog/vanblog-2-8-1'
+    ? 'article-reader-light'
+    : blog || path === 'features/editor' ? 'admin-editor-light' : 'agent-split-editor-light';
   return {
     image: `${siteOrigin}/assets/v2/${screenshot}.webp?v=${version}`,
     type: path.startsWith('blog/') ? 'article' : 'website',
