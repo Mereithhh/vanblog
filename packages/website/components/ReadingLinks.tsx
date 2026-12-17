@@ -47,10 +47,10 @@ export function ChapterList({ items, id }: { items: ReadingPost[]; id?: number }
   );
 }
 
-export function ReadingLinks({ id }: { id: number }) {
-  const { locale } = useLocale();
+export function useReadingIndex(id?: number) {
   const [posts, setPosts] = useState<ReadingPost[]>([]);
   useEffect(() => {
+    if (!id) return;
     const ctrl = new AbortController();
     fetch("/api/public/reading", { signal: ctrl.signal })
       .then((r) => r.json())
@@ -60,6 +60,11 @@ export function ReadingLinks({ id }: { id: number }) {
       .catch(() => {});
     return () => ctrl.abort();
   }, [id]);
+  return posts;
+}
+
+export function ReadingLinks({ id, posts }: { id: number; posts: ReadingPost[] }) {
+  const { locale } = useLocale();
   const current = posts.find((p) => p.id === id);
   if (!current) return null;
   const items = related(posts, current);

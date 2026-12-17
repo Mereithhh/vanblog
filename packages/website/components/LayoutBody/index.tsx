@@ -13,7 +13,7 @@ export default function (props: {
           {props.children}
         </div>
         <div
-          className={`hidden lg:block flex-shrink-0 flex-grow-0 vanblog-sider ${
+          className={`hidden lg:block lg:empty:hidden flex-shrink-0 flex-grow-0 vanblog-sider ${
             Boolean(props.sideBar) ? "w-[216px]" : ""
           }`}
         >

@@ -67,6 +67,7 @@ export interface LayoutProps {
   customScript?: string;
   customHtml?: string;
   customHead?: HeadTag[];
+  articleWidgets?: import("../components/ArticleWidgets").WidgetOptions;
   activeThemeId?: string;
   activeThemeLayout?: ThemeLayoutBlueprint;
   research?: Partial<Record<"affiliation" | "publications" | "projects" | "cvUrl" | "scholarUrl", string>>;
@@ -205,6 +206,7 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
       DEFAULT_FRIEND_LINK_APPLY_CONTENT
     ),
     aboutTitle: resolvePageCopy(siteInfo.aboutTitle, DEFAULT_ABOUT_TITLE),
+    articleWidgets: data.activeTheme?.config || {},
     activeThemeId: data.activeTheme?.themeId || "default",
     activeThemeLayout: data.activeTheme?.layout || { shell: "classic" },
     ...(data.activeTheme?.layout?.shell === "academic"

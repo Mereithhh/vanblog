@@ -1,7 +1,8 @@
-import {ReadingLinks} from '../../components/ReadingLinks';
+import { ReadingLinks, useReadingIndex } from "../../components/ReadingLinks";
 import Head from "next/head";
 import { useState } from "react";
 import { getArticlesByOption } from "../../api/getArticles";
+import { ArticleWidgets, hasWidgets, Sponsored } from "../../components/ArticleWidgets";
 import Layout from "../../components/Layout";
 import PostCard from "../../components/PostCard";
 import Toc from "../../components/Toc";
@@ -47,6 +48,17 @@ function Reader(props: PostPagesProps) {
     const { compileReading } = await import("../../components/Markdown/compile");
     setUnlocked(compileReading(source, locale));
   };
+  const posts = useReadingIndex(props.article.private ? undefined : props.article.id);
+  const options = props.layoutProps.articleWidgets || {};
+  const widgets = {
+    ...options,
+    recentPosts: options.recentPosts === true,
+    recentComments:
+      options.recentComments === true &&
+      props.layoutProps.enableComment === "true" &&
+      !props.article.disableComments,
+  };
+  const showWidgets = !props.article.private && hasWidgets(widgets);
   const articleSlug = String(getArticlePath(props.article));
   const origin = String(props.siteUrl || "").replace(/\/+$/, "");
   const canonicalUrl = origin
@@ -63,8 +75,13 @@ function Reader(props: PostPagesProps) {
       title={props.article.title}
       description={description}
       sideBar={
-        reading?.toc.length ? (
-          <Toc items={reading.toc} showSubMenu={props.showSubMenu} />
+        showWidgets || !!reading?.toc.length ? (
+          <>
+            {showWidgets && (
+              <ArticleWidgets options={widgets} posts={posts} id={props.article.id} />
+            )}
+            {!!reading?.toc.length && <Toc items={reading.toc} showSubMenu={props.showSubMenu} />}
+          </>
         ) : null
       }
     >
@@ -137,7 +154,8 @@ function Reader(props: PostPagesProps) {
         hideDonate={props.layoutProps.showDonateButton == "false"}
         hideCopyRight={props.layoutProps.showCopyRight == "false"}
       ></PostCard>
-      {!props.article.private && <ReadingLinks id={props.article.id}/>}
+      {!props.article.private && widgets.adPosition === "footer" && <Sponsored options={widgets} />}
+      {!props.article.private && <ReadingLinks posts={posts} id={props.article.id} />}
     </Layout>
   );
 }

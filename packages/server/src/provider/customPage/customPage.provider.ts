@@ -4,14 +4,18 @@ import { Model } from 'mongoose';
 import { CustomPage, CustomPageDocument } from 'src/scheme/customPage.schema';
 
 export function rootKind(path: string) {
+  // A flat text file is a virtual route, never a write into the web root.
+  if (typeof path !== 'string' || /[\r\n]/.test(path)) return null;
+  if (/^\/(?:ui|comment|favicon|swagger|admin)/i.test(path)) return null;
+  if (/^\/(?:robots|llms(?:-full)?)\.txt$/i.test(path)) return null;
+  if (/^\/[a-z0-9][a-z0-9_-]{0,95}\.txt$/i.test(path)) return 'text';
   if (
-    /^\/(ads\.txt|google[a-f0-9]+\.html|(?:Baidu|baidu)_verify_[A-Za-z0-9_-]+\.html|MP_verify_[A-Za-z0-9_-]+\.txt)$/.test(
+    /^\/(google[a-f0-9]+\.html|(?:Baidu|baidu)_verify_[A-Za-z0-9_-]+\.html|MP_verify_[A-Za-z0-9_-]+\.txt)$/.test(
       path,
     )
   )
     return 'text';
   if (
-    /^\/(?:ui|comment|favicon)/.test(path) ||
     !/^\/[a-z][a-z0-9-]{0,62}$/.test(path) ||
     /^\/(admin|api|post|category|tag|timeline|page|about|link|moment|series|static|rss|sitemap|c|custom|swagger|assets|img|favicon|robots|feed|atom)$/.test(
       path,

@@ -892,13 +892,31 @@ export class ThemeProvider {
     const chunks: string[] = [];
     const cfg = theme.config || {};
     if (cfg.accentColor) {
-      chunks.push(`:root { --vanblog-accent: ${String(cfg.accentColor).replace(/[;{}<>]/g, '')}; }`);
+      chunks.push(
+        `:root { --vanblog-accent: ${String(cfg.accentColor).replace(/[;{}<>]/g, '')}; }`,
+      );
     }
     if (cfg.fontFamily) {
       chunks.push(
         `.markdown-body { font-family: ${String(cfg.fontFamily).replace(/[;{}<>]/g, '')}; }`,
       );
     }
+    // These settings affect article text, not page chrome, listings or comments.
+    const reading: string[] = [];
+    if (Number.isInteger(cfg.articleSize) && cfg.articleSize >= 14 && cfg.articleSize <= 24)
+      reading.push(`font-size: ${cfg.articleSize}px`);
+    if (
+      Number.isFinite(cfg.articleLeading) &&
+      cfg.articleLeading >= 1.3 &&
+      cfg.articleLeading <= 2.4
+    )
+      reading.push(`line-height: ${cfg.articleLeading}`);
+    if (cfg.fontFamily && cfg.overrideArticleFont === true)
+      reading.push(`font-family: ${String(cfg.fontFamily).replace(/[;{}<>]/g, '')}`);
+    if (reading.length)
+      chunks.push(
+        `[data-post-type="article"] .post-content .markdown-body { ${reading.join('; ')}; }`,
+      );
     if (cfg.centeredLayout) {
       chunks.push(
         `@media (min-width: 1024px) { .vanblog-main-grid:not(:has(#toc-card)) { max-width: 820px; margin-left: auto; margin-right: auto; } }`,
@@ -978,6 +996,12 @@ export class ThemeProvider {
     if (patch.name !== undefined) update.name = patch.name;
     if (patch.description !== undefined) update.description = patch.description;
     if (patch.config !== undefined) update.config = { ...(target.config || {}), ...patch.config };
+    if (
+      patch.config?.fontFamily !== undefined &&
+      patch.config.fontFamily !== target.config?.fontFamily &&
+      patch.config.overrideArticleFont === undefined
+    )
+      update.config.overrideArticleFont = true;
     if (patch.customCss !== undefined) update.customCss = patch.customCss;
     if (patch.customHead !== undefined) update.customHead = patch.customHead;
     if (patch.customScript !== undefined) update.customScript = patch.customScript;

@@ -126,7 +126,7 @@ export default function (props: {
         }}
         title={locale === "zh-CN" ? HEADER_ACTION_LABELS.search : t("search")}
         aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.search : t("search")}
-        className={`${ICON_ACTION_BUTTON_CLASS} flex group transform hover:scale-110 transition-all select-none cursor-pointer`}
+        className={`${ICON_ACTION_BUTTON_CLASS} flex group transform hover:underline underline-offset-4 transition-all select-none cursor-pointer`}
       >
         <div className="flex items-center mr-0 sm:mr-2 hover:cursor-pointer   transition-all dark:text-dark fill-gray-600">
           <svg
@@ -174,7 +174,7 @@ export default function (props: {
             <li
               key={catelog}
               className={withNavCurrentClass(
-                "flex items-center h-full md:px-2 hover:text-gray-900 dark:hover:text-dark-hover transform hover:scale-110 cursor-pointer transition-all ua",
+                "flex items-center h-full md:px-2 hover:text-gray-900 dark:hover:text-dark-hover transform hover:underline underline-offset-4 cursor-pointer transition-all ua",
                 state.current,
               )}
             >

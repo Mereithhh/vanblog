@@ -13,6 +13,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { MomentDocument } from 'src/scheme/moment.schema';
+import { CommentProvider } from 'src/provider/comment/comment.provider';
 import { ArticleProvider } from 'src/provider/article/article.provider';
 import { CustomPageProvider, rootKind } from 'src/provider/customPage/customPage.provider';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
@@ -24,10 +25,27 @@ export class ReadingController {
     @InjectModel('Moment') private moments: Model<MomentDocument>,
     private articles: ArticleProvider,
     private pages: CustomPageProvider,
+    private comments: CommentProvider,
   ) {}
   @Get('public/reading')
   async reading() {
     return { statusCode: 200, data: await this.articles.readingIndex() };
+  }
+  @Get('public/reading/comments')
+  async recentComments() {
+    const paths = await this.articles.publicDiscussionPaths();
+    const comments = await this.comments.getRecentComments(5, paths);
+    return {
+      statusCode: 200,
+      data: comments
+        .filter((c) => paths.has(c.url))
+        .map((c) => ({
+          id: c.id,
+          nick: c.nick,
+          url: paths.get(c.url),
+          rawComment: c.rawComment.slice(0, 72),
+        })),
+    };
   }
   @Get('public/short-page/:slug')
   async shortPage(@Param('slug') slug: string) {

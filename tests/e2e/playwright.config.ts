@@ -19,6 +19,8 @@ export default defineConfig({
     command: 'node harness.mjs',
     url: 'http://127.0.0.1:3180/api/mcp',
     timeout: 120000,
-    reuseExistingServer: !process.env.CI,
+    // This suite initializes an empty site and writes fixtures. An unrelated
+    // checkout may already own this port.
+    reuseExistingServer: false,
   },
 });
