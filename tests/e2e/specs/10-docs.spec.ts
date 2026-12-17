@@ -115,6 +115,19 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await expect(page.locator('main dialog[open]')).toBeVisible();
           await page.keyboard.press('Escape');
           await expect(page.locator('main dialog[open]')).toHaveCount(0);
+          const notifier = page.locator('[data-plugin-card="vanblog-webhook-notifier"]');
+          await notifier.getByRole('link').click();
+          const heading = page.getByRole('heading', {
+            name: prefix ? 'Post and comment alerts' : '新文章和评论通知',
+            level: 2,
+          });
+          await expect(heading).toBeInViewport();
+          await expect(page.locator('main article')).toContainText(prefix ? 'Save, enable and test' : '保存、启用并测试');
+          if (width === 360) {
+            await page.reload();
+            await expect(cards).toHaveCount(12);
+            await expect(heading).toBeInViewport();
+          }
         } else if (route === '/guide/get-started' && width < 1024) {
           await expect(page.locator('main select')).toBeVisible();
           const outline = page.locator('#docs-outline');
