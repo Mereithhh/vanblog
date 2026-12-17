@@ -333,6 +333,9 @@ importers:
       '@types/request-ip':
         specifier: ^0.0.37
         version: 0.0.37
+      '@waline/core':
+        specifier: 0.1.0
+        version: 0.1.0
       axios:
         specifier: ^1.7.9
         version: 1.22.0
@@ -4081,6 +4084,10 @@ packages:
 
   '@vitest/utils@3.2.7':
     resolution: {integrity: sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw==}
+
+  '@waline/core@0.1.0':
+    resolution: {integrity: sha512-UGjmhzOAKVyAWyl2Z/l/hbDOKitbXNBl70Jmmim7LU9lXHBJtxE+OlbYQKMvr+UmL8FzYbxT/aetZBvaiXxMNg==}
+    engines: {node: '>=22'}
 
   '@webassemblyjs/ast@1.14.1':
     resolution: {integrity: sha512-nuBEDgQfm1ccRp/8bCQrx1frohyufl4JlbMMZ4P1wpeOfDhF6FQkxZJ1b/e+PLwr6X1Nhw6OLme5usuBWYBvuQ==}
@@ -14150,6 +14157,8 @@ snapshots:
       '@vitest/pretty-format': 3.2.7
       loupe: 3.2.1
       tinyrainbow: 2.0.0
+
+  '@waline/core@0.1.0': {}
 
   '@webassemblyjs/ast@1.14.1':
     dependencies:
