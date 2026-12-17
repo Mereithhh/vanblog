@@ -76,7 +76,7 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.6.6](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.6)** fixes missing notifications for comments and new posts. Send a test email or webhook from the dashboard without publishing a post or leaving a comment.
+**[v2.6.7](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.7)** lets you send post and comment alerts to DingTalk, WeCom, Feishu, Lark, Slack and Discord. You can also add, edit, hide and reorder submenus in the dashboard.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)
 
