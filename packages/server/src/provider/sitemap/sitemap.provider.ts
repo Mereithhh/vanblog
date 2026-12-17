@@ -9,6 +9,7 @@ import { SitemapStream, streamToPromise } from 'sitemap';
 import { config } from 'src/config';
 import path from 'path';
 import fs from 'fs';
+import { writeStyledXml } from 'src/utils/xmlPreview';
 
 @Injectable()
 export class SiteMapProvider {
@@ -28,7 +29,7 @@ export class SiteMapProvider {
     }
     this.timer = setTimeout(
       () => {
-        this.generateSiteMapFn(info);
+        this.generateSiteMapFn(info).catch((error) => this.logger.error('生成站点地图失败', error));
       },
       delay || 60 * 1000,
     );
@@ -38,20 +39,20 @@ export class SiteMapProvider {
     this.logger.log(info + '重新生成 SiteMap ');
     const pathnames = await this.getSiteUrls();
     const siteInfo = await this.metaProvider.getSiteInfo();
-    const baseUrl = siteInfo?.baseUrl || '';
-    const smStream = new SitemapStream({ hostname: washUrl(baseUrl) });
+    const baseUrl = washUrl(siteInfo?.baseUrl || '');
+    const smStream = new SitemapStream({ hostname: baseUrl });
+    const output = streamToPromise(smStream);
     pathnames.forEach((pathname) => {
       smStream.write({
         url: pathname,
       });
     });
-    streamToPromise(smStream).then((sm) => {
-      const sitemapPath = path.join(config.staticPath, 'sitemap');
-
-      fs.mkdirSync(sitemapPath, { recursive: true });
-      fs.writeFileSync(path.join(sitemapPath, 'sitemap.xml'), sm);
-    });
     smStream.end();
+    const xml = (await output).toString('utf8');
+    const sitemapPath = path.join(config.staticPath, 'sitemap');
+    fs.mkdirSync(sitemapPath, { recursive: true });
+    const entries = pathnames.map((pathname) => ({ url: new URL(pathname, baseUrl).href }));
+    writeStyledXml(sitemapPath, 'sitemap', xml, entries);
   }
   async getArticleUrls() {
     const articles = await this.articleProvider.getAll('list', false, false);

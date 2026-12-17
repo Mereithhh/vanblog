@@ -9,6 +9,7 @@ import path from 'path';
 import { config } from 'src/config';
 import { MarkdownProvider } from '../markdown/markdown.provider';
 import { washUrl } from 'src/utils/washUrl';
+import { writeStyledXml } from 'src/utils/xmlPreview';
 
 @Injectable()
 export class RssProvider {
@@ -49,7 +50,9 @@ export class RssProvider {
         email,
         link: meta.siteInfo.baseUrl,
       };
-      const siteUrl = washUrl(meta.siteInfo.baseUrl);
+      const siteUrl = washUrl(meta.siteInfo.baseUrl).replace(/\/?$/, '/');
+      const rssUrl = siteUrl + 'feed.xml';
+      const atomUrl = siteUrl + 'atom.xml';
       const favicon =
         meta.siteInfo.favicon ||
         meta.siteInfo.siteLogo ||
@@ -66,15 +69,16 @@ export class RssProvider {
         description: meta.siteInfo.siteDesc,
         id: siteUrl,
         link: siteUrl,
-        language: '	zh-cn',
+        language: 'zh-cn',
         image: siteLogo,
         favicon: favicon,
         copyright: `All rights reserved ${date.getFullYear()}, ${meta.siteInfo.author}`,
         updated: date,
         generator: 'Feed for VanBlog',
         feedLinks: {
-          rss2: `${siteUrl}rss/feed.xml`, // xml format
-          json: `${siteUrl}rss/feed.json`, // json fromat
+          rss: rssUrl,
+          atom: atomUrl,
+          json: `${siteUrl}rss/feed.json`,
         },
         author,
       });
@@ -113,8 +117,25 @@ export class RssProvider {
 
       fs.mkdirSync(rssPath, { recursive: true });
       fs.writeFileSync(path.join(rssPath, 'feed.json'), feed.json1());
-      fs.writeFileSync(path.join(rssPath, 'feed.xml'), feed.rss2());
-      fs.writeFileSync(path.join(rssPath, 'atom.xml'), feed.atom1());
+      const preview = (format: 'feed' | 'atom') =>
+        feed.items.map(({ link, title, date, published }) => ({
+          url: link,
+          title,
+          // Match RSS pubDate and Atom updated, as used in the XSL templates.
+          date:
+            format === 'feed'
+              ? (published || date).toUTCString().slice(5, 16)
+              : date.toISOString().slice(0, 10),
+        }));
+      writeStyledXml(rssPath, 'feed', feed.rss2(), preview('feed'), meta.siteInfo.siteName, rssUrl);
+      writeStyledXml(
+        rssPath,
+        'atom',
+        feed.atom1(),
+        preview('atom'),
+        meta.siteInfo.siteName,
+        atomUrl,
+      );
     } catch (err) {
       this.logger.error('生成订阅源失败！');
       this.logger.error(JSON.stringify(err, null, 2));

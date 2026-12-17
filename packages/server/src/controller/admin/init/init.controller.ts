@@ -32,7 +32,7 @@ export class InitController {
       throw new HttpException('已初始化', 500);
     }
     await this.initProvider.init(initDto);
-    this.isrProvider.activeAll('初始化触发增量渲染！', undefined, {
+    this.isrProvider.activeAll('初始化触发增量渲染！', 1000, {
       forceActice: true,
     });
     return {
