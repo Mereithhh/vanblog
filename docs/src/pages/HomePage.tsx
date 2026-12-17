@@ -157,11 +157,13 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
   return (
     <div className="studio-home">
+      <Link to={prefix + '/blog/vanblog-2-8-1'} className="studio-release">
+        <span>{isEn ? 'Latest update' : '最近更新'} · v2.8.1</span>
+        <strong>{isEn ? 'Read sooner, even on a slow connection' : '打开就能读，弱网下也能早点打开菜单'}</strong>
+        <ArrowRight size={17} aria-hidden="true" />
+      </Link>
       <section className="studio-intro">
         <div>
-          <Link to={prefix + '/blog/vanblog-2-6'} className="studio-release">
-            VanBlog {__VANBLOG_VERSION__} <span>·</span> {isEn ? 'What’s new' : '新版编辑器'} <ArrowRight size={15} />
-          </Link>
           <h1>{copy.headline}<br /><em>{copy.subhead}</em></h1>
           <p>{copy.description}</p>
           <div className="flex flex-wrap gap-3 mt-7">

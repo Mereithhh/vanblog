@@ -2,7 +2,6 @@ import { useSiteDate } from "../../utils/siteDate";
 import { ResilientImage } from "../ImageBox/ResilientImage";
 import Link from "next/link";
 import { useLocale } from "../../utils/localeContext";
-import { articleSummary } from "../../utils/summary";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { getSocialHref, getSocialLabel, isQrSocialType, visibleSocials } from "../../utils/social";
 import { getTarget } from "../Link/tools";
@@ -72,7 +71,7 @@ export function AcademicHome({
               {label} ↗
             </a>
           ))}
-          <Link href="/about">{t("about")} →</Link>
+          <Link prefetch={false} href="/about">{t("about")} →</Link>
         </div>
       </aside>
       <div className="research-work">
@@ -85,7 +84,7 @@ export function AcademicHome({
                   const date = fmtDate(post.createdAt);
                   const summary = post.private
                     ? t("privatePost")
-                    : articleSummary(post.content, 180);
+                    : post.preview.summary;
                   return (
                     <article key={post.id} className="journal-entry">
                       <time>{date.slice(0, 4)}</time>
@@ -101,13 +100,13 @@ export function AcademicHome({
                         {summary && <p>{summary}</p>}
                         <div className="research-meta">
                           {post.category && (
-                            <Link href={"/category/" + encodeURIComponent(post.category)}>
+                            <Link prefetch={false} href={"/category/" + encodeURIComponent(post.category)}>
                               {post.category}
                             </Link>
                           )}
                           {!post.private &&
                             (post.tags || []).slice(0, 4).map((tag) => (
-                              <Link key={tag} href={"/tag/" + encodeURIComponent(tag)}>
+                              <Link prefetch={false} key={tag} href={"/tag/" + encodeURIComponent(tag)}>
                                 #{tag}
                               </Link>
                             ))}

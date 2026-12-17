@@ -3,7 +3,6 @@ import throttle from "lodash/throttle";
 import { NavItem } from "./tools";
 import { scrollTo } from "../../utils/scroll";
 import { scrollElUntilSettled, scrollToNavHeading } from "./scrollToHeading";
-import { renderTocLabelHtml, tocLabelNeedsMath } from "./tocMath";
 import {
   decodeHeadingHash,
   findNavItemByHash,
@@ -131,14 +130,6 @@ export default function (props: {
       window.removeEventListener("hashchange", jumpHash);
     };
   }, [items, props.headingOffset, props.mobile]);
-  const labelHtml = useMemo(
-    () =>
-      items.map((each) =>
-        tocLabelNeedsMath(each.text) ? renderTocLabelHtml(each.text) : null
-      ),
-    [items]
-  );
-
   const jumpToItem = (each: NavItem) => {
     updateHash(each.anchor || each.text);
     void scrollToNavHeading(each, items, props.headingOffset);
@@ -166,7 +157,7 @@ export default function (props: {
     const cls = `title-anchor title-level${each.level} ${
       currIndex == each.index ? "active" : ""
     }`;
-    const mathHtml = labelHtml[each.index];
+    const mathHtml = each.mathHtml;
     res.push(
       <div key={each.index} className="toc-line">
         {branch && (

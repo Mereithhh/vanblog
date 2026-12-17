@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { showDrawer } from "../../utils/drawer";
 import { useLocale } from "../../utils/localeContext";
 import { usePageScrollLock } from "../../utils/pageScrollLock";
 import TocList from "../MarkdownTocBar/core";
-import { parseNavStructure } from "../MarkdownTocBar/tools";
+import type { NavItem } from "../MarkdownTocBar/tools";
 import {
   TOC_DRAWER_FAB_CLASS,
   TOC_DRAWER_PANEL_CLASS,
   TOC_DRAWER_PANEL_ID,
   TOC_DRAWER_ROOT_CLASS,
-} from "./model";
+} from "./constants";
 
 export default function TocDrawer(props: {
-  content: string;
+  items: NavItem[];
   headingOffset?: number;
 }) {
   const { t } = useLocale();
@@ -20,7 +20,7 @@ export default function TocDrawer(props: {
   const intro = useRef<HTMLSpanElement>(null);
   const [floating, setFloating] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
-  const items = useMemo(() => parseNavStructure(props.content), [props.content]);
+  const { items } = props;
   const visible = items.length > 0;
   usePageScrollLock(open && visible);
   useEffect(() => {

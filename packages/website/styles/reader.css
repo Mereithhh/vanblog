@@ -68,6 +68,21 @@ body { min-height: 100vh; min-height: 100dvh; }
   overflow-wrap: anywhere;
   min-width: 0;
 }
+/* Reserve room before the two independent counters resolve. Otherwise a
+   single extra digit can wrap the last item and move the entire article. */
+:is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title [data-article-viewer] {
+  min-inline-size: 4ch;
+  white-space: nowrap;
+  text-align: start;
+}
+:is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title .waline-comment-count {
+  min-inline-size: 3ch;
+  white-space: nowrap;
+  text-align: start;
+}
+@media (max-width: 639px) {
+  :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { column-gap: .5rem; }
+}
 [data-post-type] .post-card-sub-title [rel~="author"] { color: var(--vanblog-accent, inherit); }
 .dark :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { color: #abb1bc; }
 .markdown-body { overflow-wrap: anywhere; }

@@ -141,11 +141,12 @@ describe("public mermaid viewer wiring", () => {
     expect(plugin).toHaveProperty("actions");
   });
 
-  it("public Markdown viewer uses mermaidForViewer instead of unthemed mermaid()", () => {
+  it("loads Mermaid only for diagram fences and restores the source when repainting", () => {
     const src = readSrc("components/Markdown/index.tsx");
-    expect(src).toMatch(/mermaidForViewer\(\s*\{\s*theme/);
+    expect(src).toContain('html.includes("language-mermaid")');
+    expect(src).toContain('import("./mermaidViewer")');
+    expect(src).toContain("bindMermaid(body, paintKey)");
     expect(src).toMatch(/key=\{paintKey\}/);
-    expect(src).not.toMatch(/mermaid\(\s*\)/);
   });
 });
 

@@ -1,10 +1,10 @@
-import { useLocale } from "../utils/localeContext";
+import { DemoNotice } from "../components/DemoNotice";
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import Layout from "../components/Layout";
 import PageNav from "../components/PageNav";
 import PostCard from "../components/PostCard";
 import { HeadlessCmsLanding, ThemedHomeView } from "../components/ThemeLayouts";
-import { Article } from "../types/article";
+import type { FeedArticle } from "../utils/readerProps";
 import { LayoutProps } from "../utils/getLayoutProps";
 import { getIndexPageProps } from "../utils/getPageProps";
 import { revalidate } from "../utils/loadConfig";
@@ -17,17 +17,7 @@ export interface IndexPageProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
   currPage: number;
-  articles: Article[];
-}
-
-function DemoNotice() {
-  const { t } = useLocale();
-  return (
-    <aside className="mx-auto mb-4 max-w-5xl border-l-2 border-blue-500 px-4 py-2 text-sm leading-6 text-gray-700 dark:text-gray-200">
-      {t("demoHint")}{" "}
-      <a className="underline underline-offset-4" href="/admin/user/login">{t("tryAdmin")} →</a>
-    </aside>
-  );
+  articles: FeedArticle[];
 }
 
 const Home = (props: IndexPageProps) => {
@@ -62,7 +52,7 @@ const Home = (props: IndexPageProps) => {
           content={getArticlesKeyWord(props.articles).join(",")}
         ></meta>
       </Head>
-      {props.layoutProps.demo && !isHeadlessCms && props.currPage === 1 && <DemoNotice />}
+      {props.layoutProps.demo && !isHeadlessCms && props.currPage === 1 && <DemoNotice baseUrl={props.layoutProps.baseUrl} />}
       {isHeadlessCms ? (
         <HeadlessCmsLanding option={props.layoutProps} />
       ) : isCustomShell ? (
@@ -79,7 +69,6 @@ const Home = (props: IndexPageProps) => {
             {props.articles.map((article) => (
               <PostCard
                 showEditButton={props.layoutProps.showEditButton === "true"}
-                setContent={() => {}}
                 showExpirationReminder={
                   props.layoutProps.showExpirationReminder == "true"
                 }
@@ -95,7 +84,7 @@ const Home = (props: IndexPageProps) => {
                 updatedAt={new Date(article.updatedAt)}
                 createdAt={new Date(article.createdAt)}
                 catelog={article.category}
-                content={article.content || ""}
+                html={article.preview.html}
                 type={"overview"}
                 enableComment={props.layoutProps.enableComment}
                 copyrightAggreement={props.layoutProps.copyrightAggreement}

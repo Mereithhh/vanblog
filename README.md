@@ -41,6 +41,10 @@
 
 Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in Markdown or rich text without a model and export your posts at any time. Already have a frontend? Use VanBlog as a [headless CMS](https://vanblog.mereith.com/en/features/headless-cms-hexo).
 
+## Ready to read
+
+VanBlog renders public posts as static HTML, including equations and highlighted code. Readers can start reading and open the mobile menu while the rest of the site scripts download. The browser only loads Mermaid when a page contains a diagram.
+
 ## Start here
 
 1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. Publishing and live AI are disabled. Other visitors can see drafts, so keep private data out of them.
@@ -48,6 +52,8 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 12 themes in light and dark mode. Updates keep your chosen theme.
 
 ## What’s new
+
+**[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** delivers public posts and highlighted code in the initial HTML. Readers can open the mobile menu while scripts download. [See the slow-network test](https://vanblog.mereith.com/en/blog/vanblog-2-8-1).
 
 **[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** adds a live typography preview, article sidebar widgets and scheduled imports from public GitHub repositories into drafts.
 

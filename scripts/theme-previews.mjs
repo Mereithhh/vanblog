@@ -14,8 +14,8 @@ const { renderToStaticMarkup } = website('react-dom/server');
 // Use the same context instance as the compiled Pages Router.
 const { RouterContext } = website('next/dist/server/future/route-modules/pages/module.compiled')
   .vendored.contexts.RouterContext;
-const { default: Home } = await website('./.next/server/pages/index.js');
-const { default: Reader } = await website('./.next/server/pages/post/[id].js');
+const { default: Home, getStaticProps: getHome } = await website('./.next/server/pages/index.js');
+const { default: Reader, getStaticProps: getReader } = await website('./.next/server/pages/post/[id].js');
 const { pages } = website('./.next/build-manifest.json');
 const { BUILTIN_THEMES, THEME_LAYOUT_BLUEPRINTS, ThemeProvider } =
   website('../server/dist/provider/theme/theme.provider.js');
@@ -60,7 +60,34 @@ const menus = [['首页', '/'], ['标签', '/tag'], ['分类', '/category'], ['�
 const router = { asPath: '/', pathname: '/', events: { on() {}, off() {} } };
 const logo = 'data:image/svg+xml;base64,' +
   readFileSync(join(root, 'packages/website/public/logo.svg')).toString('base64') + '#avatar';
-const entries = BUILTIN_THEMES.map(theme => {
+// Exercise the production static-generation paths with offline fixtures. Never query a live blog.
+async function prepareSamples(layout, articles) {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async input => {
+      const path = new URL(input).pathname;
+      const data = {
+        '/api/public/meta': {
+          meta: { siteInfo: layout, categories: layout.categories, socials: [] },
+          activeTheme: { themeId: layout.activeThemeId, layout: layout.activeThemeLayout },
+          tags: [], totalArticles: articles.length,
+        },
+        '/api/public/article': { articles, total: articles.length },
+        '/api/public/article/1': { article: articles[0] },
+      }[path];
+      assert(data, 'Missing preview fixture for ' + path);
+      return Response.json({ statusCode: 200, data });
+    };
+    const home = await getHome();
+    const reader = await getReader({ params: { id: '1' } });
+    return { cards: home.props.articles, post: reader.props };
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+
+const entries = [];
+for (const theme of BUILTIN_THEMES) {
   const id = theme.themeId;
   const academic = id === 'research-folio';
   const articles = academic ? researchSamples : samples;
@@ -88,8 +115,9 @@ const entries = BUILTIN_THEMES.map(theme => {
   const render = (page, props) => renderToStaticMarkup(
     h(RouterContext.Provider, { value: page === Home ? router : { ...router, asPath: '/post/1', pathname: '/post/[id]' } }, h(page, { layoutProps, ...props })),
   );
-  const home = render(Home, { authorCardProps, currPage: 1, articles });
-  const reader = render(Reader, { article: articles[0], author, pay: [], payDark: [], showSubMenu: 'false' });
+  const { cards, post } = await prepareSamples(layoutProps, articles);
+  const home = render(Home, { authorCardProps, currPage: 1, articles: cards });
+  const reader = render(Reader, { ...post, layoutProps, author, pay: [], payDark: [], showSubMenu: 'false' });
   for (const html of [home, reader]) {
     assert(html.includes('data-vanblog-theme="' + id + '"') && html.includes(articles[0].title), id);
     assert(html.includes('data-header="' + layoutProps.activeThemeLayout.header + '"'), id);
@@ -102,8 +130,8 @@ const entries = BUILTIN_THEMES.map(theme => {
   if (academic) for (const group of ['publications', 'projects', 'researchNotes']) {
     assert(home.includes('data-section="' + group + '"'));
   }
-  return { id, name: theme.name, en: theme.manifest.i18n?.en?.name || theme.name, home, reader, css: compiler.compileThemeCss(theme) };
-});
+  entries.push({ id, name: theme.name, en: theme.manifest.i18n?.en?.name || theme.name, home, reader, css: compiler.compileThemeCss(theme) });
+}
 
 function preview(entry, kind, mode, css) {
   return '<!doctype html><html lang="zh-CN" class="' + mode + '"><meta charset="utf-8">' +

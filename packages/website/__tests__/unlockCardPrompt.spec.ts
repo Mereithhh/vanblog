@@ -25,8 +25,7 @@ describe("UnLockCard locked prompt (#414)", () => {
     const html = renderToStaticMarkup(
       createElement(UnLockCard, {
         id: 1,
-        setLock: () => {},
-        setContent: () => {},
+        onUnlock: async () => {},
       })
     );
     expect(html).toContain(LOCKED_ARTICLE_PROMPT);

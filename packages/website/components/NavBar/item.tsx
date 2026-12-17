@@ -56,7 +56,7 @@ function LinkItemAtom(props: {
   } else {
     return (
       <li key={item.id} className={cls} {...menuEvents}>
-        <Link href={item.value} style={{ height: "100%" }} aria-current={state.ariaCurrent}>
+        <Link prefetch={false} href={item.value} style={{ height: "100%" }} aria-current={state.ariaCurrent}>
           <div className={props.clsA ? props.clsA : clsA}>{displayName}</div>
         </Link>
         {props.children}

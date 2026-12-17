@@ -1,7 +1,7 @@
 {
   "name": "root",
   "description": "VanBlog is an open-source, self-hosted AI-native blog and headless CMS.",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "private": true,
   "scripts": {
     "clean": "rm -rf node_modules && rm -rf packages/*/node_modules && rm -rf packages/*/dist",
@@ -16,6 +16,7 @@
     "dev:admin": "pnpm --filter @vanblog/admin dev",
     "docs:build": "pnpm run -r docs:build",
     "docs:dev": "pnpm run -r docs:dev",
+    "check:reader-size": "node scripts/check-reader-size.mjs",
     "check:positioning": "node scripts/check-positioning.mjs",
     "test:server": "pnpm --filter @vanblog/server test",
     "test:website": "pnpm --filter @vanblog/theme-default exec vitest run",

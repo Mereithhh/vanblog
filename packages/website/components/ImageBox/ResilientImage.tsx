@@ -87,6 +87,8 @@ export function ProfileImage({
   return (
     <ResilientImage
       alt={props.zoom ? t("zoomImage") + " · " + name : ""}
+      decoding="async"
+      {...{ fetchpriority: "low" }}
       width={size}
       height={size}
       className={className}

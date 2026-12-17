@@ -1,17 +1,11 @@
 import { parseNavStructure } from "../MarkdownTocBar/tools";
 import { hasToc } from "../../utils/hasToc";
 
-export const TOC_DRAWER_OPEN_LABEL = "打开目录";
-export const TOC_DRAWER_CLOSE_LABEL = "关闭目录";
-export const TOC_DRAWER_TITLE = "目录";
-export const TOC_DRAWER_PANEL_ID = "toc-drawer-panel";
-export const TOC_DRAWER_FAB_ATTR = "data-toc-fab";
-export const TOC_DRAWER_PANEL_ATTR = "data-toc-drawer";
-export const TOC_DRAWER_OVERLAY_ATTR = "data-toc-drawer-overlay";
-export const TOC_DRAWER_ROOT_CLASS = "toc-drawer-root";
-export const TOC_DRAWER_FAB_CLASS = "toc-drawer-fab";
-export const TOC_DRAWER_PANEL_CLASS = "toc-drawer-panel";
-export const TOC_DRAWER_DESKTOP_MIN_WIDTH = 1024;
+export * from "./constants";
+import {
+  TOC_DRAWER_FAB_ATTR, TOC_DRAWER_FAB_CLASS, TOC_DRAWER_OPEN_LABEL,
+  TOC_DRAWER_TITLE, TOC_DRAWER_PANEL_ID, TOC_DRAWER_PANEL_ATTR, TOC_DRAWER_PANEL_CLASS,
+} from "./constants";
 
 export type TocDrawerAction =
   | "open"

@@ -80,6 +80,7 @@ export default function (props: {
       type="button"
       className={`${ICON_ACTION_BUTTON_CLASS} cursor-pointer block lg:hidden`}
       aria-label={locale === "zh-CN" ? HEADER_ACTION_LABELS.menu : t("openMenu")}
+      suppressHydrationWarning
       aria-expanded={props.isOpen}
       aria-controls="nav-mobile"
       onClick={() => {
@@ -177,7 +178,7 @@ export default function (props: {
                 state.current,
               )}
             >
-              <Link href={href} aria-current={state.ariaCurrent}>
+              <Link prefetch={false} href={href} aria-current={state.ariaCurrent}>
                 <div>{catelog}</div>
               </Link>
             </li>
@@ -223,7 +224,7 @@ export default function (props: {
               data-nav-site-name={NAV_SITE_NAME_MOBILE}
               className={`${NAV_SITE_NAME_MOBILE_CLASS} cursor-pointer select-none whitespace-nowrap dark:text-dark md:hidden`}
             >
-              <Link href="/">
+              <Link prefetch={false} href="/">
                 <div>{props.siteName}</div>
               </Link>
             </div>
@@ -231,12 +232,12 @@ export default function (props: {
               {menuButton}
               {props.headerLeftContent == "siteLogo" && (
                 <div className="hidden md:block transform translate-x-2">
-                  <img alt="site logo" src={picUrl} width={52} height={52} className="" />
+                  <img loading="lazy" decoding="async" alt="site logo" src={picUrl} width={52} height={52} className="" />
                 </div>
               )}
             </div>
             {props.headerLeftContent == "siteName" && (
-              <Link href="/">
+              <Link prefetch={false} href="/">
                 <div
                   data-nav-site-name={NAV_SITE_NAME_DESKTOP}
                   className={`${NAV_SITE_NAME_DESKTOP_CLASS} text-gray-800 cursor-pointer select-none text-lg dark:text-dark lg:text-xl font-medium  mr-4 hidden md:block`}

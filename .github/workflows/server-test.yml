@@ -87,6 +87,7 @@ jobs:
         run: |
           pnpm build:server
           pnpm build:website
+          pnpm check:reader-size
           pnpm build:admin
           pnpm --filter @vanblog/theme-default exec tsc --noEmit
           pnpm --filter @vanblog/admin typecheck

@@ -72,6 +72,10 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 模型可以选 DeepSeek、OpenAI、Anthropic 或本地运行的 Ollama。你也可以直接用 Markdown 或富文本写作，随时导出文章。已有自己的网站？可以把 VanBlog 当作[内容后台](https://vanblog.mereith.com/features/headless-cms-hexo)。
 
+## 打开就能读
+
+VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮随页面一起送达。读者可以直接开始阅读，手机上也能在站点脚本下载完之前打开菜单。只有在文章里用到 Mermaid 图表时，浏览器才会加载绘图库。
+
 ## 从第一篇文章开始
 
 1. [体验后台](https://blog-demo.mereith.com/admin/user/login)。账号和密码都是 `demo`。演示站不能发布文章或调用模型。其他访客能看到草稿，请勿填写私人信息。
@@ -79,6 +83,8 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 3. [挑一套主题](https://vanblog.mereith.com/marketplace/themes)。12 套主题都能预览浅色和深色效果。更新软件会保留你选的主题。
 
 ## 近期变化
+
+**[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** 让正文和代码高亮随页面一起显示，手机菜单也能提早点开。[看看弱网下的实测](https://vanblog.mereith.com/blog/vanblog-2-8-1)。
 
 **[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** 可以在主题编辑器里预览文章排版、设置侧栏，也能定时把公开 GitHub 仓库里的笔记同步为草稿。
 

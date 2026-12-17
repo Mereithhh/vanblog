@@ -1,5 +1,6 @@
 import { decode } from "js-base64";
 import Head from "next/head";
+import { inlineStyle } from "../../utils/inlineStyle";
 import Script from "next/script";
 import { createElement } from "react";
 
@@ -28,7 +29,7 @@ export default function (props: {
   return (
     <>
       <Head>
-        {props.customCss ? <style>{decode(props.customCss)}</style> : null}
+        {props.customCss ? <style dangerouslySetInnerHTML={inlineStyle(decode(props.customCss))} /> : null}
         {renderHeadTags()}
       </Head>
       {props.customHtml ? (

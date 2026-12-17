@@ -59,7 +59,7 @@ it("uses the author's categories, omits missing fields and does not invent publi
   const article = {
     id: 1,
     title: "街道研究",
-    content: "摘要",
+    preview: { summary: "摘要" },
     private: false,
     category: "会议",
     tags: [],

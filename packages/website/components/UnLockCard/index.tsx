@@ -7,8 +7,7 @@ import { useLocale } from "../../utils/localeContext";
 
 export default function (props: {
   id: number | string;
-  setLock: (l: boolean) => void;
-  setContent: (s: string) => void;
+  onUnlock: (content: string) => Promise<void>;
 }) {
   const { t, locale } = useLocale();
   const [value, setValue] = useState("");
@@ -46,10 +45,9 @@ export default function (props: {
     try {
       const article = await fetchArticle();
       if (article) {
+        await props.onUnlock(article.content);
         setLoading(false);
         onSuccess(locale === "zh-CN" ? "解锁成功！" : t("unlockSuccess"));
-        props.setContent(article.content);
-        props.setLock(false);
       } else {
         setLoading(false);
       }

@@ -21,6 +21,7 @@ import { LinkPageProps } from "../pages/link";
 import { isListedPublicCategory } from "./publicCategories";
 import { groupTimelineByYearAndMonth } from "./timelineMonths";
 import { Article } from "../types/article";
+import { prepareFeed, preparePost } from "./readerProps";
 
 export async function getIndexPageProps(): Promise<IndexPageProps> {
   const data = await getPublicMeta();
@@ -33,7 +34,7 @@ export async function getIndexPageProps(): Promise<IndexPageProps> {
   });
   return {
     layoutProps,
-    articles,
+    articles: prepareFeed(articles, layoutProps, 1),
     currPage: 1,
     authorCardProps,
   };
@@ -163,7 +164,9 @@ export async function getTagPagesProps(
 export async function getPostPagesProps(
   curId: string
 ): Promise<PostPagesProps> {
-  const data = await getPublicMeta();
+  const [data, currArticleProps] = await Promise.all([
+    getPublicMeta(), getArticleByIdOrPathname(curId),
+  ]);
   const layoutProps = getLayoutProps(data);
   const payProps = {
     pay: [
@@ -175,12 +178,12 @@ export async function getPostPagesProps(
       data.meta.siteInfo?.payWechatDark || "",
     ],
   };
-  const currArticleProps = await getArticleByIdOrPathname(curId);
   const { article } = currArticleProps;
   const author = article?.author || data.meta.siteInfo.author;
   return {
     layoutProps,
     ...currArticleProps,
+    ...(article ? preparePost(article, layoutProps, author) : {}),
     ...payProps,
     author,
     showSubMenu: layoutProps.showSubMenu,
@@ -201,7 +204,7 @@ export async function getPagePagesProps(
   });
   return {
     layoutProps,
-    articles,
+    articles: prepareFeed(articles, layoutProps, currPage),
     currPage,
     authorCardProps,
   };

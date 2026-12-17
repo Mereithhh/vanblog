@@ -8,9 +8,11 @@ export function showDrawer(panel: HTMLDialogElement, dismiss: () => void) {
   const events = new AbortController();
   const { signal } = events;
   const trigger = document.querySelector<HTMLElement>('[aria-controls="' + panel.id + '"]');
-  panel.showModal();
-  // A scrollable outline may get initial focus before its first button.
-  panel.querySelector<HTMLButtonElement>(".vb-drawer-close")?.focus({ preventScroll: true });
+  if (!panel.open) {
+    panel.showModal();
+    // A scrollable outline may get initial focus before its first button.
+    panel.querySelector<HTMLButtonElement>(".vb-drawer-close")?.focus({ preventScroll: true });
+  }
   panel.addEventListener("cancel", event => {
     event.preventDefault();
     dismiss();

@@ -44,6 +44,18 @@ test('blog links share the matching language, article and current screenshot wit
   }
 });
 
+test('the reading update has bilingual share cards and a public URL', () => {
+  test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
+  for (const prefix of ['', 'en/']) {
+    const slug = prefix + 'blog/vanblog-2-8-1';
+    const html = readFileSync(path.join(dist, slug, 'index.html'), 'utf8');
+    expect(html).toContain('rel="canonical" href="https://vanblog.mereith.com/' + slug + '"');
+    expect(html).toContain('property="og:type" content="article"');
+    expect(html).toContain('article-reader-light.webp?v=' + version);
+    expect(html).toContain('436');
+  }
+});
+
 test('the Agent and editor guides have their own bilingual share previews', () => {
   test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
   for (const prefix of ['', 'en/']) {
@@ -162,6 +174,7 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('.studio-release')).toContainText(version);
+          await expect(page.locator('.studio-release')).toHaveAttribute('href', prefix + '/blog/vanblog-2-8-1');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
