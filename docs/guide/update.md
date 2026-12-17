@@ -52,6 +52,8 @@ docker compose up -d vanblog
 
 要由部署平台统一管理更新，可以设置 `VAN_BLOG_DISABLE_OTA=true`。内置更新会验证 Ed25519 签名和 SHA-256 校验值。程序依赖或运行环境不兼容时，需要更新完整镜像。
 
+v2.8.0 新增的运行时依赖（包括正式发布的 `@waline/core`）会改变 OTA 依赖指纹。指纹是服务端和前台 `package.json` 里、按名称排序后的运行时依赖（名称和版本范围）的 SHA-256 前 16 位。构建镜像时写入 `/app/ota-deps.hash`，也可以用环境变量 `VAN_BLOG_DEPS_HASH` 覆盖。v2.8.0 与 v2.8.1 的指纹相同，所以 v2.8.0 官方镜像可以在「系统设置」里检查并安装 v2.8.1。更早的基础镜像指纹不同，不会显示「安装」，而是提示「此版本无法在后台安装。请先备份数据，再按部署方式更新 Docker 镜像。」后台安装只替换程序，依赖仍用镜像里已有的 `node_modules`。
+
 ## 已经使用 Watchtower 的站点
 
 [Watchtower](https://github.com/containrrr/watchtower) 负责更新 Docker 镜像。请核对监控的容器名、镜像标签和更新时间。如果希望所有更新都经过这套流程，可按上方说明关闭后台安装。

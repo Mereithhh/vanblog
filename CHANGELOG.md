@@ -18,7 +18,7 @@
 
 ### 升级说明
 
-从 v2.7.x 或更早版本升级，请先备份数据，再[拉取新版 Docker 镜像并重建容器](https://vanblog.mereith.com/guide/update)。本版服务端使用正式发布的 `@waline/core`（[@lizheming 的 PR #630](https://github.com/Mereithhh/vanblog/pull/630)），并新增附件格式检查依赖。旧镜像无法直接安装本版热更新包。已有评论仍保存在 VanBlog，无需重新导入。
+从 v2.7.x 或更早版本升级，请先备份数据，再[拉取新版 Docker 镜像并重建容器](https://vanblog.mereith.com/guide/update)。本版服务端使用正式发布的 `@waline/core`（[@lizheming 的 PR #630](https://github.com/Mereithhh/vanblog/pull/630)），并新增附件格式检查依赖。旧镜像无法直接安装本版热更新包。这些新增依赖会改变 OTA 依赖指纹，也就是服务端和前台 `package.json` 里按名称排序的运行时依赖（名称和版本范围）的 SHA-256 前 16 位。镜像把指纹写在 `/app/ota-deps.hash`（可用 `VAN_BLOG_DEPS_HASH` 覆盖）。v2.8.0 与 v2.8.1 的指纹相同，所以 v2.8.0 官方镜像可以在后台安装 v2.8.1。更早的基础镜像指纹不同，后台不会提供安装。已有评论仍保存在 VanBlog，无需重新导入。
 
 ### 主题编辑器与阅读体验
 

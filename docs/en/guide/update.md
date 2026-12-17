@@ -31,3 +31,7 @@ docker compose up -d vanblog
 ```
 
 If you used the VanBlog management script for the original installation, run `./vanblog.sh update` instead. For deployments managed by an orchestrator, change the image in your deployment configuration. Set `VAN_BLOG_DISABLE_OTA=true` to disable updates from the dashboard.
+
+### When the dependency fingerprint changes
+
+The new runtime dependencies in v2.8.0, including the published `@waline/core` package, change the OTA dependency fingerprint: the first 16 characters of the SHA-256 of the sorted runtime dependency names and version ranges in the server and website `package.json` files. The image stores it in `/app/ota-deps.hash`. `VAN_BLOG_DEPS_HASH` overrides that file. v2.8.0 and v2.8.1 share that fingerprint, so a v2.8.0 image can install v2.8.1 from Settings. An earlier base image has a different fingerprint. Settings then does not offer **Install** and shows “This release needs a Docker image update. Back up your data and follow the instructions for your deployment.” An in-place install replaces the program and still uses `node_modules` from the base image.
