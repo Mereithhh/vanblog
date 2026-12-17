@@ -1,4 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import type { MomentDocument } from 'src/scheme/moment.schema';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -29,6 +32,7 @@ export class BackupTask {
     private readonly settingProvider: SettingProvider,
     private readonly staticProvider: StaticProvider,
     private readonly commentProvider: CommentProvider,
+    @Optional() @InjectModel('Moment') private moments?: Model<MomentDocument>,
   ) {}
 
   @Cron('0 0 * * * *')
@@ -69,6 +73,7 @@ export class BackupTask {
       tags,
       meta,
       drafts,
+      moments: this.moments ? await this.moments.find({}, { _id: 0 }).exec() : [],
       static: staticItems,
       comments,
       setting: { static: staticSetting },

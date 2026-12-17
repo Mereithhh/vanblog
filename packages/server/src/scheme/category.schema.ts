@@ -11,6 +11,8 @@ export class Category extends Document {
 
   @Prop({ unique: true, index: true })
   name: string;
+  @Prop({ default: '' })
+  parentName?: string;
 
   @Prop({ default: 'category', index: true })
   type: CategoryType;

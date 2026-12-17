@@ -4,12 +4,26 @@ import { createContext, useContext, useMemo } from "react";
 // even if the reader is on the other side of midnight or a DST transition.
 export const SiteTimeZone = createContext("UTC");
 
-export function siteDateFormatter(timeZone: string, withTime = false) {
+export function siteDateFormatter(
+  timeZone: string,
+  withTime: boolean | "minute" | "second" = false,
+) {
+  const precision =
+    withTime === true || withTime === "second"
+      ? "second"
+      : withTime === "minute"
+        ? "minute"
+        : "date";
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    ...(withTime && { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }),
+    ...(precision !== "date" && {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23" as const,
+      ...(precision === "second" ? { second: "2-digit" as const } : {}),
+    }),
   };
   let formatter: Intl.DateTimeFormat;
   try {

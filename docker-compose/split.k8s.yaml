@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vanblog-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vanblog-split
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: vanblog-split }
+  template:
+    metadata:
+      labels: { app: vanblog-split }
+    spec:
+      containers:
+        - name: admin
+          image: vanblog-admin:dev
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /api/mcp, port: 80 }
+          volumeMounts:
+            - { name: data, mountPath: /root/.local/share/caddy, subPath: certs }
+        - name: website
+          image: vanblog-website:dev
+        - name: server
+          image: vanblog-server:dev
+          env:
+            - { name: VAN_BLOG_DATABASE_DRIVER, value: sqlite }
+            - { name: VAN_BLOG_SQLITE_PATH, value: /app/data/vanblog.db }
+          volumeMounts:
+            - { name: data, mountPath: /app/data, subPath: db }
+            - { name: data, mountPath: /app/static, subPath: static }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: vanblog-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vanblog-split
+spec:
+  selector: { app: vanblog-split }
+  ports:
+    - { port: 80, targetPort: 80 }

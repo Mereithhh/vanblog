@@ -1,3 +1,4 @@
+import {ReadingLinks} from '../../components/ReadingLinks';
 import Head from "next/head";
 import { useEffect, useState } from "react";
 import { getArticlesByOption } from "../../api/getArticles";
@@ -118,6 +119,7 @@ const PostPages = (props: PostPagesProps) => {
         showExpirationReminder={
           props.layoutProps.showExpirationReminder == "true"
         }
+        expirationDays={props.layoutProps.expirationDays}
         copyrightAggreement={props.layoutProps.copyrightAggreement}
         openArticleLinksInNewWindow={
           props.layoutProps.openArticleLinksInNewWindow == "true"
@@ -137,15 +139,16 @@ const PostPages = (props: PostPagesProps) => {
         pay={props.pay}
         payDark={props.payDark}
         private={props.article.private}
-        author={props.author}
+        author={props.author} authorUrl={props.article.authorUrl}
         tags={props.article.tags}
         cover={props.article.cover}
         pre={props.pre}
         next={props.next}
-        enableComment={props.layoutProps.enableComment}
+        enableComment={props.article.disableComments ? "false" : props.layoutProps.enableComment}
         hideDonate={props.layoutProps.showDonateButton == "false"}
         hideCopyRight={props.layoutProps.showCopyRight == "false"}
       ></PostCard>
+      {!props.article.private && <ReadingLinks id={props.article.id}/>}
     </Layout>
   );
 };

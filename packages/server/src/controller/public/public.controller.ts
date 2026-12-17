@@ -183,6 +183,19 @@ export class PublicController {
       data,
     };
   }
+  @Get('category-tree')
+  async categoryTree() {
+    const list = await this.categoryProvider.getAllCategories(true, false);
+    const visible = new Set(list.map((c) => c.name));
+    return {
+      statusCode: 200,
+      data: list.map((c) => ({
+        name: c.name,
+        parentName: visible.has(c.parentName) ? c.parentName : '',
+      })),
+    };
+  }
+
   @Get('category')
   async getArticlesByCategory() {
     const data = await this.categoryProvider.getCategoriesWithArticle(false);

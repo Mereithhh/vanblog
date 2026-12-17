@@ -1,6 +1,6 @@
 import { Globe, Lock, User } from 'lucide-react';
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button, Card, Input, Label } from '@/components/ui';
 import { api, setToken } from '@/lib/api';
@@ -8,6 +8,7 @@ import { ADMIN_LOCALES, useAdminLocale } from '@/lib/i18n';
 
 export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const navigate = useNavigate();
+  const restore = new URLSearchParams(useLocation().search).get('restore') === '1';
   const { locale, setLocale, t } = useAdminLocale();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +27,7 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
         setToken(res.data.token);
         await onLogin();
         toast.success('登录成功');
-        navigate('/welcome', { replace: true });
+        navigate(restore ? '/site/setting?tab=backup' : '/welcome', { replace: true });
       } else {
         toast.error(res?.message || '用户名或密码错误');
       }

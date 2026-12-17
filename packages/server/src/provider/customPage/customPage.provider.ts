@@ -3,6 +3,28 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CustomPage, CustomPageDocument } from 'src/scheme/customPage.schema';
 
+export function rootKind(path: string) {
+  if (
+    /^\/(ads\.txt|google[a-f0-9]+\.html|(?:Baidu|baidu)_verify_[A-Za-z0-9_-]+\.html|MP_verify_[A-Za-z0-9_-]+\.txt)$/.test(
+      path,
+    )
+  )
+    return 'text';
+  if (
+    /^\/(?:ui|comment|favicon)/.test(path) ||
+    !/^\/[a-z][a-z0-9-]{0,62}$/.test(path) ||
+    /^\/(admin|api|post|category|tag|timeline|page|about|link|moment|series|static|rss|sitemap|c|custom|swagger|assets|img|favicon|robots|feed|atom)$/.test(
+      path,
+    )
+  )
+    return null;
+  return 'html';
+}
+function validateShortPage(dto: CustomPage) {
+  if (dto.shortUrl && (dto.shortUrl !== true || dto.type !== 'file' || !rootKind(dto.path)))
+    throw new ForbiddenException('Invalid or reserved short URL');
+}
+
 @Injectable()
 export class CustomPageProvider {
   constructor(
@@ -10,6 +32,7 @@ export class CustomPageProvider {
     private customPageModal: Model<CustomPageDocument>,
   ) {}
   async createCustomPage(dto: CustomPage) {
+    validateShortPage(dto);
     const old = await this.customPageModal.findOne({ path: dto.path });
     if (old) {
       throw new ForbiddenException('已有此路由的自定义页面！无法重复创建！');
@@ -19,6 +42,8 @@ export class CustomPageProvider {
   async updateCustomPage(dto: CustomPage) {
     const id = (dto as CustomPage & { _id?: unknown })._id;
     const update: Partial<CustomPage> = { updatedAt: new Date() };
+    validateShortPage(dto);
+    if (dto.shortUrl !== undefined) update.shortUrl = dto.shortUrl;
     if (dto.name != null) {
       update.name = dto.name;
     }

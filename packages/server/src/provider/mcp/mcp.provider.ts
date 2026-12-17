@@ -1116,18 +1116,25 @@ export class McpProvider {
         const id = Number(args.id);
         const draft = await this.draftProvider.findById(id);
         if (!draft) throw new Error(`草稿 #${id} 不存在`);
+        if (draft.private && !String(args.password || '').trim())
+          throw new Error('请先为受保护草稿设置密码');
         const published = await this.articleProvider.create({
+          editors: draft.editors,
+          series: draft.series,
+          chapter: draft.chapter,
+          authorUrl: draft.authorUrl,
+          disableComments: draft.disableComments,
           title: draft.title,
           content: draft.content,
           category: draft.category,
           tags: draft.tags || [],
           author: draft.author,
           top: Number(args.top || 0),
-          hidden: Boolean(args.hidden),
-          private: Boolean(args.private),
+          hidden: Boolean(args.hidden ?? draft.hidden),
+          private: Boolean(draft.private || args.private),
           password: args.password || '',
-          pathname: args.pathname || '',
-          cover: args.cover || '',
+          pathname: args.pathname ?? draft.pathname ?? '',
+          cover: args.cover ?? draft.cover ?? '',
         } as any);
         await this.draftProvider.deleteById(id);
         await this.metaProvider.updateTotalWords('MCP 发布草稿');

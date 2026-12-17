@@ -17,8 +17,7 @@ export class AccessGuard implements CanActivate {
       const user = request.user;
       // console.log(key, user);
       if (!user) {
-        // 不管了让后面的处理
-        return true;
+        return false;
       }
       if (user.id == 0) {
         // 超管为 0
@@ -47,8 +46,7 @@ export class AccessGuard implements CanActivate {
         }
       }
     } catch (err) {
-      // 出了问题可能是 404 路由，就不管了。
-      return true;
+      return false;
     }
   }
 }

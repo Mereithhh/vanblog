@@ -19,6 +19,7 @@ import { WebsiteProvider } from './provider/website/website.provider';
 import { initJwt } from './utils/initJwt';
 import { DEFAULT_SERVER_PORT, getListenTarget } from './utils/listenHost';
 import { applyStaticFileHeaders, guardUploadStatic } from './utils/staticServe';
+import { xmlPreview } from './utils/xmlPreview';
 import { detectAndApplyDatabaseDriver } from './database/config';
 
 async function bootstrap() {
@@ -55,6 +56,7 @@ async function bootstrap() {
   // 自定义页面
   checkOrCreate(path.join(globalConfig.staticPath, 'customPage'));
 
+  app.use(xmlPreview(globalConfig.staticPath));
   // rss
   checkOrCreate(path.join(globalConfig.staticPath, 'rss'));
   app.useStaticAssets(path.join(globalConfig.staticPath, 'rss'), {

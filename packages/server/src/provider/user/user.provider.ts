@@ -102,7 +102,10 @@ export class UserProvider {
         { id: 1, name: 1, nickname: 1, _id: 0 },
       );
     }
-    return await this.userModel.find({ type: 'collaborator' }, { salt: 0, password: 0, _id: 0 });
+    return await this.userModel.find(
+      { type: 'collaborator' },
+      { id: 1, name: 1, nickname: 1, permissions: 1, _id: 1 },
+    );
   }
 
   async createCollaborator(collaboratorDto: Collaborator) {
@@ -115,7 +118,9 @@ export class UserProvider {
     return await this.userModel.create({
       id: await this.getNewId(),
       type: 'collaborator',
-      ...collaboratorDto,
+      name,
+      nickname: collaboratorDto.nickname,
+      permissions: collaboratorDto.permissions || [],
       password: encryptPassword(collaboratorDto.name, collaboratorDto.password, salt),
       salt,
     });
@@ -133,9 +138,14 @@ export class UserProvider {
         type: 'collaborator',
       },
       {
-        ...collaboratorDto,
-        password: encryptPassword(collaboratorDto.name, collaboratorDto.password, salt),
-        salt,
+        nickname: collaboratorDto.nickname ?? oldData.nickname,
+        permissions: collaboratorDto.permissions || oldData.permissions,
+        ...(collaboratorDto.password
+          ? {
+              password: encryptPassword(collaboratorDto.name, collaboratorDto.password, salt),
+              salt,
+            }
+          : {}),
       },
     );
   }

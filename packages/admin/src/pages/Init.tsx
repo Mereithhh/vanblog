@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -8,6 +9,8 @@ import { useAdminLocale } from '@/lib/i18n';
 export default function InitPage() {
   const navigate = useNavigate();
   const { t } = useAdminLocale();
+  const { msg, manager } = useStudio();
+  const [restore, setRestore] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
@@ -47,7 +50,7 @@ export default function InitPage() {
       });
       if (res?.statusCode === 200) {
         toast.success('初始化成功，请登录');
-        navigate('/user/login', { replace: true });
+        navigate(restore ? '/user/login?restore=1' : '/user/login', { replace: true });
       } else {
         toast.error(res?.message || '初始化失败');
       }
@@ -132,6 +135,19 @@ export default function InitPage() {
             <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
           </div>
 
+          <label className="flex gap-2 items-start text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={restore}
+              onChange={(e) => setRestore(e.target.checked)}
+            />
+            {msg(
+              '从备份恢复。创建管理员并登录后，选择 JSON 备份。',
+              '從備份復原。建立管理員並登入後，選擇 JSON 備份。',
+              'Restore from a backup. Create your admin account and sign in to select a JSON file.',
+            )}
+          </label>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? '正在初始化...' : '完成初始化'}
           </Button>

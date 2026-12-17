@@ -4,6 +4,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import { ArchiveImport } from '@/components/ArchiveImport';
 import fm from 'front-matter';
 import {
   Download,
@@ -154,16 +155,36 @@ export default function ArticlesPage() {
     const tags = Array.isArray(attrs.tags)
       ? attrs.tags.map(String)
       : parseTagTokens(String(attrs.tags || ''));
-    const res = await api.createArticle({
+    const protect = /^(true|1)$/i.test(String(attrs.private));
+    const save = protect ? api.createDraft : api.createArticle;
+    const res = await save({
       title,
+      private: protect,
+      hidden: /^(true|1)$/i.test(String(attrs.hidden)),
       content: parsed.body || raw,
       category: attrs.category || attrs.categories || categories[0] || '默认分类',
       tags,
       cover: attrs.cover || attrs.image || '',
-      pathname: attrs.pathname || attrs.slug || '',
+      pathname: String(
+        attrs.pathname ||
+          attrs.slug ||
+          (Array.isArray(attrs.alias) ? attrs.alias[0] : attrs.alias) ||
+          '',
+      ),
+      series: String(attrs.series || ''),
+      chapter: Number(attrs.chapter) || 0,
+      disableComments: attrs.comment === false,
+      ...(Number.isFinite(Date.parse(attrs.updated || attrs.updatedAt))
+        ? { updatedAt: new Date(attrs.updated || attrs.updatedAt) }
+        : {}),
+      ...(Number.isFinite(Date.parse(attrs.createdAt || attrs.date))
+        ? { createdAt: new Date(attrs.createdAt || attrs.date) }
+        : {}),
     });
     if (res?.statusCode === 200) {
-      toast.success(`已导入《${title}》`);
+      toast.success(
+        protect ? `《${title}》已存为受保护草稿，请设置密码后发布` : `已导入《${title}》`,
+      );
       load(1);
     } else {
       toast.error(res?.message || '导入失败');
@@ -312,6 +333,7 @@ export default function ArticlesPage() {
               }}
             />
           </label>
+          <ArchiveImport category={categories[0] || '默认分类'} />
           <Button size="sm" variant="outline" onClick={handleExportZip}>
             <Download className="h-3.5 w-3.5" />
             导出 ZIP
@@ -392,7 +414,10 @@ export default function ArticlesPage() {
           <table className="w-full text-sm">
             <thead>
               {table.getHeaderGroups().map((hg) => (
-                <tr key={hg.id} className="border-b border-border bg-muted/40 text-left text-xs text-muted-foreground">
+                <tr
+                  key={hg.id}
+                  className="border-b border-border bg-muted/40 text-left text-xs text-muted-foreground"
+                >
                   {hg.headers.map((h) => (
                     <th key={h.id} className="px-4 py-2.5 font-medium">
                       {flexRender(h.column.columnDef.header, h.getContext())}
@@ -433,13 +458,19 @@ export default function ArticlesPage() {
           {articles.map((art) => (
             <Card key={art.id} className="overflow-hidden flex flex-col">
               {art.cover && (
-                <img src={art.cover} alt={art.title} className="h-36 w-full object-cover border-b border-border" />
+                <img
+                  src={art.cover}
+                  alt={art.title}
+                  className="h-36 w-full object-cover border-b border-border"
+                />
               )}
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <Badge variant="outline">{art.category}</Badge>
-                    <span className="text-[11px] text-muted-foreground">{formatDate(art.updatedAt, false)}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {formatDate(art.updatedAt, false)}
+                    </span>
                   </div>
                   <Link
                     to={`/editor?type=article&id=${art.id}`}
@@ -451,7 +482,11 @@ export default function ArticlesPage() {
                 <div className="flex flex-wrap gap-2 items-center justify-between pt-2 border-t border-border">
                   <span className="text-xs text-muted-foreground">{art.viewer || 0} 阅读</span>
                   <div className="flex gap-1">
-                    <Button size="sm" variant="outline" onClick={() => navigate(`/editor?type=article&id=${art.id}`)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate(`/editor?type=article&id=${art.id}`)}
+                    >
                       编辑
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => handleDelete(art)}>
@@ -468,7 +503,12 @@ export default function ArticlesPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 text-xs">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
             上一页
           </Button>
           <span className="text-muted-foreground">
@@ -524,12 +564,20 @@ export default function ArticlesPage() {
             </div>
             <div>
               <Label>自定义路径 (pathname)</Label>
-              <Input value={newPathname} onChange={(e) => setNewPathname(e.target.value)} placeholder="可选" />
+              <Input
+                value={newPathname}
+                onChange={(e) => setNewPathname(e.target.value)}
+                placeholder="可选"
+              />
             </div>
           </div>
           <div>
             <Label>标签（逗号/分号/换行分隔）</Label>
-            <Input value={newTags} onChange={(e) => setNewTags(e.target.value)} placeholder="VanBlog, AI" />
+            <Input
+              value={newTags}
+              onChange={(e) => setNewTags(e.target.value)}
+              placeholder="VanBlog, AI"
+            />
           </div>
           <div>
             <Label>题头图 URL（可选）</Label>

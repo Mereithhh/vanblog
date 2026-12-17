@@ -7,6 +7,10 @@ description: Share published posts with subscribers, search engines and AI tools
 
 Readers can subscribe through RSS (`/feed.xml`), Atom (`/atom.xml`) or JSON Feed (`/feed.json`). A feed reader shows new posts as they appear.
 
+Open `/feed.xml` or `/atom.xml` in your browser to browse recent posts and copy the subscription URL. Open `/sitemap.xml` to browse links in the sitemap. Select **Download XML** to save the source file.
+
+The XML includes an XSL stylesheet. VanBlog also serves an HTML preview for direct browser visits, including browsers without XSLT support. Feed readers can keep using the same URLs. To explicitly request XML, append `?raw=1` to the URL.
+
 ## Read an article as Markdown
 
 Append `.md` to a public post URL or request `Accept: text/markdown`. For example, `/post/early-walk.md` returns the article text with its metadata. The site lists public posts at `/llms.txt` and includes full text at `/llms-full.txt`. Private and hidden posts are excluded from these indexes.

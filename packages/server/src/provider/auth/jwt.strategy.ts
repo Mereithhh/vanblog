@@ -27,6 +27,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const moreDto = { ...payload };
     if (payload.sub != 0) {
       const user = await this.userProvider.getCollaboratorById(payload.sub);
+      if (!user || !user._id || user.name !== payload.username) return false;
+      moreDto.accountKey = String(user._id);
       moreDto.permissions = user.permissions;
       moreDto.nickname = user.nickname;
     } else {

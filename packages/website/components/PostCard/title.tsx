@@ -1,6 +1,7 @@
-import { useSiteDate } from "../../utils/siteDate";
+import { articleUpdatedDisplay } from "../../utils/articleFreshness";
+import { SiteTimeZone, siteDateFormatter, useSiteDate } from "../../utils/siteDate";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { encodeQuerystring } from "../../utils/encode";
 import PostViewer from "../PostViewer";
 import { getTarget } from "../Link/tools";
@@ -58,6 +59,7 @@ export function Title(props: {
   );
 }
 export function SubTitle(props: {
+  author?:string;authorUrl?:string;
   type: "article" | "about" | "overview";
   updatedAt: Date;
   createdAt: Date;
@@ -66,7 +68,14 @@ export function SubTitle(props: {
   id: number | string;
   openArticleLinksInNewWindow: boolean;
 }) {
+  const { t } = useLocale();
   const fmtDate = useSiteDate();
+  const zone = useContext(SiteTimeZone);
+  const fmtMinute = useMemo(() => siteDateFormatter(zone, "minute"), [zone]);
+  const updatedLabel =
+    props.type === "article"
+      ? articleUpdatedDisplay(props.createdAt, props.updatedAt, fmtDate, fmtMinute)
+      : null;
   const iconSize = "16";
   const iconClass =
     "mr-1 fill-gray-400 dark:text-dark dark:group-hover:text-dark-hover group-hover:text-gray-900 ";
@@ -80,7 +89,8 @@ export function SubTitle(props: {
   }, [props]);
   return (
     <div className="text-center text-xs md:text-sm divide-x divide-gray-400 text-gray-400 dark:text-dark post-card-sub-title">
-      <span className="inline-flex px-2 items-center">
+      {props.type==='article' && props.author && <span className="inline-flex px-2 items-center">{props.authorUrl && /^(https?:\/\/|\/(?![\/\\]))/i.test(props.authorUrl)?<a href={props.authorUrl} rel="author nofollow">{props.author}</a>:props.author}</span>}
+      <span className="inline-flex px-2 items-center" data-article-published="">
         <span className={iconClass}>
           <svg
             viewBox="0 0 1024 1024"
@@ -102,6 +112,24 @@ export function SubTitle(props: {
         </span>
         {fmtDate(props.type === "about" ? props.updatedAt : props.createdAt)}
       </span>
+      {updatedLabel && (
+        <span className="inline-flex px-2 items-center" data-article-updated="">
+          <span className={iconClass}>
+            <svg
+              viewBox="0 0 1024 1024"
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              width={iconSize}
+              height={iconSize}
+              aria-hidden="true"
+            >
+              <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"></path>
+              <path d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.9-11.2z"></path>
+            </svg>
+          </span>
+          {t("updatedAtLabel")} {updatedLabel}
+        </span>
+      )}
 
       {props.type != "about" && (
         <span className="inline-flex px-2 items-center group dark:group cursor-pointer">

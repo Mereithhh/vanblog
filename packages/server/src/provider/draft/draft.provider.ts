@@ -40,6 +40,15 @@ export class DraftProvider {
   };
 
   adminView = {
+    private: 1,
+    hidden: 1,
+    cover: 1,
+    pathname: 1,
+    editors: 1,
+    series: 1,
+    chapter: 1,
+    authorUrl: 1,
+    disableComments: 1,
     title: 1,
     content: 1,
     tags: 1,
@@ -93,7 +102,7 @@ export class DraftProvider {
       const title = draft.title;
       const oldDraft = await this.findOneByTitle(title);
       if (oldDraft) {
-        this.updateById(oldDraft.id, { ...createDto, deleted: false });
+        await this.updateById(oldDraft.id, { ...createDto, deleted: false });
       } else {
         await this.create(createDto);
       }
@@ -125,7 +134,10 @@ export class DraftProvider {
     );
   }
 
-  async getByOption(option: SearchDraftOption): Promise<{ drafts: Draft[]; total: number }> {
+  async getByOption(
+    option: SearchDraftOption,
+    editor?: string,
+  ): Promise<{ drafts: Draft[]; total: number }> {
     const query: any = {};
     const $and: any = [
       {
@@ -181,6 +193,7 @@ export class DraftProvider {
       $and.push({ $and: and });
     }
 
+    if (editor) $and.push({ editors: { $in: [editor] } });
     query.$and = $and;
     const view = option.toListView ? this.listView : this.adminView;
 
@@ -203,7 +216,6 @@ export class DraftProvider {
     if (!draft.content.includes('<!-- more -->')) {
       throw new ForbiddenException('未包含 more 标记，请修改后再发布！');
     }
-    assertArticleHasPassword(options || {}, null);
     const createArticleDto: CreateArticleDto = {
       title: draft.title,
       content: draft.content,
@@ -211,9 +223,23 @@ export class DraftProvider {
       category: draft.category,
       author: draft.author,
     };
+    for (const key of [
+      'cover',
+      'pathname',
+      'series',
+      'chapter',
+      'authorUrl',
+      'disableComments',
+      'private',
+      'hidden',
+    ]) {
+      if (draft[key] !== undefined) createArticleDto[key] = draft[key];
+    }
     for (const [k, v] of Object.entries(options || {})) {
       createArticleDto[k] = v;
     }
+    assertArticleHasPassword(createArticleDto, null);
+    (createArticleDto as any).editors = draft.editors || [];
     const res = await this.articleProvider.create(createArticleDto);
     await this.deleteById(id);
     return res;

@@ -22,6 +22,8 @@ import PluginsPage from '@/pages/Plugins';
 import Restore from '@/pages/Restore';
 import SettingsPage from '@/pages/Settings';
 import TemplatesPage from '@/pages/Templates';
+import { ManagerContext } from '@/lib/studio';
+import Moments from '@/pages/Moments';
 import ThemesPage from '@/pages/Themes';
 
 function AdminRoutes() {
@@ -97,39 +99,44 @@ function AdminRoutes() {
           ) : !isAuth ? (
             <Navigate to="/user/login" replace />
           ) : (
-            <AgentProvider>
-              <AppShell meta={meta}>
-                <Routes>
-                  <Route path="/welcome" element={<Dashboard meta={meta} />} />
-                  <Route path="/agent" element={<AgentPage />} />
-                  <Route path="/article" element={<ArticlesPage />} />
-                  <Route path="/draft" element={<DraftsPage />} />
-                  <Route
-                    path="/editor"
-                    element={
-                      <EditorPage
-                        key={location.search}
-                        userId={meta.user.id ?? meta.user.name}
-                        version={meta.version}
-                      />
-                    }
-                  />
-                  <Route path="/static/img" element={<MediaPage />} />
-                  <Route path="/site/comment" element={<CommentsPage />} />
-                  <Route path="/site/theme" element={<ThemesPage />} />
-                  <Route path="/site/plugin" element={<PluginsPage />} />
-                  <Route path="/site/setting" element={<SettingsPage />} />
-                  <Route path="/site/data" element={<DataManagePage />} />
-                  <Route path="/site/template" element={<TemplatesPage />} />
-                  <Route path="/site/customPage" element={<CustomPagesPage />} />
-                  <Route path="/site/pipeline" element={<PipelinesPage />} />
-                  <Route path="/site/log" element={<LogsPage />} />
-                  <Route path="/about" element={<AboutPage meta={meta} />} />
-                  <Route path="/" element={<Navigate to="/welcome" replace />} />
-                  <Route path="*" element={<Navigate to="/welcome" replace />} />
-                </Routes>
-              </AppShell>
-            </AgentProvider>
+            <ManagerContext.Provider
+              value={Number(meta.user.id) === 0 || meta.user.permissions?.includes('all') === true}
+            >
+              <AgentProvider>
+                <AppShell meta={meta}>
+                  <Routes>
+                    <Route path="/welcome" element={<Dashboard meta={meta} />} />
+                    <Route path="/agent" element={<AgentPage />} />
+                    <Route path="/moment" element={<Moments />} />
+                    <Route path="/article" element={<ArticlesPage />} />
+                    <Route path="/draft" element={<DraftsPage />} />
+                    <Route
+                      path="/editor"
+                      element={
+                        <EditorPage
+                          key={location.search}
+                          userId={meta.user.id ?? meta.user.name}
+                          version={meta.version}
+                        />
+                      }
+                    />
+                    <Route path="/static/img" element={<MediaPage />} />
+                    <Route path="/site/comment" element={<CommentsPage />} />
+                    <Route path="/site/theme" element={<ThemesPage />} />
+                    <Route path="/site/plugin" element={<PluginsPage />} />
+                    <Route path="/site/setting" element={<SettingsPage />} />
+                    <Route path="/site/data" element={<DataManagePage />} />
+                    <Route path="/site/template" element={<TemplatesPage />} />
+                    <Route path="/site/customPage" element={<CustomPagesPage />} />
+                    <Route path="/site/pipeline" element={<PipelinesPage />} />
+                    <Route path="/site/log" element={<LogsPage />} />
+                    <Route path="/about" element={<AboutPage meta={meta} />} />
+                    <Route path="/" element={<Navigate to="/welcome" replace />} />
+                    <Route path="*" element={<Navigate to="/welcome" replace />} />
+                  </Routes>
+                </AppShell>
+              </AgentProvider>
+            </ManagerContext.Provider>
           )
         }
       />

@@ -16,6 +16,9 @@ describe("website i18n", () => {
     expect(t("readMore", "zh-CN")).toBe("阅读全文");
     expect(t("readMore", "zh-TW")).toBe("閱讀全文");
     expect(t("readMore", "en")).toBe("Read More");
+    expect(t("updatedAtLabel", "zh-CN")).toBe("更新于");
+    expect(t("updatedAtLabel", "zh-TW")).toBe("更新於");
+    expect(t("updatedAtLabel", "en")).toBe("Updated");
     expect(t("submitComment", "en")).toBe("Post Comment");
     expect(tf("commentCount", { n: 5 }, "zh-CN")).toBe("5 条评论");
     expect(tf("commentCount", { n: 5 }, "en")).toBe("5 Comments");

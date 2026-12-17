@@ -29,6 +29,7 @@ export default function (props: {
   pay?: string[];
   payDark?: string[];
   author?: string;
+  authorUrl?:string;
   tags?: string[];
   next?: { id: number; title: string; pathname?: string };
   pre?: { id: number; title: string; pathname?: string };
@@ -42,6 +43,7 @@ export default function (props: {
   copyrightAggreement: string;
   customCopyRight: string | null;
   showExpirationReminder: boolean;
+  expirationDays?: number;
   showEditButton: boolean;
   cover?: string | null;
 }) {
@@ -101,7 +103,7 @@ export default function (props: {
           showEditButton={props.showEditButton}
         />
 
-        <SubTitle
+        <SubTitle author={props.author} authorUrl={props.authorUrl}
           openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
           type={props.type}
           id={props.id}
@@ -114,6 +116,7 @@ export default function (props: {
           {props.type == "article" && (
             <AlertCard
               showExpirationReminder={props.showExpirationReminder}
+              expirationDays={props.expirationDays}
               updatedAt={props.updatedAt}
               createdAt={props.createdAt}
             ></AlertCard>

@@ -14,6 +14,21 @@ export const linkTargetRehypePlugin = (article?: ExcerptLinks) => (tree) => {
         node.properties = {};
       }
       const href = node.properties.href;
+      if (
+        !article &&
+        typeof href === "string" &&
+        /^\/api\/public\/attachments\/[a-f0-9-]{36}\.mp4$/.test(href)
+      ) {
+        node.tagName = "video";
+        node.properties = {
+          src: href,
+          controls: true,
+          playsInline: true,
+          preload: "metadata",
+          style: "max-width:100%;height:auto",
+        };
+        return;
+      }
       // A preview lives on a different document. Resolve only local references,
       // leaving schemes and protocol-relative URLs to the normal link policy.
       if (article && typeof href === "string" && !/^(?:[a-z][a-z0-9+.-]*:|[/\\]{2})/i.test(href.trim())) {

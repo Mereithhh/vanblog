@@ -1,3 +1,7 @@
+import { MetaProvider } from 'src/provider/meta/meta.provider';
+import { washUrl } from 'src/utils/washUrl';
+import { portableMarkdown } from 'src/utils/portableMarkdown';
+import { editorKey, requireEditor, editFields } from 'src/utils/editorAccess';
 import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
@@ -41,6 +45,7 @@ export class ArticleController {
     private readonly pipelineProvider: PipelineProvider,
     @Optional() private readonly revisionProvider?: RevisionProvider,
     @Optional() private readonly pluginProvider?: PluginProvider,
+    @Optional() private readonly metaProvider?: MetaProvider,
   ) {}
 
   @Get('/')
@@ -57,6 +62,7 @@ export class ArticleController {
     @Query('sortViewer') sortViewer?: SortOrder,
     @Query('startTime') startTime?: string,
     @Query('endTime') endTime?: string,
+    @Req() req?: any,
   ) {
     const paging = sanitizePagination(page, pageSize, { allowUnlimited: true });
     const option = {
@@ -73,7 +79,7 @@ export class ArticleController {
       regMatch,
       sortViewer,
     };
-    const data = await this.articleProvider.getByOption(option, false);
+    const data = await this.articleProvider.getByOption(option, false, editorKey(req));
     return {
       statusCode: 200,
       data,
@@ -81,48 +87,66 @@ export class ArticleController {
   }
 
   @Get('/export/markdown-zip')
-  async exportAllMarkdownZip(@Res() res: Response) {
+  async exportAllMarkdownZip(@Res() res: Response, @Query('images') images?: string) {
+    const base = washUrl((await this.metaProvider?.getSiteInfo())?.baseUrl || 'blog.invalid');
     const articles = await this.articleProvider.getAll('admin', true);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vanblog-md-export-'));
-    const mdDir = path.join(tmpDir, 'articles');
-    fs.mkdirSync(mdDir, { recursive: true });
-    for (const art of articles || []) {
-      const safeTitle = String(art.title || `article-${art.id}`)
-        .replace(/[\\/:*?"<>|]/g, '_')
-        .slice(0, 80);
-      const fmLines = [
-        '---',
-        `id: ${art.id}`,
-        `title: ${JSON.stringify(art.title || '')}`,
-        `category: ${JSON.stringify(art.category || '')}`,
-        `tags: ${JSON.stringify(art.tags || [])}`,
-        `pathname: ${JSON.stringify(art.pathname || '')}`,
-        `cover: ${JSON.stringify(art.cover || '')}`,
-        `top: ${art.top || 0}`,
-        `hidden: ${Boolean(art.hidden)}`,
-        `private: ${Boolean(art.private)}`,
-        `createdAt: ${art.createdAt ? new Date(art.createdAt).toISOString() : ''}`,
-        `updatedAt: ${art.updatedAt ? new Date(art.updatedAt).toISOString() : ''}`,
-        '---',
-        '',
-        art.content || '',
-      ];
-      fs.writeFileSync(path.join(mdDir, `${art.id}-${safeTitle}.md`), fmLines.join('\n'), 'utf8');
-    }
-    const zipPath = path.join(tmpDir, 'vanblog-articles-markdown.zip');
-    await compressing.zip.compressDir(mdDir, zipPath);
-    res.download(zipPath, 'vanblog-articles-markdown.zip', () => {
-      try {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
-      } catch {
-        // ignore cleanup error
+    try {
+      const mdDir = path.join(tmpDir, 'articles');
+      fs.mkdirSync(mdDir, { recursive: true });
+      for (const art of articles || []) {
+        const safeTitle = String(art.title || `article-${art.id}`)
+          .replace(/[\\/:*?"<>|]/g, '_')
+          .slice(0, 80);
+        const dir = images === '1' ? path.join(mdDir, String(art.id) + '-' + safeTitle) : mdDir;
+        fs.mkdirSync(dir, { recursive: true });
+        const article =
+          images === '1'
+            ? portableMarkdown(art.content || '', art.cover || '', dir, base)
+            : { body: art.content || '', cover: art.cover || '' };
+        const fmLines = [
+          '---',
+          `id: ${art.id}`,
+          `title: ${JSON.stringify(art.title || '')}`,
+          `category: ${JSON.stringify(art.category || '')}`,
+          `tags: ${JSON.stringify(art.tags || [])}`,
+          `pathname: ${JSON.stringify(art.pathname || '')}`,
+          `cover: ${JSON.stringify(article.cover)}`,
+          `series: ${JSON.stringify(art.series || '')}`,
+          `chapter: ${art.chapter || 0}`,
+          `comment: ${!art.disableComments}`,
+          `top: ${art.top || 0}`,
+          `hidden: ${Boolean(art.hidden)}`,
+          `private: ${Boolean(art.private)}`,
+          `createdAt: ${art.createdAt ? new Date(art.createdAt).toISOString() : ''}`,
+          `updatedAt: ${art.updatedAt ? new Date(art.updatedAt).toISOString() : ''}`,
+          '---',
+          '',
+          article.body,
+        ];
+        fs.writeFileSync(path.join(dir, `${art.id}-${safeTitle}.md`), fmLines.join('\n'), 'utf8');
       }
-    });
+      const zipPath = path.join(tmpDir, 'vanblog-articles-markdown.zip');
+      await compressing.zip.compressDir(mdDir, zipPath);
+      res.download(zipPath, 'vanblog-articles-markdown.zip', () => {
+        try {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        } catch {
+          // ignore cleanup error
+        }
+      });
+    } catch (error) {
+      fs.rmSync(tmpDir, { force: true, recursive: true });
+      throw error;
+    }
   }
 
   @Get('/:id')
-  async getOneByIdOrPathname(@Param('id') id: string) {
-    const data = await this.articleProvider.getByIdOrPathname(id, 'admin');
+  async getOneByIdOrPathname(@Param('id') id: string, @Req() req?: any) {
+    const data = /^\d+$/.test(String(id))
+      ? await this.articleProvider.getById(id, 'admin')
+      : await this.articleProvider.getByIdOrPathname(id, 'admin');
+    requireEditor(req, data);
     return {
       statusCode: 200,
       data,
@@ -130,8 +154,10 @@ export class ArticleController {
   }
 
   @Put('/:id')
-  async update(@Param('id') id: number, @Body() updateDto: UpdateArticleDto) {
+  async update(@Param('id') id: number, @Body() updateDto: UpdateArticleDto, @Req() req?: any) {
     rejectDemoWrite('演示站禁止修改文章！');
+    const before = await this.articleProvider.getById(id, 'admin');
+    requireEditor(req, before);
     const result = await this.pipelineProvider.dispatchEvent('beforeUpdateArticle', updateDto);
     if (result.length > 0) {
       const lastResult = result[result.length - 1];
@@ -140,9 +166,12 @@ export class ArticleController {
         updateDto = lastOuput;
       }
     }
-    const before = await this.articleProvider.getById(id, 'admin');
     assertArticleHasPassword(updateDto, before);
-    if (before && this.revisionProvider && (updateDto.content !== undefined || updateDto.title !== undefined)) {
+    if (
+      before &&
+      this.revisionProvider &&
+      (updateDto.content !== undefined || updateDto.title !== undefined)
+    ) {
       await this.revisionProvider
         .createSnapshot({
           targetType: 'article',
@@ -156,7 +185,7 @@ export class ArticleController {
         })
         .catch(() => {});
     }
-    const data = await this.articleProvider.updateById(id, updateDto);
+    const data = await this.articleProvider.updateById(id, editFields(req, updateDto));
     this.isrProvider.activeAll('更新文章触发增量渲染！', undefined, {
       postId: id,
       previousPathname: before?.pathname,
@@ -186,7 +215,7 @@ export class ArticleController {
       }
     }
     assertArticleHasPassword(createDto, null);
-    const data = await this.articleProvider.create(createDto);
+    const data = await this.articleProvider.create(editFields(req, createDto, true));
     this.isrProvider.activeAll('创建文章触发增量渲染！', undefined, {
       postId: data.id,
     });
@@ -198,17 +227,21 @@ export class ArticleController {
     };
   }
   @Post('searchByLink')
-  async searchArtcilesByLink(@Body() searchDto: { link: string }) {
-    const data = await this.articleProvider.searchArticlesByLink(searchDto?.link || '');
+  async searchArtcilesByLink(@Body() searchDto: { link: string }, @Req() req?: any) {
+    const data = await this.articleProvider.searchArticlesByLink(
+      searchDto?.link || '',
+      editorKey(req),
+    );
     return {
       statusCode: 200,
       data,
     };
   }
   @Delete('/:id')
-  async delete(@Param('id') id: number) {
+  async delete(@Param('id') id: number, @Req() req?: any) {
     rejectDemoWrite('演示站禁止删除文章！');
     const toDeleteArticle = await this.articleProvider.getById(id, 'admin');
+    requireEditor(req, toDeleteArticle);
     this.pipelineProvider.dispatchEvent('deleteArticle', toDeleteArticle);
 
     const data = await this.articleProvider.deleteById(id);

@@ -58,6 +58,33 @@ RUN pnpm config set network-timeout 600000 -g \
 RUN pnpm install --filter @vanblog/theme-default --frozen-lockfile
 RUN pnpm build:website
 
+# Optional split deployment. Share only the network namespace, never expose ISR.
+FROM node:22-alpine AS split-server
+RUN apk add --no-cache libc6-compat tzdata && mkdir -p /app/static /app/codeRunner /app/data
+WORKDIR /app/server
+COPY --from=SERVER_BUILDER /app/server-prod/node_modules ./node_modules
+COPY --from=SERVER_BUILDER /app/packages/server/dist/ ./
+COPY --from=SERVER_BUILDER /app/packages/server/package.json ./package.json
+ARG VAN_BLOG_VERSIONS
+ENV NODE_ENV=production VAN_BLOG_VERSION=$VAN_BLOG_VERSIONS VANBLOG_DISABLE_WEBSITE=true VANBLOG_ENABLE_ISR=true VAN_BLOG_DISABLE_OTA=true VAN_BLOG_SERVER_HOST=127.0.0.1
+CMD ["node", "main.js"]
+
+FROM node:22-alpine AS split-website
+WORKDIR /app/website
+COPY --from=WEBSITE_BUILDER /app/packages/website/.next/standalone/ ./
+COPY --from=WEBSITE_BUILDER /app/packages/website/public ./packages/website/public
+COPY --from=WEBSITE_BUILDER /app/packages/website/.next/static ./packages/website/.next/static
+ENV NODE_ENV=production PORT=3001 VAN_BLOG_SERVER_URL=http://127.0.0.1:3000
+CMD ["sh", "-c", "HOSTNAME=127.0.0.1 exec node packages/website/server.js"]
+
+FROM alpine:3.22 AS split-admin
+RUN apk add --no-cache caddy tzdata
+WORKDIR /app
+COPY --from=ADMIN_BUILDER /app/packages/admin/dist/ ./runtime/admin/
+COPY caddyTemplate.json /app/caddyTemplate.json
+ENV EMAIL=vanblog@mereith.com
+CMD ["sh", "-c", "sed s/VAN_BLOG_EMAIL/$EMAIL/g /app/caddyTemplate.json >/app/caddy.json && exec caddy run --config /app/caddy.json"]
+
 # Slim Production Runner
 FROM node:22-alpine AS RUNNER
 WORKDIR /app

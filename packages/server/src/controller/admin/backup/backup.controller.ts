@@ -1,3 +1,6 @@
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import type { MomentDocument } from 'src/scheme/moment.schema';
 import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
@@ -54,6 +57,7 @@ export class BackupController {
     private readonly isrProvider: ISRProvider,
     @Optional() private readonly commentProvider?: CommentProvider,
     @Optional() private readonly pluginProvider?: PluginProvider,
+    @Optional() @InjectModel('Moment') private moments?: Model<MomentDocument>,
   ) {}
 
   @Get('export')
@@ -83,6 +87,7 @@ export class BackupController {
       visit,
       static: staticItems,
       comments,
+      moments: this.moments ? await this.moments.find({}, { _id: 0 }).exec() : [],
       setting: { static: staticSetting },
     };
     res.once('finish', () => {
@@ -142,6 +147,24 @@ export class BackupController {
     }
     if (viewer) {
       await this.viewerProvider.import(viewer);
+    }
+    if (this.moments && Array.isArray(data.moments)) {
+      for (const m of data.moments) {
+        if (
+          Number.isSafeInteger(m.id) &&
+          m.id > 0 &&
+          typeof m.content === 'string' &&
+          !(await this.moments.findOne({ id: m.id }))
+        ) {
+          await this.moments.create({
+            id: m.id,
+            content: m.content,
+            author: m.author,
+            hidden: !!m.hidden,
+            createdAt: m.createdAt,
+          });
+        }
+      }
     }
     if (Array.isArray(data.comments) && this.commentProvider) {
       await this.commentProvider.importComments(data.comments);

@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import { Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -7,6 +8,11 @@ import { api } from '@/lib/api';
 import { parseTagTokens } from '@/lib/utils';
 
 export interface ArticleMetaValues {
+  editors?: string[];
+  series?: string;
+  chapter?: number;
+  authorUrl?: string;
+  disableComments?: boolean;
   title: string;
   category: string;
   tags: string[];
@@ -34,6 +40,16 @@ export function MetaDialog({
   onSave: (next: ArticleMetaValues) => Promise<boolean>;
 }) {
   const { t } = useAdminLocale();
+  const { msg, manager } = useStudio();
+  const [team, setTeam] = useState<any[]>([]);
+  useEffect(() => {
+    if (open && manager)
+      api
+        .getCollaborators()
+        .then((r) => setTeam(r.data || []))
+        .catch(() => setTeam([]));
+  }, [open, manager]);
+  const [created, setCreated] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const draft = mode === 'draft';
   const publish = mode === 'publish';
@@ -70,7 +86,7 @@ export function MetaDialog({
       toast.error(t('missingTitle'));
       return;
     }
-    if (form.private && !form.password.trim()) {
+    if (!draft && form.private && !form.password.trim()) {
       toast.error(t('postPassword'));
       return;
     }
@@ -103,7 +119,11 @@ export function MetaDialog({
           <Button variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
             {t('cancel')}
           </Button>
-          <Button data-testid="meta-save-btn" disabled={submitting || uploading} onClick={handleSubmit}>
+          <Button
+            data-testid="meta-save-btn"
+            disabled={submitting || uploading}
+            onClick={handleSubmit}
+          >
             {t(publish ? 'confirmPublish' : 'save')}
           </Button>
         </>
@@ -120,19 +140,109 @@ export function MetaDialog({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <Label>{t('categoryLabel')}</Label>
+            <div className="flex justify-between items-center">
+              <Label>{t('categoryLabel')}</Label>
+              {manager && (
+                <button
+                  type="button"
+                  className="text-xs text-primary hover:underline"
+                  onClick={async () => {
+                    const name = window
+                      .prompt(msg('新分类名称', '新分類名稱', 'New category name'))
+                      ?.trim();
+                    if (!name) return;
+                    if (![...categories, ...created].includes(name)) {
+                      const res = await api.createCategory({ name });
+                      if (res.statusCode !== 200) {
+                        toast.error(
+                          res.message || msg('创建失败', '建立失敗', 'Could not create category'),
+                        );
+                        return;
+                      }
+                      setCreated((prev) => [...prev, name]);
+                    }
+                    setForm((prev) => ({ ...prev, category: name }));
+                  }}
+                >
+                  + {msg('新建分类', '新增分類', 'Add category')}
+                </button>
+              )}
+            </div>
             <NativeSelect
               data-testid="meta-category-select"
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
             >
-              {Array.from(new Set([form.category, ...categories].filter(Boolean))).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+              {Array.from(new Set([form.category, ...categories, ...created].filter(Boolean))).map(
+                (c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ),
+              )}
             </NativeSelect>
           </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2 col-span-full">
+            <label className="text-xs">
+              {msg('专栏（可选）', '專欄（選填）', 'Series (optional)')}
+              <Input
+                data-testid="series-name"
+                maxLength={100}
+                value={form.series || ''}
+                onChange={(e) => setForm({ ...form, series: e.target.value })}
+              />
+            </label>
+            <label className="text-xs">
+              {msg('章节序号', '章節序號', 'Chapter')}
+              <Input
+                type="number"
+                min={0}
+                max={1000000}
+                value={form.chapter || ''}
+                onChange={(e) => setForm({ ...form, chapter: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+          <label className="text-xs">
+            {msg('作者链接', '作者連結', 'Author link')}
+            <Input
+              placeholder="https://…"
+              value={form.authorUrl || ''}
+              onChange={(e) => setForm({ ...form, authorUrl: e.target.value.trim() })}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={!!form.disableComments}
+              onChange={(e) => setForm({ ...form, disableComments: e.target.checked })}
+            />
+            {msg('关闭本文评论', '關閉本文評論', 'Disable comments on this post')}
+          </label>
+          {manager && team.length > 0 && (
+            <fieldset className="col-span-full flex flex-wrap gap-3 text-xs">
+              <legend>
+                {msg('可管理本文的协作者', '可管理本文的協作者', 'Collaborators with access')}
+              </legend>
+              {team.map((person) => (
+                <label key={person._id} className="inline-flex gap-1">
+                  <input
+                    type="checkbox"
+                    checked={form.editors?.includes(person._id) || false}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        editors: e.target.checked
+                          ? [...(form.editors || []), person._id]
+                          : form.editors?.filter((x) => x !== person._id),
+                      })
+                    }
+                  />
+                  {person.nickname || person.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
           {!draft && (
             <div>
               <Label>{t('customPath')}</Label>

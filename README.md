@@ -49,7 +49,7 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.6.7](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.7)** lets you send post and comment alerts to DingTalk, WeCom, Feishu, Lark, Slack and Discord. You can also add, edit, hide and reorder submenus in the dashboard.
+**[v2.7.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.0)** adds Markdown migration with images, per-post collaborators, series and nested categories. Open a feed or sitemap in your browser to see a readable preview.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)
 

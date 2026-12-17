@@ -213,13 +213,10 @@ const gateway = http.createServer((req, res) => {
     return proxyRequest(req, res, SERVER_PORT, urlPath);
   }
   if (urlPath === '/sitemap.xml') {
-    return proxyRequest(req, res, SERVER_PORT, '/sitemap/sitemap.xml');
+    return proxyRequest(req, res, SERVER_PORT, '/sitemap' + req.url);
   }
-  if (urlPath === '/feed.xml') {
-    return proxyRequest(req, res, SERVER_PORT, '/rss/feed.xml');
-  }
-  if (urlPath === '/atom.xml') {
-    return proxyRequest(req, res, SERVER_PORT, '/rss/atom.xml');
+  if (urlPath === '/feed.xml' || urlPath === '/atom.xml') {
+    return proxyRequest(req, res, SERVER_PORT, '/rss' + req.url);
   }
   if (
     urlPath.startsWith('/api/') &&

@@ -60,7 +60,7 @@ export class CollaboratorController {
     const data = await this.userProvider.createCollaborator(dto);
     return {
       statusCode: 200,
-      data,
+      data: { id: data.id, name: data.name, nickname: data.nickname },
     };
   }
   @Put()

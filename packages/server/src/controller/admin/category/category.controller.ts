@@ -1,5 +1,7 @@
+import type { Category } from 'src/scheme/category.schema';
+import { editorKey } from 'src/utils/editorAccess';
 import { rejectDemoWrite } from 'src/utils/demo';
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CreateCategoryDto, ReorderCategoriesDto, UpdateCategoryDto } from 'src/types/category.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
@@ -18,10 +20,14 @@ export class CategoryController {
   ) {}
 
   @Get('/all')
-  async getAllTags(@Query('detail') withDetail?: string) {
+  async getAllTags(@Query('detail') withDetail?: string, @Req() req?: any) {
     let withAllData = false;
     if (withDetail && withDetail == 'true') withAllData = true;
-    const data = await this.categoryProvider.getAllCategories(withAllData);
+    const categories = await this.categoryProvider.getAllCategories(withAllData);
+    const data =
+      withAllData && editorKey(req)
+        ? (categories as Category[]).map(({ name, parentName, order }) => ({ name, parentName, order }))
+        : categories;
     return {
       statusCode: 200,
       data,
