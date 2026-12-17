@@ -1,5 +1,8 @@
 import { ArrowUpRight, Check, Copy, Search, Sliders, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { findDocByPath, slugifyHeading } from '@/lib/docsRegistry';
+import { renderDocMarkdown } from '@/lib/markdown';
 
 interface PluginItem {
   pluginId: string;
@@ -26,6 +29,20 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
   const details = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<PluginItem | null>(null);
   const [copiedId, setCopiedId] = useState('');
+  const { hash } = useLocation();
+  const guide = useMemo(() => {
+    // The cards replace the catalog table. Keep the instructions below it in sync with the guide.
+    const body = findDocByPath(isEn ? '/en/marketplace/plugins' : '/marketplace/plugins')?.body || '';
+    const start = body.search(/^## /m);
+    return renderDocMarkdown(start === -1 ? '' : body.slice(start));
+  }, [isEn]);
+
+  useEffect(() => {
+    // Wait for the cards above the guide before positioning an incoming link.
+    if (loading || !hash) return;
+    const heading = guide.headings.find(({ id }) => hash === '#' + id || hash === '#' + encodeURIComponent(id));
+    if (heading) document.getElementById(heading.id)?.scrollIntoView();
+  }, [guide, hash, loading]);
 
   useEffect(() => {
     const dialog = details.current;
@@ -194,6 +211,14 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
                   </div>
 
                   <p className="text-sm text-muted-foreground leading-relaxed">{loc.description}</p>
+                  {pl.pluginId === 'vanblog-webhook-notifier' && (
+                    <a
+                      href={'#' + slugifyHeading(loc.name)}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+                    >
+                      {isEn ? 'Set up and test alerts' : '配置和测试群机器人'}
+                    </a>
+                  )}
 
                   {(hooks.length > 0 || slots.length > 0) && (
                     <div className="flex flex-wrap gap-1.5">
@@ -248,6 +273,13 @@ export function PluginMarketplacePage({ isEn }: { isEn: boolean }) {
             );
           })}
         </div>
+      )}
+
+      {guide.html && (
+        <article
+          className="vb-doc-prose mx-auto max-w-3xl border-t border-border pt-6 [&_h2]:scroll-mt-24"
+          dangerouslySetInnerHTML={{ __html: guide.html }}
+        />
       )}
 
       {/* Detail Modal */}
