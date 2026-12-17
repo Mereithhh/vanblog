@@ -123,6 +123,8 @@ export interface SiteInfo {
   openArticleLinksInNewWindow: "true" | "false";
   showExpirationReminder: "true" | "false";
   showEditButton: "true" | "false";
+  /** Days after the last update before the public article shows the outdated notice. Default 30. */
+  expirationDays?: number;
   articlesPerPage?: number;
   defaultExpandAllCategories?: "true" | "false";
   friendLinkIntro?: string;

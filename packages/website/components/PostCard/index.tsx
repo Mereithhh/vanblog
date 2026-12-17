@@ -42,6 +42,7 @@ export default function (props: {
   copyrightAggreement: string;
   customCopyRight: string | null;
   showExpirationReminder: boolean;
+  expirationDays?: number;
   showEditButton: boolean;
   cover?: string | null;
 }) {
@@ -114,6 +115,7 @@ export default function (props: {
           {props.type == "article" && (
             <AlertCard
               showExpirationReminder={props.showExpirationReminder}
+              expirationDays={props.expirationDays}
               updatedAt={props.updatedAt}
               createdAt={props.createdAt}
             ></AlertCard>
