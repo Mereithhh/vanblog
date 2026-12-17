@@ -1,8 +1,11 @@
 import { McpProvider } from './mcp.provider';
+import { config } from 'src/config';
 
 describe('McpProvider JSON-RPC 2.0 Protocol', () => {
   const articles: any[] = [];
   const categories = ['默认分类'];
+  const articlePublished = jest.fn();
+  const runHook = jest.fn().mockResolvedValue([]);
   const provider = new McpProvider(
     {
       getByOption: async () => ({ total: articles.length, articles }),
@@ -19,7 +22,10 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
       },
       deleteById: async (id: number) => ({ deleted: id }),
     } as any,
-    {} as any,
+    {
+      findById: async () => ({ title: 'From draft', category: 'AI', content: 'Draft' }),
+      deleteById: jest.fn(),
+    } as any,
     {
       getAllCategories: async () => categories,
       addOne: async (c: string) => {
@@ -38,9 +44,21 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
     { activeAll: () => {} } as any,
     { createSnapshot: async () => {} } as any,
     { getActiveTheme: async () => ({ themeId: 'default', name: 'Default' }) } as any,
-    { listPlugins: async () => [] } as any,
+    { listPlugins: async () => [], articlePublished, runHook } as any,
     {} as any,
   );
+
+  it('blocks demo writes and live model requests without blocking reads', async () => {
+    const original = config.demo;
+    try {
+      config.demo = true;
+      await expect(provider.executeTool('update_article', { id: 1 }, {})).rejects.toThrow(/演示站/);
+      await expect(provider.executeTool('polish_article', {}, {})).rejects.toThrow(/演示站/);
+      await expect(provider.executeTool('list_articles', {}, {})).resolves.toHaveProperty('total');
+    } finally {
+      config.demo = original;
+    }
+  });
 
   it('completes initialize handshake and lists tools', async () => {
     const initRes = await provider.handleRpc(
@@ -80,7 +98,21 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
     const created = JSON.parse(createRes?.result?.content?.[0]?.text);
     expect(created.id).toBe(1);
     expect(created.title).toBe('Published via MCP');
+    expect(articlePublished).toHaveBeenCalledWith(created);
     expect(categories).toContain('AI');
+    await provider.executeTool(
+      'update_article',
+      { id: created.id, title: 'Edited' },
+      { name: 'admin' },
+    );
+    expect(runHook).toHaveBeenCalledTimes(1);
+    expect(runHook).toHaveBeenCalledWith('afterUpdateArticle', {
+      article: expect.objectContaining({
+        id: created.id,
+        title: 'Edited',
+        content: created.content,
+      }),
+    });
 
     const listRes = await provider.handleRpc(
       {
@@ -93,6 +125,13 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
     );
     const listed = JSON.parse(listRes?.result?.content?.[0]?.text);
     expect(listed.total).toBe(1);
+  });
+
+  it('notifies plugins after publishing a draft via MCP', async () => {
+    articlePublished.mockClear();
+    const result = await provider.executeTool('publish_draft', { id: 12 }, { name: 'admin' });
+    expect(articlePublished).toHaveBeenCalledTimes(1);
+    expect(articlePublished).toHaveBeenCalledWith(result);
   });
 
   it('supports site config, menus, themes, plugins, and deep analytics tools', async () => {
@@ -155,6 +194,7 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
         getWalineSetting: async () => ({
           forbiddenWords: ['spam'],
           'smtp.pass': 'super-secret-pass',
+          webhook: 'https://example.test/token',
         }),
       } as any,
       {
@@ -179,6 +219,7 @@ describe('McpProvider JSON-RPC 2.0 Protocol', () => {
 
     const commentCfg = await richProvider.executeTool('get_comment_settings', {}, { name: 'admin' });
     expect(commentCfg['smtp.pass']).toBe('********');
+    expect(commentCfg.webhook).toBe('********');
 
     await richProvider.executeTool('activate_theme', { themeId: 'vanblog-v2' }, { name: 'admin' });
     expect(activeThemeId).toBe('vanblog-v2');

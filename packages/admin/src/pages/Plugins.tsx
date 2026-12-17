@@ -16,6 +16,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { api } from '@/lib/api';
+import { NotificationTestButton } from '@/components/NotificationTestButton';
 import { useAdminLocale } from '@/lib/i18n';
 
 const OFFICIAL_PLUGIN_REGISTRY = 'https://vanblog.mereith.com/marketplace/plugins.json';
@@ -215,7 +216,9 @@ export default function PluginsPage() {
             </Button>
           )}
 
-          {!isMarket && !plugin.builtin ? (
+          {!isMarket && plugin.pluginId === 'vanblog-webhook-notifier' ? (
+            <NotificationTestButton channel="plugin" disabled={!plugin.enabled} />
+          ) : !isMarket && !plugin.builtin ? (
             <Button
               size="sm"
               variant="ghost"
@@ -322,6 +325,9 @@ export default function PluginsPage() {
         }
       >
         <div className="space-y-3">
+          {editing?.pluginId === 'vanblog-webhook-notifier' && !editing.enabled && (
+            <p className="text-xs text-muted-foreground">{t('enableNotificationPlugin')}</p>
+          )}
           {Array.isArray(editing?.manifest?.configSchema) &&
           editing.manifest.configSchema.length > 0 ? (
             editing.manifest.configSchema.map((field: any) => (

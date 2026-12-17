@@ -14,8 +14,8 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { Model } from 'mongoose';
-import nodemailer from 'nodemailer';
-import axios from 'axios';
+import { postNotificationWebhook } from 'src/utils/notificationWebhook';
+import { authorAddresses, sendCommentMail } from './comment.notifications';
 import { MongoClient } from 'mongodb';
 import { ArticleDocument } from 'src/scheme/article.schema';
 import { tryParseNumericId } from 'src/utils/numericId';
@@ -25,6 +25,7 @@ import { CommentReactionDocument } from 'src/scheme/commentReaction.schema';
 import { SettingProvider } from '../setting/setting.provider';
 import { MetaProvider } from '../meta/meta.provider';
 import { PipelineProvider } from '../pipeline/pipeline.provider';
+import { PluginProvider } from '../plugin/plugin.provider';
 import { makeSalt, encryptPassword } from 'src/utils/crypto';
 import { isForceLoginCommentEnabled } from 'src/utils/walineLogin';
 import {
@@ -35,6 +36,7 @@ import { config as appConfig } from 'src/config';
 import { DATABASE_CONFIG_TOKEN, ResolvedDatabaseConfig } from 'src/database/database.module';
 import {
   containsForbiddenWord,
+  escapeCommentHtml,
   hashVisitorIdentity,
   normalizeCommentUrl,
   parseUserAgentSummary,
@@ -80,6 +82,26 @@ export interface CommentRuntimeSetting {
 
 const DEFAULT_REACTIONS = ['👍', '❤️', '😄', '🎉', '🤔', '👀'];
 
+type CommentLink = Pick<CommentDocument, 'id' | 'pid' | 'rid'>;
+
+// Starting from approved roots also excludes orphans and cycles without per-level DB queries.
+function visibleComments<T extends CommentLink>(approved: T[]): T[] {
+  const visible = new Set<number>();
+  const children = new Map<number, number[]>();
+  for (const row of approved) {
+    const parent = row.pid || row.rid;
+    if (!parent) visible.add(row.id);
+    else {
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(row.id);
+    }
+  }
+  for (const id of visible) {
+    for (const child of children.get(id) || []) visible.add(child);
+  }
+  return approved.filter((row) => visible.has(row.id));
+}
+
 @Injectable()
 export class CommentProvider {
   private readonly logger = new Logger(CommentProvider.name);
@@ -95,6 +117,7 @@ export class CommentProvider {
     @InjectModel('Article') private readonly articleModel: Model<ArticleDocument>,
     @Optional() private readonly pipelineProvider?: PipelineProvider,
     @Optional() @Inject(DATABASE_CONFIG_TOKEN) private readonly dbConfig?: ResolvedDatabaseConfig,
+    @Optional() private readonly pluginProvider?: PluginProvider,
   ) {}
 
   async getRuntimeSetting(): Promise<CommentRuntimeSetting> {
@@ -159,15 +182,15 @@ export class CommentProvider {
       avatarCdn: String(raw.avatarCdn || extra.GRAVATAR_STR || 'https://cravatar.cn/avatar'),
       meta,
       requiredMeta,
-      webhook: String(raw.webhook || ''),
+      webhook: String(raw.webhook || '').trim(),
       smtpEnabled: Boolean(raw['smtp.enabled'] === true || raw['smtp.enabled'] === 'true'),
-      smtpHost: String(raw['smtp.host'] || ''),
-      smtpPort: Number(raw['smtp.port'] || 465),
-      smtpUser: String(raw['smtp.user'] || ''),
+      smtpHost: String(raw['smtp.host'] || '').trim(),
+      smtpPort: Number(raw['smtp.port'] ?? 465),
+      smtpUser: String(raw['smtp.user'] || '').trim(),
       smtpPassword: String(raw['smtp.password'] || ''),
-      authorEmail: String(raw.authorEmail || ''),
-      senderName: String(raw['sender.name'] || ''),
-      senderEmail: String(raw['sender.email'] || ''),
+      authorEmail: String(raw.authorEmail || '').trim(),
+      senderName: String(raw['sender.name'] || '').trim(),
+      senderEmail: String(raw['sender.email'] || '').trim(),
       extraClientOptions: buildWalineClientOptionsFromOtherConfig(raw.otherConfig),
     };
   }
@@ -398,8 +421,10 @@ export class CommentProvider {
     if (!names.length) return paths.map((path) => [path]);
     const ids = names.map(tryParseNumericId).filter((id) => id !== null);
     const articles = await this.articleModel
-      .find({ deleted: { $ne: true }, $or: [{ pathname: { $in: names } }, { id: { $in: ids } }] },
-        { id: 1, pathname: 1 })
+      .find(
+        { deleted: { $ne: true }, $or: [{ pathname: { $in: names } }, { id: { $in: ids } }] },
+        { id: 1, pathname: 1 },
+      )
       .exec();
     const byName = new Map(articles.map((a) => [a.pathname, a]));
     const byId = new Map(articles.map((a) => [a.id, a]));
@@ -442,11 +467,12 @@ export class CommentProvider {
     const sortBy = params.sortBy || 'insertedAt_desc';
 
     const [paths] = await this.discussionPaths([url]);
-    const allApproved = await this.commentModel
+    const approved = await this.commentModel
       .find({ url: { $in: paths }, status: 'approved' })
       .sort({ createdAt: 1 })
       .exec();
 
+    const allApproved = visibleComments(approved);
     const result = await listThreads(
       allApproved,
       url,
@@ -475,10 +501,10 @@ export class CommentProvider {
     const normalized = urls.map((u) => normalizeCommentUrl(u));
     const groups = await this.discussionPaths(normalized);
     const all = await this.commentModel
-      .find({ status: 'approved', url: { $in: groups.flat() } }, { url: 1 })
+      .find({ status: 'approved', url: { $in: groups.flat() } }, { url: 1, id: 1, pid: 1, rid: 1 })
       .exec();
     const map = new Map<string, number>();
-    for (const c of all) {
+    for (const c of visibleComments(all)) {
       const key = normalizeCommentUrl(c.url);
       map.set(key, (map.get(key) || 0) + 1);
     }
@@ -488,12 +514,27 @@ export class CommentProvider {
   async getRecentComments(count = 10) {
     const cfg = await this.getRuntimeSetting();
     const limit = Math.min(50, Math.max(1, Number(count) || 10));
-    const items = await this.commentModel
-      .find({ status: 'approved' })
+    const links = await this.commentModel
+      .find({ status: 'approved' }, { id: 1, pid: 1, rid: 1 })
       .sort({ createdAt: -1 })
-      .limit(limit)
+      .lean()
+      .exec();
+    const ids = visibleComments(links)
+      .slice(0, limit)
+      .map((row) => row.id);
+    const items = await this.commentModel
+      .find({ status: 'approved', id: { $in: ids } })
+      .sort({ createdAt: -1 })
       .exec();
     return items.map((doc) => this.formatPublicComment(doc, '', cfg));
+  }
+
+  private async visibleParent(id: number, paths: string[]) {
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    const approved = await this.commentModel
+      .find({ url: { $in: paths }, status: 'approved' })
+      .exec();
+    return visibleComments(approved).find((row) => row.id === id);
   }
 
   async createComment(
@@ -551,23 +592,21 @@ export class CommentProvider {
       containsForbiddenWord(rawComment, cfg.forbiddenWords) ||
       containsForbiddenWord(nick, cfg.forbiddenWords);
 
-    const parentId = Number(input.pid || input.rid);
-    const parentComment =
-      Number.isSafeInteger(parentId) && parentId > 0
-        ? await this.commentModel.findOne({ id: parentId, url: { $in: paths } }).exec()
-        : null;
-    if ((input.pid || input.rid) && !parentComment)
-      throw new BadRequestException('找不到本页要回复的评论');
-    // Keep the thread intact even if the article's pathname changes later.
-    const url = parentComment?.url ?? paths[0];
-    const pid = parentComment?.id;
-    const rid = parentComment?.rid || pid;
     const uaInfo = parseUserAgentSummary(meta.ua);
     const renderedHtml = renderCommentMarkdown(rawComment);
     const avatar = resolveCommentAvatar(mail, meta.authUser?.avatar, cfg.avatarCdn);
 
-    const created = await this.serializeCommentWrite(() =>
-      saveComment(
+    const { created, parentComment } = await this.serializeCommentWrite(async () => {
+      const parentId = input.pid || input.rid;
+      const parentComment = parentId ? await this.visibleParent(Number(parentId), paths) : null;
+      if (parentId && !parentComment) {
+        throw new BadRequestException('找不到本页要回复的评论，或评论尚未公开');
+      }
+      // Keep the thread intact even if the article's pathname changes later.
+      const url = parentComment?.url ?? paths[0];
+      const pid = parentComment?.id;
+      const rid = parentComment?.rid || pid;
+      const created = await saveComment(
         { url, nick, mail, link, pid, rid, comment: rawComment },
         {
           audit: cfg.commentAudit && !meta.authUser?.isAdmin,
@@ -598,13 +637,15 @@ export class CommentProvider {
               likedBy: [],
               userId: meta.authUser?.userId,
               isAdmin: Boolean(meta.authUser?.isAdmin),
+              ...(pid ? { replyMailPending: status === 'waiting' } : {}),
               avatar,
               createdAt: new Date(),
               updatedAt: new Date(),
             }),
         },
-      ),
-    );
+      );
+      return { created, parentComment };
+    });
 
     // Fire async notifications without blocking HTTP response
     this.dispatchNotifications(created, parentComment, cfg).catch((err) => {
@@ -615,106 +656,115 @@ export class CommentProvider {
     return this.formatPublicComment(created, visitorKey, cfg);
   }
 
+  async testNotification(channel: 'smtp' | 'webhook') {
+    const cfg = await this.getRuntimeSetting();
+    const siteInfo = await this.metaProvider.getSiteInfo();
+    const siteName = siteInfo?.siteName || 'VanBlog';
+    if (channel === 'smtp') {
+      return sendCommentMail(cfg, siteName, {
+        to: cfg.authorEmail,
+        subject: `[${siteName}] 评论通知测试`,
+        html: '<p>这是 VanBlog 发送的测试邮件，未创建评论。</p>',
+      });
+    }
+    if (channel === 'webhook') {
+      return postNotificationWebhook(cfg.webhook, {
+        type: 'new_comment',
+        data: {
+          test: true,
+          comment: {
+            id: 0,
+            url: '/',
+            pageUrl: siteInfo?.baseUrl || '/',
+            nick: 'VanBlog',
+            comment: '评论通知测试',
+            status: 'approved',
+            createdAt: new Date(),
+          },
+          reply: null,
+        },
+      });
+    }
+    throw new BadRequestException('请选择 SMTP 或 Webhook');
+  }
+
   private async dispatchNotifications(
-    comment: any,
-    parentComment: any,
+    comment: CommentDocument,
+    parent: CommentDocument | null,
     cfg: CommentRuntimeSetting,
+    replyOnly = false,
   ) {
+    if (comment.status === 'spam') return;
+    if (!replyOnly) this.dispatchCommentHooks(comment);
+    if (!cfg.webhook && !cfg.smtpEnabled) return;
     const siteInfo = await this.metaProvider.getSiteInfo();
     const siteName = siteInfo?.siteName || 'VanBlog';
     const baseUrl = (siteInfo?.baseUrl || '').replace(/\/+$/, '');
     const pageUrl = `${baseUrl}${comment.url}`;
-
-    // Webhook
-    if (cfg.webhook) {
-      try {
-        await axios.post(
-          cfg.webhook,
-          {
-            type: 'new_comment',
-            data: {
-              comment: {
-                id: comment.id,
-                url: comment.url,
-                pageUrl,
-                nick: comment.nick,
-                mail: comment.mail,
-                comment: comment.rawComment,
-                status: comment.status,
-                createdAt: comment.createdAt,
-              },
-              reply: parentComment
-                ? {
-                    id: parentComment.id,
-                    nick: parentComment.nick,
-                    comment: parentComment.rawComment,
-                  }
-                : null,
-            },
-          },
-          { timeout: 5000 },
-        );
-      } catch (err: any) {
-        this.logger.warn(`Comment webhook failed: ${err?.message}`);
-      }
-    }
-
-    // Pipeline hook
-    if (this.pipelineProvider) {
-      try {
-        await this.pipelineProvider.dispatchEvent('afterComment' as any, {
+    if (cfg.webhook && !replyOnly) {
+      postNotificationWebhook(cfg.webhook, {
+        type: 'new_comment',
+        data: {
           comment: {
             id: comment.id,
             url: comment.url,
+            pageUrl,
             nick: comment.nick,
-            content: comment.rawComment,
+            mail: comment.mail,
+            comment: comment.rawComment,
             status: comment.status,
+            createdAt: comment.createdAt,
           },
-        });
-      } catch {
-        // best-effort pipeline dispatch
-      }
-    }
-
-    // SMTP Email notification
-    if (cfg.smtpEnabled && cfg.smtpHost && cfg.smtpUser && cfg.smtpPassword) {
-      const transporter = nodemailer.createTransport({
-        host: cfg.smtpHost,
-        port: cfg.smtpPort,
-        secure: cfg.smtpPort === 465,
-        auth: {
-          user: cfg.smtpUser,
-          pass: cfg.smtpPassword,
+          reply: parent ? { id: parent.id, nick: parent.nick, comment: parent.rawComment } : null,
         },
-      });
-      const fromAddr = cfg.senderEmail || cfg.smtpUser;
-      const fromName = cfg.senderName || siteName;
-      const from = `"${fromName}" <${fromAddr}>`;
-
-      // Notify author if commenter is not author
-      if (cfg.authorEmail && !comment.isAdmin && comment.mail !== cfg.authorEmail) {
-        await transporter.sendMail({
-          from,
-          to: cfg.authorEmail,
-          subject: `[${siteName}] 收到来自 ${comment.nick} 的新评论`,
-          html: `<p><strong>${comment.nick}</strong> 在 <a href="${pageUrl}">${comment.url}</a> 发表了评论：</p><blockquote>${comment.comment}</blockquote><p><a href="${baseUrl}/admin/site/comment">前往后台管理评论</a></p>`,
-        });
-      }
-
-      // Notify parent commenter on reply
-      if (
-        parentComment?.mail &&
-        parentComment.mail !== comment.mail &&
-        comment.status === 'approved'
-      ) {
-        await transporter.sendMail({
-          from,
-          to: parentComment.mail,
-          subject: `[${siteName}] ${comment.nick} 回复了您的评论`,
-          html: `<p><strong>${comment.nick}</strong> 回复了您在 <a href="${pageUrl}">${comment.url}</a> 的评论：</p><blockquote>${comment.comment}</blockquote><p><a href="${pageUrl}">查看完整对话</a></p>`,
-        });
-      }
+      }).catch((err) => this.logger.warn(err.message));
     }
+    if (!cfg.smtpEnabled) return;
+    const nick = escapeCommentHtml(comment.nick);
+    const link = `<a href="${escapeCommentHtml(pageUrl)}">${escapeCommentHtml(comment.url)}</a>`;
+    const quote = `<blockquote>${comment.comment}</blockquote>`;
+    // A visitor can type any address, including the author's. Only trust the authenticated role.
+    const notifyAuthor = !comment.isAdmin && !!cfg.authorEmail;
+    if (notifyAuthor && !replyOnly) {
+      sendCommentMail(cfg, siteName, {
+        to: cfg.authorEmail,
+        subject: `[${siteName}] 收到来自 ${comment.nick} 的新评论`,
+        html: `<p><strong>${nick}</strong> 在 ${link} 发表了评论：</p>${quote}<p><a href="${escapeCommentHtml(baseUrl)}/admin/site/comment">前往后台管理评论</a></p>`,
+      }).catch((err) => this.logger.warn(err.message));
+    }
+    const replyTo = parent?.mail?.trim();
+    if (
+      replyTo &&
+      comment.status === 'approved' &&
+      replyTo.toLowerCase() !== comment.mail?.toLowerCase() &&
+      !authorAddresses(cfg.authorEmail).includes(replyTo.toLowerCase())
+    ) {
+      sendCommentMail(cfg, siteName, {
+        to: replyTo,
+        reply: true,
+        subject: `[${siteName}] ${comment.nick} 回复了您的评论`,
+        html: `<p><strong>${nick}</strong> 回复了您在 ${link} 的评论：</p>${quote}<p><a href="${escapeCommentHtml(pageUrl)}">查看完整对话</a></p>`,
+      }).catch((err) => this.logger.warn(err.message));
+    }
+  }
+
+  private dispatchCommentHooks(comment: CommentDocument) {
+    const payload = {
+      comment: {
+        id: comment.id,
+        url: comment.url,
+        nick: comment.nick,
+        content: comment.rawComment,
+        status: comment.status,
+      },
+    };
+    // A slow or failing hook must not delay mail or another channel.
+    this.pipelineProvider
+      ?.dispatchEvent('afterComment', payload)
+      .catch(() => this.logger.warn('Comment pipeline failed'));
+    this.pluginProvider
+      ?.runHook('afterComment', payload)
+      .catch(() => this.logger.warn('Comment plugin dispatch failed'));
   }
 
   async toggleLike(commentId: number, visitorKey: string, explicitLike?: boolean) {
@@ -854,11 +904,19 @@ export class CommentProvider {
       .limit(pageSize)
       .exec();
 
-    const [approvedCount, waitingCount, spamCount] = await Promise.all([
+    const [approvedCount, waitingCount, spamCount, links] = await Promise.all([
       this.commentModel.countDocuments({ status: 'approved' }).exec(),
       this.commentModel.countDocuments({ status: 'waiting' }).exec(),
       this.commentModel.countDocuments({ status: 'spam' }).exec(),
+      this.commentModel
+        .find(
+          { status: 'approved', url: { $in: items.map((item) => item.url) } },
+          { id: 1, pid: 1, rid: 1 },
+        )
+        .lean()
+        .exec(),
     ]);
+    const visibleIds = new Set(visibleComments(links).map((row) => row.id));
 
     return {
       total,
@@ -870,8 +928,56 @@ export class CommentProvider {
         waiting: waitingCount,
         spam: spamCount,
       },
-      data: items,
+      data: items.map((row) => ({ ...row.toObject(), canReply: visibleIds.has(row.id) })),
     };
+  }
+
+  // Only legacy replies lack the flag. Mark them on their first transition so that
+  // re-moderating an already published reply cannot replay a historic email.
+  private async prepareReplyMail(ids: number[], status: CommentStatus) {
+    if (status !== 'approved' && status !== 'waiting') return;
+    const approving = status === 'approved';
+    await this.commentModel.updateMany(
+      {
+        id: { $in: ids },
+        pid: { $gt: 0 },
+        status: approving ? 'waiting' : 'approved',
+        replyMailPending: { $exists: false },
+      },
+      { replyMailPending: approving },
+    );
+  }
+
+  // A parent can be approved after its replies. Claim only newly visible pending mail.
+  private async notifyApprovedReplies(ids: number[]) {
+    const cfg = await this.getRuntimeSetting();
+    const changed = await this.commentModel
+      .find({ id: { $in: ids } }, { id: 1, rid: 1 })
+      .lean()
+      .exec();
+    const roots = [...new Set(changed.map((row) => row.rid || row.id))];
+    const approved = await this.commentModel
+      .find({
+        status: 'approved',
+        $or: [{ id: { $in: roots } }, { rid: { $in: roots } }],
+      })
+      .exec();
+    const visible = visibleComments(approved);
+    const byId = new Map(visible.map((row) => [row.id, row]));
+    for (const row of visible) {
+      if (!row.replyMailPending || !row.pid) continue;
+      const parent = byId.get(row.pid);
+      if (!parent || parent.url !== row.url) continue;
+      const reply = await this.commentModel
+        .findOneAndUpdate(
+          { _id: row._id, status: 'approved', replyMailPending: true },
+          { replyMailPending: false },
+          { new: true },
+        )
+        .exec();
+      // Approval consumes the pending event even when email is disabled.
+      if (reply && cfg.smtpEnabled) await this.dispatchNotifications(reply, parent, cfg, true);
+    }
   }
 
   async updateAdminComment(
@@ -904,7 +1010,13 @@ export class CommentProvider {
     if (typeof patch.mail === 'string') update.mail = patch.mail;
     if (typeof patch.link === 'string') update.link = sanitizeLinkUrl(patch.link);
 
+    if (doc.pid && update.status) await this.prepareReplyMail([doc.id], update.status);
     await this.commentModel.updateOne({ id: Number(id) }, update);
+    if (doc.status !== 'approved' && update.status === 'approved') {
+      this.notifyApprovedReplies([doc.id]).catch(() =>
+        this.logger.warn('Reply notification failed'),
+      );
+    }
     return this.commentModel.findOne({ id: Number(id) }).exec();
   }
 
@@ -929,7 +1041,7 @@ export class CommentProvider {
           isAdmin: true,
           userId: adminUser?.id ?? 0,
           nick: siteInfo?.author || adminUser?.nickname || adminUser?.name || '博主',
-          mail: cfg.authorEmail || '',
+          mail: authorAddresses(cfg.authorEmail)[0] || '',
           link: siteInfo?.baseUrl || '',
           avatar: siteInfo?.authorLogo || '',
         },
@@ -937,18 +1049,44 @@ export class CommentProvider {
     );
   }
 
+  private deleteThreads(ids: number[]) {
+    return this.serializeCommentWrite(async () => {
+      // Follow immediate parents and legacy root links. A Set visits each descendant just once.
+      const links = await this.commentModel.find({}, { id: 1, pid: 1, rid: 1 }).lean().exec();
+      const children = new Map<number, number[]>();
+      for (const row of links) {
+        for (const parent of [row.pid, row.rid]) {
+          if (!parent) continue;
+          if (!children.has(parent)) children.set(parent, []);
+          children.get(parent).push(row.id);
+        }
+      }
+      const selected = new Set(ids);
+      for (const id of selected) {
+        for (const child of children.get(id) || []) selected.add(child);
+      }
+      const result = await this.commentModel.deleteMany({ id: { $in: [...selected] } });
+      return result.deletedCount;
+    });
+  }
+
   async deleteComment(id: number) {
-    const numId = Number(id);
-    await this.commentModel.deleteMany({ $or: [{ id: numId }, { pid: numId }, { rid: numId }] });
+    if (!Number.isSafeInteger(id) || id <= 0) throw new BadRequestException('评论编号无效');
+    await this.deleteThreads([id]);
     return { deleted: true };
   }
 
   async batchOperate(ids: number[], action: 'approve' | 'waiting' | 'spam' | 'delete') {
-    const numIds = (ids || []).map(Number).filter((n) => !Number.isNaN(n));
+    const numIds = [
+      ...new Set(
+        (Array.isArray(ids) ? ids : [])
+          .map(tryParseNumericId)
+          .filter((n) => Number.isSafeInteger(n) && n > 0),
+      ),
+    ];
     if (!numIds.length) return { count: 0 };
     if (action === 'delete') {
-      await this.commentModel.deleteMany({ id: { $in: numIds } });
-      return { count: numIds.length };
+      return { count: await this.deleteThreads(numIds) };
     }
     const statusMap: Record<string, CommentStatus> = {
       approve: 'approved',
@@ -957,8 +1095,15 @@ export class CommentProvider {
     };
     const status = statusMap[action];
     if (!status) throw new BadRequestException('不支持的批量操作');
-    await this.commentModel.updateMany({ id: { $in: numIds } }, { status, updatedAt: new Date() });
-    return { count: numIds.length };
+    const filter = { id: { $in: numIds } };
+    await this.prepareReplyMail(numIds, status);
+    const result = await this.commentModel.updateMany(filter, { status, updatedAt: new Date() });
+    if (status === 'approved') {
+      this.notifyApprovedReplies(numIds).catch(() =>
+        this.logger.warn('Batch reply notification failed'),
+      );
+    }
+    return { count: result.matchedCount };
   }
 
   async exportAllComments() {

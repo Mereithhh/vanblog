@@ -63,6 +63,10 @@ export class Comment extends Document {
   @Prop({ default: false })
   isAdmin: boolean;
 
+  // Only set for a new reply held for moderation. SQLite stores this optional flag in extra.
+  @Prop()
+  replyMailPending?: boolean;
+
   @Prop({ default: '' })
   avatar: string;
 

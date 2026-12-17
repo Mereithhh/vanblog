@@ -77,6 +77,7 @@ export class BackupTask {
     const fullPath = path.join(backupDir, fileName);
     fs.writeFileSync(fullPath, JSON.stringify(payload, null, 2), 'utf8');
     this.logger.log(`自动备份已保存: ${fullPath}`);
+    this.pluginProvider.backupCompleted('scheduled', articles.length, comments.length);
 
     // Prune older backup files beyond maxKeep
     const files = fs

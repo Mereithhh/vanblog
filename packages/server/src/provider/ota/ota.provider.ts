@@ -1,3 +1,4 @@
+import { isDemoSite } from 'src/utils/demo';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -6,7 +7,6 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { promisify } from 'node:util';
 import { SettingDocument } from 'src/scheme/setting.schema';
-import { config } from 'src/config';
 import { version as currentRuntimeVersion } from 'src/utils/loadConfig';
 import {
   buildOrderedBundleMirrors,
@@ -212,7 +212,7 @@ export class OtaProvider {
   }
 
   isDemoMode(): boolean {
-    return Boolean(config.demo && config.demo == 'true');
+    return isDemoSite();
   }
 
   getCurrentVersion(): string {

@@ -1,3 +1,4 @@
+import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
   Controller,
@@ -16,7 +17,6 @@ import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
 import { CommentProvider } from 'src/provider/comment/comment.provider';
 import { SettingProvider } from 'src/provider/setting/setting.provider';
-import { config } from 'src/config';
 
 @ApiTags('admin-comment')
 @UseGuards(...AdminGuard)
@@ -48,67 +48,63 @@ export class AdminCommentController {
 
   @Get('setting')
   async getSetting() {
+    if (isDemoSite()) return { statusCode: 200, data: {} };
     const data = await this.settingProvider.getWalineSetting();
     return { statusCode: 200, data };
   }
 
   @Put('setting')
   async updateSetting(@Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.settingProvider.updateWalineSetting(body);
     return { statusCode: 200, data };
   }
 
+  @Post('setting/test')
+  async testNotification(@Body() body: { channel: 'smtp' | 'webhook' }) {
+    rejectDemoWrite('演示站禁止发送测试通知');
+    await this.commentProvider.testNotification(body?.channel);
+    return { statusCode: 200, data: { sent: true } };
+  }
+
   @Put(':id')
   async update(@Param('id') id: string, @Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.commentProvider.updateAdminComment(Number(id), body);
     return { statusCode: 200, data };
   }
 
   @Post(':id/reply')
   async reply(@Param('id') id: string, @Body() body: { comment: string }, @Req() req: Request) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.commentProvider.replyAsAdmin(Number(id), body?.comment || '', req.user);
     return { statusCode: 200, data };
   }
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.commentProvider.deleteComment(Number(id));
     return { statusCode: 200, data };
   }
 
   @Post('batch')
   async batch(@Body() body: { ids: number[]; action: 'approve' | 'waiting' | 'spam' | 'delete' }) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.commentProvider.batchOperate(body?.ids || [], body?.action);
     return { statusCode: 200, data };
   }
 
   @Post('import-waline')
   async importWaline(@Body() body: { payload: unknown; dryRun?: boolean }) {
-    if (config.demo === 'true') return { statusCode: 403, message: '演示站禁止导入评论' };
+    rejectDemoWrite('演示站禁止导入评论');
     const data = await this.commentProvider.importWaline(body?.payload, body?.dryRun !== false);
     return { statusCode: 200, data };
   }
 
   @Post('migrate-waline')
   async migrateWaline() {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.commentProvider.migrateFromLegacyWaline();
     return { statusCode: 200, data };
   }

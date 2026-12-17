@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Controller,
   UseGuards,
@@ -15,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
-import { config } from 'src/config';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { CustomPageProvider } from 'src/provider/customPage/customPage.provider';
 import { StaticProvider } from 'src/provider/static/static.provider';
@@ -83,12 +83,7 @@ export class CustomPageController {
   }
   @Post()
   async createOne(@Body() dto: CustomPage) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.customPageProvider.createCustomPage(dto);
     return {
       statusCode: 200,
@@ -97,12 +92,7 @@ export class CustomPageController {
   }
   @Post('file')
   async createFile(@Query('path') pathname: string, @Query('subPath') subPath: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.staticProvider.createFile(pathname, subPath);
     return {
       statusCode: 200,
@@ -111,12 +101,7 @@ export class CustomPageController {
   }
   @Post('folder')
   async createFolder(@Query('path') pathname: string, @Query('subPath') subPath: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.staticProvider.createFolder(pathname, subPath);
     return {
       statusCode: 200,
@@ -126,12 +111,7 @@ export class CustomPageController {
 
   @Delete('file')
   async deleteFile(@Query('path') pagePath: string, @Query('key') key: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.staticProvider.deleteCustomPageFile(pagePath, key);
     return {
       statusCode: 200,
@@ -141,12 +121,7 @@ export class CustomPageController {
 
   @Put('file')
   async updateFileInFolder(@Body() dto: { filePath: string; pathname: string; content: string }) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
 
     const data = await this.staticProvider.updateCustomPageFileContent(
       dto.pathname,
@@ -160,12 +135,7 @@ export class CustomPageController {
   }
   @Put()
   async updateOne(@Body() dto: CustomPage) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.customPageProvider.updateCustomPage(dto);
     return {
       statusCode: 200,
@@ -174,12 +144,7 @@ export class CustomPageController {
   }
   @Delete()
   async deleteOne(@Query('path') path: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const toDelete = await this.customPageProvider.getCustomPageByPath(path);
     if (toDelete && toDelete.type == 'folder') {
       await this.staticProvider.deleteCustomPage(path);

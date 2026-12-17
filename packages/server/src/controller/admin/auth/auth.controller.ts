@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Controller,
   Request,
@@ -9,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags } from '@nestjs/swagger';
-import { config } from 'src/config/index';
 import { UpdateUserDto } from 'src/types/user.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { AuthProvider } from 'src/provider/auth/auth.provider';
@@ -107,9 +107,7 @@ export class AuthController {
   @ApiToken
   @Put()
   async updateUser(@Body() updateUserDto: UpdateUserDto) {
-    if (config?.demo == true || config?.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改账号密码！' };
-    }
+    rejectDemoWrite('演示站禁止修改账号密码！');
     const data = await this.userProvider.updateUser(updateUserDto);
     setTimeout(() => {
       // 在前端清理 localStore 之后

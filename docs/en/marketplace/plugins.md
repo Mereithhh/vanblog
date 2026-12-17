@@ -24,6 +24,12 @@ Open **Plugins** in the dashboard to change settings or turn individual plugins 
 
 [Download the catalog](/marketplace/plugins.json)
 
+## Post and comment alerts
+
+In **Plugins**, configure **Post and comment alerts** with your webhook URL and choose which events to receive. Save, turn on the plugin and click **Test webhook**. The test sends one request with `data.test` set to `true` without creating a post or comment.
+
+Your endpoint receives JSON via HTTP POST. The `event` field is `afterCreateArticle` for a new post or `afterComment` for a new comment. Look for post metadata in `data.article` (no body or password) and comments in `data.comment`. A successful test means the endpoint returned a 2xx response. Spam comments do not trigger a notification. Use the final destination URL. Only same-origin 307 and 308 redirects are allowed. If you use a chat bot, check that it accepts this JSON format.
+
 ## Custom plugins
 
 Plugins can add elements to pages or run after events such as `afterComment` and `onBackup`. Review the code before installing a plugin.

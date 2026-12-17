@@ -41,11 +41,9 @@ export class RssProvider {
       articles = await this.articleProvider.redactLockedPublicContent(articles);
       const meta = await this.metaProvider.getAll();
       const walineSetting = await this.settingProvider.getWalineSetting();
-      let email = process.env.EMAIL;
-      if (walineSetting && walineSetting?.authorEmail) {
-        email = walineSetting?.authorEmail;
-      }
-      walineSetting?.authorEmail;
+      // Preserve the original single author address, never publish a private recipient list.
+      const owner = walineSetting?.authorEmail?.trim();
+      const email = owner && /^[^@,;<>\s]+@[^@,;<>\s]+$/.test(owner) ? owner : process.env.EMAIL;
       const author = {
         name: meta.siteInfo.author,
         email,

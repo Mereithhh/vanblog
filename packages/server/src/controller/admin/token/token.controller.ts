@@ -1,7 +1,7 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
-import { config } from 'src/config';
 import { TokenProvider } from 'src/provider/token/token.provider';
 import { ApiToken } from 'src/provider/swagger/token';
 
@@ -23,12 +23,7 @@ export class TokenController {
 
   @Post()
   async createApiToken(@Body() body: { name: string }) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.tokenProvider.createAPIToken(body.name);
     return {
       statusCode: 200,
@@ -38,12 +33,7 @@ export class TokenController {
 
   @Delete('/:id')
   async deleteApiTokenByName(@Param('id') id: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.tokenProvider.disableAPITokenById(id);
     return {
       statusCode: 200,

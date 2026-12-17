@@ -1,3 +1,4 @@
+import { isDemoSite } from 'src/utils/demo';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ArticleProvider } from '../article/article.provider';
 import { DraftProvider } from '../draft/draft.provider';
@@ -10,7 +11,7 @@ import { AnalysisProvider } from '../analysis/analysis.provider';
 import { ISRProvider } from '../isr/isr.provider';
 import { RevisionProvider } from '../revision/revision.provider';
 import { ThemeProvider } from '../theme/theme.provider';
-import { PluginProvider } from '../plugin/plugin.provider';
+import { publicPluginConfig, PluginProvider } from '../plugin/plugin.provider';
 import { AiProvider } from '../ai/ai.provider';
 import { SettingProvider } from '../setting/setting.provider';
 import { CustomPageProvider } from '../customPage/customPage.provider';
@@ -662,7 +663,7 @@ function sanitizeWalineSetting(raw: any): Record<string, any> {
   if (!raw || typeof raw !== 'object') return {};
   const clone: Record<string, any> = { ...raw };
   for (const key of Object.keys(clone)) {
-    if (/pass|secret|token|key/i.test(key) && clone[key]) {
+    if (/pass|secret|token|key|webhook/i.test(key) && clone[key]) {
       clone[key] = '********';
     }
   }
@@ -995,6 +996,9 @@ export class McpProvider {
   }
 
   async executeTool(name: string, args: Record<string, any>, user: any): Promise<any> {
+    if (isDemoSite() && (!MCP_READ_ONLY_TOOLS.has(name) || name === 'polish_article')) {
+      throw new Error('演示站禁止执行写入和模型调用');
+    }
     switch (name) {
       case 'list_articles':
         return this.articleProvider.getByOption(
@@ -1036,6 +1040,7 @@ export class McpProvider {
         } as any);
         await this.metaProvider.updateTotalWords('MCP 创建文章');
         this.isrProvider.activeAll('MCP 创建文章触发增量渲染');
+        this.pluginProvider.articlePublished(created);
         return created;
       }
 
@@ -1058,6 +1063,13 @@ export class McpProvider {
         const updated = await this.articleProvider.updateById(id, patch as any);
         await this.metaProvider.updateTotalWords('MCP 更新文章');
         this.isrProvider.activeAll('MCP 更新文章触发增量渲染');
+        if (updated?.matchedCount !== 0) {
+          const article = await this.articleProvider.getById(id, 'admin');
+          if (article)
+            this.pluginProvider
+              .runHook('afterUpdateArticle', { article })
+              .catch(() => this.logger.warn('Failed to dispatch article update hooks'));
+        }
         return updated;
       }
 
@@ -1119,6 +1131,7 @@ export class McpProvider {
         await this.draftProvider.deleteById(id);
         await this.metaProvider.updateTotalWords('MCP 发布草稿');
         this.isrProvider.activeAll('MCP 发布草稿触发增量渲染');
+        this.pluginProvider.articlePublished(published);
         return published;
       }
 
@@ -1383,7 +1396,7 @@ export class McpProvider {
           description: p.description,
           enabled: Boolean(p.enabled),
           builtin: Boolean(p.builtin),
-          config: p.config || {},
+          config: publicPluginConfig(p),
           configSchema: p.manifest?.configSchema || [],
         }));
       }
@@ -1398,7 +1411,7 @@ export class McpProvider {
           pluginId: updated?.pluginId,
           name: updated?.name,
           enabled: Boolean(updated?.enabled),
-          config: updated?.config,
+          config: publicPluginConfig(updated),
         };
       }
 

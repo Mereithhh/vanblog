@@ -1,3 +1,4 @@
+import { isDemoSite } from 'src/utils/demo';
 import { Body, Controller, Get, Optional, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -8,7 +9,6 @@ import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { SettingProvider } from 'src/provider/setting/setting.provider';
 import { TagProvider } from 'src/provider/tag/tag.provider';
 import { VisitProvider } from 'src/provider/visit/visit.provider';
-import { config } from 'src/config';
 import { version } from 'src/utils/loadConfig';
 import { CustomPageProvider } from 'src/provider/customPage/customPage.provider';
 import { ThemeProvider } from 'src/provider/theme/theme.provider';
@@ -233,7 +233,7 @@ export class PublicController {
       totalArticles,
       totalWordCount,
       ...(LayoutSetting ? { layout: LayoutRes } : {}),
-      ...(String(config.demo) === 'true' ? { demo: true } : {}),
+      ...(isDemoSite() ? { demo: true } : {}),
       ...(activeTheme ? { activeTheme } : {}),
       ...(pluginSlots ? { pluginSlots } : {}),
       ...(cms

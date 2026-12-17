@@ -49,7 +49,7 @@
 
 ## 近期变化
 
-**[v2.6.5](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.5)** 调整了评论区的排版。手机上连续回复只缩进一层，悬浮按钮会让开评论区。表情插在光标位置，从预览切到回复时也能接着写。
+**[v2.6.6](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.6)** 修复了部分评论和发文通知收不到的问题。现在可以在后台分别测试邮件和 Webhook，无需发文章或留言。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

@@ -13,6 +13,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { AiConnection } from '@/components/Agent/AiConnection';
+import { NotificationTestButton } from '@/components/NotificationTestButton';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { buildAdminWebMcpTools, getBrowserModelContext } from '@/lib/webmcp';
@@ -70,6 +71,8 @@ export default function SettingsPage() {
   const [newMcp, setNewMcp] = useState({ name: '', url: '', authHeader: '', readOnly: false });
   const [newSkill, setNewSkill] = useState({ name: '', description: '', prompt: '' });
   const [walineCfg, setWalineCfg] = useState<any>({});
+  const [savedWalineCfg, setSavedWalineCfg] = useState<any>();
+  const smtpEnabled = walineCfg['smtp.enabled'] === true || walineCfg['smtp.enabled'] === 'true';
   const [staticCfg, setStaticCfg] = useState<any>({});
   const [tokens, setTokens] = useState<any[]>([]);
   const [newTokenName, setNewTokenName] = useState('');
@@ -122,7 +125,11 @@ export default function SettingsPage() {
       });
     }
     if (tab === 'waline') {
-      api.getWalineConfig().then((r) => setWalineCfg(r?.data || {}));
+      api.getWalineConfig().then((r) => {
+        const cfg = r?.data || {};
+        setWalineCfg(cfg);
+        setSavedWalineCfg(cfg);
+      });
     }
     if (tab === 'img') {
       api.getStaticSetting().then((r) => setStaticCfg(r?.data || {}));
@@ -956,7 +963,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between border border-border rounded-lg p-3 sm:col-span-2">
                   <span className="text-xs font-medium">启用 SMTP 邮件通知</span>
                   <Switch
-                    checked={Boolean(walineCfg['smtp.enabled'] === true || walineCfg['smtp.enabled'] === 'true')}
+                    checked={smtpEnabled}
                     onCheckedChange={(v) => setWalineCfg({ ...walineCfg, 'smtp.enabled': v })}
                   />
                 </div>
@@ -964,7 +971,7 @@ export default function SettingsPage() {
                   <Label>SMTP Host</Label>
                   <Input
                     placeholder="smtp.resend.com"
-                    value={walineCfg['smtp.host'] ?? walineCfg.smtp?.host ?? ''}
+                    value={walineCfg['smtp.host'] ?? ''}
                     onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.host': e.target.value })}
                   />
                 </div>
@@ -1022,8 +1029,18 @@ export default function SettingsPage() {
                   />
                 </div>
               </div>
-              <div className="flex justify-end">
+              <p className="text-xs text-muted-foreground">{t('saveBeforeTesting')}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <NotificationTestButton
+                  channel="smtp"
+                  disabled={walineCfg !== savedWalineCfg || !smtpEnabled}
+                />
+                <NotificationTestButton
+                  channel="webhook"
+                  disabled={walineCfg !== savedWalineCfg || !walineCfg.webhook}
+                />
                 <Button
+                  className="ml-auto"
                   onClick={async () => {
                     const forbiddenWords = Array.isArray(walineCfg.forbiddenWords)
                       ? walineCfg.forbiddenWords
@@ -1032,8 +1049,10 @@ export default function SettingsPage() {
                           .map((s) => s.trim())
                           .filter(Boolean);
                     const res = await api.updateWalineConfig({ ...walineCfg, forbiddenWords });
-                    if (res?.statusCode === 200) toast.success('评论配置已保存');
-                    else toast.error(res?.message || '保存失败');
+                    if (res?.statusCode === 200) {
+                      setSavedWalineCfg(walineCfg);
+                      toast.success('评论配置已保存');
+                    } else toast.error(res?.message || '保存失败');
                   }}
                 >
                   {t('save')}
