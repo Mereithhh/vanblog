@@ -80,7 +80,7 @@ footer: GPL-3.0 | Copyright © 2022-present Mereith
 
 ## 近期变化
 
-**[v2.7.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.0)** 支持带图 Markdown 迁移、按文章分配协作者、专栏与多级分类。订阅源和站点地图现在可以在浏览器里直接阅读。
+**[v2.7.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.1)** 统一了后台、博客默认主题和浏览器标签页的蓝色 V 标志。已自定义的站标、头像和标签页图标保持不变。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

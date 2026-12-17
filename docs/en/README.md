@@ -76,7 +76,7 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.7.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.0)** adds Markdown migration with images, per-post collaborators, series and nested categories. Open a feed or sitemap in your browser to see a readable preview.
+**[v2.7.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.1)** brings the blue V to the dashboard, default blog theme and browser tabs. Your custom logo, avatar and tab icon stay in place.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)
 
