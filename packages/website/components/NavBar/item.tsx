@@ -17,7 +17,7 @@ function LinkItemAtom(props: {
   const cls = withNavCurrentClass(
     props.cls
       ? props.cls
-      : `nav-item transform hover:scale-110 dark:border-nav-dark  dark:transition-all ua`,
+      : `nav-item transform hover:underline underline-offset-4 dark:border-nav-dark  dark:transition-all ua`,
     state.current,
     props.variant,
   );

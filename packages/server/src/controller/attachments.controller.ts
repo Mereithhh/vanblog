@@ -12,6 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { unzipSync } from 'fflate';
 import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,37 @@ import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { rejectDemoWrite } from 'src/utils/demo';
 
 const folder = () => path.resolve(config.staticPath, '.attachments');
-const filename = /^[a-f0-9-]{36}\.(pdf|mp4)$/;
+const types = {
+  pdf: 'application/pdf',
+  mp4: 'video/mp4',
+  zip: 'application/zip',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
+// Inspect only the central directory. Never unpack user archives, even in memory.
+function validArchive(bytes: Buffer, ext: string) {
+  if (bytes.length < 22 || bytes.readUInt32LE(0) !== 0x04034b50) return false;
+  const names = new Set<string>();
+  try {
+    unzipSync(bytes, {
+      filter: ({ name }) => {
+        if (names.size >= 10000 || names.has(name)) throw new Error('Invalid archive');
+        names.add(name);
+        return false;
+      },
+    });
+  } catch {
+    return false;
+  }
+  if (ext === '.zip') return names.size > 0;
+  return (
+    names.has('[Content_Types].xml') &&
+    names.has('_rels/.rels') &&
+    names.has(ext === '.docx' ? 'word/document.xml' : 'xl/workbook.xml') &&
+    !Array.from(names).some((key) => /vbaProject\.bin$/i.test(key))
+  );
+}
+const filename = /^[a-f0-9-]{36}\.(pdf|mp4|zip|docx|xlsx)$/;
 const url = (id: string) => '/api/public/attachments/' + id;
 function location(id: string) {
   if (!filename.test(id)) throw new NotFoundException();
@@ -44,7 +75,8 @@ export function attachmentType(bytes: Buffer, name: string) {
     /^(isom|iso[2-9]|mp4[12]|avc1|M4V )$/.test(bytes.toString('ascii', 8, 12))
   )
     return ext;
-  throw new BadRequestException('Expected an MP4 video or a PDF document.');
+  if (['.zip', '.docx', '.xlsx'].includes(ext) && validArchive(bytes, ext)) return ext;
+  throw new BadRequestException('Expected a valid MP4, PDF, ZIP, DOCX or XLSX file.');
 }
 @Controller('api')
 export class AttachmentsController {
@@ -91,7 +123,7 @@ export class AttachmentsController {
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; sandbox",
-      'Content-Type': video ? 'video/mp4' : 'application/pdf',
+      'Content-Type': types[path.extname(id).slice(1) as keyof typeof types],
       'Content-Disposition': (video ? 'inline' : 'attachment') + '; filename="' + id + '"',
     });
     res.sendFile(file, { dotfiles: 'allow', acceptRanges: true });

@@ -4,7 +4,9 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import { GithubNotes } from '@/components/GithubNotes';
 import { ArchiveImport } from '@/components/ArchiveImport';
+import { importMetadata } from '@/lib/importMetadata';
 import fm from 'front-matter';
 import {
   Download,
@@ -149,7 +151,7 @@ export default function ArticlesPage() {
   const handleImportMd = async (file?: File) => {
     if (!file) return;
     const raw = await file.text();
-    const parsed: any = fm(raw);
+    const parsed: any = fm(raw, { allowUnsafe: false });
     const attrs = parsed.attributes || {};
     const title = attrs.title || file.name.replace(/\.md$/i, '');
     const tags = Array.isArray(attrs.tags)
@@ -165,21 +167,9 @@ export default function ArticlesPage() {
       category: attrs.category || attrs.categories || categories[0] || '默认分类',
       tags,
       cover: attrs.cover || attrs.image || '',
-      pathname: String(
-        attrs.pathname ||
-          attrs.slug ||
-          (Array.isArray(attrs.alias) ? attrs.alias[0] : attrs.alias) ||
-          '',
-      ),
+      ...importMetadata(attrs),
       series: String(attrs.series || ''),
       chapter: Number(attrs.chapter) || 0,
-      disableComments: attrs.comment === false,
-      ...(Number.isFinite(Date.parse(attrs.updated || attrs.updatedAt))
-        ? { updatedAt: new Date(attrs.updated || attrs.updatedAt) }
-        : {}),
-      ...(Number.isFinite(Date.parse(attrs.createdAt || attrs.date))
-        ? { createdAt: new Date(attrs.createdAt || attrs.date) }
-        : {}),
     });
     if (res?.statusCode === 200) {
       toast.success(
@@ -333,6 +323,7 @@ export default function ArticlesPage() {
               }}
             />
           </label>
+          <GithubNotes categories={categories} />
           <ArchiveImport category={categories[0] || '默认分类'} />
           <Button size="sm" variant="outline" onClick={handleExportZip}>
             <Download className="h-3.5 w-3.5" />

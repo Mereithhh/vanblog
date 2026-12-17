@@ -32,3 +32,15 @@ A caption appears below a standalone image with a title, such as `![River](/stat
 To send feedback, select Feedback in the sidebar or editor. Review the public issue before submitting it. Remove private drafts, credentials and sensitive screenshots.
 
 ![The published post with a table of contents](/assets/v2/article-reader-light.webp)
+
+## Long posts and attachments
+
+Split preview pauses at 50,000 characters. Choose Split to resume after a short typing pause, or open Preview to read the full document. Saving always uses the full text.
+
+Administrators can upload MP4, PDF, ZIP, DOCX and XLSX files up to 50 MB in the editor or media library. MP4 plays inline. Other files download. Anyone with the URL can access the local file, including attachments in protected posts.
+
+## Import notes and edit the theme
+
+In Articles, choose **Sync GitHub notes**. Enter a trusted public repository, branch, folder and category. Sync now or enable hourly checks. Each run creates up to 25 drafts from new or changed Markdown files. Choose a folder with 1–500 files up to 1 MB each. Relative images point to that commit on GitHub. Existing drafts and published posts stay intact. Use ZIP import to store images locally.
+
+In Themes, choose **Configure**. Preview the body font, size, line height and accent in light, dark or mobile views. Reset typography preserves custom code and widgets. Save the active theme to publish. The desktop sidebar can show recent posts, comments and a text link. An optional sponsored link with an image can appear there or below the article. Custom pages support non-reserved root text files such as `/app-ads.txt`.

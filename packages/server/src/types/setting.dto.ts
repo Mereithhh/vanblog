@@ -20,9 +20,23 @@ export type SettingType =
   | 'menu'
   | 'version'
   | 'isr'
+  | 'githubNotes'
   | 'ai';
 
+export interface GithubNotes {
+  repo: string;
+  branch: string;
+  folder: string;
+  category: string;
+  enabled: boolean;
+  seen: { path: string; sha: string }[];
+  lastRun?: string;
+  imported?: number;
+  pending?: number;
+  error?: string;
+}
 export type SettingValue =
+  | GithubNotes
   | StaticSetting
   | HttpsSetting
   | WalineSetting

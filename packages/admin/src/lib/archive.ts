@@ -1,3 +1,4 @@
+import { importMetadata } from './importMetadata';
 import fm from 'front-matter';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseTagTokens } from './utils';
@@ -93,12 +94,11 @@ export function inspectArchive(bytes: Uint8Array, defaultCategory: string) {
         tags: Array.isArray(a.tags) ? a.tags.map(String) : parseTagTokens(String(a.tags || '')),
         content: rewrite(parsed.body, (url) => map(url, uploaded)),
         cover: map(cover, uploaded),
-        pathname: String(a.slug || a.pathname || ''),
+        ...importMetadata(a),
         private: /^(true|1)$/i.test(String(a.private)),
         hidden: /^(true|1)$/i.test(String(a.hidden)),
         series: String(a.series || '').slice(0, 100),
         chapter: Math.min(1000000, Math.max(0, Math.trunc(Number(a.chapter) || 0))),
-        disableComments: a.comment === false,
       }),
     };
   });

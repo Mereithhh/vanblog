@@ -76,7 +76,7 @@ Use DeepSeek, OpenAI, Anthropic or a local Ollama model. You can also write in M
 
 ## What’s new
 
-**[v2.7.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.1)** brings the blue V to the dashboard, default blog theme and browser tabs. Your custom logo, avatar and tab icon stay in place.
+**[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** adds a live typography preview, article sidebar widgets and scheduled imports from public GitHub repositories into drafts.
 
 [Preview the themes](https://vanblog.mereith.com/en/marketplace/themes) · [How to update](https://vanblog.mereith.com/en/guide/update)
 

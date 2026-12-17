@@ -567,7 +567,8 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   },
   {
     name: 'update_theme_config',
-    description: '修改指定主题的配置项（如 accentColor、codeTheme、centeredLayout、customCss/Head/Script），自动触发 ISR。',
+    description:
+      '修改指定主题的配置项（如 accentColor、fontFamily、articleSize 14–24、articleLeading 1.3–2.4、recentPosts、recentComments、widgetTitle、widgetText、widgetLink、adPosition (sidebar/footer/off)、adTitle、adLink、adImage、codeTheme、centeredLayout、customCss/Head/Script），自动触发 ISR。',
     inputSchema: {
       type: 'object',
       required: ['themeId'],

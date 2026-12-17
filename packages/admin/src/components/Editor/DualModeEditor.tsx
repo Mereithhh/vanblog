@@ -114,7 +114,21 @@ export function DualModeEditor({
   const [transferring, setTransferring] = useState(false);
 
   const previewOnly = mode === 'source' && (narrow ? reading : sourceLayout === 'preview');
-  const split = mode === 'source' && !narrow && sourceLayout === 'split';
+  // Avoid parsing a second full document on paste or on every keystroke.
+  // Saving and local backups always use the full current source.
+  const longDocument = value.length >= 50000;
+  const [liveLongPreview, setLiveLongPreview] = useState(false);
+  const paused = longDocument && !liveLongPreview;
+  const split = mode === 'source' && !narrow && sourceLayout === 'split' && !paused;
+  const [settled, setSettled] = useState('');
+  useEffect(() => {
+    if (!longDocument || !split) {
+      setSettled('');
+      return;
+    }
+    const timer = window.setTimeout(() => setSettled(value), 450);
+    return () => window.clearTimeout(timer);
+  }, [value, longDocument, split]);
   const showPreview = previewOnly || split;
   useEffect(() => {
     if (!focus) return;
@@ -160,7 +174,7 @@ export function DualModeEditor({
   // Upload image helper shared by toolbar button, paste, and drag-and-drop
   const uploadAndInsertImage = useCallback(
     async (file: File) => {
-      const attachment = manager && /\.(mp4|pdf)$/i.test(file.name);
+      const attachment = manager && /\.(mp4|pdf|zip|docx|xlsx)$/i.test(file.name);
       if (
         attachment &&
         !confirm(
@@ -407,7 +421,7 @@ export function DualModeEditor({
             onChange(docStr);
             const pos = update.state.selection.main.head;
             const line = update.state.doc.lineAt(pos);
-            const before = line.text.slice(0, pos - line.from);
+            const before = update.state.sliceDoc(Math.max(line.from, pos - 64), pos);
             const m = before.match(/(?:^|\s)\/([a-zA-Z0-9\u4e00-\u9fff-]*)$/);
             if (m) {
               setSlashOpen(true);
@@ -456,9 +470,10 @@ export function DualModeEditor({
 
   // Live Preview HTML & Mermaid SVG rendering
   const copyLabel = t('copyCode');
+  const previewSource = longDocument && split ? settled : value;
   const previewHtml = useMemo(
-    () => (mode === 'source' && showPreview ? renderMarkdownPreview(value, copyLabel) : ''),
-    [mode, showPreview, value, copyLabel],
+    () => (mode === 'source' && showPreview ? renderMarkdownPreview(previewSource, copyLabel) : ''),
+    [mode, showPreview, previewSource, copyLabel],
   );
 
   useEffect(() => {
@@ -784,7 +799,7 @@ export function DualModeEditor({
           ref={fileInputRef}
           data-testid="editor-image-file-input"
           type="file"
-          accept={manager ? 'image/*,.pdf,.mp4' : 'image/*'}
+          accept={manager ? 'image/*,.pdf,.mp4,.zip,.docx,.xlsx' : 'image/*'}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -818,9 +833,12 @@ export function DualModeEditor({
                 key={layout}
                 size="icon"
                 variant="ghost"
-                aria-pressed={sourceLayout === layout}
+                aria-pressed={
+                  (paused && sourceLayout === 'split' ? 'editor' : sourceLayout) === layout
+                }
                 data-testid={'layout-' + test + '-btn'}
                 onClick={() => {
+                  if (longDocument) setLiveLongPreview(layout === 'split');
                   setSourceLayout(layout);
                   setSlashOpen(false);
                 }}
@@ -843,6 +861,19 @@ export function DualModeEditor({
           </Button>
         </div>
       </div>
+
+      {mode === 'source' && !narrow && paused && sourceLayout === 'split' && (
+        <div
+          className="px-3 py-1 text-xs border-b text-muted-foreground"
+          data-testid="long-document"
+        >
+          {msg(
+            '长文已暂停实时预览。可点分栏恢复，或单独预览全文。',
+            '長文已暫停即時預覽。可點分欄恢復，或單獨預覽全文。',
+            'Live preview paused for long text. Choose Split to resume or Preview to read.',
+          )}
+        </div>
+      )}
 
       {/* Selection Floating Inline AI Bar */}
       {selectedText && !previewOnly && (

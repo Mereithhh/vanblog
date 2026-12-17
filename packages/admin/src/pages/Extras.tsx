@@ -166,9 +166,9 @@ export function CustomPagesPage() {
                 onChange={(e) => setForm({ ...form, shortUrl: e.target.checked })}
               />
               {msg(
-                '启用根路径，如 /now、/ads.txt 或站点验证文件',
-                '啟用根路徑，如 /now、/ads.txt 或網站驗證檔',
-                'Serve at the root, e.g. /now, /ads.txt or a verification file',
+                '启用根路径，如 /now、/app-ads.txt 或其他 .txt 文件（保留路径除外）',
+                '啟用根路徑，如 /now、/app-ads.txt 或其他 .txt 檔（保留路徑除外）',
+                'Serve at the root, e.g. /now, /app-ads.txt or another non-reserved .txt file',
               )}
             </label>
             <Label>HTML / {msg('文本', '文字', 'Text')}</Label>

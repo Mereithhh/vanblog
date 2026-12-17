@@ -45,6 +45,8 @@ import { SettingController } from './controller/admin/setting/setting.controller
 import { PicgoProvider } from './provider/static/picgo.provider';
 import { S3Provider } from './provider/static/s3.provider';
 import { ViewerTask } from './schedule/viewer.task';
+import { GithubNotesTask } from './schedule/github-notes.task';
+import { GithubNotesController } from './controller/github-notes.controller';
 import { BackupTask } from './schedule/backup.task';
 import { CaddyController } from './controller/admin/caddy/caddy.controller';
 import { CaddyProvider } from './provider/caddy/caddy.provider';
@@ -131,6 +133,7 @@ import { initJwt } from './utils/initJwt';
     McpController,
     ReadingController,
     AttachmentsController,
+    GithubNotesController,
     AboutMetaController,
     LinkMetaController,
     RewardMetaController,
@@ -180,6 +183,7 @@ import { initJwt } from './utils/initJwt';
     ViewerProvider,
     ViewerTask,
     BackupTask,
+    GithubNotesTask,
     CaddyProvider,
     LogProvider,
     ISRProvider,

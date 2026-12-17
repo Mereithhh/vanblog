@@ -91,6 +91,19 @@ export class DraftProvider {
     createdData.id = newId;
     return createdData.save();
   }
+  // Use insert-only create, not save (the SQLite adapter upserts on save).
+  // A retry after a crash between insertion and checkpointing must never
+  // overwrite edits, even when two server instances run the same job.
+  async createSyncedDraft(data: CreateDraftDto, key: string) {
+    if (await this.draftModel.findOne({ _id: key }, { _id: 1 }).exec()) return false;
+    try {
+      await this.draftModel.create({ ...data, _id: key, id: await this.getNewId() });
+      return true;
+    } catch (error) {
+      if (await this.draftModel.findOne({ _id: key }, { _id: 1 }).exec()) return false;
+      throw error;
+    }
+  }
   async importDrafts(drafts: Draft[]) {
     // 题目相同就合并，以导入的优先
     // for (let i = 0; i < drafts.length; i++) {

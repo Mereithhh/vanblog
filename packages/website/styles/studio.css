@@ -238,6 +238,7 @@
 }
 [data-vanblog-theme="vanblog-v2"] [data-post-type="article"] .reader-title { font-size: clamp(1.4rem, 2.25vw, 1.875rem); line-height: 1.45; }
 [data-vanblog-theme="vanblog-v2"] [data-post-type="article"] .post-card-sub-title {
+  justify-content: center;
   text-align: center;
   margin: .75rem 0 0;
   line-height: 1.55;

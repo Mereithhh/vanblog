@@ -20,7 +20,8 @@ export function Attachments() {
   return (
     <details className="rounded-lg border border-border p-4 text-sm">
       <summary className="cursor-pointer font-medium">
-        {msg('视频和附件', '影片和附件', 'Videos & attachments')} · MP4 / PDF ({list.length})
+        {msg('视频和附件', '影片和附件', 'Videos & attachments')} · MP4 / PDF / ZIP / DOCX / XLSX (
+        {list.length})
       </summary>
       <p className="my-3 text-xs text-muted-foreground">
         {msg(
@@ -31,7 +32,7 @@ export function Attachments() {
       </p>
       <input
         type="file"
-        accept=".pdf,.mp4"
+        accept=".pdf,.mp4,.zip,.docx,.xlsx"
         disabled={busy}
         className="max-w-full"
         onChange={async (e) => {
