@@ -71,6 +71,17 @@ jobs:
           tags: |
             docker.io/mereith/van-blog-website:${{ steps.get_version.outputs.VERSION }}
 
+      # 海外访问走 Cloudflare Pages（DNSPod「境外」线路 CNAME 到 vanblog-docs-czi.pages.dev），国内仍走集群。
+      # _worker.js 复刻 docs/nginx.conf 的缓存头、CORS、OTA 跳转与真实 404，改路由时两边一起改。
+      - name: 部署海外镜像（Cloudflare Pages）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |-
+          cp docs/cloudflare/_worker.js docs/dist/_worker.js
+          npx --yes wrangler@4 pages deploy docs/dist --project-name=vanblog-docs --branch=main \
+            --commit-hash=${{ github.sha }} --commit-message="${{ steps.get_version.outputs.VERSION }}"
+
       - name: 部署到集群
         continue-on-error: true
         uses: steebchen/kubectl@v2.0.0
