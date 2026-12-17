@@ -37,6 +37,7 @@ export default function (props: {
   siteName: string;
   menus: MenuItem[];
   showSubMenu: "true" | "false";
+  demoLogin?: boolean;
   showAdminButton: "true" | "false";
   showFriends: "true" | "false";
   showRSS: "true" | "false";
@@ -118,7 +119,7 @@ export default function (props: {
     </ul>
   );
   const actions = (
-    <div className="flex nav-action ml-auto">
+    <div className="flex nav-action ml-auto" data-demo-tools={props.demoLogin || undefined}>
       <button
         type="button"
         onClick={(event) => {
@@ -160,7 +161,11 @@ export default function (props: {
       <LocaleButton />
       <ThemeButton defaultTheme={props.defaultTheme} />
       {props.showRSS == "true" && <RssButton showAdminButton={props.showAdminButton == "true"} />}
-      {props.showAdminButton == "true" && <AdminButton />}
+      {props.demoLogin ? (
+        <a className="demo-login" href="/admin/user/login" target="_blank" rel="noopener noreferrer">
+          {t("tryAdmin")}
+        </a>
+      ) : props.showAdminButton == "true" && <AdminButton />}
     </div>
   );
   const topics = Boolean(props.categories.length) && props.showSubMenu == "true" && (

@@ -1,0 +1,55 @@
+.bar {
+  background: #e8f0ff;
+  color: #164c9f;
+  border-bottom: 1px solid #d5e4ff;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+:global(.dark) .bar {
+  background: #18243a;
+  color: #c9dcff;
+  border-color: #253654;
+}
+:global(.vb-release-closed) .bar { display: none; }
+.inner {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.link {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding-block: .4rem;
+  color: inherit;
+  font-weight: 500;
+  word-break: normal;
+  text-align: center;
+}
+.link svg { flex: none; }
+.link strong { color: #2359ad; font-size: .75rem; white-space: nowrap; }
+:global(.dark) .link strong { color: #97bdff; }
+.link:hover span { text-decoration: underline; text-underline-offset: .2em; }
+.inner button {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  color: inherit;
+  cursor: pointer;
+  border-radius: .4rem;
+}
+.inner button:hover { background: #819aca30; }
+.bar :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (max-width: 767px) {
+  .bar { font-size: .75rem; }
+  .link { gap: .4rem; }
+  .link strong { font-size: .71875rem; }
+}
+@media (min-width: 1280px) {
+  /* The Scholar navigation occupies a fixed rail on wide screens. */
+  .bar[data-sidebar] { margin-left: 16rem; }
+}

@@ -260,7 +260,7 @@ main { overflow-wrap: anywhere; }
   gap: clamp(2rem, 4.2vw, 4rem);
   padding-block: clamp(3rem, 5.7vw, 5.5rem) clamp(2.25rem, 4.2vw, 4rem);
 }
-.studio-release, .studio-text-link, .studio-cta {
+.studio-text-link, .studio-cta {
   display: inline-flex;
   align-items: center;
   gap: .6rem;
@@ -268,24 +268,6 @@ main { overflow-wrap: anywhere; }
   font-size: .9rem;
   line-height: 1.45;
   font-weight: 600;
-}
-.studio-release {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  margin-top: 1.25rem;
-  padding: .75rem 1rem;
-  border-radius: .875rem;
-  border: 1px solid #3465ef30;
-  background: #3465ef0d;
-  gap: 1rem;
-}
-.studio-release span { font-size: .8rem; font-weight: 600; }
-.studio-release strong { color: var(--vb-fg); font-weight: 550; }
-.studio-release:hover { background: #3465ef16; }
-.studio-release + .studio-intro { padding-top: clamp(1.5rem, 3vw, 3.25rem); }
-@media (max-width: 640px) {
-  .studio-release { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .5rem; }
-  .studio-release svg { grid-column: 2; grid-row: 1 / 3; }
 }
 .studio-intro h1 {
   font-size: clamp(2.6rem, 4.25vw, 3.7rem);
@@ -379,7 +361,7 @@ main { overflow-wrap: anywhere; }
 .studio-feature h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 .5rem; }
 .studio-feature p { font-size: .94rem; }
 .studio-feature:hover h3, .studio-variant:hover, .studio-install button:hover { color: var(--vb-accent); }
-.studio-text-link:hover, .studio-release:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.studio-text-link:hover { text-decoration: underline; text-underline-offset: .25rem; }
 @media (max-width: 919px) {
   .studio-home { max-width: 42rem; }
   .studio-intro { grid-template-columns: minmax(0,1fr); }

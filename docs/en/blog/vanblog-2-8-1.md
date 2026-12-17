@@ -5,6 +5,8 @@ description: On a simulated slow mobile connection, the homepage showed its firs
 
 December 18, 2026 · VanBlog 2.8.1
 
+**Update for v2.8.2** — The docs and demo sites now show a dismissible notice above the navigation. To try the editor, open the demo menu and select “Try the editor”. The performance figures below compare v2.8.0 and v2.8.1.
+
 You open a post on your phone. You can see the title. You tap the menu, but nothing happens. A few seconds later, you tap again and it opens. We slowed down our connection to find out what happened between those two taps.
 
 VanBlog now sends the text, outline, equations and highlighted code for public posts in the initial HTML. You can open the mobile menu even while the rest of the article is arriving. The menu stays open as the remaining scripts load.

@@ -8,6 +8,7 @@ import { ADMIN_LOCALES, useAdminLocale } from '@/lib/i18n';
 
 export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const navigate = useNavigate();
+  const officialDemo = window.location.hostname === 'blog-demo.mereith.com';
   const restore = new URLSearchParams(useLocation().search).get('restore') === '1';
   const { locale, setLocale, t } = useAdminLocale();
   const [username, setUsername] = useState('');
@@ -43,8 +44,8 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const currentLocale = ADMIN_LOCALES.find((l) => l.code === locale) || ADMIN_LOCALES[0];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      <div className="fixed top-4 left-5">
+    <div className={`flex min-h-screen flex-col items-center justify-center bg-background px-4 ${officialDemo ? 'pt-16 pb-8' : ''}`}>
+      <div className={`${officialDemo ? 'absolute' : 'fixed'} top-4 left-5`}>
         <Button
           size="sm"
           variant="outline"
@@ -62,7 +63,14 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
             V
           </div>
           <h1 className="text-lg font-semibold tracking-tight">{t('loginTitle')}</h1>
-          <p className="mt-1 text-xs text-muted-foreground">{t('loginSubtitle')}</p>
+          {officialDemo ? (
+            <div className="mt-3 space-y-1 text-sm leading-6">
+              <p className="font-medium">{t('demoCredentials')}</p>
+              <p className="text-muted-foreground">{t('demoPrivacy')}</p>
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-muted-foreground">{t('loginSubtitle')}</p>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

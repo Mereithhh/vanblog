@@ -43,10 +43,12 @@ export default function NavBarMobile(props: {
   logo: string;
   logoDark: string;
   showRSS: "true" | "false";
+  demoLogin?: boolean;
   showAdminButton: "true" | "false";
   menus: MenuItem[];
 }) {
   const { asPath } = useRouter();
+  const showLogin = props.demoLogin || props.showAdminButton === "true";
   const { t, translateMenu } = useLocale();
   const { theme } = useContext(ThemeContext);
   const { isOpen, setIsOpen } = props;
@@ -95,13 +97,13 @@ export default function NavBarMobile(props: {
       <nav className="vb-drawer-scroll">
         {renderItems(describeNavMenu(props.menus, asPath, "sidebar"))}
       </nav>
-      {(props.showRSS === "true" || props.showAdminButton === "true") && (
+      {(props.showRSS === "true" || showLogin) && (
         <div className="vb-drawer-foot">
           {props.showRSS === "true" && <a className="vb-drawer-link" href="/feed.xml" onClick={() => setIsOpen(false)}>
             <Icon href="/feed.xml" />RSS
           </a>}
-          {props.showAdminButton === "true" && <a className="vb-drawer-link" href="/admin" target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)}>
-            <Icon href="/admin" />{t("admin")}
+          {showLogin && <a className="vb-drawer-link" href={props.demoLogin ? "/admin/user/login" : "/admin"} target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)}>
+            <Icon href="/admin" />{t(props.demoLogin ? "tryAdmin" : "admin")}
           </a>}
         </div>
       )}
