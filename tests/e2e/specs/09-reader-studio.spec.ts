@@ -110,6 +110,33 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     expect(errors).toEqual([]);
   });
 
+  test('view and comment counts resolving separately keep the article in place', async ({ page, request }) => {
+    await activate(request, await getAdminToken(request), 'vanblog-v2');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(postUrl);
+    const meta = page.locator('[data-post-type="article"] .post-card-sub-title');
+    await expect(meta.locator('[data-article-viewer]')).toHaveAttribute('aria-busy', 'false');
+    await expect(meta.locator('.waline-comment-count')).toBeAttached();
+    const positions = await meta.evaluate(el => {
+      const views = el.querySelector('[data-article-viewer]')!;
+      const comments = el.querySelector('.waline-comment-count')!;
+      const article = document.querySelector('.post-content')!;
+      return [['...', '...'], ['10', '...'], ['10', '1'], ['9999', '999']].map(([a, b]) => {
+        views.textContent = a;
+        comments.textContent = b;
+        return [views.getBoundingClientRect().width, comments.getBoundingClientRect().width,
+          article.getBoundingClientRect().top];
+      });
+    });
+    for (const [views, comments, top] of positions) {
+      // Chromium can round 3ch and three tabular digits 1/64 CSS pixel apart.
+      expect(views).toBeCloseTo(positions[0][0], 1);
+      expect(comments).toBeCloseTo(positions[0][1], 1);
+      expect(top).toBe(positions[0][2]);
+    }
+    await checkWidth(page);
+  });
+
   test('collapsed archive years exclude article links from keyboard navigation', async ({ page }) => {
     await page.goto('/timeline');
     await expect(page.locator('#nav button[aria-label="切换主题"]')).toBeVisible();
