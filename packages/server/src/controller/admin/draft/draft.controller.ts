@@ -1,3 +1,4 @@
+import { editorKey, requireEditor, editFields } from 'src/utils/editorAccess';
 import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
@@ -45,6 +46,7 @@ export class DraftController {
     @Query('sortCreatedAt') sortCreatedAt?: SortOrder,
     @Query('startTime') startTime?: string,
     @Query('endTime') endTime?: string,
+    @Req() req?: any,
   ) {
     const paging = sanitizePagination(page, pageSize);
     const option = {
@@ -58,7 +60,7 @@ export class DraftController {
       endTime,
       toListView,
     };
-    const data = await this.draftProvider.getByOption(option);
+    const data = await this.draftProvider.getByOption(option, editorKey(req));
     return {
       statusCode: 200,
       data,
@@ -66,8 +68,9 @@ export class DraftController {
   }
 
   @Get('/:id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id') id: number, @Req() req?: any) {
     const data = await this.draftProvider.findById(id);
+    requireEditor(req, data);
     return {
       statusCode: 200,
       data,
@@ -75,7 +78,8 @@ export class DraftController {
   }
 
   @Put('/:id')
-  async update(@Param('id') id: number, @Body() updateDto: UpdateDraftDto) {
+  async update(@Param('id') id: number, @Body() updateDto: UpdateDraftDto, @Req() req?: any) {
+    if (editorKey(req)) requireEditor(req, await this.draftProvider.findById(id));
     const result = await this.pipelineProvider.dispatchEvent('beforeUpdateDraft', updateDto);
     if (result.length > 0) {
       const lastResult = result[result.length - 1];
@@ -84,7 +88,7 @@ export class DraftController {
         updateDto = lastOuput;
       }
     }
-    const data = await this.draftProvider.updateById(id, updateDto);
+    const data = await this.draftProvider.updateById(id, editFields(req, updateDto));
     const updated = await this.draftProvider.findById(id);
     this.pipelineProvider.dispatchEvent('afterUpdateDraft', updated);
     return {
@@ -107,7 +111,7 @@ export class DraftController {
         createDto = lastOuput;
       }
     }
-    const data = await this.draftProvider.create(createDto);
+    const data = await this.draftProvider.create(editFields(req, createDto, true));
     this.pipelineProvider.dispatchEvent('afterUpdateDraft', data);
     return {
       statusCode: 200,
@@ -115,8 +119,9 @@ export class DraftController {
     };
   }
   @Post('/publish')
-  async publish(@Query('id') id: number, @Body() publishDto: PublishDraftDto) {
+  async publish(@Query('id') id: number, @Body() publishDto: PublishDraftDto, @Req() req?: any) {
     rejectDemoWrite('演示站禁止发布草稿！');
+    if (editorKey(req)) requireEditor(req, await this.draftProvider.findById(id));
     const result = await this.pipelineProvider.dispatchEvent('beforeUpdateArticle', publishDto);
     if (result.length > 0) {
       const lastResult = result[result.length - 1];
@@ -125,7 +130,7 @@ export class DraftController {
         publishDto = lastOuput;
       }
     }
-    const data = await this.draftProvider.publish(id, publishDto);
+    const data = await this.draftProvider.publish(id, editFields(req, publishDto));
     this.isrProvider.activeAll('发布草稿触发增量渲染！');
     this.pipelineProvider.dispatchEvent('afterUpdateArticle', data);
     this.pluginProvider.articlePublished(data);
@@ -135,8 +140,9 @@ export class DraftController {
     };
   }
   @Delete('/:id')
-  async delete(@Param('id') id: number) {
+  async delete(@Param('id') id: number, @Req() req?: any) {
     const toDeleteDraft = await this.draftProvider.findById(id);
+    requireEditor(req, toDeleteDraft);
     const data = await this.draftProvider.deleteById(id);
     this.pipelineProvider.dispatchEvent('deleteDraft', toDeleteDraft);
     return {

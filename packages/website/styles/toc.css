@@ -114,3 +114,12 @@
 .dark .toc-inline { color: #a8c0ff; }
 .toc-intro span { font-size: .76rem; font-variant-numeric: tabular-nums; }
 .post-content > .markdown-body { clear: both; }
+
+.toc-line { position: relative; }
+.toc-line > button {
+  position: absolute; right: 0; top: 0; z-index: 1;
+  width: 2rem; height: 100%; border-radius: .4rem;
+  background: transparent; color: var(--toc-sub); font-size: 1rem;
+}
+.toc-line > button:is(:hover,:focus-visible) { background: var(--toc-line); color: var(--toc-accent); }
+.markdown-navigation .toc-line > button + a { padding-inline-end: 2.15rem; }

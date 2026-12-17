@@ -99,7 +99,7 @@ function denyUpload(res: HeaderResponse) {
 
 function isPrivateStaticPath(pathname: string): boolean {
   const lower = pathname.toLowerCase();
-  return /^\/static\/(backups|export)(\/|$)/.test(lower);
+  return /^\/static\/(backups|export|\.attachments)(\/|$)/.test(lower);
 }
 
 /**

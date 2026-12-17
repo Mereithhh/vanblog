@@ -107,12 +107,13 @@ export class ISRProvider {
     ) {
       return;
     }
+    // A second edit during initialization must not postpone the first feed.
+    this.rssProvider.generateRssFeed(info || '', delay);
+    this.sitemapProvider.generateSiteMap(info || '', delay);
     if (this.timer) {
       clearTimeout(this.timer);
     }
     this.timer = setTimeout(() => {
-      this.rssProvider.generateRssFeed(info || '', delay);
-      this.sitemapProvider.generateSiteMap(info || '', delay);
       this.activeWithRetry(() => {
         this.activeAllFn(info, activeConfig);
       });

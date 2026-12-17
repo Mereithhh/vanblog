@@ -1,3 +1,4 @@
+import CategoryBranches from '../components/CategoryBranches';
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import CategoryList from "../components/CategoryList";
 import Layout from "../components/Layout";
@@ -46,6 +47,7 @@ const CategoryPage = (props: CategoryPageProps) => {
       sideBar={<AuthorCard option={props.authorCardProps} />}
     >
       <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
+        <CategoryBranches/>
         <CategoryHeader
           catelogNum={props.authorCardProps.catelogNum}
           postNum={props.authorCardProps.postNum}

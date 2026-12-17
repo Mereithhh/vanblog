@@ -20,6 +20,7 @@ describe('ArticleController.getByOption (#400)', () => {
     expect(articleProvider.getByOption).toHaveBeenCalledWith(
       expect.objectContaining({ page: 2, pageSize: 10 }),
       false,
+      undefined,
     );
   });
 
@@ -72,7 +73,7 @@ describe('ArticleController.create pathname (#383)', () => {
       pipelineProvider as any,
     );
 
-    const result = await controller.create({ user: { nickname: 'admin' } }, {
+    const result = await controller.create({ user: { id: 0, nickname: 'admin' } }, {
       title: 'Hexo 迁移',
       category: '测试',
       pathname: 'cb933e30',
@@ -106,7 +107,7 @@ describe('ArticleController.create/update cover (#288)', () => {
       pipelineProvider as any,
     );
 
-    await controller.create({ user: { nickname: 'admin' } }, {
+    await controller.create({ user: { id: 0, nickname: 'admin' } }, {
       title: '题头图',
       category: '测试',
       cover: '/static/img/hero.webp',
@@ -133,7 +134,7 @@ describe('ArticleController private password', () => {
     const articleProvider = { create: jest.fn() };
     const controller = build(articleProvider);
     await expect(
-      controller.create({ user: { nickname: 'admin' } }, {
+      controller.create({ user: { id: 0, nickname: 'admin' } }, {
         title: '秘密',
         category: '随笔',
         private: true,
@@ -146,7 +147,7 @@ describe('ArticleController private password', () => {
   it('creates a private article when the password is set', async () => {
     const articleProvider = { create: jest.fn().mockResolvedValue({ id: 9 }) };
     const controller = build(articleProvider);
-    await controller.create({ user: { nickname: 'admin' } }, {
+    await controller.create({ user: { id: 0, nickname: 'admin' } }, {
       title: '秘密',
       category: '随笔',
       private: true,
@@ -166,7 +167,11 @@ describe('ArticleController private password', () => {
     };
     const controller = build(articleProvider, pipelineProvider);
     await expect(
-      controller.create({ user: {} }, { title: '秘密', category: '随笔', password: 'pw' } as any),
+      controller.create({ user: { id: 0 } }, {
+        title: '秘密',
+        category: '随笔',
+        password: 'pw',
+      } as any),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(articleProvider.create).not.toHaveBeenCalled();
   });

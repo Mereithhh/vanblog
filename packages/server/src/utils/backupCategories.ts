@@ -1,6 +1,7 @@
 export type BackupCategory = {
   name: string;
   id?: number;
+  parentName?: string;
   type?: string;
   private?: boolean;
   password?: string;
@@ -42,6 +43,8 @@ function addCategory(byName: Map<string, BackupCategory>, raw: any) {
     password: raw.password ?? prev.password,
     hidden: raw.hidden ?? prev.hidden,
   };
+  if (typeof raw.parentName === 'string') next.parentName = raw.parentName;
+  else if (prev.parentName) next.parentName = prev.parentName;
   const order = typeof raw.order === 'number' ? raw.order : prev.order;
   if (typeof order === 'number') {
     next.order = order;
@@ -72,6 +75,7 @@ export function toExportCategory(doc: any): BackupCategory {
     password: doc?.password || '',
     hidden: Boolean(doc?.hidden),
   };
+  if (doc?.parentName) exported.parentName = doc.parentName;
   if (typeof doc?.order === 'number') {
     exported.order = doc.order;
   }

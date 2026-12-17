@@ -49,7 +49,7 @@
 
 ## 近期变化
 
-**[v2.6.7](https://github.com/Mereithhh/vanblog/releases/tag/v2.6.7)** 支持把发文和评论提醒发到钉钉、企业微信、飞书、Lark、Slack 和 Discord。后台可以添加二级菜单，两级菜单都能编辑、隐藏和排序。
+**[v2.7.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.0)** 支持带图 Markdown 迁移、按文章分配协作者、专栏与多级分类。订阅源和站点地图现在可以在浏览器里直接阅读。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

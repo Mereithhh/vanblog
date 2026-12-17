@@ -5,6 +5,18 @@ export type ArticleDocument = Article & Document;
 
 @Schema()
 export class Article extends Document {
+  @Prop({ type: [String], default: [] })
+  editors?: string[];
+
+  @Prop()
+  series?: string;
+  @Prop()
+  chapter?: number;
+  @Prop()
+  authorUrl?: string;
+  @Prop()
+  disableComments?: boolean;
+
   @Prop({ index: true, unique: true })
   id: number;
 

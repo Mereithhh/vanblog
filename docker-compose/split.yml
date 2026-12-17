@@ -1,0 +1,43 @@
+# Only the gateway publishes ports. Keep the internal API and revalidation on loopback.
+x-build: &build
+  context: ..
+  args:
+    VAN_BLOG_BUILD_SERVER: http://127.0.0.1:3000
+    VAN_BLOG_VERSIONS: ${VERSION:-dev}
+services:
+  gateway:
+    build:
+      <<: *build
+      target: split-admin
+    image: vanblog-admin:${VERSION:-dev}
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-8080}:80"]
+    environment:
+      EMAIL: ${EMAIL:-vanblog@mereith.com}
+    volumes:
+      - certs:/root/.local/share/caddy
+  server:
+    image: vanblog-server:${VERSION:-dev}
+    build:
+      <<: *build
+      target: split-server
+    restart: unless-stopped
+    network_mode: service:gateway
+    environment:
+      VAN_BLOG_DATABASE_DRIVER: sqlite
+      VAN_BLOG_SQLITE_PATH: /app/data/vanblog.db
+      EMAIL: ${EMAIL:-vanblog@mereith.com}
+    volumes:
+      - data:/app/data
+      - static:/app/static
+  website:
+    image: vanblog-website:${VERSION:-dev}
+    build:
+      <<: *build
+      target: split-website
+    restart: unless-stopped
+    network_mode: service:gateway
+volumes:
+  data:
+  static:
+  certs:

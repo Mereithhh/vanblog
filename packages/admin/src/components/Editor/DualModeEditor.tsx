@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands';
 import { markdown as cmMarkdown } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
@@ -152,22 +153,37 @@ export function DualModeEditor({
     toast.success(next ? '已开启软换行（回车补双空格）' : '已关闭软换行');
   };
 
+  const { msg, manager } = useStudio();
   const sourceActive = useRef(true);
   sourceActive.current = mode === 'source';
   const richRef = useRef<ReturnType<typeof useEditor>>(null);
   // Upload image helper shared by toolbar button, paste, and drag-and-drop
   const uploadAndInsertImage = useCallback(
     async (file: File) => {
+      const attachment = manager && /\.(mp4|pdf)$/i.test(file.name);
+      if (
+        attachment &&
+        !confirm(
+          msg(
+            '附件链接可公开访问，继续上传？',
+            '附件連結可公開存取，繼續上傳？',
+            'Anyone with the attachment URL can open it. Upload?',
+          ),
+        )
+      )
+        return;
       setUploading(true);
       try {
-        const res = await api.uploadImg(file, true);
+        const res = attachment ? await api.uploadAttachment(file) : await api.uploadImg(file, true);
         const url = res?.data?.src || res?.data?.url;
         if (!url || res?.statusCode !== 200) {
           toast.error(res?.message || '图片上传失败（仅支持合法 PNG/JPEG/GIF/WebP/AVIF）');
           return;
         }
         const alt = file.name.replace(/\.[^.]+$/, '') || 'image';
-        const snippet = imageMarkdown(alt, url);
+        const snippet = attachment
+          ? '[' + alt.replace(/[\\\[\]\r\n]/g, '') + '](' + url + ')'
+          : imageMarkdown(alt, url);
         if (sourceActive.current && cmViewRef.current) {
           const view = cmViewRef.current;
           const pos = view.state.selection.main.head;
@@ -178,12 +194,24 @@ export function DualModeEditor({
           });
           view.focus();
         } else if (richRef.current) {
-          richRef.current.chain().focus().setImage({ src: url, alt }).run();
+          if (attachment)
+            richRef.current
+              .chain()
+              .focus()
+              .insertContent({
+                type: 'text',
+                text: alt,
+                marks: [{ type: 'link', attrs: { href: url } }],
+              })
+              .run();
+          else richRef.current.chain().focus().setImage({ src: url, alt }).run();
         } else {
           onChange(`${valueRef.current}\n\n${snippet}\n`);
         }
         try {
-          const markdown = imageMarkdown('', new URL(url, location.origin).href);
+          const markdown = attachment
+            ? snippet
+            : imageMarkdown('', new URL(url, location.origin).href);
           await navigator.clipboard.writeText(markdown);
           toast.success(t('uploadedAndCopied'));
         } catch {
@@ -195,7 +223,7 @@ export function DualModeEditor({
         setUploading(false);
       }
     },
-    [onChange],
+    [onChange, manager, t],
   );
 
   const uploadClipboard = async () => {
@@ -735,9 +763,14 @@ export function DualModeEditor({
               }
             }}
             callout={(kind, title) => {
-              if (mode === 'source') insertCallout(cmViewRef.current, kind, title, t('calloutText'));
+              if (mode === 'source')
+                insertCallout(cmViewRef.current, kind, title, t('calloutText'));
               else if (tiptapEditor?.isActive('vanblogCallout')) {
-                tiptapEditor.chain().focus().updateAttributes('vanblogCallout', { kind, title }).run();
+                tiptapEditor
+                  .chain()
+                  .focus()
+                  .updateAttributes('vanblogCallout', { kind, title })
+                  .run();
               } else tiptapEditor?.chain().focus().wrapIn('vanblogCallout', { kind, title }).run();
             }}
             softBreak={softBreak}
@@ -751,7 +784,7 @@ export function DualModeEditor({
           ref={fileInputRef}
           data-testid="editor-image-file-input"
           type="file"
-          accept="image/*"
+          accept={manager ? 'image/*,.pdf,.mp4' : 'image/*'}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -871,7 +904,9 @@ export function DualModeEditor({
               const lines = button.closest('.vb-code-block')?.querySelectorAll('.vb-line-content');
               if (!lines?.length) return;
               try {
-                await navigator.clipboard.writeText(Array.from(lines, (line) => line.textContent).join('\n'));
+                await navigator.clipboard.writeText(
+                  Array.from(lines, (line) => line.textContent).join('\n'),
+                );
                 toast.success(t('copiedCode'));
               } catch {
                 toast.error(t('clipboardError'));
@@ -939,7 +974,11 @@ export function DualModeEditor({
             {t('lineNumber')} {lineNumber}
           </span>
         )}
-        <span className="ml-auto inline-flex items-center gap-1" data-testid="writing-status" role="status">
+        <span
+          className="ml-auto inline-flex items-center gap-1"
+          data-testid="writing-status"
+          role="status"
+        >
           {status === t('serverSaved') && <Check className="size-3.5" />}
           {status}
         </span>

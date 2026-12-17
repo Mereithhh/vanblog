@@ -89,7 +89,7 @@ export class ImgController {
   async getUnusedImages() {
     const drafts = await this.draftProvider.getAll();
     const meta = await this.metaProvider.getAll();
-    const draftContents = (drafts || []).map((d: any) => d.content || '');
+    const draftContents = (drafts || []).flatMap((d: any) => [d.content || '', d.cover || '']);
     const extraRefs = [JSON.stringify(meta || {})];
     const data = await this.staticProvider.findUnusedImages(draftContents, extraRefs);
     return { statusCode: 200, data };
@@ -100,7 +100,7 @@ export class ImgController {
     rejectDemoWrite();
     const drafts = await this.draftProvider.getAll();
     const meta = await this.metaProvider.getAll();
-    const draftContents = (drafts || []).map((d: any) => d.content || '');
+    const draftContents = (drafts || []).flatMap((d: any) => [d.content || '', d.cover || '']);
     const extraRefs = [JSON.stringify(meta || {})];
     const unused: any = await this.staticProvider.findUnusedImages(draftContents, extraRefs);
     const list = Array.isArray(unused) ? unused : unused?.unused || [];

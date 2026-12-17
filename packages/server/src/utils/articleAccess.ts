@@ -88,6 +88,7 @@ export function plainArticle(article: any): any {
 export function withoutArticleSecrets(article: any, stripContent: boolean): any {
   const plain = plainArticle(article);
   delete plain.password;
+  delete plain.editors;
   if (stripContent) {
     delete plain.content;
   }

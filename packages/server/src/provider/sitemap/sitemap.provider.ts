@@ -25,10 +25,13 @@ export class SiteMapProvider {
 
   async generateSiteMap(info?: string, delay?: number) {
     if (this.timer) {
+      // The scheduled job reads current data, including subsequent edits.
+      if (!delay) return;
       clearTimeout(this.timer);
     }
     this.timer = setTimeout(
       () => {
+        this.timer = null;
         this.generateSiteMapFn(info).catch((error) => this.logger.error('生成站点地图失败', error));
       },
       delay || 60 * 1000,

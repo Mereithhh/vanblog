@@ -59,6 +59,7 @@ export function Title(props: {
   );
 }
 export function SubTitle(props: {
+  author?:string;authorUrl?:string;
   type: "article" | "about" | "overview";
   updatedAt: Date;
   createdAt: Date;
@@ -88,6 +89,7 @@ export function SubTitle(props: {
   }, [props]);
   return (
     <div className="text-center text-xs md:text-sm divide-x divide-gray-400 text-gray-400 dark:text-dark post-card-sub-title">
+      {props.type==='article' && props.author && <span className="inline-flex px-2 items-center">{props.authorUrl && /^(https?:\/\/|\/(?![\/\\]))/i.test(props.authorUrl)?<a href={props.authorUrl} rel="author nofollow">{props.author}</a>:props.author}</span>}
       <span className="inline-flex px-2 items-center" data-article-published="">
         <span className={iconClass}>
           <svg

@@ -88,8 +88,7 @@ export async function apiFetch<T = any>(
 
 export const api = {
   // Meta & Auth & Init
-  fetchAllMeta: (skipAuthRedirect = false) =>
-    apiFetch('/api/admin/meta', { skipAuthRedirect }),
+  fetchAllMeta: (skipAuthRedirect = false) => apiFetch('/api/admin/meta', { skipAuthRedirect }),
   login: (username: string, password: string) =>
     apiFetch('/api/admin/auth/login', {
       method: 'POST',
@@ -149,7 +148,7 @@ export const api = {
   deleteArticle: (id: number | string) =>
     apiFetch(`/api/admin/article/${id}`, { method: 'DELETE' }),
   exportMarkdownZip: async () => {
-    const res = await fetch('/api/admin/article/export/markdown-zip', {
+    const res = await fetch('/api/admin/article/export/markdown-zip?images=1', {
       headers: { token: getToken() },
     });
     if (!res.ok) throw new Error('Export failed');
@@ -197,7 +196,8 @@ export const api = {
   updateOtaSettings: (body: any) => apiFetch('/api/admin/ota/settings', { method: 'PUT', body }),
   checkOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/check', { method: 'POST', body }),
   applyOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/apply', { method: 'POST', body }),
-  rollbackOtaUpdate: (body: any = {}) => apiFetch('/api/admin/ota/rollback', { method: 'POST', body }),
+  rollbackOtaUpdate: (body: any = {}) =>
+    apiFetch('/api/admin/ota/rollback', { method: 'POST', body }),
   polishWithAi: (body: {
     action: string;
     content: string;
@@ -229,6 +229,11 @@ export const api = {
   getImgs: (page = 1, pageSize = 24, keyword = '') => {
     const q = keyword ? `&keyword=${encodeURIComponent(keyword)}` : '';
     return apiFetch(`/api/admin/img?page=${page}&pageSize=${pageSize}${q}`);
+  },
+  uploadAttachment: async (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiFetch('/api/admin/attachments', { method: 'POST', rawBody: fd });
   },
   uploadImg: async (file: File, withWaterMark = false) => {
     const fd = new FormData();
@@ -295,10 +300,9 @@ export const api = {
 
   getTags: () => apiFetch('/api/admin/tag/all'),
   updateTag: (name: string, value: string) =>
-    apiFetch(
-      `/api/admin/tag/${encodeURIComponent(name)}?value=${encodeURIComponent(value)}`,
-      { method: 'PUT' },
-    ),
+    apiFetch(`/api/admin/tag/${encodeURIComponent(name)}?value=${encodeURIComponent(value)}`, {
+      method: 'PUT',
+    }),
   deleteTag: (name: string) =>
     apiFetch(`/api/admin/tag/${encodeURIComponent(name)}`, { method: 'DELETE' }),
 

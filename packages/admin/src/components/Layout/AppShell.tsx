@@ -102,7 +102,14 @@ export function AppShell({ meta, children }: AppShellProps) {
         { to: '/draft', label: t('drafts'), icon: FileEdit },
         { to: '/static/img', label: t('media'), icon: Image },
         ...(!isCollaborator
-          ? [{ to: '/site/comment', label: t('comments'), icon: MessageSquare }]
+          ? [
+              {
+                to: '/moment',
+                label: locale === 'en' ? 'Notes' : locale === 'zh-TW' ? '動態' : '动态',
+                icon: FileEdit,
+              },
+              { to: '/site/comment', label: t('comments'), icon: MessageSquare },
+            ]
           : []),
       ],
     },

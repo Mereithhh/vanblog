@@ -1,4 +1,5 @@
 import { getPublicMeta } from "../../api/getAllData";
+import CategoryBranches from '../../components/CategoryBranches';
 import AuthorCard, { AuthorCardProps } from "../../components/AuthorCard";
 import Layout from "../../components/Layout";
 import TimeLineItem from "../../components/TimeLineItem";
@@ -28,6 +29,7 @@ const CategoryPages = (props: CategoryPagesProps) => {
           </div>
           <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">{`${props.curNum} 文章 × ${props.wordTotal} 字`}</div>
         </div>
+        <CategoryBranches current={props.curCategory}/>
         <div className="flex flex-col mt-2">
           {Object.keys(props.sortedArticles)
             .sort((a, b) => parseInt(b) - parseInt(a))

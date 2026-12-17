@@ -100,6 +100,11 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
           tags: Array.isArray(data.tags) ? data.tags : [],
           cover: data.cover || '',
           pathname: data.pathname || '',
+          editors: data.editors || [],
+          series: data.series || '',
+          chapter: Number(data.chapter) || 0,
+          authorUrl: data.authorUrl || '',
+          disableComments: !!data.disableComments,
           top: Number(data.top) || 0,
           hidden: Boolean(data.hidden),
           private: Boolean(data.private),
@@ -143,7 +148,16 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
     setSaving(true);
     try {
       const text = { title: fields.title, content };
-      const draft = { ...text, category: fields.category, tags: fields.tags };
+      const draft = {
+        ...text,
+        editors: fields.editors,
+        series: fields.series,
+        chapter: fields.chapter,
+        authorUrl: fields.authorUrl,
+        disableComments: fields.disableComments,
+        category: fields.category,
+        tags: fields.tags,
+      };
       const article = { ...fields, content, password: fields.private ? fields.password : undefined };
       const response =
         type === 'about'
@@ -518,8 +532,20 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
           if (id) {
             const res =
               type === 'article'
-                ? await api.updateArticle(id, { ...next, password: next.private ? next.password : undefined })
-                : await api.updateDraft(id, { title: next.title, category: next.category, tags: next.tags });
+                ? await api.updateArticle(id, {
+                    ...next,
+                    password: next.private ? next.password : undefined,
+                  })
+                : await api.updateDraft(id, {
+                    title: next.title,
+                    category: next.category,
+                    tags: next.tags,
+                    editors: next.editors,
+                    series: next.series,
+                    chapter: next.chapter,
+                    authorUrl: next.authorUrl,
+                    disableComments: next.disableComments,
+                  });
             if (res.statusCode !== 200) {
               toast.error(res.message || t('saveFailed'));
               return false;

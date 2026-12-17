@@ -37,8 +37,29 @@ export default function (props: {
   onNavigate?: (item: NavItem) => void;
 }) {
   const { items } = props;
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [folded, setFolded] = useState<Set<number>>(() => new Set());
+  // Use the closest lower-level heading even if a document skips a level.
+  const parents = useMemo(() => {
+    const stack: NavItem[] = [];
+    return items.map((item) => {
+      while (stack.length && stack[stack.length - 1].level >= item.level) stack.pop();
+      const result = stack.map((p) => p.index);
+      stack.push(item);
+      return result;
+    });
+  }, [items]);
   const [currIndex, setCurrIndex] = useState(-1);
+
+  useEffect(() => {
+    const ancestors = parents[currIndex];
+    if (ancestors?.length)
+      setFolded((prev) =>
+        ancestors.some((i) => prev.has(i))
+          ? new Set(Array.from(prev).filter((i) => !ancestors.includes(i)))
+          : prev,
+      );
+  }, [currIndex, parents]);
 
   const updateHash = (hash: string) => {
     if (!hash || typeof window === "undefined") return;
@@ -127,36 +148,65 @@ export default function (props: {
   const base = items.reduce((level, item) => Math.min(level, item.level), 6);
   const res = [];
   for (const each of items) {
+    if (parents[each.index]?.some((i) => folded.has(i))) continue;
+    const branch = items[each.index + 1]?.level > each.level;
+    const closed = folded.has(each.index);
+    const label =
+      locale === "en"
+        ? closed
+          ? "Expand"
+          : "Collapse"
+        : locale === "zh-TW"
+          ? closed
+            ? "展開"
+            : "收合"
+          : closed
+            ? "展开"
+            : "收起";
     const cls = `title-anchor title-level${each.level} ${
       currIndex == each.index ? "active" : ""
     }`;
     const mathHtml = labelHtml[each.index];
     res.push(
-      <a
-        key={each.index}
-        className={cls}
-        style={{ paddingInlineStart: 1 + Math.min(4, each.level - base) * .8 + "rem" }}
-        data-id={each.text}
-        href={headingHashHref(each.anchor || each.text)}
-        aria-current={currIndex == each.index ? "true" : undefined}
-        onClick={(e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          e.preventDefault();
-          jumpToItem(each);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === " " || e.key === "Spacebar") {
+      <div key={each.index} className="toc-line">
+        {branch && (
+          <button
+            type="button"
+            aria-label={label + " " + each.text}
+            aria-expanded={!closed}
+            onClick={() =>
+              setFolded((prev) => {
+                const next = new Set(prev);
+                if (next.has(each.index)) next.delete(each.index);
+                else next.add(each.index);
+                return next;
+              })
+            }
+          >
+            {closed ? "▸" : "▾"}
+          </button>
+        )}
+        <a
+          className={cls}
+          style={{ paddingInlineStart: 1 + Math.min(4, each.level - base) * 0.8 + "rem" }}
+          data-id={each.text}
+          href={headingHashHref(each.anchor || each.text)}
+          aria-current={currIndex == each.index ? "true" : undefined}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
             jumpToItem(each);
-          }
-        }}
-      >
-        {mathHtml != null ? (
-          <span dangerouslySetInnerHTML={{ __html: mathHtml }} />
-        ) : (
-          each.text
-        )}
-      </a>
+          }}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Spacebar") {
+              e.preventDefault();
+              jumpToItem(each);
+            }
+          }}
+        >
+          {mathHtml != null ? <span dangerouslySetInnerHTML={{ __html: mathHtml }} /> : each.text}
+        </a>
+      </div>,
     );
   }
 

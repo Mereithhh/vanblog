@@ -3,6 +3,7 @@ export class CreateCategoryDto {
 }
 
 export class UpdateCategoryDto {
+  parentName?: string;
   name?: string;
   password?: string;
   private?: boolean;

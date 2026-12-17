@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import {
   Bold,
@@ -79,6 +80,7 @@ export function FormattingTools({
   transferring: boolean;
   source: boolean;
 }) {
+  const { manager } = useStudio();
   const { t } = useAdminLocale();
   const [expanded, setExpanded] = useState(false);
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
@@ -98,7 +100,9 @@ export function FormattingTools({
           variant="ghost"
           data-testid="toolbar-upload-img-btn"
           disabled={uploading}
-          title={t(uploading ? 'uploading' : 'editorUploadImg')}
+          title={
+            t(uploading ? 'uploading' : 'editorUploadImg') + (manager ? ' · PDF / MP4 (50 MB)' : '')
+          }
           aria-label={t('editorUploadImg')}
           onClick={upload}
         >
@@ -145,7 +149,8 @@ export function FormattingTools({
           <div key={group[0][0]} className="vb-tool-group flex items-center">
             {group.map(([key, Icon]) => {
               const label = t('format_' + key);
-              const shortcut = keys[key] && (key !== 'link' || source) ? ' · ' + mod + keys[key] : '';
+              const shortcut =
+                keys[key] && (key !== 'link' || source) ? ' · ' + mod + keys[key] : '';
               return (
                 <Button
                   key={key}

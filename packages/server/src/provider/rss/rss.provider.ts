@@ -25,10 +25,13 @@ export class RssProvider {
   async generateRssFeed(info?: string, delay?: number) {
     // 生成 RSS 订阅需要遍历全部文章数据，所以防抖时间长一点吧。
     if (this.timer) {
+      // The scheduled job reads current data, including subsequent edits.
+      if (!delay) return;
       clearTimeout(this.timer);
     }
     this.timer = setTimeout(
       () => {
+        this.timer = null;
         this.generateRssFeedFn(info);
       },
       delay || 3 * 60 * 1000,

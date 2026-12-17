@@ -91,6 +91,8 @@ import { RevisionController } from './controller/revision/revision.controller';
 import { TemplateProvider } from './provider/template/template.provider';
 import { TemplateController } from './controller/template/template.controller';
 import { McpProvider } from './provider/mcp/mcp.provider';
+import { AttachmentsController } from './controller/attachments.controller';
+import { ReadingController } from './controller/reading.controller';
 import { McpController } from './controller/mcp/mcp.controller';
 import { initJwt } from './utils/initJwt';
 
@@ -127,6 +129,8 @@ import { initJwt } from './utils/initJwt';
     RevisionController,
     TemplateController,
     McpController,
+    ReadingController,
+    AttachmentsController,
     AboutMetaController,
     LinkMetaController,
     RewardMetaController,

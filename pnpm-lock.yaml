@@ -204,6 +204,9 @@ importers:
       dompurify:
         specifier: ^3.2.4
         version: 3.5.1
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       front-matter:
         specifier: ^4.0.2
         version: 4.0.2

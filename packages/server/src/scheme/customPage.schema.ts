@@ -17,6 +17,8 @@ export class CustomPage extends Document {
 
   @Prop()
   html: string;
+  @Prop({ default: false })
+  shortUrl?: boolean;
 
   @Prop({
     index: true,

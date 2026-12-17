@@ -410,7 +410,7 @@ export class CommentProvider {
 
   // Legacy archives linked to numeric IDs. Match the article router's pathname-first
   // lookup, including the case where a different article owns a numeric pathname.
-  private async discussionPaths(paths: string[]): Promise<string[][]> {
+  private async discussionPaths(paths: string[], writing = false): Promise<string[][]> {
     const keys = paths.map((path) => {
       const slug = /^\/post\/([^/]+)$/.exec(path)?.[1];
       if (!slug) return '';
@@ -426,7 +426,7 @@ export class CommentProvider {
     const articles = await this.articleModel
       .find(
         { deleted: { $ne: true }, $or: [{ pathname: { $in: names } }, { id: { $in: ids } }] },
-        { id: 1, pathname: 1 },
+        { id: 1, pathname: 1, disableComments: 1 },
       )
       .exec();
     const byName = new Map(articles.map((a) => [a.pathname, a]));
@@ -444,6 +444,7 @@ export class CommentProvider {
       const numericId = tryParseNumericId(key);
       const article = byName.get(key) || (numericId == null ? undefined : byId.get(numericId));
       if (!key || !article) return [path];
+      if (writing && article.disableComments) throw new ForbiddenException('评论已关闭');
       const aliases = new Set<string>();
       if (article.pathname) {
         aliases.add(`/post/${article.pathname}`);
@@ -590,7 +591,7 @@ export class CommentProvider {
       this.rateLimitMap.set(rateKey, now);
     }
 
-    const [paths] = await this.discussionPaths([normalizeCommentUrl(input.url)]);
+    const [paths] = await this.discussionPaths([normalizeCommentUrl(input.url)], true);
     const hasForbidden =
       containsForbiddenWord(rawComment, cfg.forbiddenWords) ||
       containsForbiddenWord(nick, cfg.forbiddenWords);
@@ -671,22 +672,27 @@ export class CommentProvider {
       });
     }
     if (channel === 'webhook') {
-      return postNotificationWebhook(cfg.webhook, {
-        type: 'new_comment',
-        data: {
-          test: true,
-          comment: {
-            id: 0,
-            url: '/',
-            pageUrl: siteInfo?.baseUrl || '/',
-            nick: 'VanBlog',
-            comment: '评论通知测试',
-            status: 'approved',
-            createdAt: new Date(),
+      return postNotificationWebhook(
+        cfg.webhook,
+        {
+          type: 'new_comment',
+          data: {
+            test: true,
+            comment: {
+              id: 0,
+              url: '/',
+              pageUrl: siteInfo?.baseUrl || '/',
+              nick: 'VanBlog',
+              comment: '评论通知测试',
+              status: 'approved',
+              createdAt: new Date(),
+            },
+            reply: null,
           },
-          reply: null,
         },
-      }, cfg, siteInfo?.baseUrl);
+        cfg,
+        siteInfo?.baseUrl,
+      );
     }
     throw new BadRequestException('请选择 SMTP 或 Webhook');
   }
@@ -705,22 +711,27 @@ export class CommentProvider {
     const baseUrl = (siteInfo?.baseUrl || '').replace(/\/+$/, '');
     const pageUrl = `${baseUrl}${comment.url}`;
     if (cfg.webhook && !replyOnly) {
-      postNotificationWebhook(cfg.webhook, {
-        type: 'new_comment',
-        data: {
-          comment: {
-            id: comment.id,
-            url: comment.url,
-            pageUrl,
-            nick: comment.nick,
-            mail: comment.mail,
-            comment: comment.rawComment,
-            status: comment.status,
-            createdAt: comment.createdAt,
+      postNotificationWebhook(
+        cfg.webhook,
+        {
+          type: 'new_comment',
+          data: {
+            comment: {
+              id: comment.id,
+              url: comment.url,
+              pageUrl,
+              nick: comment.nick,
+              mail: comment.mail,
+              comment: comment.rawComment,
+              status: comment.status,
+              createdAt: comment.createdAt,
+            },
+            reply: parent ? { id: parent.id, nick: parent.nick, comment: parent.rawComment } : null,
           },
-          reply: parent ? { id: parent.id, nick: parent.nick, comment: parent.rawComment } : null,
         },
-      }, cfg, baseUrl).catch((err) => this.logger.warn(err.message));
+        cfg,
+        baseUrl,
+      ).catch((err) => this.logger.warn(err.message));
     }
     if (!cfg.smtpEnabled) return;
     const nick = escapeCommentHtml(comment.nick);

@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, Input, NativeSelect } from '@/components/ui';
+import { Attachments } from '@/components/Attachments';
 import { api } from '@/lib/api';
 import { useCopyImage } from '@/lib/useCopyImage';
 import { useAdminLocale } from '@/lib/i18n';
@@ -217,6 +218,7 @@ export default function MediaPage() {
         </div>
       </div>
 
+      <Attachments />
       <Card className="p-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-1 min-w-[220px]">
           <div className="relative flex-1 max-w-sm">
@@ -344,7 +346,8 @@ export default function MediaPage() {
           className="p-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="text-xs text-muted-foreground">
-            显示第 {(page - 1) * pageSize + 1} – {Math.min(page * pageSize, total)} 张，共 {total} 张
+            显示第 {(page - 1) * pageSize + 1} – {Math.min(page * pageSize, total)} 张，共 {total}{' '}
+            张
           </div>
           <div className="flex items-center gap-1 flex-wrap">
             <Button

@@ -57,9 +57,14 @@ export class ArticleProvider {
     copyright: 1,
     pathname: 1,
     cover: 1,
+    series: 1,
+    chapter: 1,
+    authorUrl: 1,
+    disableComments: 1,
   };
 
   adminView = {
+    editors: 1,
     title: 1,
     content: 1,
     tags: 1,
@@ -79,6 +84,10 @@ export class ArticleProvider {
     copyright: 1,
     pathname: 1,
     cover: 1,
+    series: 1,
+    chapter: 1,
+    authorUrl: 1,
+    disableComments: 1,
   };
 
   listView = {
@@ -99,6 +108,10 @@ export class ArticleProvider {
     copyright: 1,
     pathname: 1,
     cover: 1,
+    series: 1,
+    chapter: 1,
+    authorUrl: 1,
+    disableComments: 1,
   };
 
   toPublic(oldArticles: Article[]) {
@@ -129,9 +142,10 @@ export class ArticleProvider {
     const res = createdData.save();
     return res;
   }
-  async searchArticlesByLink(link: string) {
+  async searchArticlesByLink(link: string, editor?: string) {
     const artciles = await this.articleModel.find(
       {
+        ...(editor ? { editors: { $in: [editor] } } : {}),
         content: { $regex: link, $options: 'i' },
         $or: [
           {
@@ -328,7 +342,7 @@ export class ArticleProvider {
       const { id, ...createDto } = a;
       const oldArticle = await this.getById(id, 'admin');
       if (oldArticle) {
-        this.updateById(
+        await this.updateById(
           oldArticle.id,
           {
             ...createDto,
@@ -478,6 +492,26 @@ export class ArticleProvider {
     return articles;
   }
 
+  async readingIndex() {
+    const posts = await this.getAll('list', false, false);
+    const categories = await this.categoriesByName(posts.map((p) => p.category));
+    return posts
+      .filter((p) => {
+        const category = categories.get(p.category);
+        return !p.hidden && !category?.hidden && !isArticleProtected(p, category);
+      })
+      .map(({ id, title, category, tags, series, chapter, pathname, viewer }) => ({
+        id,
+        title,
+        category,
+        tags,
+        series,
+        chapter,
+        pathname,
+        viewer,
+      }));
+  }
+
   async getTimeLineInfo() {
     // 肯定是不需要具体内容的，一个列表就好了
     const articles = await this.articleModel
@@ -521,6 +555,7 @@ export class ArticleProvider {
   async getByOption(
     option: SearchArticleOption,
     isPublic: boolean,
+    editor?: string,
   ): Promise<{ articles: Article[]; total: number; totalWordCount?: number }> {
     const query: any = {};
     const $and: any = [
@@ -616,6 +651,7 @@ export class ArticleProvider {
       $and.push({ $and: and });
     }
 
+    if (editor) $and.push({ editors: { $in: [editor] } });
     query.$and = $and;
     // console.log(JSON.stringify(query, null, 2));
     // console.log(JSON.stringify(sort, null, 2));

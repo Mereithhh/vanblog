@@ -29,6 +29,7 @@ export default function (props: {
   pay?: string[];
   payDark?: string[];
   author?: string;
+  authorUrl?:string;
   tags?: string[];
   next?: { id: number; title: string; pathname?: string };
   pre?: { id: number; title: string; pathname?: string };
@@ -102,7 +103,7 @@ export default function (props: {
           showEditButton={props.showEditButton}
         />
 
-        <SubTitle
+        <SubTitle author={props.author} authorUrl={props.authorUrl}
           openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
           type={props.type}
           id={props.id}

@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import { ExternalLink, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -6,10 +7,17 @@ import { useAdminLocale } from '@/lib/i18n';
 import { api } from '@/lib/api';
 
 export function CustomPagesPage() {
+  const { msg } = useStudio();
   const [pages, setPages] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState({ name: '', path: '', type: 'file', html: '<h1>Hello</h1>' });
+  const [form, setForm] = useState({
+    name: '',
+    path: '',
+    type: 'file',
+    shortUrl: false,
+    html: '<h1>Hello</h1>',
+  });
 
   const load = async () => {
     const res = await api.getCustomPages();
@@ -21,17 +29,24 @@ export function CustomPagesPage() {
 
   const openCreate = () => {
     setIsEditing(false);
-    setForm({ name: '', path: '', type: 'file', html: '<h1>Hello</h1>' });
+    setForm({ name: '', path: '', type: 'file', shortUrl: false, html: '<h1>Hello</h1>' });
     setOpen(true);
   };
 
-  const openEdit = (p: any) => {
+  const openEdit = async (p: any) => {
+    const detail = await api.getCustomPageByPath(p.path);
+    if (!detail.data) {
+      toast.error(detail.message || 'Error');
+      return;
+    }
+    p = detail.data;
     setIsEditing(true);
     setForm({
       name: p.name || '',
       path: p.path || '',
       type: p.type || 'file',
       html: p.html || '',
+      shortUrl: !!p.shortUrl,
     });
     setOpen(true);
   };
@@ -71,14 +86,20 @@ export function CustomPagesPage() {
           <div className="py-10 text-center text-xs text-muted-foreground">暂无自定义页面</div>
         ) : (
           pages.map((p) => (
-            <div key={p.path} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div
+              key={p.path}
+              className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
               <div>
                 <div className="font-semibold text-sm">{p.name}</div>
-                <div className="text-muted-foreground">/c{p.path} · {p.type}</div>
+                <div className="text-muted-foreground">
+                  {p.shortUrl ? '' : '/c'}
+                  {p.path} · {p.type}
+                </div>
               </div>
               <div className="flex items-center gap-1">
                 <a
-                  href={`/c${p.path}`}
+                  href={p.shortUrl ? p.path : `/c${p.path}`}
                   target="_blank"
                   rel="noreferrer"
                   title="打开预览"
@@ -138,7 +159,19 @@ export function CustomPagesPage() {
             />
           </div>
           <div>
-            <Label>HTML 内容</Label>
+            <label className="flex gap-2 items-start mb-3 text-sm">
+              <input
+                type="checkbox"
+                checked={form.shortUrl}
+                onChange={(e) => setForm({ ...form, shortUrl: e.target.checked })}
+              />
+              {msg(
+                '启用根路径，如 /now、/ads.txt 或站点验证文件',
+                '啟用根路徑，如 /now、/ads.txt 或網站驗證檔',
+                'Serve at the root, e.g. /now, /ads.txt or a verification file',
+              )}
+            </label>
+            <Label>HTML / {msg('文本', '文字', 'Text')}</Label>
             <Textarea
               rows={8}
               className="font-mono text-xs"

@@ -83,6 +83,7 @@ export class CategoryProvider {
       });
       if (existData) {
         const patch: Partial<BackupCategory> = {};
+        if (item.parentName !== undefined) patch.parentName = item.parentName;
         if (item.private !== undefined) {
           patch.private = item.private;
         }
@@ -116,6 +117,7 @@ export class CategoryProvider {
       await this.categoryModal.create({
         id,
         name: item.name,
+        ...(item.parentName ? { parentName: item.parentName } : {}),
         type: item.type || 'category',
         private: item.private || false,
         password: item.password || '',
@@ -164,6 +166,8 @@ export class CategoryProvider {
     if (d && d.length) {
       throw new NotAcceptableException('分类已有文章，无法删除！');
     }
+    if ((await this.categoryModal.find({ parentName: name })).length)
+      throw new NotAcceptableException('请先移出子分类');
     await this.categoryModal.deleteOne({
       name,
     });
@@ -193,6 +197,16 @@ export class CategoryProvider {
     }
     const existing = await this.categoryModal.findOne({ name });
     assertArticleHasPassword(dto, existing);
+    if (dto.parentName !== undefined) {
+      const all = await this.categoryModal.find({});
+      const parents = new Map(all.map((c) => [c.name, c.parentName]));
+      const seen = new Set([name]);
+      for (let p = dto.parentName; p; p = parents.get(p)) {
+        if (!parents.has(p) || seen.has(p))
+          throw new NotAcceptableException('上级分类不存在或形成循环');
+        seen.add(p);
+      }
+    }
     if (dto.order !== undefined && (typeof dto.order !== 'number' || !Number.isFinite(dto.order))) {
       throw new NotAcceptableException('排序值无效！');
     }
@@ -208,6 +222,9 @@ export class CategoryProvider {
       // views / numeric ids, and also covers hidden or soft-deleted docs.
       await this.articleProvider.updateCategoryName(name, dto.name);
       await this.draftProvider.updateCategoryName(name, dto.name);
+      for (const child of await this.categoryModal.find({ parentName: name })) {
+        await this.categoryModal.updateOne({ name: child.name }, { parentName: dto.name });
+      }
     }
     await this.categoryModal.updateOne(
       {

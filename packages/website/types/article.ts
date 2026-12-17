@@ -9,6 +9,7 @@ export interface Article {
   top?: number;
   private: boolean;
   author?: string;
+  authorUrl?:string;series?:string;chapter?:number;disableComments?:boolean;
   copyright?: string;
   pathname?: string;
   cover?: string;

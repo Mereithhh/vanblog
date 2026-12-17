@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -56,6 +57,7 @@ const SETTING_GROUPS = [
 export default function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useAdminLocale();
+  const { msg, manager } = useStudio();
   const tab = searchParams.get('tab') || 'siteInfo';
   const { hash, key } = useLocation();
   useEffect(() => {
@@ -77,6 +79,15 @@ export default function SettingsPage() {
   const [staticCfg, setStaticCfg] = useState<any>({});
   const [tokens, setTokens] = useState<any[]>([]);
   const [newTokenName, setNewTokenName] = useState('');
+  const writerPermissions = [
+    'article:create',
+    'article:update',
+    'article:delete',
+    'draft:create',
+    'draft:update',
+    'draft:publish',
+    'draft:delete',
+  ];
   const [collaborators, setCollaborators] = useState<any[]>([]);
   const [newCollab, setNewCollab] = useState({ name: '', nickname: '', password: '' });
   const [testingS3, setTestingS3] = useState(false);
@@ -547,16 +558,15 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Plug className="h-4 w-4 text-indigo-500" />
-                    <h3 className="text-sm font-semibold">
-                      给 AI 助手添加工具（MCP）
-                    </h3>
+                    <h3 className="text-sm font-semibold">给 AI 助手添加工具（MCP）</h3>
                   </div>
                   <Badge variant="secondary">
                     {(aiCfg.mcpServers || []).filter((s: any) => s.enabled !== false).length} Active
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  填入支持 Streamable HTTP 的 MCP 服务地址，测试连接后保存。按 ⌘J 或 Ctrl+J 打开助手，就可以请它使用搜索、GitHub 等工具。
+                  填入支持 Streamable HTTP 的 MCP 服务地址，测试连接后保存。按 ⌘J 或 Ctrl+J
+                  打开助手，就可以请它使用搜索、GitHub 等工具。
                 </p>
 
                 {(aiCfg.mcpServers || []).length > 0 && (
@@ -634,7 +644,8 @@ export default function SettingsPage() {
                               {probe.ok ? (
                                 <div className="space-y-1">
                                   <div className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                    ✓ {probe.serverInfo?.name || srv.name} · {probe.tools?.length || 0} tools · {probe.latencyMs}ms
+                                    ✓ {probe.serverInfo?.name || srv.name} ·{' '}
+                                    {probe.tools?.length || 0} tools · {probe.latencyMs}ms
                                   </div>
                                   {probe.tools?.length > 0 && (
                                     <div className="flex flex-wrap gap-1">
@@ -712,11 +723,12 @@ export default function SettingsPage() {
                             toast.error('请填写名称和 MCP URL');
                             return;
                           }
-                          const id = name
-                            .toLowerCase()
-                            .replace(/[^a-z0-9_-]+/g, '_')
-                            .replace(/^_+|_+$/g, '')
-                            .slice(0, 20) || `mcp_${Date.now().toString(36)}`;
+                          const id =
+                            name
+                              .toLowerCase()
+                              .replace(/[^a-z0-9_-]+/g, '_')
+                              .replace(/^_+|_+$/g, '')
+                              .slice(0, 20) || `mcp_${Date.now().toString(36)}`;
                           const headers: Record<string, string> = {};
                           if (newMcp.authHeader.trim()) {
                             headers.Authorization = newMcp.authHeader.trim();
@@ -738,7 +750,11 @@ export default function SettingsPage() {
                         onClick={async () => {
                           const res = await api.updateAiSetting({ mcpServers: aiCfg.mcpServers });
                           if (res?.statusCode === 200) {
-                            if (res.data) setAiCfg((prev: any) => ({ ...prev, mcpServers: res.data.mcpServers }));
+                            if (res.data)
+                              setAiCfg((prev: any) => ({
+                                ...prev,
+                                mcpServers: res.data.mcpServers,
+                              }));
                             toast.success('外部 MCP 配置已保存');
                           } else {
                             toast.error(res?.message || '保存失败');
@@ -758,7 +774,8 @@ export default function SettingsPage() {
                   <Badge variant="secondary">{(aiCfg.customSkills || []).length} Custom</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  除内置 5 套运营 Skills 外，可为特定专栏、周报模板或审核口径添加自定义 Skill，立即出现在 ⌘J 面板中。
+                  除内置 5 套运营 Skills 外，可为特定专栏、周报模板或审核口径添加自定义
+                  Skill，立即出现在 ⌘J 面板中。
                 </p>
                 {(aiCfg.customSkills || []).length > 0 && (
                   <div className="space-y-2">
@@ -770,7 +787,9 @@ export default function SettingsPage() {
                         <div className="min-w-0">
                           <div className="font-semibold">{sk.name}</div>
                           {sk.description && (
-                            <div className="text-[11px] text-muted-foreground">{sk.description}</div>
+                            <div className="text-[11px] text-muted-foreground">
+                              {sk.description}
+                            </div>
                           )}
                           <div className="mt-1 text-[11px] text-foreground/80 line-clamp-2">
                             {sk.prompt}
@@ -842,7 +861,11 @@ export default function SettingsPage() {
                     onClick={async () => {
                       const res = await api.updateAiSetting({ customSkills: aiCfg.customSkills });
                       if (res?.statusCode === 200) {
-                        if (res.data) setAiCfg((prev: any) => ({ ...prev, customSkills: res.data.customSkills }));
+                        if (res.data)
+                          setAiCfg((prev: any) => ({
+                            ...prev,
+                            customSkills: res.data.customSkills,
+                          }));
                         toast.success('自定义 Skills 已保存');
                       } else {
                         toast.error(res?.message || '保存失败');
@@ -859,7 +882,8 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2">
                     <Cpu className="h-4 w-4" />
                     <h3 className="text-sm font-semibold">
-                      让浏览器助手使用博客功能 (<code className="font-mono text-xs">document.modelContext</code>)
+                      让浏览器助手使用博客功能 (
+                      <code className="font-mono text-xs">document.modelContext</code>)
                     </h3>
                   </div>
                   <Badge variant={webmcpSupported ? 'success' : 'secondary'}>
@@ -867,7 +891,8 @@ export default function SettingsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  在支持 WebMCP 的浏览器中，助手可以帮你搜索公开文章。登录后台后，还可以使用管理工具。
+                  在支持 WebMCP
+                  的浏览器中，助手可以帮你搜索公开文章。登录后台后，还可以使用管理工具。
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {webmcpTools.map((tool) => (
@@ -886,9 +911,7 @@ export default function SettingsPage() {
 
               <Card className="p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">
-                    让外部 AI 助手访问博客（MCP）
-                  </h3>
+                  <h3 className="text-sm font-semibold">让外部 AI 助手访问博客（MCP）</h3>
                   <Button
                     size="sm"
                     variant="outline"
@@ -902,7 +925,8 @@ export default function SettingsPage() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  复制下面的配置到你信任的 AI 助手，填入访问令牌后，它就能查看文章、修改草稿、管理评论和调整博客设置。请勿公开令牌。
+                  复制下面的配置到你信任的 AI
+                  助手，填入访问令牌后，它就能查看文章、修改草稿、管理评论和调整博客设置。请勿公开令牌。
                 </p>
                 <pre className="rounded-lg bg-muted p-3 font-mono text-xs overflow-x-auto">
                   {mcpSnippet}
@@ -939,7 +963,9 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between border border-border rounded-lg p-3">
                   <span className="text-xs font-medium">启用文章表情回应 (Reaction)</span>
                   <Switch
-                    checked={walineCfg.enableReaction !== false && walineCfg.enableReaction !== 'false'}
+                    checked={
+                      walineCfg.enableReaction !== false && walineCfg.enableReaction !== 'false'
+                    }
                     onCheckedChange={(v) => setWalineCfg({ ...walineCfg, enableReaction: v })}
                   />
                 </div>
@@ -982,7 +1008,9 @@ export default function SettingsPage() {
                     type="number"
                     placeholder="465"
                     value={walineCfg['smtp.port'] ?? 465}
-                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.port': Number(e.target.value) || 465 })}
+                    onChange={(e) =>
+                      setWalineCfg({ ...walineCfg, 'smtp.port': Number(e.target.value) || 465 })
+                    }
                   />
                 </div>
                 <div>
@@ -997,7 +1025,9 @@ export default function SettingsPage() {
                   <Input
                     type="password"
                     value={walineCfg['smtp.password'] || ''}
-                    onChange={(e) => setWalineCfg({ ...walineCfg, 'smtp.password': e.target.value })}
+                    onChange={(e) =>
+                      setWalineCfg({ ...walineCfg, 'smtp.password': e.target.value })
+                    }
                   />
                 </div>
                 <div>
@@ -1045,7 +1075,8 @@ export default function SettingsPage() {
                     const res = await api.updateWalineConfig({ ...walineCfg, forbiddenWords });
                     if (res?.statusCode === 200) {
                       const { webhookSecret, ...saved } = walineCfg;
-                      if (webhookSecret !== undefined) saved.webhookSecretSet = Boolean(webhookSecret.trim());
+                      if (webhookSecret !== undefined)
+                        saved.webhookSecretSet = Boolean(webhookSecret.trim());
                       setWalineCfg(saved);
                       setSavedWalineCfg(saved);
                       toast.success('评论配置已保存');
@@ -1103,7 +1134,9 @@ export default function SettingsPage() {
                     <Input
                       placeholder="例如：@Mereith"
                       value={staticCfg.waterMarkText || ''}
-                      onChange={(e) => setStaticCfg({ ...staticCfg, waterMarkText: e.target.value })}
+                      onChange={(e) =>
+                        setStaticCfg({ ...staticCfg, waterMarkText: e.target.value })
+                      }
                     />
                   </div>
                 )}
@@ -1155,7 +1188,10 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           setStaticCfg({
                             ...staticCfg,
-                            s3Config: { ...(staticCfg.s3Config || {}), publicBaseUrl: e.target.value },
+                            s3Config: {
+                              ...(staticCfg.s3Config || {}),
+                              publicBaseUrl: e.target.value,
+                            },
                           })
                         }
                       />
@@ -1167,7 +1203,10 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           setStaticCfg({
                             ...staticCfg,
-                            s3Config: { ...(staticCfg.s3Config || {}), accessKeyId: e.target.value },
+                            s3Config: {
+                              ...(staticCfg.s3Config || {}),
+                              accessKeyId: e.target.value,
+                            },
                           })
                         }
                       />
@@ -1180,7 +1219,10 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           setStaticCfg({
                             ...staticCfg,
-                            s3Config: { ...(staticCfg.s3Config || {}), secretAccessKey: e.target.value },
+                            s3Config: {
+                              ...(staticCfg.s3Config || {}),
+                              secretAccessKey: e.target.value,
+                            },
                           })
                         }
                       />
@@ -1250,7 +1292,9 @@ export default function SettingsPage() {
 
           {tab === 'token' && (
             <Card className="p-5 space-y-4">
-              <h2 className="text-sm font-semibold">API Token 管理（用于 MCP Server &amp; 自动化脚本）</h2>
+              <h2 className="text-sm font-semibold">
+                API Token 管理（用于 MCP Server &amp; 自动化脚本）
+              </h2>
               <div className="flex gap-2">
                 <Input
                   placeholder="Token 名称（例如 claude-code）"
@@ -1277,10 +1321,15 @@ export default function SettingsPage() {
               </div>
               <div className="divide-y divide-border">
                 {tokens.map((tk) => (
-                  <div key={tk._id || tk.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div
+                    key={tk._id || tk.id}
+                    className="py-2.5 flex items-center justify-between gap-2 text-xs"
+                  >
                     <div className="min-w-0">
                       <div className="font-medium">{tk.name}</div>
-                      <div className="font-mono text-muted-foreground truncate max-w-md">{tk.token}</div>
+                      <div className="font-mono text-muted-foreground truncate max-w-md">
+                        {tk.token}
+                      </div>
                     </div>
                     <div className="flex gap-1">
                       <Button
@@ -1299,7 +1348,9 @@ export default function SettingsPage() {
                         onClick={async () => {
                           const res = await api.deleteToken(tk._id || tk.id);
                           if (res?.statusCode === 200) {
-                            setTokens((prev) => prev.filter((x) => (x._id || x.id) !== (tk._id || tk.id)));
+                            setTokens((prev) =>
+                              prev.filter((x) => (x._id || x.id) !== (tk._id || tk.id)),
+                            );
                             toast.success('已删除 Token');
                           } else {
                             toast.error(res?.message || '删除 Token 失败');
@@ -1318,6 +1369,13 @@ export default function SettingsPage() {
           {tab === 'user' && (
             <Card className="p-5 space-y-4">
               <h2 className="text-sm font-semibold">协作者管理</h2>
+              <p className="text-xs text-muted-foreground">
+                {msg(
+                  '新协作者只能管理自己创建或管理员分享的文章和草稿。',
+                  '新協作者只能管理自己建立或管理員分享的文章和草稿。',
+                  'New collaborators can manage their own posts and drafts and those shared with them.',
+                )}
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <Input
                   placeholder="用户名 *"
@@ -1345,7 +1403,7 @@ export default function SettingsPage() {
                       name: newCollab.name.trim(),
                       nickname: newCollab.nickname.trim() || newCollab.name.trim(),
                       password: newCollab.password,
-                      permission: ['all'],
+                      permissions: writerPermissions,
                     });
                     if (res?.statusCode === 200) {
                       setNewCollab({ name: '', nickname: '', password: '' });
@@ -1369,6 +1427,41 @@ export default function SettingsPage() {
                     <div key={c.id} className="py-2.5 flex items-center justify-between text-xs">
                       <div>
                         <span className="font-medium">{c.name}</span> ({c.nickname})
+                        <div className="text-muted-foreground">
+                          {c.permissions?.includes('all')
+                            ? '全部权限'
+                            : writerPermissions.every((p) => c.permissions?.includes(p))
+                              ? '仅本人及获授权的文章和草稿'
+                              : '自定义权限'}
+                        </div>
+                        {(c.permissions?.includes('all') ||
+                          !writerPermissions.every((p) => c.permissions?.includes(p))) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              if (
+                                !window.confirm(
+                                  `允许 ${c.name} 创建、发布、编辑和删除本人及获授权的文章与草稿？此操作会替换原权限，协作者需重新登录。`,
+                                )
+                              )
+                                return;
+                              const result = await api.updateCollaborator({
+                                name: c.name,
+                                permissions: writerPermissions,
+                              });
+                              if (result?.statusCode !== 200)
+                                return toast.error(result?.message || '修改失败');
+                              setCollaborators((prev) =>
+                                prev.map((x) =>
+                                  x.id === c.id ? { ...x, permissions: writerPermissions } : x,
+                                ),
+                              );
+                            }}
+                          >
+                            设为文章协作者
+                          </Button>
+                        )}
                       </div>
                       <Button
                         size="sm"
@@ -1447,6 +1540,43 @@ export default function SettingsPage() {
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
+                      e.target.value = '';
+                      let data;
+                      try {
+                        data = JSON.parse(await f.text());
+                        if (
+                          !data?.meta?.siteInfo ||
+                          !['articles', 'drafts'].every((k) => Array.isArray(data[k]))
+                        )
+                          throw Error();
+                      } catch {
+                        toast.error(
+                          msg(
+                            '请选择有效的 VanBlog 全站备份',
+                            '請選擇有效的 VanBlog 全站備份',
+                            'Choose a valid VanBlog site backup',
+                          ),
+                        );
+                        return;
+                      }
+                      if (
+                        !window.confirm(
+                          [
+                            String(data.meta.siteInfo.siteName || f.name),
+                            msg(
+                              `${data.articles.length} 篇文章，${data.drafts.length} 篇草稿`,
+                              `${data.articles.length} 篇文章，${data.drafts.length} 篇草稿`,
+                              `${data.articles.length} posts and ${data.drafts.length} drafts`,
+                            ),
+                            msg(
+                              '将写入数据并覆盖站点配置，保留当前账号。请单独恢复本地图片。确认继续？',
+                              '將寫入資料並覆蓋網站設定，保留目前帳號。請另行還原本機圖片。確認繼續？',
+                              'Import data and replace site settings? Your account stays unchanged. Restore local images separately.',
+                            ),
+                          ].join('\n'),
+                        )
+                      )
+                        return;
                       const res = await api.importBackup(f);
                       if (res?.statusCode === 200) toast.success('备份恢复成功');
                       else toast.error(res?.message || '恢复失败');
@@ -1462,7 +1592,10 @@ export default function SettingsPage() {
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   <Globe className="h-4 w-4" />
-                  搜索引擎与 AI 如何访问博客 (<code className="font-mono text-xs">robots.txt</code> + <code className="font-mono text-xs">llms.txt</code>)
+                  搜索引擎与 AI 如何访问博客 (<code className="font-mono text-xs">
+                    robots.txt
+                  </code>{' '}
+                  + <code className="font-mono text-xs">llms.txt</code>)
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
@@ -1475,9 +1608,7 @@ export default function SettingsPage() {
                       }
                     >
                       <option value="allow_all">允许搜索和训练（默认）</option>
-                      <option value="search_only">
-                        允许搜索，拒绝训练
-                      </option>
+                      <option value="search_only">允许搜索，拒绝训练</option>
                       <option value="block_ai">拒绝已知的 AI 爬虫</option>
                     </NativeSelect>
                   </div>
@@ -1486,7 +1617,12 @@ export default function SettingsPage() {
                       <a href="/llms.txt" target="_blank" rel="noreferrer" className="underline">
                         /llms.txt
                       </a>
-                      <a href="/llms-full.txt" target="_blank" rel="noreferrer" className="underline">
+                      <a
+                        href="/llms-full.txt"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline"
+                      >
                         /llms-full.txt
                       </a>
                       <a href="/feed.json" target="_blank" rel="noreferrer" className="underline">
@@ -1499,7 +1635,9 @@ export default function SettingsPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs text-muted-foreground">这些偏好需要爬虫主动遵守。私密内容请设置访问密码。</p>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    这些偏好需要爬虫主动遵守。私密内容请设置访问密码。
+                  </p>
                   <Label>自定义 robots.txt（留空时按上方 AI 爬虫策略自动生成）</Label>
                   <Textarea
                     rows={4}
@@ -1521,7 +1659,11 @@ export default function SettingsPage() {
                 </div>
               </Card>
 
-              <Card id="ota" data-testid="ota-hot-update-card" className="scroll-mt-16 p-5 space-y-4 lg:scroll-mt-4">
+              <Card
+                id="ota"
+                data-testid="ota-hot-update-card"
+                className="scroll-mt-16 p-5 space-y-4 lg:scroll-mt-4"
+              >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div>
                     <h3 className="text-sm font-semibold flex items-center gap-2">
@@ -1530,14 +1672,20 @@ export default function SettingsPage() {
                     </h3>
                     <p className="text-xs text-muted-foreground mt-1">{t('updateHelp')}</p>
                   </div>
-                  <Badge variant="secondary">{t('runningVersion')} {otaStatus?.version || '—'}</Badge>
+                  <Badge variant="secondary">
+                    {t('runningVersion')} {otaStatus?.version || '—'}
+                  </Badge>
                 </div>
 
                 {otaStatus && (
                   <p className="text-sm">
-                    {otaStatus.isDemo ? t('updateDemo')
-                      : !otaStatus.otaEnabled ? t('updateDisabled')
-                      : otaStatus.supervisorAvailable ? t('updateReady') : t('updateUnavailable')}
+                    {otaStatus.isDemo
+                      ? t('updateDemo')
+                      : !otaStatus.otaEnabled
+                        ? t('updateDisabled')
+                        : otaStatus.supervisorAvailable
+                          ? t('updateReady')
+                          : t('updateUnavailable')}
                   </p>
                 )}
                 {otaStatus?.lastError && (
@@ -1547,19 +1695,21 @@ export default function SettingsPage() {
                   </details>
                 )}
                 <details className="space-y-3 text-sm">
-                  <summary className="cursor-pointer">{t('updateRoute')} · {t('updateCustom')}</summary>
+                  <summary className="cursor-pointer">
+                    {t('updateRoute')} · {t('updateCustom')}
+                  </summary>
                   <fieldset
                     className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-                    disabled={!otaStatus || savingSource || applyingOta || checkingOta || rollingBackOta}
+                    disabled={
+                      !otaStatus || savingSource || applyingOta || checkingOta || rollingBackOta
+                    }
                     onChange={() => setOtaCheck(null)}
                   >
                     <div>
                       <Label>{t('updateRoute')}</Label>
                       <NativeSelect
                         value={otaSettings.region || 'auto'}
-                        onChange={(e) =>
-                          setOtaSettings({ ...otaSettings, region: e.target.value })
-                        }
+                        onChange={(e) => setOtaSettings({ ...otaSettings, region: e.target.value })}
                       >
                         <option value="auto">{t('updateAuto')}</option>
                         <option value="cn">{t('updateCn')}</option>
@@ -1590,7 +1740,9 @@ export default function SettingsPage() {
 
                   <Button
                     variant="outline"
-                    disabled={!sourceChanged || savingSource || checkingOta || applyingOta || rollingBackOta}
+                    disabled={
+                      !sourceChanged || savingSource || checkingOta || applyingOta || rollingBackOta
+                    }
                     onClick={async () => {
                       setSavingSource(true);
                       setOtaCheck(null);
@@ -1613,7 +1765,16 @@ export default function SettingsPage() {
                 </details>
                 <div className="flex flex-wrap items-center gap-2">
                   {sourceChanged && <p className="text-xs">{t('updateSaveFirst')}</p>}
-                  <Button variant="outline" disabled={!otaStatus || sourceChanged || savingSource || checkingOta || applyingOta || rollingBackOta}
+                  <Button
+                    variant="outline"
+                    disabled={
+                      !otaStatus ||
+                      sourceChanged ||
+                      savingSource ||
+                      checkingOta ||
+                      applyingOta ||
+                      rollingBackOta
+                    }
                     onClick={async () => {
                       setCheckingOta(true);
                       setOtaCheck(null);
@@ -1671,7 +1832,12 @@ export default function SettingsPage() {
                         </Badge>
                         {otaCheck.bundleSize || otaCheck.manifest?.bundle?.size ? (
                           <span className="text-muted-foreground font-mono text-[11px]">
-                            {((otaCheck.manifest?.bundle?.size || otaCheck.bundleSize) / 1024 / 1024).toFixed(1)} MiB
+                            {(
+                              (otaCheck.manifest?.bundle?.size || otaCheck.bundleSize) /
+                              1024 /
+                              1024
+                            ).toFixed(1)}{' '}
+                            MiB
                           </span>
                         ) : null}
                       </div>
@@ -1720,8 +1886,12 @@ export default function SettingsPage() {
                                   try {
                                     const st = await api.getOtaStatus();
                                     const target = r.data?.targetVersion || otaCheck.latestVersion;
-                                    if (st?.statusCode === 200 && st.data?.version && target &&
-                                        st.data.version.replace(/^v/, '') === target.replace(/^v/, '')) {
+                                    if (
+                                      st?.statusCode === 200 &&
+                                      st.data?.version &&
+                                      target &&
+                                      st.data.version.replace(/^v/, '') === target.replace(/^v/, '')
+                                    ) {
                                       window.clearInterval(timer);
                                       toast.success(`${t('updateSuccess')} ${st.data.version}`);
                                       window.location.reload();
@@ -1741,40 +1911,57 @@ export default function SettingsPage() {
                             }
                           }}
                         >
-                          {applyingOta ? t('updateInstalling') : `${t('updateInstall')} ${otaCheck.latestVersion}`}
+                          {applyingOta
+                            ? t('updateInstalling')
+                            : `${t('updateInstall')} ${otaCheck.latestVersion}`}
                         </Button>
                       </div>
                     ) : (
                       <div className="space-y-1.5 pt-1">
                         <div className="text-amber-700 dark:text-amber-300">
-                          {otaStatus?.isDemo ? t('updateDemo')
-                            : /空间不足/.test(otaCheck.incompatibilityReason) ? t('updateSpace')
-                            : t('updateDocker')}
+                          {otaStatus?.isDemo
+                            ? t('updateDemo')
+                            : /空间不足/.test(otaCheck.incompatibilityReason)
+                              ? t('updateSpace')
+                              : t('updateDocker')}
                         </div>
                       </div>
                     )}
                     <details>
                       <summary className="cursor-pointer">{t('updateDetails')}</summary>
-                      <p className="mt-2">{t('updateSource')} · {otaCheck.mirrorUsed} ({otaCheck.latencyMs} ms)</p>
-                      <p>{t('updateBase')} · {otaStatus?.baseImageVersion || '—'}</p>
-                      {otaCheck.incompatibilityReason && <p className="break-words">{otaCheck.incompatibilityReason}</p>}
-                      {otaCheck.hasUpdate && !otaCheck.canHotUpdate && otaCheck.dockerUpgradeHint && !otaStatus?.isDemo && (
-                        <div className="flex items-center gap-2">
-                          <code className="min-w-0 flex-1 rounded bg-card border border-border px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
-                            {otaCheck.dockerUpgradeHint}
-                          </code>
-                          <Button size="sm" variant="outline" onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(otaCheck.dockerUpgradeHint);
-                              toast.success(t('updateCopied'));
-                            } catch {
-                              toast.error(t('clipboardError'));
-                            }
-                          }}>
-                            <Copy className="h-3.5 w-3.5" /> {t('updateCopy')}
-                          </Button>
-                        </div>
+                      <p className="mt-2">
+                        {t('updateSource')} · {otaCheck.mirrorUsed} ({otaCheck.latencyMs} ms)
+                      </p>
+                      <p>
+                        {t('updateBase')} · {otaStatus?.baseImageVersion || '—'}
+                      </p>
+                      {otaCheck.incompatibilityReason && (
+                        <p className="break-words">{otaCheck.incompatibilityReason}</p>
                       )}
+                      {otaCheck.hasUpdate &&
+                        !otaCheck.canHotUpdate &&
+                        otaCheck.dockerUpgradeHint &&
+                        !otaStatus?.isDemo && (
+                          <div className="flex items-center gap-2">
+                            <code className="min-w-0 flex-1 rounded bg-card border border-border px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
+                              {otaCheck.dockerUpgradeHint}
+                            </code>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(otaCheck.dockerUpgradeHint);
+                                  toast.success(t('updateCopied'));
+                                } catch {
+                                  toast.error(t('clipboardError'));
+                                }
+                              }}
+                            >
+                              <Copy className="h-3.5 w-3.5" /> {t('updateCopy')}
+                            </Button>
+                          </div>
+                        )}
                     </details>
                   </div>
                 )}
@@ -1822,7 +2009,8 @@ export default function SettingsPage() {
                 <div>
                   <h2 className="text-sm font-semibold">用其他网站展示文章</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    继续在 VanBlog 写文章、管理图片，使用 Hexo、Astro 或 Next.js 搭建的网站展示文章。
+                    继续在 VanBlog 写文章、管理图片，使用 Hexo、Astro 或 Next.js
+                    搭建的网站展示文章。
                   </p>
                 </div>
 
@@ -1830,7 +2018,8 @@ export default function SettingsPage() {
                   <div>
                     <div className="text-xs font-medium">只使用 VanBlog 后台</div>
                     <div className="text-[11px] text-muted-foreground">
-                      开启后，博客首页会改为状态说明页。其他网站可从 /api/public/cms/export 获取公开内容。
+                      开启后，博客首页会改为状态说明页。其他网站可从 /api/public/cms/export
+                      获取公开内容。
                     </div>
                   </div>
                   <Switch
@@ -1846,7 +2035,9 @@ export default function SettingsPage() {
                     <Input
                       placeholder="https://blog.example.com"
                       value={cmsCfg.externalFrontendUrl || ''}
-                      onChange={(e) => setCmsCfg({ ...cmsCfg, externalFrontendUrl: e.target.value })}
+                      onChange={(e) =>
+                        setCmsCfg({ ...cmsCfg, externalFrontendUrl: e.target.value })
+                      }
                     />
                   </div>
                   <div>
@@ -1910,10 +2101,11 @@ export default function SettingsPage() {
               <Card className="p-5 space-y-3">
                 <h3 className="text-sm font-semibold">Hexo 桥接一键同步（packages/hexo-bridge）</h3>
                 <p className="text-xs text-muted-foreground">
-                  用 VanBlog 写作与管理内容，自动同步为标准 Hexo Front Matter Markdown 并驱动任意 Hexo 主题（Fluid / NexT / Butterfly / Cactus）：
+                  用 VanBlog 写作与管理内容，自动同步为标准 Hexo Front Matter Markdown 并驱动任意
+                  Hexo 主题（Fluid / NexT / Butterfly / Cactus）：
                 </p>
                 <pre className="rounded-lg bg-zinc-950 p-3.5 text-[11px] font-mono text-zinc-200 overflow-x-auto">
-{`# 1. 拉取全部公开文章到 Hexo source/_posts
+                  {`# 1. 拉取全部公开文章到 Hexo source/_posts
 node packages/hexo-bridge/bin/vanblog-hexo-bridge.mjs pull \\
   --url ${typeof window !== 'undefined' ? window.location.origin : 'https://your-blog.com'} \\
   --out ./my-hexo-blog

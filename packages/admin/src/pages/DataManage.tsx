@@ -1,3 +1,4 @@
+import { useStudio } from '@/lib/studio';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ const BUILTIN_SOCIAL_OPTIONS = [
 
 export default function DataManagePage() {
   const { t } = useAdminLocale();
+  const { msg, manager } = useStudio();
   const [categories, setCategories] = useState<any[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [links, setLinks] = useState<any[]>([]);
@@ -62,9 +64,12 @@ export default function DataManagePage() {
   const moveCategory = async (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= categories.length) return;
-    const prev = categories;
     const next = [...categories];
     [next[idx], next[target]] = [next[target], next[idx]];
+    await saveOrder(next);
+  };
+  const saveOrder = async (next: any[]) => {
+    const prev = categories;
     setCategories(next);
     const res = await api.reorderCategories(next.map((c) => c.name));
     if (res?.statusCode === 200) {
@@ -90,7 +95,9 @@ export default function DataManagePage() {
           <TabsTrigger value="tags">标签 ({tags.length})</TabsTrigger>
           <TabsTrigger value="links">友链 ({links.length})</TabsTrigger>
           <TabsTrigger value="socials">社交媒体 ({socials.length})</TabsTrigger>
-          <TabsTrigger value="menus">{t('navMenus')} ({menus?.length ?? '–'})</TabsTrigger>
+          <TabsTrigger value="menus">
+            {t('navMenus')} ({menus?.length ?? '–'})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="categories" className="space-y-3">
@@ -118,6 +125,36 @@ export default function DataManagePage() {
             </Button>
           </Card>
 
+          <div className="flex gap-2 flex-wrap">
+            {(['name', 'id'] as const).map((field) => (
+              <Button
+                key={field}
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const next = [...categories].sort((a, b) =>
+                    field === 'name'
+                      ? a.name.localeCompare(b.name, document.documentElement.lang || 'zh-CN', {
+                          numeric: true,
+                        })
+                      : Number(b.id) - Number(a.id),
+                  );
+                  if (
+                    window.confirm(
+                      msg('保存分类顺序？', '儲存分類順序？', 'Save category order?') +
+                        '\n' +
+                        next.map((c) => c.name).join(' → '),
+                    )
+                  )
+                    void saveOrder(next);
+                }}
+              >
+                {field === 'name'
+                  ? msg('按名称排序', '按名稱排序', 'Sort by name')
+                  : msg('最新创建优先', '最新建立優先', 'Newest first')}
+              </Button>
+            ))}
+          </div>
           <Card className="divide-y divide-border">
             {categories.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted-foreground">暂无分类</div>
@@ -130,10 +167,31 @@ export default function DataManagePage() {
                     className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{cat.name}</span>
+                      <span className="font-medium break-all">{cat.name}</span>
                       {cat.private && <Badge variant="warning">加密</Badge>}
                       {isHidden && <Badge variant="secondary">隐藏</Badge>}
                     </div>
+                    <NativeSelect
+                      aria-label={msg('上级分类', '上層分類', 'Parent category') + ' ' + cat.name}
+                      className="max-w-40"
+                      value={cat.parentName || ''}
+                      onChange={async (e) => {
+                        const r = await api.updateCategory(cat.name, {
+                          parentName: e.target.value,
+                        });
+                        if (r.statusCode !== 200) toast.error(r.message || 'Error');
+                        await loadAll();
+                      }}
+                    >
+                      <option value="">{msg('顶级分类', '頂層分類', 'Top level')}</option>
+                      {categories
+                        .filter((c) => c.name !== cat.name)
+                        .map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </NativeSelect>
                     <div className="flex items-center gap-2">
                       <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         隐藏
@@ -143,7 +201,9 @@ export default function DataManagePage() {
                           onCheckedChange={async (v) => {
                             const res = await api.updateCategory(cat.name, { hidden: v });
                             if (res?.statusCode === 200) {
-                              toast.success(v ? `已隐藏分类「${cat.name}」` : `已取消隐藏「${cat.name}」`);
+                              toast.success(
+                                v ? `已隐藏分类「${cat.name}」` : `已取消隐藏「${cat.name}」`,
+                              );
                               loadAll();
                             } else {
                               toast.error(res?.message || '更新分类失败');
@@ -169,7 +229,12 @@ export default function DataManagePage() {
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
-                      <Button size="icon" variant="ghost" disabled={idx === 0} onClick={() => moveCategory(idx, -1)}>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        disabled={idx === 0}
+                        onClick={() => moveCategory(idx, -1)}
+                      >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </Button>
                       <Button
@@ -308,7 +373,10 @@ export default function DataManagePage() {
               <div className="py-8 text-center text-xs text-muted-foreground">暂无友链</div>
             ) : (
               links.map((l) => (
-                <div key={l.name} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div
+                  key={l.name}
+                  className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
                   <div className="min-w-0">
                     <div className="font-medium text-sm">{l.name}</div>
                     <div className="text-muted-foreground truncate">
@@ -443,7 +511,9 @@ export default function DataManagePage() {
           {menus ? (
             <MenuEditor items={menus} onChange={setMenus} />
           ) : (
-            <Button variant="outline" onClick={loadAll}>{t('menuReload')}</Button>
+            <Button variant="outline" onClick={loadAll}>
+              {t('menuReload')}
+            </Button>
           )}
         </TabsContent>
       </Tabs>
