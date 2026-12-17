@@ -226,7 +226,7 @@ export function xmlPreview(staticRoot: string): RequestHandler {
         res.set('Cache-Control', 'private, no-store');
         res.set(
           'Content-Security-Policy',
-          "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'",
+          "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'",
         );
         req.url = preview;
       }
