@@ -1,7 +1,8 @@
-import {ReadingLinks} from '../../components/ReadingLinks';
+import { ReadingLinks, useReadingIndex } from "../../components/ReadingLinks";
 import Head from "next/head";
 import { useEffect, useState } from "react";
 import { getArticlesByOption } from "../../api/getArticles";
+import { ArticleWidgets, hasWidgets, Sponsored } from "../../components/ArticleWidgets";
 import Layout from "../../components/Layout";
 import PostCard from "../../components/PostCard";
 import Toc from "../../components/Toc";
@@ -41,9 +42,20 @@ const PostPages = (props: PostPagesProps) => {
     // nextjs 切换页面时，不会重新设置 content ，需要手动更新
     setContent(props?.article?.content || "")
   }, [props.article])
+  const posts = useReadingIndex(props.article?.private ? undefined : props.article?.id);
   if (!props.article) {
     return <Custom404 name="文章" />;
   }
+  const options = props.layoutProps.articleWidgets || {};
+  const widgets = {
+    ...options,
+    recentPosts: options.recentPosts === true,
+    recentComments:
+      options.recentComments === true &&
+      props.layoutProps.enableComment === "true" &&
+      !props.article.disableComments,
+  };
+  const showWidgets = !props.article.private && hasWidgets(widgets);
   const articleSlug = String(getArticlePath(props.article));
   const origin = String(props.siteUrl || "").replace(/\/+$/, "");
   const canonicalUrl = origin
@@ -75,8 +87,13 @@ const PostPages = (props: PostPagesProps) => {
       title={props.article.title}
       description={description}
       sideBar={
-        hasToc(content) ? (
-          <Toc content={content} showSubMenu={props.showSubMenu} />
+        showWidgets || hasToc(content) ? (
+          <>
+            {showWidgets && (
+              <ArticleWidgets options={widgets} posts={posts} id={props.article.id} />
+            )}
+            {hasToc(content) && <Toc content={content} showSubMenu={props.showSubMenu} />}
+          </>
         ) : null
       }
     >
@@ -148,7 +165,8 @@ const PostPages = (props: PostPagesProps) => {
         hideDonate={props.layoutProps.showDonateButton == "false"}
         hideCopyRight={props.layoutProps.showCopyRight == "false"}
       ></PostCard>
-      {!props.article.private && <ReadingLinks id={props.article.id}/>}
+      {!props.article.private && widgets.adPosition === "footer" && <Sponsored options={widgets} />}
+      {!props.article.private && <ReadingLinks posts={posts} id={props.article.id} />}
     </Layout>
   );
 };

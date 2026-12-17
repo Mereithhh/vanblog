@@ -54,6 +54,7 @@
     "drizzle-orm": "^0.45.4",
     "express": "^4.21.2",
     "feed": "^4.2.2",
+    "fflate": "0.8.4",
     "highlight.js": "^11.11.1",
     "image-size": "^1.1.1",
     "js-base64": "^3.7.7",

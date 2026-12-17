@@ -5,7 +5,7 @@ import { config } from "../utils/loadConfig";
 // Only pages explicitly enabled by the admin can be served here.
 export const getServerSideProps: GetServerSideProps = async ({ params, res }) => {
   const slug = String(params?.alias || "");
-  if (!/^[a-zA-Z0-9_-]+(?:\.(?:txt|html))?$/.test(slug)) return { notFound: true };
+  if (!/^[a-zA-Z0-9_-]+(?:\.(?:txt|html))?$/i.test(slug)) return { notFound: true };
   const target = await fetch(config.baseUrl + "api/public/short-page/" + encodeURIComponent(slug));
   if (target.status !== 200) return { notFound: true };
   const { kind, content } = await target.json();

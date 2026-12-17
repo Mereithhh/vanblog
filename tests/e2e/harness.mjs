@@ -31,7 +31,11 @@ fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
 
 const adminDistDir = path.join(repoRoot, 'packages/admin/dist');
 const serverEntry = path.join(repoRoot, 'packages/server/dist/main.js');
-const websiteStandaloneDir = path.join(repoRoot, 'packages/website/.next/standalone');
+// Next writes regenerated pages into standalone. Give each fresh SQLite
+// instance its own copy so a repeated run cannot serve a previous test's HTML.
+const builtWebsite = path.join(repoRoot, 'packages/website/.next/standalone');
+const websiteStandaloneDir = path.join(tmpRoot, 'standalone');
+fs.cpSync(builtWebsite, websiteStandaloneDir, { recursive: true, verbatimSymlinks: true });
 const websiteStaticSrc = path.join(repoRoot, 'packages/website/.next/static');
 const websitePublicSrc = path.join(repoRoot, 'packages/website/public');
 

@@ -101,7 +101,8 @@ export function FormattingTools({
           data-testid="toolbar-upload-img-btn"
           disabled={uploading}
           title={
-            t(uploading ? 'uploading' : 'editorUploadImg') + (manager ? ' · PDF / MP4 (50 MB)' : '')
+            t(uploading ? 'uploading' : 'editorUploadImg') +
+            (manager ? ' · PDF / MP4 / ZIP / DOCX / XLSX (50 MB)' : '')
           }
           aria-label={t('editorUploadImg')}
           onClick={upload}

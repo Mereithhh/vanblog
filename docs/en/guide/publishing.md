@@ -9,6 +9,8 @@ Zip the Markdown files with their original folder structure. For example, `trave
 
 Choose the ZIP in Posts. Check duplicate titles and missing images, then confirm the upload. Each post becomes a new draft. Review the cover, category, `<!-- more -->` marker and visibility, and set a fresh password for protected posts before publishing. Repeating the import creates additional drafts.
 
+For scheduled imports from public repositories, [set up GitHub sync](/en/features/editor#import-notes-and-edit-the-theme).
+
 Import 1–200 posts at a time. Limits are 50 MB compressed, 100 MB expanded, 1,000 files and 15 MB per file. Supported images include JPG, PNG, GIF, WebP and AVIF. Export with images copies locally hosted pictures referenced in posts and covers. Remote URLs stay unchanged. Exports can contain protected text. Keep them private and make a [full backup](/en/guide/backup).
 
 ## Give a writer access
@@ -25,9 +27,9 @@ Add `/series` and `/moment` to your menu to surface series and the latest 100 pu
 
 ## Files and URLs
 
-Administrators can upload MP4 videos and PDF downloads up to 50 MB each. Local MP4 links play in posts. **Anyone with an attachment URL can open it**, including attachments in protected posts.
+Administrators can upload MP4 videos and PDF, ZIP, DOCX or XLSX downloads up to 50 MB each. Local MP4 links play in posts. **Anyone with an attachment URL can open it**, including attachments in protected posts.
 
-Enable a short URL on a custom file page, for example `/now`. Built-in routes are reserved. Paste the required contents into `/ads.txt` or a supported Google, Baidu or WeChat verification file. These files are served as plain text.
+Enable a short URL on a custom file page, for example `/now`. Built-in routes are reserved. Paste the required contents into a non-reserved text file such as `/app-ads.txt` or a supported Google, Baidu or WeChat verification file. These files are served as plain text.
 
 Preview `/feed.xml`, `/atom.xml` and `/sitemap.xml` in a browser. Feed readers can keep using the same addresses.
 

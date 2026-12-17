@@ -492,6 +492,28 @@ export class ArticleProvider {
     return articles;
   }
 
+  async publicDiscussionPaths() {
+    // Numeric paths can be claimed as aliases, even by posts outside the public index.
+    const posts = await this.getAll('list', true);
+    const aliases = new Set(posts.map((p) => p.pathname).filter(Boolean));
+    const categories = await this.categoriesByName(posts.map((p) => p.category));
+    const paths = new Map<string, string>();
+    for (const post of posts) {
+      const category = categories.get(post.category);
+      if (
+        post.hidden ||
+        post.disableComments ||
+        category?.hidden ||
+        isArticleProtected(post, category)
+      )
+        continue;
+      const canonical = '/post/' + encodeURIComponent(post.pathname || String(post.id));
+      paths.set(canonical, canonical);
+      if (post.pathname) paths.set('/post/' + post.pathname, canonical);
+      if (!aliases.has(String(post.id))) paths.set('/post/' + post.id, canonical);
+    }
+    return paths;
+  }
   async readingIndex() {
     const posts = await this.getAll('list', false, false);
     const categories = await this.categoriesByName(posts.map((p) => p.category));

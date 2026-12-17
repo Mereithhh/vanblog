@@ -515,15 +515,15 @@ export class CommentProvider {
     return groups.map((paths) => paths.reduce((sum, path) => sum + (map.get(path) || 0), 0));
   }
 
-  async getRecentComments(count = 10) {
+  async getRecentComments(count = 10, paths?: Map<string, string>) {
     const cfg = await this.getRuntimeSetting();
     const limit = Math.min(50, Math.max(1, Number(count) || 10));
     const links = await this.commentModel
-      .find({ status: 'approved' }, { id: 1, pid: 1, rid: 1 })
+      .find({ status: 'approved' }, { id: 1, pid: 1, rid: 1, url: 1 })
       .sort({ createdAt: -1 })
       .lean()
       .exec();
-    const ids = visibleComments(links)
+    const ids = visibleComments(paths ? links.filter((row) => paths.has(row.url)) : links)
       .slice(0, limit)
       .map((row) => row.id);
     const items = await this.commentModel

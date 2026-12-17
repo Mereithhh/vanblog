@@ -105,9 +105,20 @@ export function countMarkdownWords(md: string): number {
   const plain = String(md || '')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/[#>*`~\[\]()!_-]/g, ' ');
-  const cjk = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
-  const latin = plain.replace(/[\u4e00-\u9fff]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-  return cjk + latin;
+  // Avoid allocating one match and one array slot per Chinese character.
+  let count = 0,
+    word = false;
+  for (const char of plain) {
+    if (char >= '\u4e00' && char <= '\u9fff') {
+      count++;
+      word = false;
+    } else if (/\s/.test(char)) word = false;
+    else if (!word) {
+      word = true;
+      count++;
+    }
+  }
+  return count;
 }
 
 export function sanitizeSlug(raw: string): string {

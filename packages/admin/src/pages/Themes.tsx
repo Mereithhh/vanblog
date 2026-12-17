@@ -17,6 +17,8 @@ import {
   Textarea,
 } from '@/components/ui';
 import { api } from '@/lib/api';
+import { ReadingDesign } from '@/components/ReadingDesign';
+import { useStudio } from '@/lib/studio';
 import { useAdminLocale } from '@/lib/i18n';
 
 // Use local, content-hashed screenshots even on private or offline installations.
@@ -29,6 +31,7 @@ const previews = import.meta.glob<string>('../../../../docs/public/assets/themes
 const OFFICIAL_THEME_REGISTRY = 'https://vanblog.mereith.com/marketplace/themes.json';
 
 export default function ThemesPage() {
+  const { msg } = useStudio();
   const { locale, t, localizeItem } = useAdminLocale();
   const [themes, setThemes] = useState<any[]>([]);
   const [marketThemes, setMarketThemes] = useState<any[]>([]);
@@ -110,6 +113,33 @@ export default function ThemesPage() {
   };
 
   const handleSaveEdit = async () => {
+    const cfg = editForm.research;
+    const activeAd = ['sidebar', 'footer'].includes(cfg.adPosition);
+    const validLink = (url: string) => {
+      if (!/^(https?:\/\/|\/(?!\/))/i.test(url) || /[\\\s\u0000-\u001f]/.test(url)) return false;
+      try {
+        const value = new URL(url, location.origin);
+        return !value.username && !value.password;
+      } catch {
+        return false;
+      }
+    };
+    if (
+      (activeAd &&
+        (!String(cfg.adTitle || '').trim() ||
+          !validLink(cfg.adLink) ||
+          (cfg.adImage && !validLink(cfg.adImage)))) ||
+      (cfg.widgetLink && !validLink(cfg.widgetLink))
+    ) {
+      toast.error(
+        msg(
+          '请检查广告文案和链接，支持 http(s) 或站内路径',
+          '請檢查廣告文案與連結，支援 http(s) 或站內路徑',
+          'Check the ad text and links. Use HTTP(S) or a site path.',
+        ),
+      );
+      return;
+    }
     const res = await api.updateTheme(editing.themeId, {
       name: editForm.name,
       description: editForm.description,
@@ -126,7 +156,7 @@ export default function ThemesPage() {
       customScript: editForm.customScript,
     });
     if (res?.statusCode === 200) {
-      toast.success('主题配置已保存');
+      toast.success(msg('主题配置已保存', '主題設定已儲存', 'Theme saved'));
       setEditing(null);
       loadThemes();
     } else {
@@ -286,7 +316,8 @@ export default function ThemesPage() {
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
               <span>
-                {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v{theme.version || '2.0.0'}
+                {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v
+                {theme.version || '2.0.0'}
               </span>
               {theme.manifest?.layout?.shell && (
                 <Badge variant="secondary" className="text-[10px] font-mono">
@@ -329,7 +360,12 @@ export default function ThemesPage() {
                 </Button>
               )}
               {!isMarket && (
-                <Button size="sm" variant="ghost" onClick={() => openEdit(theme)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  data-edit-theme={theme.themeId}
+                  onClick={() => openEdit(theme)}
+                >
                   <Sliders className="h-3.5 w-3.5" />
                   {t('configure')}
                 </Button>
@@ -362,9 +398,7 @@ export default function ThemesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t('themes')}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('themesHelp')}
-          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t('themesHelp')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
@@ -407,17 +441,19 @@ export default function ThemesPage() {
           </TabsList>
 
           <div className="flex flex-wrap gap-1">
-            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer', 'academic'].map((cat) => (
-              <Button
-                key={cat}
-                size="sm"
-                variant={category === cat ? 'default' : 'outline'}
-                className="h-7 px-2.5 text-xs capitalize"
-                onClick={() => setCategory(cat)}
-              >
-                {cat === 'all' ? t('all') : cat}
-              </Button>
-            ))}
+            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer', 'academic'].map(
+              (cat) => (
+                <Button
+                  key={cat}
+                  size="sm"
+                  variant={category === cat ? 'default' : 'outline'}
+                  className="h-7 px-2.5 text-xs capitalize"
+                  onClick={() => setCategory(cat)}
+                >
+                  {cat === 'all' ? t('all') : cat}
+                </Button>
+              ),
+            )}
           </div>
         </div>
 
@@ -437,106 +473,124 @@ export default function ThemesPage() {
       <Modal
         open={Boolean(editing)}
         onOpenChange={(v) => !v && setEditing(null)}
-        title={`配置主题：${editing ? localizeItem(editing).name : ''}`}
-        maxWidth="max-w-2xl"
+        title={
+          msg('主题编辑器', '主題編輯器', 'Theme editor') +
+          ' · ' +
+          (editing ? localizeItem(editing).name : '')
+        }
+        maxWidth="max-w-6xl"
         footer={
           <>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              取消
+              {msg('取消', '取消', 'Cancel')}
             </Button>
-            <Button onClick={handleSaveEdit}>{t('saveAndApply')}</Button>
+            <Button onClick={handleSaveEdit} data-testid="save-theme">
+              {editing?.active
+                ? msg('保存并发布', '儲存並發佈', 'Save and publish')
+                : msg('保存主题', '儲存主題', 'Save theme')}
+            </Button>
           </>
         }
       >
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>主题名称</Label>
-              <Input
-                value={editForm.name || ''}
-                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>代码高亮主题</Label>
-              <NativeSelect
-                value={editForm.codeTheme || 'default'}
-                onChange={(e) => setEditForm({ ...editForm, codeTheme: e.target.value })}
-              >
-                <option value="default">Default</option>
-                <option value="github">GitHub</option>
-                <option value="atom-one-dark">Atom One Dark</option>
-                <option value="tokyo-night">Tokyo Night</option>
-              </NativeSelect>
-            </div>
-          </div>
-          {editing?.manifest?.layout?.shell === 'academic' && (
-            <fieldset className="space-y-3 border-y border-border py-4">
-              <legend className="px-1 font-medium">{localizeItem(editing).name}</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {editing.manifest.configSchema?.filter((field: any) =>
-                  ['affiliation', 'publications', 'projects', 'cvUrl', 'scholarUrl'].includes(field.key)
-                ).map((field: any) => (
-                  <label key={field.key} className="grid gap-1 text-sm">
-                    {locale === 'en' ? field.labelEn : locale === 'zh-TW' ? field.labelTw : field.label}
-                    <Input value={editForm.research?.[field.key] || ''}
-                      placeholder={field.key.endsWith('Url') ? 'https://…' : ''}
-                      onChange={(e) => setEditForm({ ...editForm, research: {
-                        ...editForm.research, [field.key]: e.target.value,
-                      } })} />
-                  </label>
-                ))}
+          {editing && <ReadingDesign theme={editing} form={editForm} change={setEditForm} />}
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              {msg('高级设置与自定义代码', '進階設定和自訂程式碼', 'Advanced settings and code')}
+            </summary>
+            <div className="mt-4 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>{msg('主题名称', '主題名稱', 'Theme name')}</Label>
+                  <Input
+                    value={editForm.name || ''}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>{msg('代码高亮主题', '程式碼主題', 'Code theme')}</Label>
+                  <NativeSelect
+                    value={editForm.codeTheme || 'default'}
+                    onChange={(e) => setEditForm({ ...editForm, codeTheme: e.target.value })}
+                  >
+                    <option value="default">Default</option>
+                    <option value="github">GitHub</option>
+                    <option value="atom-one-dark">Atom One Dark</option>
+                    <option value="tokyo-night">Tokyo Night</option>
+                  </NativeSelect>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {locale === 'en' ? 'Separate category names with commas. Other posts appear under Research notes.'
-                  : locale === 'zh-TW' ? '多個分類以逗號分隔，其餘文章列入研究筆記。'
-                  : '多个分类用逗号分隔，其余文章列入研究笔记。'}
-              </p>
-            </fieldset>
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>强调色 (CSS Color)</Label>
-              <Input
-                value={editForm.accentColor || ''}
-                onChange={(e) => setEditForm({ ...editForm, accentColor: e.target.value })}
-              />
+              {editing?.manifest?.layout?.shell === 'academic' && (
+                <fieldset className="space-y-3 border-y border-border py-4">
+                  <legend className="px-1 font-medium">{localizeItem(editing).name}</legend>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {editing.manifest.configSchema
+                      ?.filter((field: any) =>
+                        ['affiliation', 'publications', 'projects', 'cvUrl', 'scholarUrl'].includes(
+                          field.key,
+                        ),
+                      )
+                      .map((field: any) => (
+                        <label key={field.key} className="grid gap-1 text-sm">
+                          {locale === 'en'
+                            ? field.labelEn
+                            : locale === 'zh-TW'
+                              ? field.labelTw
+                              : field.label}
+                          <Input
+                            value={editForm.research?.[field.key] || ''}
+                            placeholder={field.key.endsWith('Url') ? 'https://…' : ''}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                research: {
+                                  ...editForm.research,
+                                  [field.key]: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </label>
+                      ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {locale === 'en'
+                      ? 'Separate category names with commas. Other posts appear under Research notes.'
+                      : locale === 'zh-TW'
+                        ? '多個分類以逗號分隔，其餘文章列入研究筆記。'
+                        : '多个分类用逗号分隔，其余文章列入研究笔记。'}
+                  </p>
+                </fieldset>
+              )}
+              <div>
+                <Label>{msg('自定义主题 CSS', '自訂 CSS', 'Custom CSS')}</Label>
+                <Textarea
+                  rows={5}
+                  className="font-mono text-xs"
+                  value={editForm.customCss || ''}
+                  onChange={(e) => setEditForm({ ...editForm, customCss: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{msg('自定义 Head HTML', '自訂 Head HTML', 'Custom Head HTML')}</Label>
+                <Textarea
+                  rows={2}
+                  className="font-mono text-xs"
+                  value={editForm.customHead || ''}
+                  onChange={(e) => setEditForm({ ...editForm, customHead: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{msg('自定义 Script', '自訂 Script', 'Custom Script')}</Label>
+                <Textarea
+                  rows={2}
+                  className="font-mono text-xs"
+                  value={editForm.customScript || ''}
+                  onChange={(e) => setEditForm({ ...editForm, customScript: e.target.value })}
+                />
+              </div>
             </div>
-            <div className="flex items-center justify-between pt-5">
-              <span className="text-xs font-medium">居中单栏布局</span>
-              <Switch
-                checked={Boolean(editForm.centeredLayout)}
-                onCheckedChange={(v) => setEditForm({ ...editForm, centeredLayout: v })}
-              />
-            </div>
-          </div>
-          <div>
-            <Label>自定义主题 CSS</Label>
-            <Textarea
-              rows={5}
-              className="font-mono text-xs"
-              value={editForm.customCss || ''}
-              onChange={(e) => setEditForm({ ...editForm, customCss: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label>自定义 Head HTML</Label>
-            <Textarea
-              rows={2}
-              className="font-mono text-xs"
-              value={editForm.customHead || ''}
-              onChange={(e) => setEditForm({ ...editForm, customHead: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label>自定义 Script</Label>
-            <Textarea
-              rows={2}
-              className="font-mono text-xs"
-              value={editForm.customScript || ''}
-              onChange={(e) => setEditForm({ ...editForm, customScript: e.target.value })}
-            />
-          </div>
+          </details>
         </div>
       </Modal>
 
@@ -597,7 +651,11 @@ export default function ThemesPage() {
             <Button variant="outline" onClick={() => setImportOpen(false)}>
               取消
             </Button>
-            <Button data-testid="confirm-import-theme-btn" disabled={importing} onClick={handleImportPkg}>
+            <Button
+              data-testid="confirm-import-theme-btn"
+              disabled={importing}
+              onClick={handleImportPkg}
+            >
               {importing ? '导入中…' : '确认导入'}
             </Button>
           </>

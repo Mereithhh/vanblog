@@ -52,11 +52,23 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 .dark .reader-title { color: #f4f4f5; }
 :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title {
-  margin: 1rem 0 0 -0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  font-variant-numeric: tabular-nums;
+  margin: 1rem 0 0;
   text-align: start;
   line-height: 1.9;
   color: #636775;
 }
+[data-post-type] .post-card-sub-title > * {
+  border-inline-width: 0;
+  padding-inline: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[data-post-type] .post-card-sub-title [rel~="author"] { color: var(--vanblog-accent, inherit); }
 .dark :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { color: #abb1bc; }
 .markdown-body { overflow-wrap: anywhere; }
 .markdown-body a { word-break: normal; }

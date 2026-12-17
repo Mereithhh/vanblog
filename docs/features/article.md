@@ -58,7 +58,7 @@ order: 1
 
   文章发布后的路径将为 `/post/[自定义路径名]`。**未设置时默认使用数字 id**（例如 `/post/123`）。数字 ID 地址始终可用。后台保存后，两种地址都会触发静态页面更新。
 
-  这就是 VanBlog 对应 Hugo `permalinks.post = "/post/:slug"` 的做法：**没有**站点级固定链接模板，按篇文章填写即可。从 Hugo 迁移时，把旧文章的 slug 填到这里，旧的 `/post/<slug>` 才能继续打开，搜索引擎收录也不会丢。导入 Markdown 时，Front Matter 优先读 `pathname`，再读 Hugo 的 `slug`，再读形如 `/post/my-slug` 的 `url`（Hexo 的 `abbrlink` 仍可用）。
+  这就是 VanBlog 对应 Hugo `permalinks.post = "/post/:slug"` 的做法：**没有**站点级固定链接模板，按篇文章填写即可。从 Hugo 迁移时，把旧文章的 slug 填到这里，旧的 `/post/<slug>` 才能继续打开，搜索引擎收录也不会丢。导入 Markdown 时，Front Matter 优先读 `pathname`，再读 Hugo 的 `slug`，再读 `alias` 和形如 `/post/my-slug` 的 `url`（Hexo 的 `abbrlink` 仍可用）。
 
   可在这些地方设置：
 
@@ -115,33 +115,35 @@ order: 1
 
 ## 导入文章
 
-你可以点击 `导入` 按钮导入 Markdown 文件来创建文章，暂不支持其他类型的文件。
+在「文章管理」点「导入 MD」，普通 Markdown 文件会直接创建文章。标有 `private: true` 的文件先创建草稿，设置密码后再发布。希望先检查内容时，可将 Markdown 和相对路径引用的图片放进 ZIP，在「导入 ZIP」中预览，再导入为草稿。
 
-![导入 Markdown](https://pic.mereith.com/img/537490f086ff26ab0b339bd68f7f9016.clipboard-2022-08-29.png)
+### 文件头字段
 
-其中，Markdown 文件的 [Front Matter](https://hexo.bootcss.com/docs/front-matter.html) 将会被自动解析成 VanBlog 的字段并展示在弹出的确认表单中，具体而言：
+Front Matter 是文件开头用两行 `---` 围住的 YAML。下面的文章发布后可通过 `/post/summer` 访问，评论关闭。
 
-| 字段名称   | 映射到 VanBlog 中的字段 | 说明                                              |
-| ---------- | ----------------------- | ------------------------------------------------- |
-| title      | 标题                    | 默认使用文件名                                    |
-| tags       | 标签                    | 默认为空                                          |
-| categories | 分类                    | 会选择第一个包含在 Vanblog 系统中的分类，否则为空 |
-| category   | 分类                    | 会选择第一个包含在 Vanblog 系统中的分类，否则为空 |
-| date       | 创建日期                | 如果默认为当前时间                                |
-| hide       | 是否隐藏文章            | 默认不隐藏                                        |
-| hidden     | 是否隐藏文章            | 默认不隐藏                                        |
-| password   | 是否加密/密码           | 如果有，则文章自动为加密，且该字段为密码          |
-| top        | 置顶优先级              | 默认为 0                                          |
-| pathname   | 自定义路径名            | 与新建文章相同；发布后地址为 `/post/[自定义路径名]`。优先于 `slug` / `url` / `abbrlink` |
-| slug       | 自定义路径名            | Hugo 的 slug。未写 `pathname` 时用此值预填，对应 `permalinks.post = "/post/:slug"` |
-| url        | 自定义路径名            | 仅识别单段路径或 `/post/<slug>`，不会解析 `/:year/:month/:title` 一类模板 |
-| abbrlink   | 自定义路径名            | hexo-abbrlink / hexo-addlink。若未写 `pathname` / `slug` / `url`，用此值预填，便于把 `archives/cb933e30.html` 迁成 `/post/cb933e30` |
-| cover      | 题头图                  | 可选。文章页顶部封面，同时作为分享预览图。未写 `cover` 时也会读 `image` |
-| image      | 题头图                  | 未写 `cover` 时用此值预填 |
+```yaml
+---
+title: 夏天的散步
+category: 随笔
+tags: [生活, 散步]
+alias: summer
+date: 2026-06-02T09:00:00+08:00
+updated: 2026-06-04T18:00:00+08:00
+comment: false
+---
+```
 
-选择文件后，会弹出确认窗口（含自定义路径名，可改预填值），您可以在这里继续编辑或修改信息：
+- `pathname`、`slug`、`alias`、`url`、`abbrlink` 按顺序取第一个可用值。`alias` 数组取第一项，`url` 支持单段名称或 `/post/名称`。自定义路径不含斜杠，数据库 ID 由系统分配。
+- `date` 或 `createdAt` 设置创建时间，`updated` 或 `updatedAt` 设置更新时间。ZIP 导入时这两个时间用于新草稿。编辑、发布草稿后相应时间会更新。
+- `comment: false` 或 `comments: false` 关闭单篇评论。`hidden: true` 隐藏文章，`cover` 或 `image` 设置封面。`series` 和 `chapter` 用于专栏和章节顺序。
 
-![信息确认](https://pic.mereith.com/img/1f0d74ef0ac87dd8f4b6e3e65b84bf84.clipboard-2022-08-29.png)
+### 从 GitHub 同步笔记
+
+管理员在「文章管理 → 同步 GitHub 笔记」填写可信的公开仓库（`owner/repo`）、分支、笔记目录和分类。分支填 `HEAD` 使用默认分支。点击「保存并同步」，在「草稿管理」检查结果。开启每小时同步后，取消勾选并点「仅保存」即可暂停。
+
+- 选定目录需包含 1 到 500 个 Markdown 文件，单篇不超过 1 MB。每次最多创建 25 篇，余下的可再次手动同步或等下次定时任务。失败后可从上次成功的文件继续。
+- 文件按路径和内容变化识别。改过的文件会新建草稿，原稿保留。只改图片不会触发同步。更换仓库、分支或目录后会重新导入。
+- 相对图片链接指向当次 GitHub 提交，依赖仓库保持公开。想把图片保存在自己的图床，请改用 ZIP 导入。只同步你信任的内容，检查后再发布。
 
 ## 编辑文章
 

@@ -49,7 +49,7 @@
 
 ## 近期变化
 
-**[v2.7.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.7.1)** 统一了后台、博客默认主题和浏览器标签页的蓝色 V 标志。已自定义的站标、头像和标签页图标保持不变。
+**[v2.8.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.0)** 可以在主题编辑器里预览文章排版、设置侧栏，也能定时把公开 GitHub 仓库里的笔记同步为草稿。
 
 [预览主题](https://vanblog.mereith.com/marketplace/themes) · [更新指南](https://vanblog.mereith.com/guide/update)
 

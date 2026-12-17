@@ -159,7 +159,24 @@ test('public notes and opt-in root pages preserve reserved routes', async ({ pag
   await expect(page.locator('p').filter({ hasText: '旅行短记' })).toBeVisible();
   await page.goto('/moment');
   await expect(page.getByText('旅行短记 <b>text</b>')).toBeVisible();
-  for (const slug of ['now', 'ads.txt', 'admin', 'api', 'post']) {
+  for (const slug of [
+    'now',
+    'ads.txt',
+    'app-ads.txt',
+    'verify_987.txt',
+    'Owner.TXT',
+    'admin-file.txt',
+    'comment-check.txt',
+    'ui-test.txt',
+    'swagger-check.txt',
+    'favicon-proof.txt',
+    'robots.txt',
+    'llms.txt',
+    'llms-full.txt',
+    'admin',
+    'api',
+    'post',
+  ]) {
     const result = await request.post(admin + 'customPage', {
       headers,
       data: {
@@ -170,7 +187,7 @@ test('public notes and opt-in root pages preserve reserved routes', async ({ pag
         shortUrl: true,
       },
     });
-    if (!['now', 'ads.txt'].includes(slug)) {
+    if (!['now', 'ads.txt', 'app-ads.txt', 'verify_987.txt', 'Owner.TXT'].includes(slug)) {
       expect(result.status()).toBe(403);
       continue;
     }
@@ -190,7 +207,7 @@ test('preview and import ZIP drafts, export local images, preserve external URLs
   await page.addInitScript((t) => localStorage.setItem('token', t), token);
   const zip = zipSync({
     '笔记/正文.md': strToU8(
-      '---\ntitle: ZIP chapter\ncover: ./插图.png\n---\n![local](./插图.png)\n![remote](https://example.org/other.png)\n![lost](missing.png)\n<!-- more -->',
+      '---\ntitle: ZIP chapter\nalias: zip-chapter\ncomment: false\nupdated: 2025-02-10T04:00:00Z\ncover: ./插图.png\n---\n![local](./插图.png)\n![remote](https://example.org/other.png)\n![lost](missing.png)\n<!-- more -->',
     ),
     '笔记/插图.png': image,
   });
@@ -206,6 +223,9 @@ test('preview and import ZIP drafts, export local images, preserve external URLs
   const draft = (await (await created).json()).data;
   expect(draft.content).toContain('![local](/static/img/');
   expect(draft.content).toContain('https://example.org/other.png');
+  expect(draft.pathname).toBe('zip-chapter');
+  expect(draft.disableComments).toBe(true);
+  expect(new Date(draft.updatedAt).toISOString()).toBe('2025-02-10T04:00:00.000Z');
   expect(draft.cover).toContain('/static/img/');
   const pub = await request.post(admin + 'draft/publish?id=' + draft.id, { headers, data: {} });
   expect(pub.ok()).toBeTruthy();
@@ -262,6 +282,8 @@ test('100k character paste, edit and read back (#141)', async ({ page, request, 
     await page.locator('[data-testid="codemirror-editor"] .cm-content').first().click();
     await page.evaluate((value) => navigator.clipboard.writeText(value), content);
     await page.keyboard.press('ControlOrMeta+v');
+    await expect(page.getByTestId('long-document')).toBeVisible();
+    await expect(page.getByTestId('markdown-preview')).toHaveCount(0);
     await page.keyboard.insertText('终');
     await expect(page.getByTestId('writing-status')).toContainText('仅存本机');
     await page.getByTestId('editor-save-btn').click();
@@ -270,6 +292,9 @@ test('100k character paste, edit and read back (#141)', async ({ page, request, 
       await (await request.get('/api/admin/draft/' + data.id, { headers: { token } })).json()
     ).data.content;
     expect(saved === content + '终').toBe(true);
+    await page.getByTestId('layout-split-btn').click();
+    await expect(page.getByTestId('markdown-preview')).toContainText('终');
+    await expect(page.getByTestId('long-document')).toHaveCount(0);
   }
 });
 
