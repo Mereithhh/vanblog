@@ -118,6 +118,7 @@ const PostPages = (props: PostPagesProps) => {
         showExpirationReminder={
           props.layoutProps.showExpirationReminder == "true"
         }
+        expirationDays={props.layoutProps.expirationDays}
         copyrightAggreement={props.layoutProps.copyrightAggreement}
         openArticleLinksInNewWindow={
           props.layoutProps.openArticleLinksInNewWindow == "true"

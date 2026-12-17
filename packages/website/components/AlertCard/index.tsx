@@ -1,29 +1,42 @@
+import {
+  articleAlertInstant,
+  isArticleOutdated,
+} from "../../utils/articleFreshness";
 import { daysAgo } from "../../utils/relativeTime";
 import { useLocale } from "../../utils/localeContext";
 
-export default function (props: {
+export default function AlertCard(props: {
   updatedAt: Date;
   createdAt: Date;
   showExpirationReminder?: boolean;
   expirationDays?: number;
 }) {
   const { tf } = useLocale();
-  if (props.showExpirationReminder) {
-    const diff = daysAgo(props.createdAt);
-
-    if (diff > (props.expirationDays || 30)) {
-      return (
-        <div className="warning-card text-gray-600 dark:text-dark">
-          <div>
-            {tf("expirationNotice", {
-              createdDays: diff,
-              updatedDays: daysAgo(props.updatedAt),
-            })}
-          </div>
-        </div>
-      );
-    }
+  if (!props.showExpirationReminder) {
+    return null;
+  }
+  if (
+    !isArticleOutdated(
+      props.updatedAt,
+      props.createdAt,
+      props.expirationDays,
+    )
+  ) {
+    return null;
   }
 
-  return null;
+  const reference = articleAlertInstant(props.updatedAt, props.createdAt);
+  return (
+    <div
+      className="warning-card text-gray-600 dark:text-dark"
+      data-article-outdated=""
+    >
+      <div>
+        {tf("expirationNotice", {
+          createdDays: daysAgo(props.createdAt),
+          updatedDays: daysAgo(reference),
+        })}
+      </div>
+    </div>
+  );
 }

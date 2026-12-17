@@ -229,5 +229,13 @@ describe("sparse siteInfo fields do not crash (#207)", () => {
     expect(author.logoDark).toBe("");
     expect(author.showSubMenu).toBe("false");
     expect(author.showRSS).toBe("true");
+    expect(layout.expirationDays).toBe(30);
+  });
+
+  it("keeps a configured expiration day threshold (#297)", () => {
+    const layout = getLayoutProps(
+      metaOf({ ...completeSiteInfo, expirationDays: 45 }),
+    );
+    expect(layout.expirationDays).toBe(45);
   });
 });
