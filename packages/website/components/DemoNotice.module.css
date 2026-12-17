@@ -1,0 +1,106 @@
+.notice {
+  --ink: #202b3c;
+  --edge: #e2e7ee;
+  --link: #2358bd;
+  --tint: #edf3ff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem 1.5rem;
+  max-width: 48rem;
+  margin: 0 auto 1rem;
+  padding: .875rem 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: .8rem;
+  background: white;
+  color: #556579;
+  font-size: .875rem;
+  line-height: 1.55;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .notice {
+  --ink: #edf1f8;
+  --edge: #2c3441;
+  --link: #accaff;
+  --tint: #243450;
+  background: #191e27;
+  color: #adb9cc;
+}
+
+.release {
+  word-break: normal;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  justify-self: start;
+  color: var(--ink);
+  font-size: .9375rem;
+  font-weight: 550;
+}
+
+.release strong {
+  border-radius: .375rem;
+  padding: .125rem .5rem;
+  background: var(--tint);
+  color: var(--link);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.release:hover span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.login {
+  grid-area: 1 / 2 / 3 / 3;
+  justify-self: end;
+  padding: .5rem .875rem;
+  border-radius: .55rem;
+  border: 1px solid var(--edge);
+  color: var(--link);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.login:hover { background: var(--tint); }
+
+/* Match the Studio feed and navigation as the author column appears. */
+@media (min-width: 1024px) {
+  .notice { max-width: 72rem; }
+}
+
+@media (max-width: 767px) {
+  .notice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
+    margin-bottom: .625rem;
+    padding: .75rem 1rem;
+    font-size: .8125rem;
+  }
+  .release {
+    grid-area: 1 / 1;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: .875rem;
+  }
+  .login {
+    grid-area: 1 / 1;
+    align-self: start;
+    padding: .125rem 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 22rem) {
+  .notice { padding-inline: .75rem; }
+  .release strong { font-size: .75rem; }
+}
+
+@media (max-width: 19rem) {
+  .login { grid-area: auto; justify-self: start; }
+}
