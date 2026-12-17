@@ -11,7 +11,11 @@ test('theme preview, cancel, save and reader widgets on desktop and mobile', asy
 }) => {
   const token = await getAdminToken(request),
     headers = { token };
-  await page.addInitScript((t) => localStorage.setItem('token', t), token);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript((t) => {
+    if (window === window.top) localStorage.setItem('token', t);
+  }, token);
   const active = async () => (await (await request.get('/api/public/theme/active')).json()).data;
   const before = await active();
   const open = async () => {
@@ -135,6 +139,7 @@ test('theme preview, cancel, save and reader widgets on desktop and mobile', asy
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
   } finally {
     await request.put('/api/admin/theme/' + before.themeId, {
       headers,
