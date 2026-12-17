@@ -64,12 +64,16 @@ export function ProfileImage({
   name,
   size,
   className,
+  rounded,
   ...props
 }: Omit<Props, "fallback"> & {
   name: string;
   size: number;
+  rounded?: boolean;
 }) {
   const { t } = useLocale();
+  // The full-width V needs extra space only when cropped to a circle.
+  const avatar = (url?: string) => rounded && url === "/logo.svg" ? "/logo.svg#avatar" : url;
   const letter = Array.from((name || "").trim())[0]?.toUpperCase() || "•";
   const fallback = (
     <span
@@ -87,6 +91,8 @@ export function ProfileImage({
       height={size}
       className={className}
       {...props}
+      src={avatar(props.src)}
+      fallbackSrc={avatar(props.fallbackSrc)}
       fallback={fallback}
     />
   );

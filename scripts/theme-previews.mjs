@@ -59,7 +59,7 @@ const menus = [['首页', '/'], ['标签', '/tag'], ['分类', '/category'], ['�
   .map(([name, value], id) => ({ id, name, value, level: 0 }));
 const router = { asPath: '/', pathname: '/', events: { on() {}, off() {} } };
 const logo = 'data:image/svg+xml;base64,' +
-  readFileSync(join(root, 'packages/website/public/logo.svg')).toString('base64');
+  readFileSync(join(root, 'packages/website/public/logo.svg')).toString('base64') + '#avatar';
 const entries = BUILTIN_THEMES.map(theme => {
   const id = theme.themeId;
   const academic = id === 'research-folio';

@@ -8,6 +8,21 @@ const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
 const brand = /AI-native blog\b/i;
 
+// The docs, dashboard and reader ship independently, but share the README mark.
+const logo = read('img/logo.svg');
+const strokes = [...logo.matchAll(/<path\b[^>]*\bd="([^"]+)"/g)].map(match => match[1]);
+check(strokes.length > 0, 'img/logo.svg must include the VanBlog mark');
+for (const [app, component] of [
+  ['docs', 'src/components/Navbar.tsx'],
+  ['packages/admin', 'src/components/Layout/AppShell.tsx'],
+  ['packages/website', 'components/NavBar/EditionHeader.tsx'],
+]) {
+  const header = read(app + '/' + component);
+  check(strokes.every(d => header.includes(`d="${d}"`)), app + ' navigation differs from img/logo.svg');
+  check(read(app + '/public/logo.svg') === logo, app + ' logo differs from img/logo.svg');
+  check(read(app + '/public/logo-16.svg') === read('docs/public/logo-16.svg'), app + ' tab icon differs from docs');
+}
+
 function identity(source, text) {
   check(brand.test(text), source + ' must identify VanBlog as an AI-native blog');
 }

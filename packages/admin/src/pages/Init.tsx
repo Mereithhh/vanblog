@@ -45,7 +45,7 @@ export default function InitPage() {
           baseUrl: baseUrl.trim(),
           siteLogo: '/logo.svg',
           authorLogo: '/logo.svg',
-          favicon: '/logo.svg',
+          favicon: '/logo-16.svg',
         },
       });
       if (res?.statusCode === 200) {

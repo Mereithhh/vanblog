@@ -48,7 +48,7 @@ export default function AuthorCard(props: { option: AuthorCardProps; studio?: bo
       <div className="author-panel bg-white card-shadow dark:bg-dark dark:card-shadow-dark">
         {cover && <div className="author-art"><CoverArt variant={cover} seed={0} /></div>}
         <div className="author-intro">
-          <ProfileImage name={author} size={props.studio ? 80 : 68} className="author-avatar"
+          <ProfileImage name={author} size={props.studio ? 80 : 68} className="author-avatar" rounded
             src={logoUrl} fallbackSrc={logoUrl === logoDark && logo ? logo : siteLogo} zoom />
           <strong>{author}</strong>
           {desc && <p>{desc}</p>}
