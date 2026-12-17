@@ -87,6 +87,8 @@ async function prepareSamples(layout, articles) {
 }
 
 const entries = [];
+// Check the official demo separately so release notices never enter the public theme previews.
+const demoHomes = new Map();
 for (const theme of BUILTIN_THEMES) {
   const id = theme.themeId;
   const academic = id === 'research-folio';
@@ -117,6 +119,14 @@ for (const theme of BUILTIN_THEMES) {
   );
   const { cards, post } = await prepareSamples(layoutProps, articles);
   const home = render(Home, { authorCardProps, currPage: 1, articles: cards });
+  const demo = render(Home, {
+    layoutProps: { ...layoutProps, demo: true, baseUrl: 'https://blog-demo.mereith.com' },
+    authorCardProps, currPage: 1, articles: cards,
+  });
+  assert(!home.includes('data-release-bar') && !home.includes('class="demo-login"'), id);
+  assert(demo.includes('data-release-bar') && demo.indexOf('data-release-bar') < demo.indexOf('id="nav"'), id);
+  assert(demo.includes('class="demo-login"') && !demo.includes('demo / demo'), id);
+  demoHomes.set(id, demo);
   const reader = render(Reader, { ...post, layoutProps, author, pay: [], payDark: [], showSubMenu: 'false' });
   for (const html of [home, reader]) {
     assert(html.includes('data-vanblog-theme="' + id + '"') && html.includes(articles[0].title), id);
@@ -157,6 +167,19 @@ if (process.argv.includes('--screenshots')) {
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     for (const entry of entries) {
+      await page.setContent(preview({ ...entry, home: demoHomes.get(entry.id) }, 'home', 'dark', styles));
+      for (const width of [390, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const fits = await page.evaluate(() => {
+          const rect = selector => document.querySelector(selector).getBoundingClientRect();
+          const bar = rect('[data-release-bar]');
+          const nav = rect('#nav');
+          const action = rect(innerWidth < 1024 ? 'button[aria-controls="nav-mobile"]' : '.demo-login');
+          return bar.top === 0 && bar.height > 0 && (bar.bottom <= nav.top || bar.left >= nav.right) &&
+            action.width > 0 && action.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1;
+        });
+        assert(fits, entry.id + ' demo header at ' + width);
+      }
       for (const mode of ['light', 'dark']) {
         await page.setContent(preview(entry, 'home', mode, styles));
         await page.locator('main').waitFor();

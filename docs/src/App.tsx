@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ReleaseBar, releasePath } from '../../packages/website/components/ReleaseBar';
 import { Navbar } from './components/Navbar';
 import { SearchModal } from './components/SearchModal';
 import { DocsPage } from './pages/DocsPage';
@@ -13,6 +14,7 @@ import { findDocByPath } from './lib/docsRegistry';
 function AppShell() {
   const location = useLocation();
   const isEn = location.pathname === '/en' || location.pathname.startsWith('/en/');
+  const home = ['/', '/index.html', '/en', '/en/', '/en/index.html'].includes(location.pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [dark, setDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
@@ -57,6 +59,13 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {home && (
+        <ReleaseBar
+          href={(isEn ? '/en' : '') + releasePath}
+          label={isEn ? 'Faster mobile reading' : '打开就能读，手机菜单也更快了'}
+          closeLabel={isEn ? 'Dismiss update' : '关闭更新提示'}
+        />
+      )}
       <Navbar
         isEn={isEn}
         dark={dark}

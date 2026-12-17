@@ -1,4 +1,6 @@
-import { DemoNotice } from "../components/DemoNotice";
+import { isOfficialDemo } from "../utils/officialDemo";
+import { DemoNotice, DemoRelease } from "../components/DemoNotice";
+import { resolveHeader } from "../components/NavBar/EditionHeader";
 import AuthorCard, { AuthorCardProps } from "../components/AuthorCard";
 import Layout from "../components/Layout";
 import PageNav from "../components/PageNav";
@@ -25,6 +27,9 @@ const Home = (props: IndexPageProps) => {
   const isCustomShell = shell !== "classic";
   const isHeadlessCms = Boolean(props.layoutProps.headlessCmsMode);
 
+  const showNotice = props.layoutProps.demo && !isHeadlessCms && props.currPage === 1;
+  const official = isOfficialDemo(props.layoutProps.baseUrl);
+
   const pageNav = (
     <PageNav
       total={props.authorCardProps.postNum}
@@ -38,6 +43,9 @@ const Home = (props: IndexPageProps) => {
   return (
     <Layout
       journalHome={!props.layoutProps.headlessCmsMode}
+      announcement={showNotice && official && (
+        <DemoRelease sidebar={resolveHeader(props.layoutProps.activeThemeLayout) === "sidebar"} />
+      )}
       option={props.layoutProps}
       title={props.layoutProps.siteName}
       sideBar={
@@ -52,7 +60,7 @@ const Home = (props: IndexPageProps) => {
           content={getArticlesKeyWord(props.articles).join(",")}
         ></meta>
       </Head>
-      {props.layoutProps.demo && !isHeadlessCms && props.currPage === 1 && <DemoNotice baseUrl={props.layoutProps.baseUrl} />}
+      {showNotice && !official && <DemoNotice />}
       {isHeadlessCms ? (
         <HeadlessCmsLanding option={props.layoutProps} />
       ) : isCustomShell ? (

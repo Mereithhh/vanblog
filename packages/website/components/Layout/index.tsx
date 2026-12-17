@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { isOfficialDemo } from "../../utils/officialDemo";
 import { inlineStyle } from "../../utils/inlineStyle";
 import BackToTopBtn from "../BackToTop";
 import NavBar from "../NavBar";
@@ -84,8 +85,10 @@ export default function (props: {
   description?: string;
   sideBar: any;
   journalHome?: boolean;
+  announcement?: React.ReactNode;
   children: any;
 }) {
+  const demoLogin = Boolean(props.option.demo && !props.option.headlessCmsMode && isOfficialDemo(props.option.baseUrl));
   const [isOpen, setIsOpen] = useState(false);
   const { current } = useRef({ hasInit: false });
   const [theme, setTheme] = useState<RealThemeType>("auto-light");
@@ -197,6 +200,7 @@ export default function (props: {
         }}
       >
         <Toaster />
+        {props.announcement}
         <NavBar
           layout={props.option.activeThemeLayout}
           journalHome={props.journalHome}
@@ -209,6 +213,7 @@ export default function (props: {
           showSubMenu={props.option.showSubMenu}
           headerLeftContent={props.option.headerLeftContent}
           subMenuOffset={props.option.subMenuOffset}
+          demoLogin={demoLogin}
           showAdminButton={props.option.showAdminButton}
           menus={props.option.menus}
           siteName={props.option.siteName}
@@ -222,6 +227,7 @@ export default function (props: {
         <NavBarMobile
           isOpen={isOpen}
           setIsOpen={setIsOpen}
+          demoLogin={demoLogin}
           showAdminButton={props.option.showAdminButton}
           siteName={props.option.siteName}
           logo={props.option.logo}

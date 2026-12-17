@@ -430,3 +430,33 @@ html body #nav.edition {
   [data-header="sidebar"] .nav-children::before { display: none; }
   [data-header="sidebar"] .nav-children li:hover { background: #ffffff25; }
 }
+
+/* Only the public demo replaces the admin icon with a labelled action. */
+#nav .demo-login {
+  display: none;
+  width: auto;
+  min-height: 2.25rem;
+  padding: .4rem .75rem;
+  margin-left: .25rem;
+  border: 1px solid #d5e5ff;
+  border-radius: .55rem;
+  background: #edf3ff;
+  color: #2358bd;
+  white-space: nowrap;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#nav[data-header="classic"] .demo-login { align-self: center; margin-right: 1rem; }
+.dark #nav .demo-login {
+  background: #23324d;
+  border-color: #314666;
+  color: #bad2ff;
+}
+@media (min-width: 1024px) {
+  #nav .demo-login { display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (min-width: 1280px) {
+  [data-header="sidebar"] .nav-action[data-demo-tools] { flex-wrap: wrap; width: 100%; }
+  #nav[data-header="sidebar"] .demo-login { margin: .5rem 0 0; width: 100%; }
+}

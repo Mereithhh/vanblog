@@ -173,8 +173,8 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           }
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
-          await expect(page.locator('.studio-release')).toContainText(version);
-          await expect(page.locator('.studio-release')).toHaveAttribute('href', prefix + '/blog/vanblog-2-8-1');
+          await expect(page.locator('[data-release-bar] a')).toContainText(version);
+          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-8-1');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
@@ -206,6 +206,19 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           document.documentElement.clientWidth), route + ' ' + width).toBeLessThanOrEqual(1);
       }
     }
+    // Dismiss once across languages. A different release should still be shown.
+    await page.goto('https://docs.vanblog.test/');
+    const bar = page.locator('[data-release-bar]');
+    await expect(bar).toBeVisible();
+    expect(await bar.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('header')!.getBoundingClientRect().top)).toBe(true);
+    await bar.getByRole('button', { name: '关闭更新提示' }).click();
+    await expect(bar).toHaveCount(0);
+    await page.goto('https://docs.vanblog.test/en/');
+    await expect(page.locator('header')).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await page.evaluate(() => localStorage.setItem('vanblog.dismissedRelease', 'v0.1.0'));
+    await page.reload();
+    await expect(bar.getByRole('button', { name: 'Dismiss update' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
