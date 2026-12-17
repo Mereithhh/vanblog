@@ -409,14 +409,14 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   },
   {
     name: 'update_menus',
-    description: '更新站点顶部导航栏菜单列表（传入完整 menus 数组，支持 children 下拉子菜单），自动触发 ISR。',
+    description: '先用 get_menus 读取完整菜单，保留未修改的子项和隐藏项，再提交完整 data 数组。支持 children 子菜单和 hidden 隐藏，自动刷新前台。',
     inputSchema: {
       type: 'object',
       required: ['data'],
       properties: {
         data: {
           type: 'array',
-          description: '菜单项数组，每项包含 id, name, value (路径或URL), level (0), 可选 children 子菜单数组',
+          description: '完整菜单数组。一级 level 为 0，二级为 1。各级可设 hidden，隐藏父项会一起隐藏子项。',
           items: {
             type: 'object',
             properties: {
@@ -424,7 +424,8 @@ export const MCP_TOOLS: McpToolDefinition[] = [
               name: { type: 'string' },
               value: { type: 'string' },
               level: { type: 'number' },
-              children: { type: 'array', items: { type: 'object' } },
+              hidden: { type: 'boolean' },
+              children: { type: 'array', items: { type: 'object', description: '二级菜单，包含 id, name, value, level, hidden' } },
             },
           },
         },

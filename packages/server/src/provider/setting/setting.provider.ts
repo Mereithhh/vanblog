@@ -16,6 +16,8 @@ import { SettingDocument } from 'src/scheme/setting.schema';
 import { PicgoProvider } from '../static/picgo.provider';
 import { encode } from 'js-base64';
 import { defaultMenu, MenuItem } from 'src/types/menu.dto';
+import { mergeWebhookSettings } from 'src/utils/notificationWebhook';
+import { normalizeMenu } from 'src/utils/menu';
 import { MetaProvider } from '../meta/meta.provider';
 import { parseHtmlToHeadTagArr } from 'src/utils/htmlParser';
 import { isForceLoginCommentEnabled } from 'src/utils/walineLogin';
@@ -86,13 +88,15 @@ export class SettingProvider {
   async getMenuSetting(): Promise<any> {
     const res = await this.settingModel.findOne({ type: 'menu' }).exec();
     if (res) {
-      return res?.value;
+      const setting = res.value as MenuSetting;
+      return { ...setting, data: normalizeMenu(setting?.data) };
     }
     return null;
   }
   async updateMenuSetting(dto: MenuSetting) {
+    const data = normalizeMenu(dto?.data, true);
     const oldValue = await this.getMenuSetting();
-    const newValue = { ...oldValue, ...dto };
+    const newValue = { ...oldValue, ...dto, data };
     if (!oldValue) {
       return await this.settingModel.create({
         type: 'menu',
@@ -262,7 +266,7 @@ export class SettingProvider {
       dto && Object.prototype.hasOwnProperty.call(dto, 'forceLoginComment')
         ? isForceLoginCommentEnabled(dto.forceLoginComment)
         : isForceLoginCommentEnabled(oldValue?.forceLoginComment);
-    const newValue = { ...oldValue, ...dto, forceLoginComment };
+    const newValue = mergeWebhookSettings(oldValue, { ...dto, forceLoginComment }, 'webhook');
     if (!oldValue) {
       return await this.settingModel.create({
         type: 'waline',
@@ -317,12 +321,13 @@ export class SettingProvider {
     const r = await this.settingModel.findOne({ type: 'menu' });
     if (!r) {
       // 没有的话需要清洗
-      const toInsert: MenuItem[] = defaultMenu;
+      const toInsert: MenuItem[] = [...defaultMenu];
       const meta = await this.metaProvider.getAll();
-      const oldMenus = meta.menus;
+      const oldMenus = normalizeMenu(meta?.menus as MenuItem[]);
       const d = Date.now();
       oldMenus.forEach((item: any, index: number) => {
         toInsert.push({
+          ...item,
           id: d + index,
           level: 0,
           name: item.name,

@@ -1,4 +1,5 @@
 import { rejectDemoWrite } from 'src/utils/demo';
+import { normalizeMenu, publicMenu } from 'src/utils/menu';
 import { Body, Controller, Get, Post, Put, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
@@ -81,10 +82,11 @@ export class PublicCmsController {
 
   @Get('export')
   async exportBundle(@Res() res: Response) {
-    const [meta, cms, articles] = await Promise.all([
+    const [meta, cms, articles, menuSetting] = await Promise.all([
       this.metaProvider.getAll(),
       this.settingProvider.getCmsSetting(),
       this.getSafePublicArticles(),
+      this.settingProvider.getMenuSetting(),
     ]);
     const siteInfo: any = meta?.siteInfo || {};
     const categories = Array.from(new Set(articles.map((a: any) => a.category).filter(Boolean)));
@@ -114,7 +116,7 @@ export class PublicCmsController {
         about: meta?.about || { content: '' },
         links: meta?.links || [],
         socials: meta?.socials || [],
-        menus: meta?.menus || [],
+        menus: publicMenu(menuSetting?.data ?? normalizeMenu(meta?.menus)),
         categories,
         tags,
         articles: articles.map((a: any) => ({

@@ -14,7 +14,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { Model } from 'mongoose';
-import { postNotificationWebhook } from 'src/utils/notificationWebhook';
+import { postNotificationWebhook, isRobotWebhook, WebhookOptions } from 'src/utils/notificationWebhook';
 import { authorAddresses, sendCommentMail } from './comment.notifications';
 import { MongoClient } from 'mongodb';
 import { ArticleDocument } from 'src/scheme/article.schema';
@@ -55,7 +55,7 @@ export interface CreateCommentInput {
   rid?: number;
 }
 
-export interface CommentRuntimeSetting {
+export interface CommentRuntimeSetting extends WebhookOptions {
   forceLoginComment: boolean;
   commentAudit: boolean;
   requireEmail: boolean;
@@ -183,6 +183,9 @@ export class CommentProvider {
       meta,
       requiredMeta,
       webhook: String(raw.webhook || '').trim(),
+      webhookProvider: raw.webhookProvider,
+      webhookKeyword: raw.webhookKeyword,
+      webhookSecret: raw.webhookSecret,
       smtpEnabled: Boolean(raw['smtp.enabled'] === true || raw['smtp.enabled'] === 'true'),
       smtpHost: String(raw['smtp.host'] || '').trim(),
       smtpPort: Number(raw['smtp.port'] ?? 465),
@@ -683,7 +686,7 @@ export class CommentProvider {
           },
           reply: null,
         },
-      });
+      }, cfg, siteInfo?.baseUrl);
     }
     throw new BadRequestException('请选择 SMTP 或 Webhook');
   }
@@ -695,7 +698,7 @@ export class CommentProvider {
     replyOnly = false,
   ) {
     if (comment.status === 'spam') return;
-    if (!replyOnly) this.dispatchCommentHooks(comment);
+    if (!replyOnly) this.dispatchCommentHooks(comment, cfg);
     if (!cfg.webhook && !cfg.smtpEnabled) return;
     const siteInfo = await this.metaProvider.getSiteInfo();
     const siteName = siteInfo?.siteName || 'VanBlog';
@@ -717,7 +720,7 @@ export class CommentProvider {
           },
           reply: parent ? { id: parent.id, nick: parent.nick, comment: parent.rawComment } : null,
         },
-      }).catch((err) => this.logger.warn(err.message));
+      }, cfg, baseUrl).catch((err) => this.logger.warn(err.message));
     }
     if (!cfg.smtpEnabled) return;
     const nick = escapeCommentHtml(comment.nick);
@@ -748,7 +751,7 @@ export class CommentProvider {
     }
   }
 
-  private dispatchCommentHooks(comment: CommentDocument) {
+  private dispatchCommentHooks(comment: CommentDocument, cfg: CommentRuntimeSetting) {
     const payload = {
       comment: {
         id: comment.id,
@@ -762,8 +765,11 @@ export class CommentProvider {
     this.pipelineProvider
       ?.dispatchEvent('afterComment', payload)
       .catch(() => this.logger.warn('Comment pipeline failed'));
+    // Keep the two legacy JSON event types distinct, but avoid posting the
+    // same human-readable alert twice when both settings name the same bot.
+    const directRobot = isRobotWebhook(cfg.webhook, cfg.webhookProvider);
     this.pluginProvider
-      ?.runHook('afterComment', payload)
+      ?.runHook('afterComment', payload, undefined, directRobot ? cfg.webhook : undefined)
       .catch(() => this.logger.warn('Comment plugin dispatch failed'));
   }
 

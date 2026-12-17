@@ -1,4 +1,5 @@
 import { isDemoSite } from 'src/utils/demo';
+import { normalizeMenu, publicMenu } from 'src/utils/menu';
 import { Body, Controller, Get, Optional, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -205,7 +206,8 @@ export class PublicController {
     const meta = await this.metaProvider.getAll();
     const metaDoc = (meta as any)?._doc || meta;
     const categories = await this.categoryProvider.getPublicCategoryNames();
-    const { data: menus } = await this.settingProvider.getMenuSetting();
+    const menuSetting = await this.settingProvider.getMenuSetting();
+    const menus = publicMenu(menuSetting?.data ?? normalizeMenu(metaDoc?.menus));
     const totalArticles = await this.articleProvider.getTotalNum(false);
     const totalWordCount = await this.metaProvider.getTotalWords();
     const LayoutSetting = await this.settingProvider.getLayoutSetting();
@@ -228,6 +230,7 @@ export class PublicController {
         ...metaDoc,
         siteInfo,
         categories,
+        menus,
       },
       menus,
       totalArticles,

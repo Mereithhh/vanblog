@@ -7,7 +7,8 @@ import { PluginDocument } from 'src/scheme/plugin.schema';
 import { Article } from 'src/scheme/article.schema';
 import { CategoryDocument } from 'src/scheme/category.schema';
 import { isArticleProtected, withoutArticleSecrets } from 'src/utils/articleAccess';
-import { postNotificationWebhook } from 'src/utils/notificationWebhook';
+import { isRobotWebhook, mergeWebhookSettings, postNotificationWebhook } from 'src/utils/notificationWebhook';
+import { MetaProvider } from '../meta/meta.provider';
 import { ISRProvider } from '../isr/isr.provider';
 
 export type PluginHookName =
@@ -27,7 +28,11 @@ function safeJson(obj: any): string {
 // Omit tokens and endpoints instead of overwriting them in partial config updates.
 export function publicPluginConfig(plugin: Pick<PluginDocument, 'pluginId' | 'config'>) {
   const config = { ...plugin.config };
-  if (plugin.pluginId === 'vanblog-webhook-notifier') delete config.webhookUrl;
+  if (plugin.pluginId === 'vanblog-webhook-notifier') {
+    delete config.webhookUrl;
+    delete config.webhookSecret;
+    delete config.webhookKeyword;
+  }
   if (plugin.pluginId === 'vanblog-sitemap-ping') {
     delete config.indexNowKey;
     delete config.endpointUrl;
@@ -560,7 +565,7 @@ export const BUILTIN_PLUGINS = [
   {
     pluginId: 'vanblog-webhook-notifier',
     name: '新文章和评论通知',
-    version: '1.1.0',
+    version: '1.2.0',
     author: 'Mereith',
     description: '发布文章或收到评论时，向指定的通知地址（Webhook）发送消息。',
     enabled: false,
@@ -592,6 +597,9 @@ export const BUILTIN_PLUGINS = [
           type: 'string',
           default: '',
         },
+        { key: 'webhookProvider', label: '消息格式', labelEn: 'Message format', labelTw: '訊息格式', type: 'string', default: 'auto' },
+        { key: 'webhookKeyword', label: '关键词', labelEn: 'Keyword', labelTw: '關鍵字', type: 'string', default: 'VanBlog' },
+        { key: 'webhookSecret', label: '加签密钥', labelEn: 'Signing secret', labelTw: '簽章密鑰', type: 'password', default: '' },
         {
           key: 'notifyOnArticle',
           label: '发布文章时推送',
@@ -610,7 +618,7 @@ export const BUILTIN_PLUGINS = [
         },
       ],
     },
-    config: { webhookUrl: '', notifyOnArticle: true, notifyOnComment: true },
+    config: { webhookUrl: '', webhookProvider: 'auto', notifyOnArticle: true, notifyOnComment: true },
     script: '',
   },
 ];
@@ -623,6 +631,7 @@ export class PluginProvider {
     @InjectModel('Plugin') private readonly pluginModel: Model<PluginDocument>,
     @Optional() private readonly isrProvider?: ISRProvider,
     @Optional() @InjectModel('Category') private readonly categoryModel?: Model<CategoryDocument>,
+    @Optional() private readonly metaProvider?: MetaProvider,
   ) {}
 
   async ensureBuiltinPlugins() {
@@ -686,7 +695,11 @@ export class PluginProvider {
     }
     const update: Record<string, any> = { updatedAt: new Date() };
     if (typeof patch.enabled === 'boolean') update.enabled = patch.enabled;
-    if (patch.config !== undefined) update.config = { ...(target.config || {}), ...patch.config };
+    if (patch.config !== undefined) {
+      update.config = pluginId === 'vanblog-webhook-notifier'
+        ? mergeWebhookSettings(target.config, patch.config, 'webhookUrl')
+        : { ...(target.config || {}), ...patch.config };
+    }
     if (patch.script !== undefined) update.script = patch.script;
     if (patch.manifest !== undefined)
       update.manifest = { ...(target.manifest || {}), ...patch.manifest };
@@ -859,7 +872,7 @@ export class PluginProvider {
     }).catch(() => this.logger.warn('Failed to dispatch backup hooks'));
   }
 
-  async runHook(hook: PluginHookName, payload: Record<string, any> = {}, target?: PluginDocument) {
+  async runHook(hook: PluginHookName, payload: Record<string, any> = {}, target?: PluginDocument, commentRobotUrl?: string) {
     const plugins = target ? [target] : await this.listPlugins();
     const enabled = plugins.filter((p) => p.enabled);
     const results: Array<{
@@ -878,17 +891,23 @@ export class PluginProvider {
           const url = String(plugin.config?.webhookUrl || '').trim();
           const shouldSend =
             url &&
+            !(url === commentRobotUrl && isRobotWebhook(url, plugin.config?.webhookProvider)) &&
             ((hook === 'afterCreateArticle' && plugin.config?.notifyOnArticle !== false) ||
               (hook === 'afterComment' && plugin.config?.notifyOnComment !== false));
           if (shouldSend) {
             const data = payload.article
               ? { ...payload, article: withoutArticleSecrets(payload.article, true) }
               : payload;
+            const site = await this.metaProvider?.getSiteInfo().catch(() => null);
+            const category = payload.article?.category
+              ? await this.categoryModel?.findOne({ name: payload.article.category }).exec()
+              : null;
+            const allowLink = !category?.hidden && !isArticleProtected(payload.article, category);
             await postNotificationWebhook(url, {
               event: hook,
               data,
               timestamp: new Date().toISOString(),
-            });
+            }, plugin.config, allowLink ? site?.baseUrl : undefined);
           }
           results.push({
             pluginId: plugin.pluginId,

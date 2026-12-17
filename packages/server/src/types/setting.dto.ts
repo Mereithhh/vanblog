@@ -1,4 +1,5 @@
 import { MenuItem } from './menu.dto';
+import type { WebhookOptions } from 'src/utils/notificationWebhook';
 
 export const defaultStaticSetting: StaticSetting = {
   storageType: 'local',
@@ -27,6 +28,7 @@ export type SettingValue =
   | WalineSetting
   | LayoutSetting
   | VersionSetting
+  | MenuSetting
   | ISRSetting;
 
 export interface ISRSetting {
@@ -69,7 +71,7 @@ export interface HeadTag {
   conent: string;
 }
 
-export interface WalineSetting {
+export interface WalineSetting extends WebhookOptions {
   'smtp.enabled': boolean;
   'smtp.port': number;
   'smtp.host': string;

@@ -145,7 +145,11 @@ export function buildAdminWebMcpTools(): AdminWebMcpTool[] {
       annotations: { readOnlyHint: false },
       execute: async (args) => {
         const res = await api.updatePlugin(String(args.pluginId), { enabled: Boolean(args.enabled) });
-        return textResult(res);
+        return textResult({
+          statusCode: res.statusCode,
+          message: res.message,
+          data: res.data && { pluginId: res.data.pluginId, enabled: res.data.enabled },
+        });
       },
     },
     {

@@ -14,6 +14,7 @@ import {
   TabsTrigger,
 } from '@/components/ui';
 import { api } from '@/lib/api';
+import { MenuEditor, type MenuItem } from '@/components/MenuEditor';
 import { useAdminLocale } from '@/lib/i18n';
 
 const BUILTIN_SOCIAL_OPTIONS = [
@@ -32,12 +33,11 @@ export default function DataManagePage() {
   const [tags, setTags] = useState<string[]>([]);
   const [links, setLinks] = useState<any[]>([]);
   const [socials, setSocials] = useState<any[]>([]);
-  const [menus, setMenus] = useState<any[]>([]);
+  const [menus, setMenus] = useState<MenuItem[] | null>(null);
 
   const [newCat, setNewCat] = useState('');
   const [newLink, setNewLink] = useState({ name: '', url: '', desc: '', logo: '' });
   const [newSocial, setNewSocial] = useState({ type: 'github', value: '', label: '' });
-  const [newMenu, setNewMenu] = useState({ name: '', value: '' });
 
   const loadAll = async () => {
     const [cRes, tRes, lRes, sRes, mRes] = await Promise.all([
@@ -52,7 +52,7 @@ export default function DataManagePage() {
     setLinks(Array.isArray(lRes?.data) ? lRes.data : []);
     setSocials(Array.isArray(sRes?.data) ? sRes.data : []);
     const menuData = mRes?.data?.data || mRes?.data;
-    setMenus(Array.isArray(menuData) ? menuData : []);
+    setMenus(mRes?.statusCode === 200 ? (Array.isArray(menuData) ? menuData : []) : null);
   };
 
   useEffect(() => {
@@ -75,29 +75,6 @@ export default function DataManagePage() {
     }
   };
 
-  const saveMenus = async (next: any[], msg = '导航菜单已保存') => {
-    const normalized = next.map((item, idx) => ({
-      ...item,
-      id: idx,
-      level: item.level ?? 0,
-    }));
-    const res = await api.updateMenu({ data: normalized });
-    if (res?.statusCode === 200) {
-      setMenus(normalized);
-      toast.success(msg);
-    } else {
-      toast.error(res?.message || '菜单保存失败');
-    }
-  };
-
-  const moveMenu = async (idx: number, dir: -1 | 1) => {
-    const target = idx + dir;
-    if (target < 0 || target >= menus.length) return;
-    const next = [...menus];
-    [next[idx], next[target]] = [next[target], next[idx]];
-    await saveMenus(next, '导航顺序已更新');
-  };
-
   return (
     <div className="space-y-4">
       <div>
@@ -113,7 +90,7 @@ export default function DataManagePage() {
           <TabsTrigger value="tags">标签 ({tags.length})</TabsTrigger>
           <TabsTrigger value="links">友链 ({links.length})</TabsTrigger>
           <TabsTrigger value="socials">社交媒体 ({socials.length})</TabsTrigger>
-          <TabsTrigger value="menus">导航菜单 ({menus.length})</TabsTrigger>
+          <TabsTrigger value="menus">{t('navMenus')} ({menus?.length ?? '–'})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="categories" className="space-y-3">
@@ -463,82 +440,11 @@ export default function DataManagePage() {
         </TabsContent>
 
         <TabsContent value="menus" className="space-y-3">
-          <Card className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Input
-              placeholder="菜单名称（如：分类 / 专栏）"
-              value={newMenu.name}
-              onChange={(e) => setNewMenu({ ...newMenu, name: e.target.value })}
-            />
-            <Input
-              placeholder="跳转路径或链接（如 /category 或 https://...）"
-              value={newMenu.value}
-              onChange={(e) => setNewMenu({ ...newMenu, value: e.target.value })}
-            />
-            <Button
-              onClick={async () => {
-                if (!newMenu.name.trim() || !newMenu.value.trim()) {
-                  toast.error('请填写菜单名称和路径');
-                  return;
-                }
-                const next = [
-                  ...menus,
-                  { id: menus.length, name: newMenu.name.trim(), value: newMenu.value.trim(), level: 0 },
-                ];
-                await saveMenus(next, '菜单项已添加');
-                setNewMenu({ name: '', value: '' });
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              添加菜单项
-            </Button>
-          </Card>
-
-          <Card className="divide-y divide-border">
-            {menus.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground">暂无自定义菜单</div>
-            ) : (
-              menus.map((m, idx) => (
-                <div
-                  key={`${m.name}-${m.value}-${idx}`}
-                  className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <span className="font-medium text-sm">{m.name}</span>
-                    <span className="ml-2 font-mono text-muted-foreground">{m.value}</span>
-                    {Array.isArray(m.children) && m.children.length > 0 && (
-                      <Badge variant="secondary" className="ml-2 text-[10px]">
-                        {m.children.length} 子项
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button size="icon" variant="ghost" disabled={idx === 0} onClick={() => moveMenu(idx, -1)}>
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      disabled={idx === menus.length - 1}
-                      onClick={() => moveMenu(idx, 1)}
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={async () => {
-                        if (!window.confirm(`确定删除菜单项「${m.name}」？`)) return;
-                        const next = menus.filter((_, i) => i !== idx);
-                        await saveMenus(next, '菜单项已删除');
-                      }}
-                    >
-                      <Trash2 className="h-3.5 w-3.5 text-red-500" />
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
-          </Card>
+          {menus ? (
+            <MenuEditor items={menus} onChange={setMenus} />
+          ) : (
+            <Button variant="outline" onClick={loadAll}>{t('menuReload')}</Button>
+          )}
         </TabsContent>
       </Tabs>
     </div>

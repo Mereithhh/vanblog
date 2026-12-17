@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/plugins",
-  "updatedAt": "2026-12-17T01:59:36.785Z",
+  "updatedAt": "2026-12-17T10:53:59.946Z",
   "count": 12,
   "plugins": [
     {
@@ -585,7 +585,7 @@
     {
       "pluginId": "vanblog-webhook-notifier",
       "name": "新文章和评论通知",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "Mereith",
       "description": "发布文章或收到评论时，向指定的通知地址（Webhook）发送消息。",
       "builtin": true,
@@ -622,6 +622,30 @@
             "default": ""
           },
           {
+            "key": "webhookProvider",
+            "label": "消息格式",
+            "labelEn": "Message format",
+            "labelTw": "訊息格式",
+            "type": "string",
+            "default": "auto"
+          },
+          {
+            "key": "webhookKeyword",
+            "label": "关键词",
+            "labelEn": "Keyword",
+            "labelTw": "關鍵字",
+            "type": "string",
+            "default": "VanBlog"
+          },
+          {
+            "key": "webhookSecret",
+            "label": "加签密钥",
+            "labelEn": "Signing secret",
+            "labelTw": "簽章密鑰",
+            "type": "password",
+            "default": ""
+          },
+          {
             "key": "notifyOnArticle",
             "label": "发布文章时推送",
             "labelEn": "Notify on Article Publish",
@@ -641,6 +665,7 @@
       },
       "config": {
         "webhookUrl": "",
+        "webhookProvider": "auto",
         "notifyOnArticle": true,
         "notifyOnComment": true
       },

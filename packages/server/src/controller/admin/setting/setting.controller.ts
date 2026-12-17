@@ -1,4 +1,5 @@
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
+import { webhookSettingsForAdmin } from 'src/utils/notificationWebhook';
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
 
 import { ApiTags } from '@nestjs/swagger';
@@ -41,11 +42,11 @@ export class SettingController {
   @Put('waline')
   async updateWalineSetting(@Body() body: WalineSetting) {
     rejectDemoWrite();
-    const res = await this.settingProvider.updateWalineSetting(body);
+    await this.settingProvider.updateWalineSetting(body);
     await this.walineProvider.restart('更新 waline 设置，');
     return {
       statusCode: 200,
-      data: res,
+      data: { saved: true },
     };
   }
   @Get('waline')
@@ -59,7 +60,7 @@ export class SettingController {
     const res = await this.settingProvider.getWalineSetting();
     return {
       statusCode: 200,
-      data: res,
+      data: webhookSettingsForAdmin(res),
     };
   }
   @Put('layout')
