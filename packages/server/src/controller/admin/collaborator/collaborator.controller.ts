@@ -1,6 +1,6 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { config } from 'src/config';
 
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
@@ -46,12 +46,7 @@ export class CollaboratorController {
   }
   @Delete('/:id')
   async deleteCollaboratorById(@Param('id') id: number) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.userProvider.deleteCollaborator(id);
     await this.tokenProvider.disableAllCollaborator();
     return {
@@ -61,12 +56,7 @@ export class CollaboratorController {
   }
   @Post()
   async createCollaborator(@Body() dto: Collaborator) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.userProvider.createCollaborator(dto);
     return {
       statusCode: 200,
@@ -75,12 +65,7 @@ export class CollaboratorController {
   }
   @Put()
   async updateCollaborator(@Body() dto: Collaborator) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.userProvider.updateCollaborator(dto);
     await this.tokenProvider.disableAllCollaborator();
     return {

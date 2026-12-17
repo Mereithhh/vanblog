@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
   Controller,
@@ -20,7 +21,6 @@ import { ArticleProvider } from 'src/provider/article/article.provider';
 import { DraftProvider } from 'src/provider/draft/draft.provider';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
-import { config } from 'src/config';
 import { checkTrue } from 'src/utils/checkTrue';
 import { ApiToken } from 'src/provider/swagger/token';
 import { sanitizePagination } from 'src/utils/pagination';
@@ -97,9 +97,7 @@ export class ImgController {
 
   @Post('unused/cleanup')
   async cleanupUnusedImages() {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const drafts = await this.draftProvider.getAll();
     const meta = await this.metaProvider.getAll();
     const draftContents = (drafts || []).map((d: any) => d.content || '');
@@ -113,9 +111,7 @@ export class ImgController {
 
   @Post('batch-delete')
   async batchDelete(@Body() body: { signs: string[] }) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.staticProvider.batchDeleteBySigns(body?.signs || []);
     return { statusCode: 200, data };
   }
@@ -137,12 +133,7 @@ export class ImgController {
 
   @Post('scan')
   async scanImgsOfArticles() {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const res = await this.staticProvider.scanLinksOfArticles();
     return {
       statusCode: 200,
@@ -151,12 +142,7 @@ export class ImgController {
   }
   @Post('transfer-remote')
   async transferRemote(@Body() body: { content?: string; siteHost?: string }) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const siteInfo = await this.metaProvider.getSiteInfo();
     const res = await this.staticProvider.transferRemoteImages(body?.content || '', {
       siteBaseUrl: siteInfo?.baseUrl,
@@ -169,12 +155,7 @@ export class ImgController {
   }
   @Post('rewrite-base-url')
   async rewriteBaseUrl(@Body() body: { oldBase?: string; newBase?: string }) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const articles = await this.articleProvider.rewriteBaseUrl(body?.oldBase, body?.newBase);
     const drafts = await this.draftProvider.rewriteBaseUrl(body?.oldBase, body?.newBase);
     if (articles.updated > 0) {
@@ -199,12 +180,7 @@ export class ImgController {
   }
   @Delete('/all/delete')
   async deleteALL() {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const res = await this.staticProvider.deleteAllIMG();
     return {
       statusCode: 200,
@@ -213,12 +189,7 @@ export class ImgController {
   }
   @Delete('/:sign')
   async delete(@Param('sign') sign: string) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const res = await this.staticProvider.deleteOneBySign(sign);
     return {
       statusCode: 200,

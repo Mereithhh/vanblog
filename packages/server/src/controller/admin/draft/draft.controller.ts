@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
   Controller,
@@ -16,7 +17,6 @@ import { SortOrder } from 'src/types/sort';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { DraftProvider } from 'src/provider/draft/draft.provider';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
-import { config } from 'src/config';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
 import { PluginProvider } from 'src/provider/plugin/plugin.provider';
 import { ApiToken } from 'src/provider/swagger/token';
@@ -116,12 +116,7 @@ export class DraftController {
   }
   @Post('/publish')
   async publish(@Query('id') id: number, @Body() publishDto: PublishDraftDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止发布草稿！',
-      };
-    }
+    rejectDemoWrite('演示站禁止发布草稿！');
     const result = await this.pipelineProvider.dispatchEvent('beforeUpdateArticle', publishDto);
     if (result.length > 0) {
       const lastResult = result[result.length - 1];

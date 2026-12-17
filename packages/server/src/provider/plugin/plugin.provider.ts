@@ -5,7 +5,8 @@ import * as vm from 'node:vm';
 import axios from 'axios';
 import { PluginDocument } from 'src/scheme/plugin.schema';
 import { Article } from 'src/scheme/article.schema';
-import { withoutArticleSecrets } from 'src/utils/articleAccess';
+import { CategoryDocument } from 'src/scheme/category.schema';
+import { isArticleProtected, withoutArticleSecrets } from 'src/utils/articleAccess';
 import { postNotificationWebhook } from 'src/utils/notificationWebhook';
 import { ISRProvider } from '../isr/isr.provider';
 
@@ -23,10 +24,14 @@ function safeJson(obj: any): string {
   return JSON.stringify(obj ?? {}).replace(/</g, '\\u003c');
 }
 
-// A webhook URL can contain a token. Omitting it also keeps partial config updates safe.
-export function pluginConfigWithoutWebhook(plugin: Pick<PluginDocument, 'pluginId' | 'config'>) {
+// Omit tokens and endpoints instead of overwriting them in partial config updates.
+export function publicPluginConfig(plugin: Pick<PluginDocument, 'pluginId' | 'config'>) {
   const config = { ...plugin.config };
   if (plugin.pluginId === 'vanblog-webhook-notifier') delete config.webhookUrl;
+  if (plugin.pluginId === 'vanblog-sitemap-ping') {
+    delete config.indexNowKey;
+    delete config.endpointUrl;
+  }
   return config;
 }
 
@@ -617,6 +622,7 @@ export class PluginProvider {
   constructor(
     @InjectModel('Plugin') private readonly pluginModel: Model<PluginDocument>,
     @Optional() private readonly isrProvider?: ISRProvider,
+    @Optional() @InjectModel('Category') private readonly categoryModel?: Model<CategoryDocument>,
   ) {}
 
   async ensureBuiltinPlugins() {
@@ -682,7 +688,8 @@ export class PluginProvider {
     if (typeof patch.enabled === 'boolean') update.enabled = patch.enabled;
     if (patch.config !== undefined) update.config = { ...(target.config || {}), ...patch.config };
     if (patch.script !== undefined) update.script = patch.script;
-    if (patch.manifest !== undefined) update.manifest = { ...(target.manifest || {}), ...patch.manifest };
+    if (patch.manifest !== undefined)
+      update.manifest = { ...(target.manifest || {}), ...patch.manifest };
     if (patch.name !== undefined) update.name = patch.name;
     if (patch.description !== undefined) update.description = patch.description;
 
@@ -811,7 +818,7 @@ export class PluginProvider {
       activePlugins: enabled.map((p) => ({
         pluginId: p.pluginId,
         name: p.name,
-        config: pluginConfigWithoutWebhook(p),
+        config: publicPluginConfig(p),
       })),
     };
 
@@ -838,14 +845,29 @@ export class PluginProvider {
   }
 
   articlePublished(article: Article) {
-    this.runHook('afterCreateArticle', { article })
-      .catch(() => this.logger.warn('Failed to dispatch article publish hooks'));
+    this.runHook('afterCreateArticle', { article }).catch(() =>
+      this.logger.warn('Failed to dispatch article publish hooks'),
+    );
+  }
+
+  backupCompleted(source: 'scheduled' | 'manual', articleCount: number, commentCount: number) {
+    this.runHook('onBackup', {
+      source,
+      articleCount,
+      commentCount,
+      completedAt: new Date().toISOString(),
+    }).catch(() => this.logger.warn('Failed to dispatch backup hooks'));
   }
 
   async runHook(hook: PluginHookName, payload: Record<string, any> = {}, target?: PluginDocument) {
     const plugins = target ? [target] : await this.listPlugins();
     const enabled = plugins.filter((p) => p.enabled);
-    const results: Array<{ pluginId: string; status: 'ok' | 'error'; output?: any; error?: string }> = [];
+    const results: Array<{
+      pluginId: string;
+      status: 'ok' | 'error';
+      output?: any;
+      error?: string;
+    }> = [];
 
     for (const plugin of enabled) {
       const hooks: string[] = Array.isArray(plugin.manifest?.hooks) ? plugin.manifest.hooks : [];
@@ -882,15 +904,24 @@ export class PluginProvider {
           const endpoint = String(
             plugin.config?.endpointUrl || 'https://api.indexnow.org/indexnow',
           ).trim();
-          const shouldPing = Boolean(host && key && endpoint);
+          const article = payload.article ?? payload;
+          const articlePath = String(article.pathname || '').trim() || article.id;
+          const category = article.category
+            ? await this.categoryModel?.findOne({ name: article.category }).exec()
+            : null;
+          const shouldPing = Boolean(
+            host &&
+            key &&
+            endpoint &&
+            articlePath &&
+            !article.hidden &&
+            !article.deleted &&
+            !category?.hidden &&
+            !isArticleProtected(article, category),
+          );
           if (shouldPing) {
-            const articlePath = payload?.pathname || payload?.id || '';
-            const postUrl = articlePath ? `https://${host}/post/${articlePath}` : `https://${host}/`;
-            await axios.post(
-              endpoint,
-              { host, key, urlList: [postUrl] },
-              { timeout: 5000 },
-            );
+            const postUrl = new URL(`/post/${articlePath}`, `https://${host}`).href;
+            await axios.post(endpoint, { host, key, urlList: [postUrl] }, { timeout: 5000 });
           }
           results.push({
             pluginId: plugin.pluginId,

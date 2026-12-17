@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   BadRequestException,
   Body,
@@ -17,7 +18,6 @@ import { LinkDto } from 'src/types/link.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
-import { config } from 'src/config';
 import { ApiToken } from 'src/provider/swagger/token';
 import { decodeLinkName, linkNameFromRequestPath } from 'src/utils/linkName';
 @ApiTags('link')
@@ -41,12 +41,7 @@ export class LinkMetaController {
 
   @Put()
   async update(@Body() updateLinkDto: LinkDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.addOrUpdateLink(updateLinkDto);
     this.isrProvider.activeLink('更新友链触发增量渲染！');
     return {
@@ -57,12 +52,7 @@ export class LinkMetaController {
 
   @Post()
   async create(@Body() updateLinkDto: LinkDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.addOrUpdateLink(updateLinkDto);
     this.isrProvider.activeLink('创建友链触发增量渲染！');
     return {
@@ -90,12 +80,7 @@ export class LinkMetaController {
     if (!name) {
       throw new BadRequestException('name is required');
     }
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.deleteLink(name);
     this.isrProvider.activeLink('删除友链触发增量渲染！');
     return {

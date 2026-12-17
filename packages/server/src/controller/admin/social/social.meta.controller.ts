@@ -1,10 +1,10 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SocialDto, SocialType } from 'src/types/social.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
-import { config } from 'src/config';
 import { WebsiteProvider } from 'src/provider/website/website.provider';
 import { ApiToken } from 'src/provider/swagger/token';
 @ApiTags('social')
@@ -37,12 +37,7 @@ export class SocialMetaController {
 
   @Put()
   async update(@Body() updateDto: SocialDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.addOrUpdateSocial(updateDto);
     this.isrProvider.activeAll('更新联系方式触发增量渲染！');
     return {
@@ -53,12 +48,7 @@ export class SocialMetaController {
 
   @Post()
   async create(@Body() updateDto: SocialDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.addOrUpdateSocial(updateDto);
     this.isrProvider.activeAll('创建联系方式触发增量渲染！');
     return {
@@ -69,12 +59,7 @@ export class SocialMetaController {
 
   @Delete('/:type')
   async delete(@Param('type') type: SocialType) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.deleteSocial(type);
     this.isrProvider.activeAll('删除联系方式触发增量渲染！');
     return {

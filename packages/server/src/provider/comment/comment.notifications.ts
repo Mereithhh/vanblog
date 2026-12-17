@@ -1,11 +1,21 @@
 import { BadRequestException } from '@nestjs/common';
 import nodemailer from 'nodemailer';
+import addressparser from 'nodemailer/lib/addressparser';
 import type { CommentRuntimeSetting } from './comment.provider';
+
+const email = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+
+export function authorAddresses(value: string): string[] {
+  if (!value || /[\r\n]/.test(value)) return [];
+  const parsed = addressparser(value, { flatten: true });
+  if (!parsed.every(({ address }) => email.test(address))) return [];
+  return [...new Set(parsed.map(({ address }) => address.toLowerCase()))];
+}
 
 export async function sendCommentMail(
   cfg: CommentRuntimeSetting,
   siteName: string,
-  message: { to: string; subject: string; html: string },
+  message: { to: string; subject: string; html: string; reply?: boolean },
 ) {
   if (!cfg.smtpEnabled) throw new BadRequestException('请先启用并保存 SMTP 邮件通知');
   if (!cfg.smtpHost || !cfg.smtpUser || !cfg.smtpPassword) {
@@ -15,9 +25,14 @@ export async function sendCommentMail(
     throw new BadRequestException('SMTP 端口应为 1 到 65535 的整数');
   }
   const address = cfg.senderEmail || cfg.smtpUser;
-  const email = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
   if (!email.test(address)) throw new BadRequestException('请填写有效的发件人邮箱');
-  if (!email.test(message.to)) throw new BadRequestException('请填写有效的通知邮箱');
+  // Only the administrator can configure a list. A visitor can never supply extra recipients.
+  const recipients = message.reply
+    ? email.test(message.to)
+      ? [message.to]
+      : []
+    : authorAddresses(message.to);
+  if (!recipients.length) throw new BadRequestException('请填写有效的通知邮箱');
 
   const transport = nodemailer.createTransport({
     host: cfg.smtpHost,
@@ -29,11 +44,17 @@ export async function sendCommentMail(
     socketTimeout: 15000,
   });
   try {
-    await transport.sendMail({
+    const result = await transport.sendMail({
       from: { name: cfg.senderName || siteName, address },
-      ...message,
+      ...(recipients.length === 1 ? { to: recipients[0] } : { bcc: recipients }),
+      subject: message.subject,
+      html: message.html,
     });
+    if (result?.rejected?.length) {
+      throw new BadRequestException('部分通知邮箱被 SMTP 服务器拒收，请检查收件地址');
+    }
   } catch (err) {
+    if (err instanceof BadRequestException) throw err;
     // SMTP replies may contain addresses, credentials or other server details.
     if (err.code === 'EAUTH') {
       throw new BadRequestException('SMTP 认证失败，请检查用户名和授权码');

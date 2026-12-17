@@ -11,6 +11,7 @@ import { createSqliteModel } from 'src/database/sqlite/model-adapter';
 import { PluginProvider } from '../plugin/plugin.provider';
 import { SettingProvider } from '../setting/setting.provider';
 import { CommentProvider } from './comment.provider';
+import { sendCommentMail } from './comment.notifications';
 
 const pluginId = 'vanblog-webhook-notifier';
 const webhookUrl = 'https://example.test/plugin';
@@ -36,7 +37,9 @@ describe('Notification delivery (#623)', () => {
         conn.db,
         SQLITE_TABLE_MAPPINGS.find((m) => m.name === name)!,
       );
-    plugins = new PluginProvider(model('Plugin'));
+    const categories = model('Category');
+    await categories.create({ id: 1, name: 'locked', private: true });
+    plugins = new PluginProvider(model('Plugin'), undefined, categories);
     settings = new SettingProvider(model('Setting'), null, null);
     comments = new CommentProvider(
       model('Comment'),
@@ -237,9 +240,200 @@ describe('Notification delivery (#623)', () => {
     expect(article.content).toBe('secret');
   });
 
-  it('blocks outgoing tests on the public demo', async () => {
-    config.demo = 'true';
+  it('accepts named owner addresses, deduplicates, and refuses extra visitor recipients', async () => {
+    await settings.updateWalineSetting({
+      authorEmail: '"Owner, A" <owner@example.test>, B <b@example.test>, OWNER@example.test',
+    } as any);
+    await comments.testNotification('smtp');
+    expect(sendMail.mock.calls[0][0].bcc).toEqual([authorEmail, 'b@example.test']);
+    expect(sendMail.mock.calls[0][0]).not.toHaveProperty('to');
+    sendMail.mockResolvedValueOnce({ rejected: [authorEmail] });
+    await expect(comments.testNotification('smtp')).rejects.toThrow(/部分通知邮箱/);
+    await expect(
+      sendCommentMail(await comments.getRuntimeSetting(), 'Site', {
+        to: 'a@example.test,b@example.test',
+        reply: true,
+        subject: 'Hi',
+        html: 'Hi',
+      }),
+    ).rejects.toThrow(/邮箱/);
+    await settings.updateWalineSetting({
+      authorEmail: 'a@example.test\r\nBcc: b@example.test',
+    } as any);
+    await expect(comments.testNotification('smtp')).rejects.toThrow(/邮箱/);
+    expect(sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it('silences spam and prevents visitor and owner replies to hidden threads', async () => {
+    await settings.updateWalineSetting({ forbiddenWords: ['spam'] } as any);
+    const spam = await comments.createComment({ ...visitor, comment: 'spam' }, {});
+    await flushHooks();
+    expect(spam.status).toBe('spam');
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
+    expect(pipeline.dispatchEvent).not.toHaveBeenCalled();
+    await expect(comments.replyAsAdmin(spam.id, 'no', {})).rejects.toThrow(/尚未公开/);
+    const root = await comments.createComment(visitor, {});
+    const child = await comments.createComment({ ...visitor, pid: root.id, comment: 'ok' }, {});
+    await comments.updateAdminComment(root.id, { status: 'waiting' });
+    await expect(comments.createComment({ ...visitor, pid: child.id }, {})).rejects.toThrow(
+      /尚未公开/,
+    );
+    await flushHooks();
+  });
+
+  it.each(['single', 'batch', 'concurrent'])(
+    'notifies just the parent once upon %s approval',
+    async (mode) => {
+      const root = await comments.createComment(visitor, {});
+      await settings.updateWalineSetting({ commentAudit: true } as any);
+      const reply = await comments.createComment(
+        {
+          ...visitor,
+          mail: 'other@example.test',
+          pid: root.id,
+          comment: 'Waiting',
+        },
+        {},
+      );
+      await flushHooks();
+      expect(reply.status).toBe('waiting');
+      expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual([authorEmail, authorEmail]);
+      expect(post).toHaveBeenCalledTimes(4);
+      const single = () => comments.updateAdminComment(reply.id, { status: 'approved' });
+      const batch = () => comments.batchOperate([reply.id, reply.id], 'approve');
+      if (mode === 'concurrent') await Promise.all([single(), batch()]);
+      else if (mode === 'single') await single();
+      else await batch();
+      await flushHooks();
+      expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual([
+        authorEmail,
+        authorEmail,
+        visitor.mail,
+      ]);
+      await comments.batchOperate([reply.id], 'waiting');
+      await batch();
+      await flushHooks();
+      expect(sendMail).toHaveBeenCalledTimes(3);
+      expect(post).toHaveBeenCalledTimes(4);
+      expect(pipeline.dispatchEvent).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('keeps an approved reply hidden and pending until the parent is public', async () => {
+    const root = await comments.createComment(visitor, {});
+    await settings.updateWalineSetting({ commentAudit: true } as any);
+    const child = await comments.createComment(
+      {
+        ...visitor,
+        pid: root.id,
+        comment: 'Later',
+        mail: 'new@example.test',
+      },
+      {},
+    );
+    await flushHooks();
+    sendMail.mockClear();
+    await comments.updateAdminComment(root.id, { status: 'waiting' });
+    await comments.batchOperate([child.id], 'approve');
+    await flushHooks();
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(await comments.getCommentCounts([visitor.url])).toEqual([0]);
+    expect(await comments.getRecentComments()).toEqual([]);
+    expect((await comments.listAdminComments({})).data.every((c) => !c.canReply)).toBe(true);
+    await comments.updateAdminComment(root.id, { status: 'approved' });
+    await flushHooks();
+    expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual([visitor.mail]);
+    expect(await comments.getCommentCounts([visitor.url])).toEqual([2]);
+  });
+
+  it('does not send old mail after enabling SMTP again', async () => {
+    const root = await comments.createComment(visitor, {});
+    await settings.updateWalineSetting({ commentAudit: true, 'smtp.enabled': false } as any);
+    const add = (comment: string) =>
+      comments.createComment({ ...visitor, pid: root.id, mail: 'other@example.test', comment }, {});
+    const first = await add('First');
+    await comments.batchOperate([first.id], 'approve');
+    await flushHooks();
+    await settings.updateWalineSetting({ 'smtp.enabled': true } as any);
+    const second = await add('Second');
+    await comments.batchOperate([second.id], 'approve');
+    await flushHooks();
+    const replies = sendMail.mock.calls.filter(([mail]) => mail.to === visitor.mail);
+    expect(replies).toHaveLength(1);
+    expect(replies[0][0].html).toContain('Second');
+  });
+
+  it('does not replay mail for previously published legacy replies', async () => {
+    await comments.importComments([
+      { ...visitor, id: 90, status: 'approved' },
+      { ...visitor, id: 91, pid: 90, rid: 90, mail: 'legacy@example.test', status: 'approved' },
+      { ...visitor, id: 92, pid: 90, rid: 90, mail: 'legacy2@example.test', status: 'waiting' },
+    ]);
+    await comments.batchOperate([91], 'waiting');
+    await comments.batchOperate([92, 91], 'approve');
+    await flushHooks();
+    expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual([visitor.mail]);
+  });
+
+  it('deletes four levels of replies without touching a sibling or an unrelated thread', async () => {
+    const add = (comment: string, pid?: number) =>
+      comments.createComment({ ...visitor, pid, comment }, {});
+    const root = await add('root');
+    const child = await add('child', root.id);
+    const next = await add('next', child.id);
+    await add('leaf', next.id);
+    const sibling = await add('sibling', root.id);
+    const other = await add('other');
+    await comments.deleteComment(child.id);
+    expect((await comments.exportAllComments()).map(({ id }) => id)).toEqual([
+      root.id,
+      sibling.id,
+      other.id,
+    ]);
+    expect(await comments.batchOperate([true, 0, -1] as any, 'delete')).toEqual({ count: 0 });
+    expect(await comments.batchOperate([root.id, root.id], 'delete')).toEqual({ count: 2 });
+    expect(await comments.getCommentCounts([visitor.url])).toEqual([1]);
+    expect((await comments.getRecentComments()).map(({ id }) => id)).toEqual([other.id]);
+    await flushHooks();
+  });
+
+  it('pings the public article URL only and omits IndexNow credentials from public config', async () => {
+    const endpointUrl = 'https://example.test/private-endpoint';
+    await plugins.updatePlugin('vanblog-sitemap-ping', {
+      enabled: true,
+      config: { siteHost: 'example.test', indexNowKey: 'private-key', endpointUrl },
+    });
+    const slots = JSON.stringify(await plugins.getPublicFrontendSlots());
+    expect(slots).not.toContain('private-key');
+    expect(slots).not.toContain(endpointUrl);
+    for (const article of [
+      { id: 1, pathname: 'custom' },
+      { id: 2 },
+      { id: 3, hidden: true },
+      { id: 4, deleted: true },
+      { id: 5, private: true },
+      { id: 6, category: 'locked' },
+      {},
+    ]) {
+      await plugins.runHook('afterUpdateArticle', { article });
+    }
+    expect(post.mock.calls.map(([, data]) => data.urlList)).toEqual([
+      ['https://example.test/post/custom'],
+      ['https://example.test/post/2'],
+    ]);
+  });
+
+  it.each([true, 'true', '1'])('blocks outgoing tests on the public demo (%s)', async (value) => {
+    config.demo = value;
     const controller = new AdminCommentController(comments, settings);
+    await expect(controller.updateSetting({})).rejects.toMatchObject({ status: 403 });
+    expect((await controller.getSetting()).data).not.toHaveProperty('smtp.password');
+    const adminPlugins = new AdminPluginController(plugins);
+    await expect(adminPlugins.update(pluginId, { enabled: false })).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(JSON.stringify(await adminPlugins.list())).not.toContain(webhookUrl);
     await expect(controller.testNotification({ channel: 'smtp' })).rejects.toThrow(/演示站/);
     await expect(new AdminPluginController(plugins).testHook(pluginId, {})).rejects.toThrow(
       /演示站/,

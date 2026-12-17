@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UpdateSiteInfoDto } from 'src/types/site.dto';
@@ -5,7 +6,6 @@ import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { WalineProvider } from 'src/provider/waline/waline.provider';
-import { config } from 'src/config';
 import { WebsiteProvider } from 'src/provider/website/website.provider';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
 import { ApiToken } from 'src/provider/swagger/token';
@@ -33,12 +33,7 @@ export class SiteMetaController {
 
   @Put()
   async update(@Body() updateDto: UpdateSiteInfoDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const data = await this.metaProvider.updateSiteInfo(updateDto);
     this.pipelineProvider.dispatchEvent('updateSiteInfo', updateDto);
     this.isrProvider.activeAll('更新站点配置触发增量渲染！');

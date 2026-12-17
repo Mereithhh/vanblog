@@ -59,10 +59,11 @@ describe('ImgController.transferRemote (#434)', () => {
   it('blocks the transfer on the demo site', async () => {
     config.demo = 'true';
     const { controller, staticProvider } = createController();
-    const result = await controller.transferRemote({
-      content: '![a](https://cdn.other.com/a.png)',
-    });
-    expect(result).toEqual({ statusCode: 401, message: '演示站禁止修改此项！' });
+    await expect(
+      controller.transferRemote({
+        content: '![a](https://cdn.other.com/a.png)',
+      }),
+    ).rejects.toMatchObject({ status: 403 });
     expect(staticProvider.transferRemoteImages).not.toHaveBeenCalled();
   });
 });

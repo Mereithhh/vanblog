@@ -1,10 +1,10 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
 import { RevisionProvider } from 'src/provider/revision/revision.provider';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
-import { config } from 'src/config';
 
 @ApiTags('admin-revision')
 @UseGuards(...AdminGuard)
@@ -42,9 +42,7 @@ export class RevisionController {
 
   @Post(':id/restore')
   async restore(@Param('id') id: string) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.revisionProvider.restoreRevision(Number(id));
     this.isrProvider.activeAll('恢复历史版本触发增量渲染');
     return { statusCode: 200, data };
@@ -52,9 +50,7 @@ export class RevisionController {
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.revisionProvider.deleteRevision(Number(id));
     return { statusCode: 200, data };
   }

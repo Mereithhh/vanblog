@@ -1,3 +1,4 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
   Controller,
@@ -18,7 +19,6 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import compressing from 'compressing';
 import { ApiHeader, ApiSecurity, ApiTags } from '@nestjs/swagger';
-import { config } from 'src/config';
 import { CreateArticleDto, UpdateArticleDto } from 'src/types/article.dto';
 import { SortOrder } from 'src/types/sort';
 import { ArticleProvider } from 'src/provider/article/article.provider';
@@ -131,12 +131,7 @@ export class ArticleController {
 
   @Put('/:id')
   async update(@Param('id') id: number, @Body() updateDto: UpdateArticleDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改文章！',
-      };
-    }
+    rejectDemoWrite('演示站禁止修改文章！');
     const result = await this.pipelineProvider.dispatchEvent('beforeUpdateArticle', updateDto);
     if (result.length > 0) {
       const lastResult = result[result.length - 1];
@@ -177,12 +172,7 @@ export class ArticleController {
 
   @Post()
   async create(@Req() req: any, @Body() createDto: CreateArticleDto) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止创建文章！',
-      };
-    }
+    rejectDemoWrite('演示站禁止创建文章！');
     const author = req?.user?.nickname || undefined;
     if (!createDto.author) {
       createDto.author = author;
@@ -217,9 +207,7 @@ export class ArticleController {
   }
   @Delete('/:id')
   async delete(@Param('id') id: number) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止删除文章！' };
-    }
+    rejectDemoWrite('演示站禁止删除文章！');
     const toDeleteArticle = await this.articleProvider.getById(id, 'admin');
     this.pipelineProvider.dispatchEvent('deleteArticle', toDeleteArticle);
 

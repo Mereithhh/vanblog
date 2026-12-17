@@ -1,7 +1,9 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Body,
   Controller,
   Get,
+  Logger,
   Optional,
   Post,
   Put,
@@ -9,7 +11,6 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
-  Logger,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
@@ -20,15 +21,13 @@ import { DraftProvider } from 'src/provider/draft/draft.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { TagProvider } from 'src/provider/tag/tag.provider';
 import { UserProvider } from 'src/provider/user/user.provider';
-import * as fs from 'fs';
-import * as dayjs from 'dayjs';
+import { PluginProvider } from 'src/provider/plugin/plugin.provider';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { removeID } from 'src/utils/removeId';
 import { ViewerProvider } from 'src/provider/viewer/viewer.provider';
 import { VisitProvider } from 'src/provider/visit/visit.provider';
 import { StaticProvider } from 'src/provider/static/static.provider';
 import { SettingProvider } from 'src/provider/setting/setting.provider';
-import { config } from 'src/config';
 import { ApiToken } from 'src/provider/swagger/token';
 import { ISRProvider } from 'src/provider/isr/isr.provider';
 import { CommentProvider } from 'src/provider/comment/comment.provider';
@@ -40,6 +39,7 @@ import { collectCategoriesFromBackup, toExportCategory } from 'src/utils/backupC
 @Controller('/api/admin/backup')
 export class BackupController {
   private readonly logger = new Logger(BackupController.name);
+
   constructor(
     private readonly articleProvider: ArticleProvider,
     private readonly categoryProvider: CategoryProvider,
@@ -53,6 +53,7 @@ export class BackupController {
     private readonly staticProvider: StaticProvider,
     private readonly isrProvider: ISRProvider,
     @Optional() private readonly commentProvider?: CommentProvider,
+    @Optional() private readonly pluginProvider?: PluginProvider,
   ) {}
 
   @Get('export')
@@ -84,28 +85,18 @@ export class BackupController {
       comments,
       setting: { static: staticSetting },
     };
-    // 拼接一个临时文件
-    const name = `temp.json`;
-    fs.writeFileSync(name, JSON.stringify(data, null, 2));
-    res.download(name, (err) => {
-      if (!err) {
-        this.logger.log('success', 'download');
-        return;
+    res.once('finish', () => {
+      if (res.statusCode === 200) {
+        this.pluginProvider?.backupCompleted('manual', articles.length, comments.length);
       }
-      this.logger.error(err.stack);
-      fs.rmSync(name);
     });
+    res.attachment('temp.json').send(JSON.stringify(data, null, 2));
   }
 
   @Post('/import')
   @UseInterceptors(FileInterceptor('file'))
   async importAll(@UploadedFile() file: Express.Multer.File) {
-    if (config.demo && config.demo == 'true') {
-      return {
-        statusCode: 401,
-        message: '演示站禁止修改此项！',
-      };
-    }
+    rejectDemoWrite();
     const json = file.buffer.toString();
     const data = JSON.parse(json);
     const { meta, setting, categories } = data;

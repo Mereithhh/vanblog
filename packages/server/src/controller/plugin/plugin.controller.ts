@@ -1,9 +1,9 @@
+import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
 import {
   BadRequestException,
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   Param,
   Post,
@@ -13,9 +13,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
-import { PluginHookName, PluginProvider } from 'src/provider/plugin/plugin.provider';
-import { config } from 'src/config';
-import { isTrue } from 'src/utils/isTrue';
+import { PluginHookName, PluginProvider, publicPluginConfig } from 'src/provider/plugin/plugin.provider';
 
 @ApiTags('plugin')
 @Controller('/api/public/plugins')
@@ -38,24 +36,23 @@ export class AdminPluginController {
 
   @Get()
   async list() {
-    const data = await this.pluginProvider.listPlugins();
+    const plugins = await this.pluginProvider.listPlugins();
+    const data = isDemoSite()
+      ? plugins.map((p) => ({ ...p.toObject(), config: publicPluginConfig(p) }))
+      : plugins;
     return { statusCode: 200, data };
   }
 
   @Post()
   async install(@Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.pluginProvider.installCustomPlugin(body);
     return { statusCode: 200, data };
   }
 
   @Put(':pluginId')
   async update(@Param('pluginId') pluginId: string, @Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.pluginProvider.updatePlugin(pluginId, body);
     return { statusCode: 200, data };
   }
@@ -65,7 +62,7 @@ export class AdminPluginController {
     @Param('pluginId') pluginId: string,
     @Body() body: { hook?: PluginHookName; payload?: any },
   ) {
-    if (isTrue(config.demo)) throw new ForbiddenException('演示站禁止测试插件');
+    rejectDemoWrite('演示站禁止测试插件');
     const plugin = await this.pluginProvider.getPlugin(pluginId);
     if (!plugin) {
       return { statusCode: 404, message: '插件不存在' };
@@ -102,9 +99,7 @@ export class AdminPluginController {
 
   @Delete(':pluginId')
   async remove(@Param('pluginId') pluginId: string) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.pluginProvider.deletePlugin(pluginId);
     return { statusCode: 200, data };
   }

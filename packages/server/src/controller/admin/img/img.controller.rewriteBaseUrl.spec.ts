@@ -62,11 +62,12 @@ describe('ImgController.rewriteBaseUrl (#475)', () => {
   it('blocks the rewrite on the demo site', async () => {
     config.demo = 'true';
     const { controller, articleProvider, isrProvider } = createController();
-    const result = await controller.rewriteBaseUrl({
-      oldBase: 'https://old.example.com',
-      newBase: 'https://new.example.com',
-    });
-    expect(result).toEqual({ statusCode: 401, message: '演示站禁止修改此项！' });
+    await expect(
+      controller.rewriteBaseUrl({
+        oldBase: 'https://old.example.com',
+        newBase: 'https://new.example.com',
+      }),
+    ).rejects.toMatchObject({ status: 403 });
     expect(articleProvider.rewriteBaseUrl).not.toHaveBeenCalled();
     expect(isrProvider.activeAll).not.toHaveBeenCalled();
   });

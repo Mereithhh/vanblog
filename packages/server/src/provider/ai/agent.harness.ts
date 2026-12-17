@@ -1,3 +1,4 @@
+import { isDemoSite } from 'src/utils/demo';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { modelEndpoint, modelOptions, ModelError, requestStream } from './ai-connection';
 import * as crypto from 'node:crypto';
@@ -19,7 +20,6 @@ import {
   callExternalMcpTool,
   listExternalMcpTools,
 } from './mcp-client';
-import { config } from 'src/config';
 
 export type BuiltinAgentSkillId = 'general' | 'writer' | 'analyst' | 'moderator' | 'seo_geo';
 export type AgentSkillId = BuiltinAgentSkillId | string;
@@ -497,7 +497,7 @@ export class AgentHarnessProvider {
   }
 
   async getMeta() {
-    const isDemo = Boolean(config.demo && config.demo == 'true');
+    const isDemo = isDemoSite();
     const setting = forUsage(await this.aiProvider.getSetting(true), 'agent');
     const configured = Boolean(
       !isDemo && setting?.enabled && setting?.apiKey && setting?.baseUrl && setting?.model,
@@ -523,7 +523,7 @@ export class AgentHarnessProvider {
   }
 
   private async loadExecutableSetting(): Promise<AiSetting> {
-    if (config.demo && config.demo == 'true') {
+    if (isDemoSite()) {
       throw new BadRequestException('演示站模式已禁用内置 Agent 执行，请自部署后配置自己的 API Key 使用');
     }
     const cfg = forUsage(await this.aiProvider.getSetting(false), 'agent');
@@ -548,7 +548,7 @@ export class AgentHarnessProvider {
     emit: AgentEmitFn,
     signal?: AbortSignal,
   ): Promise<void> {
-    if (config.demo && config.demo == 'true') {
+    if (isDemoSite()) {
       emit({
         type: 'text_delta',
         delta: '演示站模式已禁用实时模型调用与写操作。自部署后在「系统设置 → AI 助手 & MCP」填入 API Key 即可完整体验内置运营 Agent。',

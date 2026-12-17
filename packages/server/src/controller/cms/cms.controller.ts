@@ -1,7 +1,7 @@
+import { rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Get, Post, Put, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
-import { config } from 'src/config';
 import { ArticleProvider } from 'src/provider/article/article.provider';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { CategoryProvider } from 'src/provider/category/category.provider';
@@ -153,9 +153,7 @@ export class AdminCmsController {
 
   @Put('setting')
   async updateSetting(@Body() body: any) {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.settingProvider.updateCmsSetting(body || {});
     this.isrProvider.activeAll('更新 Headless CMS 配置触发刷新');
     return { statusCode: 200, data };
@@ -163,9 +161,7 @@ export class AdminCmsController {
 
   @Post('webhook/test')
   async testWebhook() {
-    if (config.demo && config.demo == 'true') {
-      return { statusCode: 401, message: '演示站禁止修改此项！' };
-    }
+    rejectDemoWrite();
     const data = await this.isrProvider.triggerCmsWebhook('manual webhook test from VanBlog Admin');
     return { statusCode: 200, data };
   }

@@ -337,7 +337,12 @@ export default function CommentsPage() {
                     通过
                   </Button>
                 )}
-                <Button size="sm" variant="outline" onClick={() => setReplyTarget(c)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={c.status !== 'approved' || c.canReply === false}
+                  onClick={() => setReplyTarget(c)}
+                >
                   <MessageSquareReply className="h-3.5 w-3.5" />
                   回复
                 </Button>

@@ -467,7 +467,7 @@ describe('RssProvider locked articles', () => {
           },
         }),
       } as any,
-      { getWalineSetting: async () => ({}) } as any,
+      { getWalineSetting: async () => ({ authorEmail: 'a@example.test,b@example.test' }) } as any,
       {
         renderMarkdown: (value: string) => value,
         getDescription: (value: string) => value,
@@ -483,6 +483,11 @@ describe('RssProvider locked articles', () => {
       expect(xml).toContain('此文章已加密');
       expect(xml).not.toContain(SECRET);
       expect(xml).not.toContain('category-secret');
+      for (const file of ['feed.xml', 'feed.json', 'atom.xml']) {
+        const feed = fs.readFileSync(path.join(dir, 'rss', file), 'utf8');
+        expect(feed).not.toContain('a@example.test');
+        expect(feed).not.toContain('b@example.test');
+      }
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
