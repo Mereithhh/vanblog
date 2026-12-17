@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { inlineStyle } from "../../utils/inlineStyle";
 import BackToTopBtn from "../BackToTop";
 import NavBar from "../NavBar";
 import { useEffect, useRef, useState } from "react";
@@ -173,7 +174,10 @@ export default function (props: {
           dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
         />
         {props.option.activeThemeCss ? (
-          <style id="vanblog-active-theme-css">{props.option.activeThemeCss}</style>
+          <style
+            id="vanblog-active-theme-css"
+            dangerouslySetInnerHTML={inlineStyle(props.option.activeThemeCss)}
+          />
         ) : null}
       </Head>
       <BackToTopBtn></BackToTopBtn>

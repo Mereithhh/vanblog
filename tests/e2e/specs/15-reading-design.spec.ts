@@ -112,6 +112,15 @@ test('theme preview, cancel, save and reader widgets on desktop and mobile', asy
     expect((await comment.json()).statusCode).toBe(200);
     const article = await create('A quiet morning');
     await page.goto('/post/' + article.id);
+    const noScript = await page.context().browser()!.newPage({ javaScriptEnabled: false });
+    try {
+      await noScript.goto(page.url(), { waitUntil: 'domcontentloaded' });
+      await expect(
+        noScript.locator('[data-post-type=article] .post-content .markdown-body').first(),
+      ).toHaveCSS('font-size', '24px');
+    } finally {
+      await noScript.close();
+    }
     await expect(page.locator('[data-article-widgets]')).toContainText('Previous note');
     await expect(page.locator('[data-article-widgets]')).toContainText('A visible thought');
     const comments = async () =>
