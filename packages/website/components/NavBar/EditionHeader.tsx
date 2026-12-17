@@ -47,8 +47,8 @@ function Mark({ variant }: Pick<HeaderProps, "variant">) {
   const symbols: Partial<Record<HeaderVariant, ReactNode>> = {
     studio: (
       <>
-        <path d="M1 4h10l8 19-5 10z" fill="#3465ef" />
-        <path d="M15 4h9l-5 12zm13 0h7L23 31h-7z" fill="currentColor" />
+        <path d="M1 4H11L18 20.3333 13 32Z" fill="#3465ef" />
+        <path d="M14.5 4H23.5L19 14.5ZM27 4H35L23 32H15Z" fill="currentColor" />
       </>
     ),
     academic: (

@@ -182,7 +182,7 @@ const defaultMeta: MetaProps = {
     authorDesc: "作者描述",
     authorLogo: "/logo.svg",
     siteLogo: "/logo.svg",
-    favicon: "/logo.svg",
+    favicon: "/logo-16.svg",
     siteName: "VanBlog",
     siteDesc: "Vanblog",
     copyrightAggreement: "",

@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-  <style>svg{color:#17202d}@media(prefers-color-scheme:dark){svg{color:#f2f3f7}}</style>
-  <path d="M1 4h10l8 19-5 10z" fill="#3465ef"/>
-  <path d="M15 4h9l-5 12zm13 0h7L23 31h-7z" fill="currentColor"/>
+  <view id="avatar" viewBox="-6 -6 48 48"/>
+  <style>:root{color:#17202d}@media(prefers-color-scheme:dark){:root{color:#f2f3f7}}</style>
+  <path fill="#3465ef" d="M1 4H11L18 20.3333 13 32Z"/>
+  <path fill="currentColor" d="M14.5 4H23.5L19 14.5ZM27 4H35L23 32H15Z"/>
 </svg>

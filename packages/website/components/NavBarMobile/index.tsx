@@ -79,7 +79,7 @@ export default function NavBarMobile(props: {
   return (
     <dialog ref={ref} id="nav-mobile" className="vb-drawer" aria-label={t("menu")}>
       <div className="vb-drawer-head">
-        <ProfileImage name={props.siteName} size={36} className="vb-drawer-logo"
+        <ProfileImage name={props.siteName} size={36} className="vb-drawer-logo" rounded
           src={(theme.includes("dark") && props.logoDark) || props.logo} fallbackSrc={props.logo} />
         <strong>{props.siteName}</strong>
         <button type="button" className="vb-drawer-close" aria-label={t("closeMenu")} onClick={() => setIsOpen(false)} />

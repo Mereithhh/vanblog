@@ -10,7 +10,7 @@ export default function (props: { name?: string }) {
     <>
       <Head>
         <title>{label}</title>
-        <link rel="icon" href={"/logo.svg"}></link>
+        <link rel="icon" type="image/svg+xml" href="/logo-16.svg" />
       </Head>
       <div
         className="flex items-center justify-center"

@@ -172,8 +172,8 @@ export function AppShell({ meta, children }: AppShellProps) {
         <div className="flex min-h-11 items-center justify-between pl-2">
           <Link to={isCollaborator ? '/article' : '/welcome'} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
             <svg aria-hidden="true" viewBox="0 0 36 36" width="28" height="28">
-              <path d="M1 4h10l8 19-5 10z" fill="#3465ef" />
-              <path d="M15 4h9l-5 12zm13 0h7L23 31h-7z" fill="currentColor" />
+              <path d="M1 4H11L18 20.3333 13 32Z" fill="#3465ef" />
+              <path d="M14.5 4H23.5L19 14.5ZM27 4H35L23 32H15Z" fill="currentColor" />
             </svg>
             <span className="text-lg font-semibold tracking-tight">VanBlog</span>
           </Link>
