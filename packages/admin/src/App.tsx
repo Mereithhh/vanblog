@@ -117,6 +117,7 @@ function AdminRoutes() {
                           key={location.search}
                           userId={meta.user.id ?? meta.user.name}
                           version={meta.version}
+                          isDemo={meta.isDemo}
                         />
                       }
                     />

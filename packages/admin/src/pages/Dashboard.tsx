@@ -30,7 +30,7 @@ import { formatDate } from '@/lib/utils';
 
 export default function Dashboard({ meta }: { meta?: any }) {
   const navigate = useNavigate();
-  const { t, localizeItem } = useAdminLocale();
+  const { t, locale, localizeItem } = useAdminLocale();
   const [days, setDays] = useState(14);
   const [overview, setOverview] = useState<any>(null);
   const [recentArticles, setRecentArticles] = useState<any[]>([]);
@@ -92,8 +92,8 @@ export default function Dashboard({ meta }: { meta?: any }) {
 
   const handleQuickCreateDraft = async () => {
     const res = await api.createDraft({
-      title: '未命名草稿',
-      content: '## 核心观点\n\n<!-- more -->\n\n## 正文\n\n',
+      title: locale === 'en' ? 'Untitled draft' : '未命名草稿',
+      content: '',
       category: '默认分类',
       tags: [],
     });
@@ -117,8 +117,11 @@ export default function Dashboard({ meta }: { meta?: any }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="ghost" onClick={()=>navigate('/editor?type=draft&tools=1')} data-testid="outline-starter">
+            <Sparkles className="size-4 text-indigo-500"/>
+            {locale==='en'?'Start with an outline':locale==='zh-TW'?'從大綱開始':'从提纲开始'}
+          </Button>
           <Button variant="outline" onClick={handleQuickCreateDraft}>
-            <Sparkles className="h-4 w-4 text-indigo-500" />
             {t('quickAiDraft')}
           </Button>
           <Button onClick={() => navigate('/article?new=1')}>

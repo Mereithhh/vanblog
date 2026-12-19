@@ -5,6 +5,10 @@ description: Compare AI edits, find popular posts and turn a follow-up idea into
 
 VanBlog is a self-hosted **AI-native blog**. Edit selected text with AI right in your draft. Open the built-in VanBlog Agent to look up posts, traffic and comments or save the result of your conversation as a new draft.
 
+## No API key yet?
+
+Open VanBlog Agent to choose an outline or resume a draft. In the editor, check your post locally or [compare a revision from your own chat app](/en/features/editor). For live chat and blog management, connect a model below.
+
 ## Turn a popular post into a follow-up
 
 1. Open VanBlog Agent and ask “Which three posts have the most views? Show me the titles and links.”

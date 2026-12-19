@@ -130,7 +130,7 @@ export default function ArticlesPage() {
     }
     const res = await api.createArticle({
       title: newTitle.trim(),
-      content: '<!-- more -->\n',
+      content: '',
       category: newCategory || categories[0] || '默认分类',
       tags: parseTagTokens(newTags),
       pathname: newPathname.trim() || undefined,

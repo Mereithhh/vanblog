@@ -7,18 +7,10 @@ import { api } from '@/lib/api';
 import { withSummary } from './sourceCommands';
 import { computeLineDiff } from '@/lib/diff';
 
-const AI_ACTIONS = [
-  { value: 'polish', label: '全文润色与表达优化' },
-  { value: 'fix_grammar', label: '语法与错别字纠错' },
-  { value: 'expand', label: '扩写与补充技术细节' },
-  { value: 'concise', label: '精简压缩冗余内容' },
-  { value: 'summary', label: '生成导语摘要 (TL;DR)' },
-  { value: 'tags', label: '推荐语义标签' },
-  { value: 'title', label: '生成高点击率标题建议' },
-  { value: 'translate_en', label: '翻译为地道英文' },
-  { value: 'translate_zh', label: '翻译为流畅中文' },
-  { value: 'custom', label: '自定义指令' },
-];
+import { tasks, taskLabel, translator, writingPrompt } from '@/lib/writingKit';
+import { WritingReview } from './WritingReview';
+
+type WritingStatus = Awaited<ReturnType<typeof api.writingStatus>>['data'];
 
 export function InlineAiDrawer({
   open,
@@ -42,10 +34,16 @@ export function InlineAiDrawer({
   presetInstruction?: string;
   targetType?: 'article' | 'draft' | 'about';
   targetId?: number | string;
-  onApply: (result: string, isSelection: boolean) => Promise<void> | void;
+  onApply: (result: string, isSelection: boolean, local?: boolean) => Promise<boolean>;
   onAppend: (result: string) => Promise<void> | void;
 }) {
-  const { t } = useAdminLocale();
+  const { t, locale } = useAdminLocale();
+  const tr = translator(locale);
+  const [settings, setSettings] = useState<WritingStatus | null>(null);
+  const [tab, setTab] = useState<'review' | 'edit' | null>(null);
+  const [manual, setManual] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const runId = useRef(0);
   const [action, setAction] = useState(presetAction || 'polish');
   const [instruction, setInstruction] = useState(presetInstruction || '');
@@ -57,8 +55,22 @@ export function InlineAiDrawer({
     runId.current++;
     setOutput('');
     setLoading(false);
+    setTab(presetAction === 'outline' ? 'review' : null);
+    setSettings(null);
+    setManual(false);
     if (open) {
-      if (presetAction) setAction(presetAction);
+      const id = runId.current;
+      setChecking(true);
+      api
+        .writingStatus()
+        .then((res) => {
+          if (id === runId.current && res.statusCode === 200) setSettings(res.data ?? null);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (id === runId.current) setChecking(false);
+        });
+      if (presetAction) setAction(presetAction === 'outline' ? 'polish' : presetAction);
       if (presetInstruction !== undefined) setInstruction(presetInstruction);
     }
   }, [open, presetAction, presetInstruction]);
@@ -66,9 +78,46 @@ export function InlineAiDrawer({
   const inputBasis = selectedText && selectedText.trim() ? selectedText : sourceText;
   const isSelection = Boolean(selectedText && selectedText.trim());
 
-  const diffLines = useMemo(() => (output ? computeLineDiff(inputBasis, output) : []), [inputBasis, output]);
+  const purpose = ['summary', 'tags', 'title'].includes(action)
+    ? 'metadata'
+    : ['expand', 'custom'].includes(action)
+      ? 'writing'
+      : 'editing';
+  const connected = settings?.[purpose] === true && !settings.isDemo;
+  const external = manual || !connected;
+  const review = tab
+    ? tab === 'review'
+    : !isSelection &&
+      (!connected || !inputBasis.trim()) &&
+      !presetInstruction &&
+      presetAction === 'polish';
+  const prompt = external && open ? writingPrompt(action, inputBasis, instruction, locale) : '';
+  const copyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      toast.success(
+        tr(
+          '已复制，粘贴到常用的聊天工具即可',
+          '已複製，貼到常用的聊天工具即可',
+          'Copied. Paste it into your chat app.',
+        ),
+      );
+    } catch {
+      promptRef.current?.focus();
+      promptRef.current?.select();
+      toast.info(
+        tr('请手动复制选中的文字', '請手動複製選取的文字', 'Copy the selected text manually.'),
+      );
+    }
+  };
+
+  const diffLines = useMemo(
+    () => (output ? computeLineDiff(inputBasis, output) : []),
+    [inputBasis, output],
+  );
 
   const handleRun = async () => {
+    if (!connected || external) return;
     if (!inputBasis.trim()) {
       toast.error('请先输入一些内容');
       return;
@@ -114,144 +163,297 @@ export function InlineAiDrawer({
       title={
         <span className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-500" />
-          AI Agent 文章润色 {isSelection ? '（划词片段）' : '（全文）'}
+          {t('editorAiPolish')}
         </span>
       }
     >
       <div inert={applying} data-testid="ai-polish-drawer" className="space-y-4">
-        {isSelection && (
-          <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs">
-            <div className="font-medium text-indigo-600 dark:text-indigo-400 mb-1">
-              当前选中片段（将仅替换选中部分）：
-            </div>
-            <div className="text-muted-foreground whitespace-pre-wrap line-clamp-4">{selectedText}</div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <Label>AI 动作</Label>
-            <NativeSelect
-              data-testid="ai-action-select"
-              value={action}
-              disabled={loading}
-              onChange={(e) => {
-                setOutput('');
-                setAction(e.target.value);
-              }}
-            >
-              {AI_ACTIONS.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex items-end">
-            <Button data-testid="ai-run-btn" className="w-full" disabled={loading} onClick={handleRun}>
-              <Sparkles className="h-4 w-4" />
-              {loading ? '生成中...' : '开始生成'}
-            </Button>
-          </div>
-        </div>
-
-        <div>
-          <Label>补充指令（可选）</Label>
-          <Textarea
-            rows={2}
-            placeholder="例如：语气更克制干练、保留所有代码块、补充结论列表…"
-            value={instruction}
-            onChange={(e) => setInstruction(e.target.value)}
-          />
-        </div>
-
-        {output && (
-          <div className="space-y-3">
-            <div>
-              <Label>Inline Diff 对比预览</Label>
-              <div
-                data-testid="ai-diff-view"
-                className="max-h-56 overflow-y-auto rounded-lg border border-border bg-muted/40 p-2 font-mono text-xs space-y-0.5"
-              >
-                {diffLines.map((line, idx) => (
-                  <div
-                    key={idx}
-                    className={
-                      line.type === 'add'
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 rounded'
-                        : line.type === 'del'
-                          ? 'bg-red-500/15 text-red-700 dark:text-red-300 px-1.5 rounded line-through opacity-75'
-                          : 'text-muted-foreground px-1.5'
-                    }
+        {checking ? (
+          <p className="text-sm text-muted-foreground">
+            {tr('正在打开…', '正在開啟…', 'Opening…')}
+          </p>
+        ) : (
+          <>
+            {!isSelection && (
+              <div className="flex gap-1 rounded-lg bg-muted p-1">
+                {(['review', 'edit'] as const).map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    data-testid={'writing-' + item}
+                    aria-pressed={review === (item === 'review')}
+                    className="flex-1 cursor-pointer rounded-md text-sm py-2 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
+                    onClick={() => setTab(item)}
                   >
-                    <span className="inline-block w-4 select-none">
-                      {line.type === 'add' ? '+' : line.type === 'del' ? '-' : ' '}
-                    </span>
-                    {line.text || ' '}
-                  </div>
+                    {item === 'review'
+                      ? tr('本地工具', '本機工具', 'Local tools')
+                      : tr('AI 改稿', 'AI 改稿', 'AI editing')}
+                  </button>
                 ))}
               </div>
-            </div>
-
-            <div>
-              <Label>生成结果（可微调后再应用）</Label>
-              <Textarea
-                data-testid="ai-output-textarea"
-                rows={7}
-                value={output}
-                onChange={(e) => setOutput(e.target.value)}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={handleRun} disabled={loading}>
-                <RefreshCw className="h-3.5 w-3.5" />
-                重试
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  onAppend(output);
-                  onOpenChange(false);
-                }}
-              >
-                追加到文末
-              </Button>
-              {action !== 'tags' && action !== 'title' && (
+            )}
+            {review ? (
+              <>
+                <WritingReview
+                  source={sourceText}
+                  onInsert={async (next) => {
+                    if (await onApply(next, false, true)) onOpenChange(false);
+                  }}
+                />
+                <div className="border-t pt-3 text-xs text-muted-foreground leading-5">
+                  {tr(
+                    '检查在浏览器里完成。没有 API Key 也可以用常用的聊天工具改稿。',
+                    '檢查在瀏覽器裡完成。沒有 API Key 也可以用常用的聊天工具改稿。',
+                    'Checks run in this browser. You can also revise with a chat app without an API key.',
+                  )}
+                </div>
                 <Button
-                  disabled={loading}
-                  data-testid="ai-apply-btn"
-                  size="sm"
-                  onClick={async () => {
-                    if (applying) return;
-                    setApplying(true);
-                    try {
-                      const summary = action === 'summary';
-                      await onApply(
-                        summary ? withSummary(sourceText, output) : output,
-                        !summary && isSelection,
-                      );
-                      onOpenChange(false);
-                    } finally {
-                      setApplying(false);
-                    }
+                  variant="outline"
+                  disabled={!sourceText.trim()}
+                  onClick={() => {
+                    setTab('edit');
+                    setManual(true);
                   }}
                 >
-                  <Check className="h-3.5 w-3.5" />
-                  {action === 'summary'
-                    ? t('insertSummary')
-                    : isSelection
-                      ? '替换选中片段'
-                      : '替换编辑器正文'}
+                  {tr('准备改稿指令', '準備改稿指令', 'Prepare a prompt')}
                 </Button>
-              )}
-              <Button variant="ghost" size="sm" onClick={() => setOutput('')}>
-                <X className="h-3.5 w-3.5" />
-                放弃
-              </Button>
-            </div>
-          </div>
+              </>
+            ) : (
+              <>
+                {isSelection && (
+                  <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs">
+                    <div className="font-medium text-indigo-600 dark:text-indigo-400 mb-1">
+                      {tr('仅使用所选文字', '只使用選取的文字', 'Selected text only')}
+                    </div>
+                    <div className="text-muted-foreground whitespace-pre-wrap line-clamp-4">
+                      {selectedText}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label>{tr('想怎么改？', '想怎麼改？', 'Editing task')}</Label>
+                    <NativeSelect
+                      data-testid="ai-action-select"
+                      value={action}
+                      disabled={loading}
+                      onChange={(e) => {
+                        setOutput('');
+                        setTab('edit');
+                        setAction(e.target.value);
+                      }}
+                    >
+                      {Object.keys(tasks).map((a) => (
+                        <option key={a} value={a}>
+                          {taskLabel(a, locale)}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="flex items-end">
+                    {external ? (
+                      <Button
+                        className="w-full"
+                        data-testid="copy-prompt"
+                        disabled={!inputBasis.trim()}
+                        onClick={copyPrompt}
+                      >
+                        {isSelection
+                          ? tr('复制指令和选段', '複製指令和選段', 'Copy prompt and selection')
+                          : tr('复制指令和全文', '複製指令和全文', 'Copy prompt and full post')}
+                      </Button>
+                    ) : (
+                      <Button
+                        data-testid="ai-run-btn"
+                        className="w-full"
+                        disabled={loading || !inputBasis.trim()}
+                        onClick={handleRun}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        {loading
+                          ? tr('生成中…', '生成中…', 'Generating…')
+                          : tr('开始生成', '開始產生', 'Generate')}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <Label>
+                    {tr('补充要求（可选）', '補充要求（選填）', 'Instructions (optional)')}
+                  </Label>
+                  <Textarea
+                    rows={2}
+                    placeholder={tr(
+                      '例如，保留原来的语气',
+                      '例如，保留原來的語氣',
+                      'For example, keep my tone',
+                    )}
+                    value={instruction}
+                    onChange={(e) => setInstruction(e.target.value)}
+                  />
+                </div>
+
+                {external && (
+                  <div className="space-y-3">
+                    <p className="text-sm leading-6">
+                      {tr(
+                        '把指令粘贴到常用的聊天工具，再把改好的文字贴回来。复制前请检查隐私内容，VanBlog 不会自动发送。',
+                        '把指令貼到常用的聊天工具，再把改好的文字貼回來。複製前請檢查隱私內容，VanBlog 不會自動傳送。',
+                        'Paste the prompt into your chat app, then paste the revision below. Check for private information before copying. Nothing is sent automatically.',
+                      )}
+                    </p>
+                    <Textarea
+                      ref={promptRef}
+                      readOnly
+                      rows={3}
+                      data-testid="writing-prompt"
+                      value={prompt}
+                      onFocus={(e) => e.target.select()}
+                    />
+                    {!connected && !settings?.isDemo && (
+                      <a
+                        className="block text-xs text-primary underline"
+                        target="_blank"
+                        rel="noreferrer"
+                        href="/admin/site/setting?tab=ai"
+                      >
+                        {tr(
+                          '想在站内直接生成？连接 AI 服务',
+                          '想在站內直接產生？連接 AI 服務',
+                          'Connect a model to generate here',
+                        )}
+                      </a>
+                    )}
+                    <Label>
+                      {tr(
+                        '贴回修改稿，对比后再决定',
+                        '貼回修改稿，比較後再決定',
+                        'Paste your revision to compare',
+                      )}
+                    </Label>
+                    <Textarea
+                      data-testid="manual-result"
+                      rows={5}
+                      value={output}
+                      onChange={(e) => setOutput(e.target.value)}
+                    />
+                  </div>
+                )}
+                {connected && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    className="text-xs underline cursor-pointer"
+                    onClick={() => {
+                      setManual(!manual);
+                      setOutput('');
+                    }}
+                  >
+                    {manual
+                      ? tr('改用站内模型', '改用站內模型', 'Use connected model')
+                      : tr('用其他聊天工具改稿', '用其他聊天工具改稿', 'Use another chat app')}
+                  </button>
+                )}
+                {output.trim() && (
+                  <div className="space-y-3">
+                    <div>
+                      <Label>{tr('对比修改', '比較修改', 'Compare changes')}</Label>
+                      <div
+                        data-testid="ai-diff-view"
+                        className="max-h-56 overflow-y-auto rounded-lg border border-border bg-muted/40 p-2 font-mono text-xs space-y-0.5"
+                      >
+                        {diffLines.map((line, idx) => (
+                          <div
+                            key={idx}
+                            className={
+                              line.type === 'add'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 rounded'
+                                : line.type === 'del'
+                                  ? 'bg-red-500/15 text-red-700 dark:text-red-300 px-1.5 rounded line-through opacity-75'
+                                  : 'text-muted-foreground px-1.5'
+                            }
+                          >
+                            <span className="inline-block w-4 select-none">
+                              {line.type === 'add' ? '+' : line.type === 'del' ? '-' : ' '}
+                            </span>
+                            {line.text || ' '}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {!external && (
+                      <div>
+                        <Label>
+                          {tr('修改稿（可编辑）', '修改稿（可編輯）', 'Revision (editable)')}
+                        </Label>
+                        <Textarea
+                          data-testid="ai-output-textarea"
+                          rows={7}
+                          value={output}
+                          onChange={(e) => setOutput(e.target.value)}
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {!external && (
+                        <Button variant="outline" size="sm" onClick={handleRun} disabled={loading}>
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          {tr('重试', '重試', 'Retry')}
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onAppend(output);
+                          onOpenChange(false);
+                        }}
+                      >
+                        {tr('追加到文末', '附加到文末', 'Append')}
+                      </Button>
+                      {action !== 'tags' && action !== 'title' && (
+                        <Button
+                          disabled={loading}
+                          data-testid="ai-apply-btn"
+                          size="sm"
+                          onClick={async () => {
+                            if (applying) return;
+                            setApplying(true);
+                            try {
+                              const summary = action === 'summary';
+                              const ok = await onApply(
+                                summary ? withSummary(sourceText, output) : output,
+                                !summary && isSelection,
+                                external,
+                              );
+                              if (ok) onOpenChange(false);
+                            } finally {
+                              setApplying(false);
+                            }
+                          }}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          {action === 'summary'
+                            ? t('insertSummary')
+                            : isSelection
+                              ? tr('替换选中片段', '替換選取片段', 'Replace selection')
+                              : tr('替换编辑器正文', '替換編輯器正文', 'Replace text')}
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="sm" onClick={() => setOutput('')}>
+                        <X className="h-3.5 w-3.5" />
+                        {tr('放弃', '捨棄', 'Discard')}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </>
         )}
       </div>
     </Drawer>

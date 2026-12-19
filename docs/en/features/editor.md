@@ -3,6 +3,12 @@ title: Write and preview a post
 description: Format Markdown or use the toolbar. Preview your work, compare AI edits and restore a draft.
 ---
 
+## Start without an API key
+
+Choose **Start with an outline** on the dashboard. Pick a tutorial, retrospective or journal entry and write in the editor. The outline stays in your browser until you save or publish. **Writing assistant → Local tools** checks Markdown headings, empty links and missing image descriptions without contacting a model. It does not test whether websites are online.
+
+To use a chat app you already have, select a paragraph, choose a task and review the prompt before copying it. Only the selected text and instructions are copied. With no selection, the prompt includes the full post. Remove private information before sharing it. Paste the revision back, compare the changes and decide whether to apply them. Save when ready.
+
 ## Write your draft
 
 Open a draft or post. In source mode you can type Markdown and see the result beside it. Rich text mode lets you format the post directly. Use source mode for custom HTML or complex Markdown. Check the preview before publishing.
@@ -25,7 +31,7 @@ Use **more** to insert or reposition the excerpt divider. Select text, open **Ca
 
 **Saved locally** means the server has not received the edits. Reopen the post in the same browser to review the local copy. Restoring it loads the text into the editor. Press Ctrl+S or ⌘S to save it to the server. Password-protected posts keep edits in the current tab only. Restoring a historical revision updates the server after confirmation.
 
-Open **Writing tools** to import a Markdown body, export the post or review shortcuts. Before publishing a draft, add an excerpt divider (`<!-- more -->`), then review visibility, password, cover and path. An unlisted post does not require a password unless password protection is enabled.
+Open **Writing tools** to import a Markdown body, export the post or review shortcuts. The homepage uses the opening text unless you add a `<!-- more -->` divider. Before publishing, review visibility, password, cover and path. An unlisted post does not require a password unless password protection is enabled.
 
 A caption appears below a standalone image with a title, such as `![River](/static/img/river.webp "Before sunrise")`. An image in a link still opens the link. Readers can enlarge photos and copy images or links. A remote image host may block copying the picture itself.
 

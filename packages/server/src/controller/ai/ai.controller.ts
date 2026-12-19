@@ -4,7 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
-import { AiPolishAction, AiProvider } from 'src/provider/ai/ai.provider';
+import { AiPolishAction, AiProvider, forUsage } from 'src/provider/ai/ai.provider';
 import {
   AgentHarnessProvider,
   AgentPageContext,
@@ -20,6 +20,24 @@ export class AiController {
     private readonly aiProvider: AiProvider,
     private readonly agentHarness: AgentHarnessProvider,
   ) {}
+
+  // The editor needs availability only. Keep profile details in Settings.
+  @Get('writing-status')
+  async writingStatus() {
+    const isDemo = isDemoSite();
+    const setting = await this.aiProvider.getSetting(true);
+    const ready = (usage: 'editing' | 'writing' | 'metadata') => {
+      if (isDemo || !setting.enabled) return false;
+      const route = setting.routes?.[usage];
+      if (route && !setting.profiles?.some((profile) => profile.id === route)) return false;
+      const profile = forUsage(setting, usage);
+      return Boolean(profile.apiKey && profile.model && profile.baseUrl);
+    };
+    return {
+      statusCode: 200,
+      data: { isDemo, editing: ready('editing'), writing: ready('writing'), metadata: ready('metadata') },
+    };
+  }
 
   @Get('setting')
   async getSetting() {
