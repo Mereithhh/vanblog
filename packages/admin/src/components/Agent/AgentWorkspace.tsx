@@ -1,3 +1,5 @@
+import { translator } from '@/lib/writingKit';
+import { LocalStart } from './LocalStart';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import {
@@ -39,8 +41,6 @@ const COPY: Record<
   {
     title: string;
     subtitle: string;
-    demoBanner: string;
-    notConfigured: string;
     goConfigure: string;
     clearChat: string;
     inputPlaceholder: string;
@@ -72,8 +72,6 @@ const COPY: Record<
   'zh-CN': {
     title: 'VanBlog Agent',
     subtitle: '改文章、查访问量、整理草稿',
-    demoBanner: '演示站可以查看界面。要和 AI 对话或修改博客，请在自己的站点连接 AI 服务。',
-    notConfigured: '先连接你常用的 AI 服务，再开始对话。',
     goConfigure: '连接 AI 服务',
     clearChat: '清空对话',
     inputPlaceholder: '试试问「上个月哪几篇文章最受欢迎？」',
@@ -104,8 +102,6 @@ const COPY: Record<
   en: {
     title: 'VanBlog Agent',
     subtitle: 'Edit posts, check traffic and organize drafts',
-    demoBanner: 'The demo is read-only. Connect an AI service on your own site to chat or make changes.',
-    notConfigured: 'Connect your preferred AI service to start chatting.',
     goConfigure: 'Connect AI',
     clearChat: 'Clear',
     inputPlaceholder: 'Try “Which posts were most popular last month?”',
@@ -136,8 +132,6 @@ const COPY: Record<
   'zh-TW': {
     title: 'VanBlog Agent',
     subtitle: '修改文章、查看瀏覽量、整理草稿',
-    demoBanner: '展示站可供瀏覽。若要與 AI 對話或修改部落格，請在自己的網站連接 AI 服務。',
-    notConfigured: '請先連接你常用的 AI 服務，再開始對話。',
     goConfigure: '連接 AI 服務',
     clearChat: '清空對話',
     inputPlaceholder: '試著問「上個月哪幾篇文章最受歡迎？」',
@@ -297,7 +291,8 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
 
   const goSettings = () => {
     onClose?.();
-    navigate('/site/setting?tab=ai');
+    if (pageContext.route.startsWith('/editor')) window.open('/admin/site/setting?tab=ai','_blank','noopener,noreferrer');
+    else navigate('/site/setting?tab=ai');
   };
 
   const conversationBody = (
@@ -558,28 +553,11 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
     </div>
   );
 
-  const banners = (
-    <>
-      {meta?.isDemo && (
-        <div className="shrink-0 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-800 dark:text-amber-300">
-          {copy.demoBanner}
-        </div>
-      )}
-      {meta && !meta.isDemo && !meta.ready && (
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/50 px-4 py-2.5 text-xs">
-          <span className="text-muted-foreground">{copy.notConfigured}</span>
-          <button
-            type="button"
-            onClick={goSettings}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-foreground px-2.5 py-1 text-[11px] font-medium text-background hover:opacity-90 cursor-pointer"
-          >
-            <Settings className="size-3" />
-            <span>{copy.goConfigure}</span>
-          </button>
-        </div>
-      )}
-    </>
-  );
+  const local = (!meta?.ready || meta.isDemo) && !streaming;
+  const subtitle = local
+    ? translator(locale)('写作工具 · 无需 API Key', '寫作工具 · 無需 API Key', 'Writing tools · No API key needed')
+    : copy.subtitle;
+  const start = <LocalStart onClose={onClose} demo={!!meta?.isDemo} />;
 
   // Fullscreen Studio mode: spacious 2-column workspace (left Skills/Capabilities rail + center canvas)
   if (isFullscreen) {
@@ -599,13 +577,13 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
                 <h1 className="text-sm sm:text-base font-semibold tracking-tight truncate">
                   {copy.title}
                 </h1>
-                {meta?.model && !meta.isDemo && (
+                {meta?.ready && !meta.isDemo && (
                   <span className="hidden sm:inline-block rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                     {meta.model}
                   </span>
                 )}
               </div>
-              <p className="truncate text-xs text-muted-foreground">{copy.subtitle}</p>
+              <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
             </div>
           </div>
 
@@ -641,8 +619,7 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
           </div>
         </header>
 
-        {banners}
-
+        {local ? start : <>
         {/* Mobile/Tablet compact skill strip */}
         {meta?.skills && meta.skills.length > 0 && (
           <div className="xl:hidden shrink-0 border-b border-border bg-muted/25 px-4 py-2 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -772,6 +749,7 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
             {composerBar}
           </div>
         </div>
+        </>}
       </div>
     );
   }
@@ -788,13 +766,13 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <span className="shrink-0">{copy.title}</span>
-              {meta?.model && !meta.isDemo && (
+              {meta?.ready && !meta.isDemo && (
                 <span className="hidden sm:inline-block truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground max-w-[130px]">
                   {meta.model}
                 </span>
               )}
             </div>
-            <p className="truncate text-[11px] text-muted-foreground">{copy.subtitle}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{subtitle}</p>
           </div>
         </div>
 
@@ -840,6 +818,7 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
         </div>
       </div>
 
+      {local ? start : <>
       {/* Skill selector & Capabilities strip */}
       <div className="shrink-0 space-y-2 border-b border-border bg-muted/25 px-3.5 py-2">
         {meta?.skills && meta.skills.length > 0 && (
@@ -906,9 +885,9 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
         </div>
       </div>
 
-      {banners}
       {conversationBody}
       {composerBar}
+      </>}
     </div>
   );
 }

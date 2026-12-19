@@ -185,6 +185,10 @@ export const api = {
     apiFetch(`/api/admin/revision/${id}/restore`, { method: 'POST' }),
 
   // AI Polish & Settings
+  writingStatus: () =>
+    apiFetch<{ isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
+      '/api/admin/ai/writing-status',
+    ),
   getAiSetting: () => apiFetch('/api/admin/ai/setting'),
   updateAiSetting: (body: any) => apiFetch('/api/admin/ai/setting', { method: 'PUT', body }),
   listAiModels: (body: any) => apiFetch('/api/admin/ai/models', { method: 'POST', body }),
