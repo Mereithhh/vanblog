@@ -2,10 +2,11 @@ import { isDemoSite } from 'src/utils/demo';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { execFile } from 'node:child_process';
+import compressing from 'compressing';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { promisify } from 'node:util';
+import { pipeline } from 'node:stream/promises';
+import { createGunzip } from 'node:zlib';
 import { SettingDocument } from 'src/scheme/setting.schema';
 import { version as currentRuntimeVersion } from 'src/utils/loadConfig';
 import {
@@ -20,8 +21,6 @@ import {
   sha256File,
   verifyManifestSignature,
 } from './ota.crypto';
-
-const execFileAsync = promisify(execFile);
 
 export interface OtaSettings {
   region: OtaRegionMode;
@@ -124,17 +123,41 @@ function sanitizeVersionDirName(ver: string): string {
 }
 
 export function validateTarEntries(entries: string[]): void {
-  for (const raw of entries) {
-    const entry = raw.trim();
-    if (!entry) continue;
-    if (entry.startsWith('/') || entry.startsWith('\\')) {
+  for (const entry of entries) {
+    if (path.win32.parse(entry).root) {
       throw new Error(`压缩包包含非法绝对路径: ${entry}`);
     }
-    const normalized = path.posix.normalize(entry.replace(/\\/g, '/'));
-    if (normalized === '..' || normalized.startsWith('../') || normalized.includes('/../')) {
+    if (!entry || entry.includes('\0') || entry.includes('\\') || entry.split('/').includes('..')) {
       throw new Error(`压缩包包含非法越权路径: ${entry}`);
     }
   }
+}
+
+// Use the same tar parser for preflight and extraction. Never materialize links or special files.
+async function readBundle(tarPath: string, destination?: string) {
+  const tar = new compressing.tar.UncompressStream();
+  tar.on('entry', (header, entry, next) => {
+    try {
+      if (header.type !== 'file' && header.type !== 'directory') {
+        throw new Error(`压缩包包含非法条目类型: ${header.type}`);
+      }
+      validateTarEntries([header.name]);
+      if (!destination || header.type === 'directory') {
+        if (destination) fs.mkdirSync(path.join(destination, header.name), { recursive: true });
+        entry.resume();
+        next();
+        return;
+      }
+
+      const file = path.join(destination, header.name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const output = fs.createWriteStream(file, { flags: 'wx', mode: header.mode & 0o755 });
+      pipeline(entry, output).then(next, (err) => tar.destroy(err));
+    } catch (err) {
+      tar.destroy(err);
+    }
+  });
+  await pipeline(fs.createReadStream(tarPath), createGunzip(), tar);
 }
 
 export interface ApplyUpdateOptions {
@@ -641,13 +664,10 @@ export class OtaProvider {
   }
 
   private async safeExtractBundle(tarPath: string, releaseDir: string) {
-    const { stdout } = await execFileAsync('tar', ['-tzf', tarPath], { maxBuffer: 10 * 1024 * 1024 });
-    validateTarEntries(stdout.split(/\r?\n/));
-
-    const stagingDir = `${releaseDir}.staging-${Date.now()}`;
-    fs.mkdirSync(stagingDir, { recursive: true });
+    await readBundle(tarPath);
+    const stagingDir = fs.mkdtempSync(`${releaseDir}.staging-`);
     try {
-      await execFileAsync('tar', ['-xzf', tarPath, '-C', stagingDir]);
+      await readBundle(tarPath, stagingDir);
 
       // Verify mandatory entrypoints exist inside extracted bundle
       const requiredFiles = [
@@ -656,7 +676,7 @@ export class OtaProvider {
         path.join(stagingDir, 'website', 'packages', 'website', 'server.js'),
       ];
       for (const reqFile of requiredFiles) {
-        if (!fs.existsSync(reqFile)) {
+        if (!fs.lstatSync(reqFile, { throwIfNoEntry: false })?.isFile()) {
           throw new Error(`更新包缺少关键文件: ${path.relative(stagingDir, reqFile)}`);
         }
       }
