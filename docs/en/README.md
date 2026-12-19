@@ -80,6 +80,8 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 ## What’s new
 
+**[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
+
 **[v2.8.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.2)** lets you dismiss the update above the navigation on the docs and demo sites. The demo sign-in page explains the shared account and draft visibility.
 
 **[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** delivers public posts and highlighted code in the initial HTML. Readers can open the mobile menu while scripts download. [See the slow-network test](https://vanblog.mereith.com/en/blog/vanblog-2-8-1).

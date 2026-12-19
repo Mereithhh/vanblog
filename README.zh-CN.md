@@ -53,6 +53,8 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
+**[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
+
 **[v2.8.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.2)** 把官网和演示站的更新提示移到导航上方，关闭后本版不再提示。演示站登录页会说明账号和草稿的可见范围。
 
 **[v2.8.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.1)** 让正文和代码高亮随页面一起显示，手机菜单也能提早点开。[看看弱网下的实测](https://vanblog.mereith.com/blog/vanblog-2-8-1)。

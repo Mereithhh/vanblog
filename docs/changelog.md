@@ -6,6 +6,17 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.8.3](https://github.com/Mereithhh/vanblog/compare/v2.8.2...v2.8.3) (2026-12-19)
+
+### 安全加固
+
+- 在线更新解包改为流式逐条校验，只允许写入普通文件和目录，拒绝压缩包内的符号链接、硬链接、设备文件与越权路径，并在切换版本前检查三个入口文件（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
+- 本地与 PicGo 静态文件删除、自定义页面文件与目录删除统一校验存储目录和每一级路径，拦截根目录、绝对路径、`..` 跳出与符号链接，同时保留多级自定义页面和历史图标删除兼容。
+
+### 升级说明
+
+建议升级前[先备份数据](https://vanblog.mereith.com/guide/backup)。v2.8.0 至 v2.8.2 官方镜像可以在后台检查更新，安装时博客会短暂重启。更早的版本请[拉取新镜像并保留数据卷重建容器](https://vanblog.mereith.com/guide/update)。
+
 ## [2.8.2](https://github.com/Mereithhh/vanblog/compare/v2.8.1...v2.8.2) (2026-12-18)
 
 ### 官网和演示站的更新提示
