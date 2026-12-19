@@ -94,6 +94,35 @@ describe('OTA Crypto & Hot-Update Provider', () => {
     expect(() => validateTarEntries(['../etc/passwd'])).toThrow(/越权/);
     expect(() => validateTarEntries(['/etc/shadow'])).toThrow(/绝对路径/);
     expect(() => validateTarEntries(['server/../../escape.js'])).toThrow(/越权/);
+    expect(() => validateTarEntries(['server/../admin/index.html'])).toThrow(/越权/);
+    expect(() => validateTarEntries(['C:\\temp\\file'])).toThrow(/绝对路径/);
+  });
+
+  it.each(['symlink', 'hardlink', 'fifo'])('rejects an OTA %s before installing', async (kind) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vanblog-ota-entry-'));
+    try {
+      const archive = path.join(tmp, 'bundle.tar.gz');
+      const release = path.join(tmp, 'release');
+      fs.mkdirSync(release);
+      fs.writeFileSync(path.join(release, 'current'), 'installed');
+      const file = path.join(tmp, 'file');
+      const extra = path.join(tmp, 'extra');
+      fs.writeFileSync(file, 'ok');
+      if (kind === 'symlink') fs.symlinkSync('file', extra);
+      if (kind === 'hardlink') fs.linkSync(file, extra);
+      if (kind === 'fifo') execFileSync('mkfifo', [extra]);
+      execFileSync('tar', ['-czf', archive, '-C', tmp, 'file', 'extra'], {
+        env: { ...process.env, COPYFILE_DISABLE: '1' },
+      });
+
+      await expect(makeProvider()['safeExtractBundle'](archive, release)).rejects.toThrow(
+        /非法条目类型/,
+      );
+      expect(fs.readFileSync(path.join(release, 'current'), 'utf8')).toBe('installed');
+      expect(fs.readdirSync(tmp).some((name) => name.startsWith('release.staging-'))).toBe(false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('rejects incompatible base image / ABI / depsHash with Docker upgrade hint', async () => {

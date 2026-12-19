@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { StaticType, StoragePath } from 'src/types/setting.dto';
+import { StaticType } from 'src/types/setting.dto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { config } from 'src/config';
@@ -12,6 +12,7 @@ import { ImgMeta } from 'src/types/img';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { SettingDocument } from 'src/scheme/setting.schema';
+import { resolveStaticDeletePath } from './staticDeletePath';
 @Injectable()
 export class PicgoProvider {
   picgo: PicGo;
@@ -82,8 +83,6 @@ export class PicgoProvider {
     };
   }
   async deleteFile(fileName: string, type: StaticType) {
-    const storagePath = StoragePath[type] || StoragePath['img'];
-    const srcPath = path.join(config.staticPath, storagePath, fileName);
-    fs.rmSync(srcPath);
+    fs.rmSync(resolveStaticDeletePath(type, fileName));
   }
 }

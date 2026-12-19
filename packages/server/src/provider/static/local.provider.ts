@@ -15,6 +15,7 @@ import { readDirs } from 'src/utils/readFileList';
 import { checkOrCreateFile } from 'src/utils/checkFile';
 import { normalizeCustomPageRel, resolveCustomPageAbs } from 'src/utils/customPagePath';
 import { resolveSafeImagePath } from 'src/utils/staticServe';
+import { resolveStaticDeletePath } from './staticDeletePath';
 @Injectable()
 export class LocalProvider {
   async saveFile(fileName: string, buffer: Buffer, type: StaticType, toRootPath?: boolean) {
@@ -53,7 +54,10 @@ export class LocalProvider {
     fs.writeFileSync(resolveCustomPageAbs(pathname, filePath), content, { encoding: 'utf-8' });
   }
   async deleteCustomPageFile(pathname: string, filePath: string) {
-    const absPath = resolveCustomPageAbs(pathname, filePath);
+    const absPath = resolveStaticDeletePath(
+      'customPage',
+      normalizeCustomPageRel(pathname, filePath),
+    );
     if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
       throw new HttpException('文件不存在', HttpStatus.NOT_FOUND);
     }
@@ -85,8 +89,7 @@ export class LocalProvider {
   }
 
   async deleteCustomPageFolder(name: string) {
-    const storagePath = StoragePath['customPage'];
-    const srcPath = path.join(config.staticPath, storagePath, name);
+    const srcPath = resolveStaticDeletePath('customPage', name);
     try {
       rmDir(srcPath);
     } catch (err) {
@@ -95,9 +98,8 @@ export class LocalProvider {
   }
 
   async deleteFile(fileName: string, type: StaticType) {
+    const srcPath = resolveStaticDeletePath(type, fileName);
     try {
-      const storagePath = StoragePath[type] || StoragePath['img'];
-      const srcPath = path.join(config.staticPath, storagePath, fileName);
       fs.rmSync(srcPath);
     } catch (err) {
       console.log('删除实际文件失败：', fileName, '可能是更新版本后没映射静态文件目录导致的');

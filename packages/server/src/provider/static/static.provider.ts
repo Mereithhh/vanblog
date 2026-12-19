@@ -470,7 +470,7 @@ export class StaticProvider {
     return this.s3Provider.testConnection(cfg);
   }
   async deleteCustomPage(path: string) {
-    const folderName = path.replace('/', '');
+    const folderName = path.replace(/^\//, '');
     // 直接删除文件夹
     await this.localProvider.deleteCustomPageFolder(folderName);
   }
