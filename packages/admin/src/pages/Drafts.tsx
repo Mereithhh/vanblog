@@ -48,7 +48,7 @@ export default function DraftsPage() {
     }
     const res = await api.createDraft({
       title: title.trim(),
-      content: '<!-- more -->\n',
+      content: '',
       category: category || '默认分类',
       tags: parseTagTokens(tags),
     });

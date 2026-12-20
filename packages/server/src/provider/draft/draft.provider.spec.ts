@@ -99,7 +99,7 @@ describe('DraftProvider.publish private password', () => {
   const draft = {
     id: 3,
     title: '待发布',
-    content: '<!-- more -->\nsecret body',
+    content: 'secret body',
     deleted: false,
     tags: ['a'],
     category: '随笔',

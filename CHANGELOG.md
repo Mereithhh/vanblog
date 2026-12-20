@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.9.0](https://github.com/Mereithhh/vanblog/compare/v2.8.3...v2.9.0) (2026-12-21)
+
+### 从一个主题写到第一篇文章
+
+- 建站时预览主题，创建后自动登录。输入一个主题，让 AI 列出提纲，改好再采用。选中一段文字就能润色，发布前还能生成摘要、添加标签。[看看怎么写](https://vanblog.mereith.com/blog/vanblog-2-9-0)
+- 没有 API Key 也能用本地模板和写作检查。公网 HTTPS 博客还可按次使用 VanBlog AI。点击发送前能看到发给谁、发送哪些文字。自定义服务会显示实际地址。
+- Markdown 文件先存成草稿，预览后再发布。迁移博客时可以保留当前网址，也可以选择备份中的旧网址。
+
+### 升级说明
+
+建议升级前[先备份数据](https://vanblog.mereith.com/guide/backup)。v2.8.x 官方镜像可以在后台检查更新，安装时博客会短暂重启。更早版本请[拉取新镜像并保留数据卷重建容器](https://vanblog.mereith.com/guide/update)。
+
+未连接相应模型时，默认提供 VanBlog AI 入口。官方服务由 OpenRouter 上的 DeepSeek Flash 处理，试运行期间每站每天最多 10 次，共享额度用完会暂停。网关默认不保存正文。可在服务端设置 `VANBLOG_COMMUNITY_AI_URL=off` 后重启关闭。[了解数据处理和自定义服务](https://vanblog.mereith.com/features/ai-mcp)
+
 ## [2.8.3](https://github.com/Mereithhh/vanblog/compare/v2.8.2...v2.8.3) (2026-12-19)
 
 ### 安全加固

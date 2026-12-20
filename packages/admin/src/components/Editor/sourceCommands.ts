@@ -129,7 +129,7 @@ export function findDivider(markdown: string) {
   return null;
 }
 
-// The draft API requires the canonical spelling. A code example alone is not an excerpt.
+// A literal marker in a code sample is not an excerpt.
 export function hasPublishDivider(content: string) {
   const markdown = content.replace(/\r\n?/g, '\n');
   const divider = findDivider(markdown);

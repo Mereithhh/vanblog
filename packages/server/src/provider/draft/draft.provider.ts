@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateArticleDto } from 'src/types/article.dto';
@@ -226,9 +226,7 @@ export class DraftProvider {
   }
   async publish(id: number, options: PublishDraftDto) {
     const draft = await this.getById(id);
-    if (!draft.content.includes('<!-- more -->')) {
-      throw new ForbiddenException('未包含 more 标记，请修改后再发布！');
-    }
+    if (!draft.content?.trim()) throw new BadRequestException('请先写入正文再发布');
     const createArticleDto: CreateArticleDto = {
       title: draft.title,
       content: draft.content,
@@ -251,6 +249,9 @@ export class DraftProvider {
     for (const [k, v] of Object.entries(options || {})) {
       createArticleDto[k] = v;
     }
+    // Only imported posts carry their original publication dates.
+    if (draft.importedCreatedAt) Object.assign(createArticleDto, { createdAt: draft.importedCreatedAt });
+    if (draft.importedUpdatedAt) Object.assign(createArticleDto, { updatedAt: draft.importedUpdatedAt });
     assertArticleHasPassword(createArticleDto, null);
     (createArticleDto as any).editors = draft.editors || [];
     const res = await this.articleProvider.create(createArticleDto);

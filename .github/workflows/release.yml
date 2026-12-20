@@ -102,17 +102,3 @@ jobs:
       - name: updateVersionToApiServer
         run: |
           curl -fsSL -X POST "${{ secrets.VERSIONURL }}${{ steps.get_version.outputs.VERSION }}"
-
-      - name: 部署到集群
-        continue-on-error: true
-        uses: steebchen/kubectl@v2.0.0
-        with:
-          config: ${{ secrets.K8S_CONFIG_DATA }}
-          command: set image deployment/blog-prod vanblog=docker.io/mereith/van-blog:${{ steps.get_version.outputs.VERSION }} -n tools
-
-      - name: 部署 demo 到集群
-        continue-on-error: true
-        uses: steebchen/kubectl@v2.0.0
-        with:
-          config: ${{ secrets.K8S_CONFIG_DATA }}
-          command: set image deployment/blog-demo vanblog=docker.io/mereith/van-blog:${{ steps.get_version.outputs.VERSION }} -n tools

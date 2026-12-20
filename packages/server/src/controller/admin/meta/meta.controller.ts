@@ -1,3 +1,4 @@
+import { isDemoSite } from 'src/utils/demo';
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { version } from '../../../utils/loadConfig';
@@ -21,6 +22,7 @@ export class MetaController {
     const serverData = getCachedVersionFromServer();
     const data = {
       version: version,
+      isDemo: isDemoSite(),
       latestVersion: serverData?.version || version,
       updatedAt: serverData?.updatedAt || new Date(),
       user: req.user,

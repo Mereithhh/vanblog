@@ -88,7 +88,7 @@ function AdminRoutes() {
 
   return (
     <Routes>
-      <Route path="/init" element={<InitPage />} />
+      <Route path="/init" element={<InitPage onLogin={loadMeta} authenticated={isAuth} />} />
       <Route path="/user/login" element={<Login onLogin={loadMeta} />} />
       <Route path="/user/restore" element={<Restore />} />
       <Route
@@ -117,6 +117,7 @@ function AdminRoutes() {
                           key={location.search}
                           userId={meta.user.id ?? meta.user.name}
                           version={meta.version}
+                          isDemo={meta.isDemo}
                         />
                       }
                     />

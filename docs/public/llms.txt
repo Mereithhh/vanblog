@@ -11,6 +11,7 @@
 
 ## From the blog
 
+- [VanBlog 2.9.0 writing guide](https://vanblog.mereith.com/en/blog/vanblog-2-9-0). From a topic to a reviewed draft, with local templates and optional AI.
 - [VanBlog 2.8.1 reader performance](https://vanblog.mereith.com/en/blog/vanblog-2-8-1). Static rendering, mobile navigation and the slow-network test.
 - [Write a photo essay with VanBlog 2.6](https://vanblog.mereith.com/en/blog/vanblog-2-6). Set a homepage excerpt, add a titled tip, copy photos, and check the published layout.
 

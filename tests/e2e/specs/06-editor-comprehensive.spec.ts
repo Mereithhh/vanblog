@@ -328,7 +328,7 @@ test.describe('06 - AI-Native Dual-Mode Editor 100% E2E Coverage', () => {
       headers: { token },
       data: {
         title: '移动端草稿发布验证',
-        content: '移动端导语摘要。\n\n<!-- more -->\n\n## 移动端测试\n\n从草稿一键发布为正式文章。',
+        content: '移动端导语摘要。\n\n## 移动端测试\n\n从草稿一键发布为正式文章。',
         category: '技术分享',
         tags: ['Mobile'],
       },

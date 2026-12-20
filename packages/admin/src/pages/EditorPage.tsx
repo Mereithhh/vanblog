@@ -6,7 +6,7 @@ import { DualModeEditor } from '@/components/Editor/DualModeEditor';
 import { GeoAuditPanel } from '@/components/Editor/GeoAuditPanel';
 import { InlineAiDrawer } from '@/components/Editor/InlineAiBar';
 import { ArticleMetaValues, MetaDialog } from '@/components/Editor/MetaDialog';
-import { hasPublishDivider } from '@/components/Editor/sourceCommands';
+import { outlines, translator } from '@/lib/writingKit';
 import { RevisionSheet } from '@/components/Editor/RevisionSheet';
 import { WritingMenu } from '@/components/Editor/WritingMenu';
 import { useWritingBackup } from '@/components/Editor/useWritingBackup';
@@ -17,10 +17,19 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useAdminLocale } from '@/lib/i18n';
 import { formatDate, isSaveShortcut } from '@/lib/utils';
 
-export default function EditorPage({ userId, version }: { userId: string | number; version: string }) {
+export default function EditorPage({
+  userId,
+  version,
+  isDemo,
+}: {
+  userId: string | number;
+  version: string;
+  isDemo?: boolean;
+}) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { t } = useAdminLocale();
+  const { t, locale } = useAdminLocale();
+  const tr = translator(locale);
 
   const id = searchParams.get('id') || '';
   const kind = searchParams.get('type');
@@ -41,10 +50,15 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
     private: false,
     password: '',
   });
-  const backup = useWritingBackup(`vanblog.writing.${userId}.${type}.${id || 'new'}`, meta.private, {
-    title,
-    content,
-  });
+  const backup = useWritingBackup(
+    `vanblog.writing.${userId}.${type}.${id || 'new'}`,
+    meta.private,
+    {
+      title,
+      content,
+    },
+  );
+  const [suggestedTags, setSuggestedTags] = useState<string[]>([]);
   const [publishOpen, setPublishOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const saveLock = useRef(false);
@@ -93,7 +107,12 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
           content: data.content || '',
         };
         setTitle(original.title);
-        setContent(original.content);
+        const outline = searchParams.get('outline');
+        const starter =
+          !id && type === 'draft' && outline !== null
+            ? outlines(locale)[Number(outline)]
+            : undefined;
+        setContent(starter?.body ?? original.content);
         setMeta({
           title: original.title,
           category: data.category || '默认分类',
@@ -123,12 +142,33 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
     };
   }, [type, id]);
 
+  useEffect(() => {
+    const show = () => {
+      if (!backup.saved || backup.pending) return;
+      setAiSelectedText('');
+      setAiPresetAction('polish');
+      setAiPresetInstruction('');
+      setAiOpen(true);
+    };
+    window.addEventListener('vanblog:writing-kit', show);
+    return () => window.removeEventListener('vanblog:writing-kit', show);
+  }, [backup.saved, backup.pending]);
+
+  const requestedTools = useRef(searchParams.get('tools') === '1');
+  useEffect(() => {
+    if (requestedTools.current && backup.saved && !backup.pending && !id && !content) {
+      requestedTools.current = false;
+      setAiPresetAction('outline');
+      setAiOpen(true);
+    }
+  }, [backup.saved, backup.pending, id, content]);
+
   const requestedPublish = useRef(searchParams.get('publish') === '1');
   useEffect(() => {
     if (requestedPublish.current && type === 'draft' && id && backup.saved && !backup.pending) {
+      if (isDemo) return;
       requestedPublish.current = false;
-      if (!hasPublishDivider(content)) toast.error(t('missingMore'));
-      else setPublishOpen(true);
+      setPublishOpen(true);
     }
   }, [backup.saved, backup.pending, type, id]);
 
@@ -140,10 +180,13 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
       toast.error(t('missingTitle'));
       return false;
     }
-    if (publish && !hasPublishDivider(content)) {
-      toast.error(t('missingMore'));
+    if (publish && !content.trim()) {
+      toast.error(
+        tr('请先写入正文再发布', '請先寫入正文再發佈', 'Write some content before publishing.'),
+      );
       return false;
     }
+    let createdId: number | undefined;
     saveLock.current = true;
     setSaving(true);
     try {
@@ -158,7 +201,11 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
         category: fields.category,
         tags: fields.tags,
       };
-      const article = { ...fields, content, password: fields.private ? fields.password : undefined };
+      const article = {
+        ...fields,
+        content,
+        password: fields.private ? fields.password : undefined,
+      };
       const response =
         type === 'about'
           ? await api.updateAbout({ content })
@@ -175,19 +222,30 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
       if (publish) {
         setTitle(fields.title);
         setMeta(fields);
-        const res = await api.publishDraft(id, article);
+        if (!id) createdId = response.data.id;
+        const res = await api.publishDraft(id || createdId!, article);
         if (res.statusCode !== 200) {
+          if (createdId) navigate('/editor?type=draft&id=' + createdId, { replace: true });
           toast.error(res.message || t('publishFailed'));
           return false;
         }
         toast.success(t('published'));
         navigate('/article');
       } else {
-        toast.success(t(type === 'about' ? 'aboutSaved' : type === 'draft' ? 'draftSaved' : 'articleSaved'));
-        if (type === 'draft' && !id) navigate(`/editor?type=draft&id=${response.data.id}`, { replace: true });
+        toast.success(
+          t(type === 'about' ? 'aboutSaved' : type === 'draft' ? 'draftSaved' : 'articleSaved'),
+        );
+        if (type === 'draft' && !id)
+          navigate(
+            '/editor?type=draft&id=' +
+              response.data.id +
+              (searchParams.get('tools') === '1' ? '&tools=1' : ''),
+            { replace: true },
+          );
       }
       return true;
     } catch {
+      if (createdId) navigate('/editor?type=draft&id=' + createdId, { replace: true });
       toast.error(t(publish ? 'publishFailed' : 'saveFailed'));
       return false;
     } finally {
@@ -227,10 +285,10 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
     URL.revokeObjectURL(url);
   };
 
-  const handleApplyAi = async (result: string, isSelection: boolean) => {
+  const handleApplyAi = async (result: string, isSelection: boolean, local = false) => {
     const replace = replaceSelection.current;
     // Auto-record pre-polish revision snapshot for safety
-    if ((type === 'article' || type === 'draft') && id) {
+    if (!local && (type === 'article' || type === 'draft') && id) {
       await api
         .createRevision({
           targetType: type,
@@ -246,11 +304,16 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
     if (isSelection) {
       if (!replace?.(result)) {
         toast.error(t('selectionChanged'));
-        return;
+        return false;
       }
     } else setContent(result);
     setAiSelectedText('');
-    toast.success(t('aiApplied'));
+    toast.success(
+      local
+        ? tr('已应用，记得保存', '已套用，記得儲存', 'Applied. Remember to save.')
+        : t('aiApplied'),
+    );
+    return true;
   };
 
   const auditPanel = (
@@ -280,7 +343,10 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
             title={t('editorBack')}
             aria-label={t('editorBack')}
             onClick={() => {
-              if (!backup.dirty || window.confirm(t(backup.failed ? 'leaveFailed' : 'leaveEditor'))) {
+              if (
+                !backup.dirty ||
+                window.confirm(t(backup.failed ? 'leaveFailed' : 'leaveEditor'))
+              ) {
                 navigate(type === 'draft' ? '/draft' : '/article');
               }
             }}
@@ -361,15 +427,18 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
             onExport={handleExportMd}
             onTemplate={() => setTplOpen(true)}
           />
-          {type === 'draft' && id && (
+          {type === 'draft' && (
             <Button
               size="sm"
               variant="outline"
               data-testid="editor-publish-draft-btn"
               disabled={!canSave}
               onClick={() => {
-                if (!hasPublishDivider(content)) toast.error(t('missingMore'));
-                else setPublishOpen(true);
+                if (isDemo) {
+                  toast.info(t('demoPrivacy'));
+                  return;
+                }
+                setPublishOpen(true);
               }}
             >
               <Send className="size-4" />
@@ -389,6 +458,31 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
         </Button>
       </header>
 
+      {searchParams.get('tools') === '1' && !!content.trim() && (
+        <div className="flex items-center flex-wrap gap-1 px-3 py-1 border-b bg-muted/40 text-xs">
+          <span className="mr-auto">
+            {tr('选中一段文字即可润色', '選取一段文字即可潤飾', 'Select a passage to polish it')}
+          </span>
+          {['summary', 'tags'].map((action) => (
+            <Button
+              key={action}
+              size="sm"
+              variant="ghost"
+              data-testid={'writing-' + action}
+              onClick={() => {
+                setAiSelectedText('');
+                setAiPresetAction(action);
+                setAiPresetInstruction('');
+                setAiOpen(true);
+              }}
+            >
+              {action === 'summary'
+                ? tr('生成摘要', '產生摘要', 'Suggest summary')
+                : tr('推荐标签', '推薦標籤', 'Suggest tags')}
+            </Button>
+          ))}
+        </div>
+      )}
       {/* Main Editor + Optional GEO Sidebar */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {loading ? (
@@ -401,6 +495,7 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
           </div>
         ) : (
           <DualModeEditor
+            initialPreview={searchParams.get('preview') === '1'}
             status={t(saving ? 'saving' : backup.status)}
             disabled={saving && !id}
             feedback={<FeedbackButton editor version={version} />}
@@ -443,7 +538,11 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
           description={t('restoreDescription')}
           footer={
             <>
-              <Button variant="outline" data-testid="discard-local" onClick={() => backup.resolve(false)}>
+              <Button
+                variant="outline"
+                data-testid="discard-local"
+                onClick={() => backup.resolve(false)}
+              >
                 {t('discardLocal')}
               </Button>
               <Button
@@ -475,7 +574,9 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
             <div className="text-xs text-muted-foreground">{formatDate(backup.pending.at)}</div>
           )}
           <div className="my-2 font-semibold break-words">{backup.pending.title}</div>
-          <pre className="max-h-60 overflow-auto whitespace-pre-wrap text-sm">{backup.pending.content}</pre>
+          <pre className="max-h-60 overflow-auto whitespace-pre-wrap text-sm">
+            {backup.pending.content}
+          </pre>
         </Modal>
       )}
       {/* Drawers & Modals */}
@@ -490,9 +591,18 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
         targetType={type}
         targetId={id}
         onApply={handleApplyAi}
+        onOutline={async (topic, body) => {
+          if (content.trim() || !canSave) return false;
+          if (!title.trim()) setTitle(topic);
+          return handleApplyAi(body, false, true);
+        }}
+        onTags={(tags) => {
+          setSuggestedTags(tags);
+          setMetaOpen(true);
+        }}
         onAppend={(res) => {
           setContent((c) => `${c}\n\n${res}`);
-          toast.success('已追加到文末');
+          toast.success(tr('已追加到文末', '已附加到文末', 'Appended to the end.'));
         }}
       />
 
@@ -520,12 +630,13 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
         open={metaOpen || publishOpen}
         onOpenChange={(open) => {
           if (!open) {
+            setSuggestedTags([]);
             setMetaOpen(false);
             setPublishOpen(false);
           }
         }}
         mode={publishOpen ? 'publish' : type === 'draft' ? 'draft' : 'article'}
-        values={{ ...meta, title }}
+        values={{ ...meta, title, tags: Array.from(new Set([...meta.tags, ...suggestedTags])) }}
         categories={categories}
         onSave={async (next) => {
           if (publishOpen) return save(next);
@@ -576,7 +687,10 @@ export default function EditorPage({ userId, version }: { userId: string | numbe
                 key={tpl.id}
                 type="button"
                 onClick={() => {
-                  if (content.replace('<!-- more -->', '').trim() && !window.confirm(t('confirmTemplate')))
+                  if (
+                    content.replace('<!-- more -->', '').trim() &&
+                    !window.confirm(t('confirmTemplate'))
+                  )
                     return;
                   setContent(tpl.content || '');
                   if (tpl.category) setMeta((m) => ({ ...m, category: tpl.category }));

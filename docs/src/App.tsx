@@ -62,7 +62,7 @@ function AppShell() {
       {home && (
         <ReleaseBar
           href={(isEn ? '/en' : '') + releasePath}
-          label={isEn ? 'Faster mobile reading' : '打开就能读，手机菜单也更快了'}
+          label={isEn ? 'From topic to first post' : '从一个主题写到第一篇文章'}
           closeLabel={isEn ? 'Dismiss update' : '关闭更新提示'}
         />
       )}
