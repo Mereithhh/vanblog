@@ -3,6 +3,12 @@ title: VanBlog 官方博客
 description: VanBlog 是开源的 AI-Native Blog。用真实的文章试试如何和 AI 一起写作、管理博客，看看每个版本带来的变化。
 ---
 
+## [把旧博客搬到 VanBlog](/blog/vanblog-2-10-0)
+
+2026 年 12 月 21 日 · VanBlog 2.10.0
+
+在浏览器里预览旧文章，检查重复内容，再把选中的文章存成草稿。
+
 ## [从一个主题写到第一篇文章](/blog/vanblog-2-9-0)
 
 2026 年 12 月 21 日 · VanBlog 2.9.0

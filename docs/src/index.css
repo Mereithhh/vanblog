@@ -300,7 +300,6 @@ main { overflow-wrap: anywhere; }
 }
 .studio-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 15px #234dbe24; }
 .studio-intro small { display: block; font-size: .78rem; line-height: 1.6; color: var(--vb-muted-fg); margin-top: 1.15rem; }
-.studio-illustration svg { width: 100%; aspect-ratio: 1.55; border-radius: 1.125rem; }
 .studio-install {
   display: flex;
   align-items: center;
@@ -326,7 +325,7 @@ main { overflow-wrap: anywhere; }
 .studio-intro + .studio-section { padding-top: 1.5rem; }
 .studio-install { margin-bottom: 2.75rem; }
 .studio-section + .studio-section { border-top: 1px solid var(--vb-border); }
-.studio-heading, .studio-preview figcaption, .studio-variant div {
+.studio-heading, .studio-preview figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -344,7 +343,7 @@ main { overflow-wrap: anywhere; }
   color: var(--vb-muted-fg);
 }
 .studio-switch button[aria-pressed="true"] { background: var(--vb-card); color: var(--vb-accent); box-shadow: 0 1px 5px #121c351a; }
-.studio-preview img, .studio-variant img {
+.studio-preview img {
   width: 100%;
   aspect-ratio: 1.6;
   object-fit: cover;
@@ -354,13 +353,12 @@ main { overflow-wrap: anywhere; }
   transition: border-color .2s;
 }
 .studio-preview img { aspect-ratio: auto; height: auto; }
-.studio-preview img:hover, .studio-variant:hover img { border-color: var(--vb-accent); }
+.studio-preview img:hover { border-color: var(--vb-accent); }
 .studio-preview figcaption { margin-top: 1.125rem; font-size: .95rem; color: var(--vb-muted-fg); }
-.studio-variant div { margin-top: 1rem; font-weight: 600; }
 .studio-feature { padding-block: 1.75rem; border-top: 1px solid var(--vb-border); }
 .studio-feature h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 .5rem; }
 .studio-feature p { font-size: .94rem; }
-.studio-feature:hover h3, .studio-variant:hover, .studio-install button:hover { color: var(--vb-accent); }
+.studio-feature:hover h3, .studio-install button:hover { color: var(--vb-accent); }
 .studio-text-link:hover { text-decoration: underline; text-underline-offset: .25rem; }
 @media (max-width: 919px) {
   .studio-home { max-width: 42rem; }
@@ -371,7 +369,6 @@ main { overflow-wrap: anywhere; }
   .studio-install strong { border: 0; padding: 0; white-space: normal; }
   .studio-install strong svg { flex-shrink: 0; }
   .studio-install code { grid-area: 2/1/3/3; }
-  .studio-illustration svg { aspect-ratio: 1.85; }
 }
 @media (max-width: 600px) {
   .studio-home { width: calc(100% - 2.5rem); }

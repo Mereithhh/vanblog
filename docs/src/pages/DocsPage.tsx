@@ -1,3 +1,4 @@
+import { MigrationGuide } from './MigrationGuide';
 import { DocOutline } from '@/components/DocOutline';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
@@ -14,6 +15,10 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
   const { html, headings } = useMemo(() => doc ? renderDocMarkdown(doc.body) : { html: '', headings: [] }, [doc]);
   const navigation = useRef<HTMLElement>(null);
 
+  const migration = doc?.slug === 'advanced/migrate' || doc?.slug === 'en/advanced/migrate';
+  const params = new URLSearchParams(location.search);
+  const interactive = migration && !location.hash && params.get('view') !== 'all';
+
   useEffect(() => {
     const id = window.location.hash.slice(1);
     let anchor = document.getElementById(id);
@@ -29,12 +34,16 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
       const rect = row.getBoundingClientRect();
       if (rect.top < box.top || rect.bottom > box.bottom) nav.scrollTop += rect.top - box.top - box.height / 3;
     }
-  }, [location.pathname]);
+  }, [location.pathname, interactive]);
 
   const flatItems = useMemo(() => sidebar.flatMap((g) => g.items), [sidebar]);
   const curIdx = doc ? flatItems.findIndex((i) => i.slug === doc.slug) : -1;
   const prevItem = curIdx > 0 ? flatItems[curIdx - 1] : null;
   const nextItem = curIdx >= 0 && curIdx < flatItems.length - 1 ? flatItems[curIdx + 1] : null;
+
+  if (interactive) {
+    return <MigrationGuide isEn={isEn} />;
+  }
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 sm:px-6 py-8 lg:py-12">
@@ -82,6 +91,7 @@ export function DocsPage({ isEn }: { isEn: boolean }) {
           </label>
           {doc ? (
             <>
+              {migration && <Link className="mb-5 inline-flex items-center gap-2 text-sm text-accent" to={location.pathname + '?from=' + encodeURIComponent(params.get('from') || 'wordpress')}><ArrowLeft size={15}/>{isEn ? 'Interactive migration guide' : '返回交互式迁移指南'}</Link>}
               {!/^#\s+/m.test(doc.body) && (
                 <h1 className="mb-6 text-3xl font-semibold tracking-tight">{doc.title}</h1>
               )}

@@ -84,7 +84,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.9.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.9.0)** 从一个主题生成提纲，选段润色，发布前确认摘要和标签。导入 Markdown 会先保存为草稿。[试着写第一篇文章](https://vanblog.mereith.com/blog/vanblog-2-9-0)。
+**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** 在浏览器里预览旧文章，检查重复内容，再把选中的文章存成草稿。 [把旧博客搬到 VanBlog](https://vanblog.mereith.com/blog/vanblog-2-10-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 

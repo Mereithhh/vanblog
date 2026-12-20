@@ -32,6 +32,11 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ Why v2 (Author's Note)</strong></a>
 </p>
 
+<p align="center">
+  <a href="https://vanblog.mereith.com/en/#try-writing"><picture><source media="(prefers-color-scheme: dark)" srcset="img/writing-en-dark.gif" /><img src="img/writing-en.gif" width="100%" alt="VanBlog AI writing demo showing a sentence selection, a shorter version, acceptance and undo" /></picture></a><br/>
+  <a href="https://vanblog.mereith.com/en/#try-writing"><strong>Try an AI edit →</strong></a> · Preset example, no sign-in
+</p>
+
 ## What makes VanBlog AI-native?
 
 - **Edit in place.** Select a paragraph, shorten or translate it, then compare the changes line by line. Save your draft and open [VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp) with `⌘J` or `Ctrl+J` to discuss the next edit.
@@ -53,7 +58,7 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 ## What’s new
 
-**[v2.9.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.9.0)** Turn a topic into an outline, review AI edits and choose tags before publishing. Markdown imports now open as drafts. [Write your first post](https://vanblog.mereith.com/en/blog/vanblog-2-9-0).
+**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** Preview your old posts, check for duplicates and save selected posts as drafts. [Move your blog to VanBlog](https://vanblog.mereith.com/en/blog/vanblog-2-10-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
 

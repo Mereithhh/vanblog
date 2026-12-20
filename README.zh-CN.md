@@ -32,6 +32,11 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ v2 重启手记</strong></a>
 </p>
 
+<p align="center">
+  <a href="https://vanblog.mereith.com/#try-writing"><picture><source media="(prefers-color-scheme: dark)" srcset="img/writing-zh-dark.gif" /><img src="img/writing-zh.gif" width="100%" alt="VanBlog AI 写作演示，选中一句，逐行比较精简建议，接受或撤销修改" /></picture></a><br/>
+  <a href="https://vanblog.mereith.com/#try-writing"><strong>试试 AI 改稿 →</strong></a> · 预设示例，无需登录
+</p>
+
 ## VanBlog 里的 AI 能做什么？
 
 - **一起改稿。** 选中一段话，在浮动工具栏里点「精简」或「译英文」，逐行对照后再决定是否替换。保存草稿后，按 `⌘J` 或 `Ctrl+J` 打开 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 继续讨论。
@@ -53,7 +58,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.9.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.9.0)** 从一个主题生成提纲，选段润色，发布前确认摘要和标签。导入 Markdown 会先保存为草稿。[试着写第一篇文章](https://vanblog.mereith.com/blog/vanblog-2-9-0)。
+**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** 在浏览器里预览旧文章，检查重复内容，再把选中的文章存成草稿。 [把旧博客搬到 VanBlog](https://vanblog.mereith.com/blog/vanblog-2-10-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 

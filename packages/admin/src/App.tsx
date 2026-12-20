@@ -108,7 +108,7 @@ function AdminRoutes() {
                     <Route path="/welcome" element={<Dashboard meta={meta} />} />
                     <Route path="/agent" element={<AgentPage />} />
                     <Route path="/moment" element={<Moments />} />
-                    <Route path="/article" element={<ArticlesPage />} />
+                    <Route path="/article" element={<ArticlesPage demo={meta.isDemo} />} />
                     <Route path="/draft" element={<DraftsPage />} />
                     <Route
                       path="/editor"

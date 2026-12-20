@@ -27,11 +27,15 @@
   <url><loc>https://vanblog.mereith.com/en/features/webmcp-geo</loc></url>
   <url><loc>https://vanblog.mereith.com/en/features/headless-cms-hexo</loc></url>
   <url><loc>https://vanblog.mereith.com/blog</loc></url>
+  <url><loc>https://vanblog.mereith.com/blog/vanblog-2-10-0</loc></url>
   <url><loc>https://vanblog.mereith.com/blog/vanblog-2-9-0</loc></url>
   <url><loc>https://vanblog.mereith.com/blog/vanblog-2-8-1</loc></url>
   <url><loc>https://vanblog.mereith.com/blog/vanblog-2-6</loc></url>
   <url><loc>https://vanblog.mereith.com/en/blog</loc></url>
+  <url><loc>https://vanblog.mereith.com/en/blog/vanblog-2-10-0</loc></url>
   <url><loc>https://vanblog.mereith.com/en/blog/vanblog-2-9-0</loc></url>
   <url><loc>https://vanblog.mereith.com/en/blog/vanblog-2-8-1</loc></url>
   <url><loc>https://vanblog.mereith.com/en/blog/vanblog-2-6</loc></url>
+  <url><loc>https://vanblog.mereith.com/advanced/migrate</loc><priority>0.8</priority></url>
+  <url><loc>https://vanblog.mereith.com/en/advanced/migrate</loc><priority>0.8</priority></url>
 </urlset>

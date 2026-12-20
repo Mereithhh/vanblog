@@ -6,6 +6,15 @@ redirectFrom: /ref/changelog.html
 ---
 
 
+## [2.10.0](https://github.com/Mereithhh/vanblog/compare/v2.9.0...v2.10.0) (2026-12-21)
+
+### 把旧博客搬到 VanBlog
+
+- 在后台「文章管理 → 迁移博客」导入 WordPress、Ghost、Hexo、Hugo、Jekyll 或 RSS / Atom 文章。先在浏览器预览、检查重复和路径冲突，选中的文章只保存为新草稿，不会自动发布。[查看迁移指南和示例文件](https://vanblog.mereith.com/advanced/migrate)
+- 导入后可下载报告、重试失败项。评论、账号、独立页面和主题需另行迁移。旧密码不会带过来，请在发布前重新设置。上传的图片可公开访问，先移除敏感图片，外链图片需自行转存。
+- [官网](https://vanblog.mereith.com/)可以试用 AI 改写示例、预览同一篇文章在不同主题下的样子，还能搭上海岸巴士，带走一张纪念车票。
+- 升级前请备份数据库和图片。使用 2.9.0 的用户可在后台检查更新。
+
 ## [2.9.0](https://github.com/Mereithhh/vanblog/compare/v2.8.3...v2.9.0) (2026-12-21)
 
 ### 从一个主题写到第一篇文章

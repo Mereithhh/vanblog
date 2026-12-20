@@ -48,29 +48,7 @@ order: 2
 
 ## 导入草稿
 
-你可以点击 `导入` 按钮导入 Markdown 文件来创建草稿，暂不支持其他类型的文件。
-
-![导入 Markdown](https://pic.mereith.com/img/513d3fa66a42e3832682d623a0f0f664.clipboard-2022-08-29.png)
-
-其中，Markdown 文件的 [Front Matter](https://hexo.bootcss.com/docs/front-matter.html) 将会被自动解析成 VanBlog 的字段并展示在弹出的确认表单中，具体而言：
-
-| 字段名称   | 映射到 VanBlog 中的字段 | 说明                                              |
-| ---------- | ----------------------- | ------------------------------------------------- |
-| title      | 标题                    | 默认使用文件名                                    |
-| tags       | 标签                    | 默认为空                                          |
-| categories | 分类                    | 会选择第一个包含在 Vanblog 系统中的分类，否则为空 |
-| category   | 分类                    | 会选择第一个包含在 Vanblog 系统中的分类，否则为空 |
-| date       | 创建日期                | 如果默认为当前时间                                |
-| hide       | 是否隐藏文章            | 默认不隐藏                                        |
-| hidden     | 是否隐藏文章            | 默认不隐藏                                        |
-| password   | 是否加密/密码           | 如果有，则文章自动为加密，且该字段为密码          |
-| top        | 置顶优先级              | 默认为 0                                          |
-
-选择文件后，会弹出确认窗口，您可以在这里继续编辑或修改信息：
-
-![信息确认](https://pic.mereith.com/img/507093b889194a9726439c74474e90b0.clipboard-2022-08-29.png)
-
-点击确定后，则以该表单为数据进行草稿创建。
+到「文章管理」点「导入 MD 为草稿」可直接打开单篇预览。批量导入 Markdown 和图片、WordPress、Ghost 或订阅源时，选择「[迁移博客](/advanced/migrate)」。导入不会覆盖旧稿，私密文章发布前请重新设置密码。
 
 ## 编辑草稿
 

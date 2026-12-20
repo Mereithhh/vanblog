@@ -61,6 +61,7 @@ export class DraftProvider {
   };
 
   listView = {
+    pathname: 1,
     title: 1,
     tags: 1,
     category: 1,

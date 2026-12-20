@@ -85,10 +85,34 @@ for (const width of [320, 360, 820, 1024, 1440]) {
     });
     await page.setViewportSize({ width, height: 900 });
     for (const prefix of ['', '/en']) {
-      for (const route of ['/', '/guide/get-started', '/marketplace/themes', '/marketplace/plugins']) {
+      for (const route of ['/', '/guide/get-started', '/advanced/migrate', '/marketplace/themes', '/marketplace/plugins']) {
         await page.goto('https://docs.vanblog.test' + prefix + route);
-        const content = route === '/guide/get-started' ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
+        const content = (route === '/guide/get-started' || route === '/advanced/migrate') ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
         await expect(content).toBeVisible();
+        if (route === '/advanced/migrate') {
+          const ghost = content.getByRole('button', { name: /Ghost/ });
+          const first = content.getByRole('checkbox').first();
+          await expect(content).toContainText('WordPress');
+          await ghost.click();
+          await expect(ghost).toHaveAttribute('aria-pressed', 'true');
+          await expect(content.locator('a[download]')).toHaveAttribute('href', '/migration/ghost.json');
+          if (width === 360 || width === 1440) {
+            if (width === 360) await content.getByRole('button', {name: /查看迁移清单|View checklist/}).click();
+            await first.check();
+            await page.reload();
+            await expect(first).toBeChecked();
+            await content.getByRole('button', { name: /Markdown/ }).click();
+            await expect(first).not.toBeChecked();
+            await expect(content).toContainText('source/_posts');
+            await ghost.click();
+            await content.getByRole('button', {name: /重置|Reset/}).click();
+            await expect(first).not.toBeChecked();
+            await content.getByRole('link', {name: /完整文档|Full guide/}).click();
+            await expect(content.locator('h2')).toHaveCount(7);
+            await page.getByRole('link',{name: /返回交互式迁移指南|Interactive migration guide/}).click();
+            await expect(ghost).toHaveAttribute('aria-pressed','true');
+          }
+        }
         if (route === '/marketplace/themes') {
           await expect(page.locator('[data-theme-card]')).toHaveCount(12);
           await page.locator('[data-theme-card="research-folio"] button').first().click();
@@ -171,10 +195,98 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           if (width >= 1024) {
             await expect(page.locator('header nav').getByText('VanBlog Agent')).toHaveAttribute('href', prefix + '/features/ai-mcp');
           }
+          const art = page.locator('.studio-illustration');
+          const canvas = art.locator('canvas');
+          const pause = art.locator('.orbit-play');
+          const frames = art.locator('nav button');
+          const pixels = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+          await pause.click();
+          await expect(pause).toHaveAccessibleName(prefix ? 'Play animation' : '播放动画');
+          const frozen = await pixels();
+          await page.mouse.move(5, 5);
+          expect((await pixels()) === frozen).toBeTruthy();
+          await frames.nth(1).click();
+          await expect(frames.nth(1)).toHaveAttribute('aria-pressed','true');
+          expect((await pixels()) !== frozen).toBeTruthy();
+          await frames.last().click();
+          await expect(frames.last()).toHaveAttribute('aria-pressed','true');
+          const preview = await pixels();
+          await pause.click();
+          await expect.poll(async () => (await pixels()) !== preview).toBeTruthy();
+          await expect(page.locator('.writing-demo')).toBeHidden();
+          await expect(page.locator('.studio-intro + .studio-section .studio-preview')).toBeVisible();
+          await page.locator('a[href="#try-writing"]').click();
+          const sheet = page.locator('.writing-sheet');
+          await expect(sheet).toBeInViewport();
+          const initial = await sheet.locator('.writing-lines mark').textContent();
+          const height = (await sheet.boundingBox())!.height;
+          await sheet.locator('.writing-toolbar button').first().click();
+          const suggestion = await sheet.locator('ins').innerText();
+          expect(suggestion.length).toBeLessThan(initial!.length);
+          expect((await sheet.boundingBox())!.height).toBeCloseTo(height, 0);
+          await sheet.locator('.apply').click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(suggestion);
+          await sheet.locator('.writing-footer button').click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(initial!);
+          await sheet.locator('.writing-toolbar button').last().click();
+          await expect(sheet.locator('ins')).not.toHaveText(suggestion);
+          await sheet.locator('.writing-footer button').first().click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(initial!);
+          await page.keyboard.press('Escape');
+          await expect(sheet).toBeHidden();
+          await expect(page).not.toHaveURL(/#try-writing/);
+          if (width === 360 || width === 1440) {
+            const weather = art.locator('.orbit-weather');
+            await weather.click();
+            await expect(weather).toHaveAttribute('data-weather', 'rain');
+            await canvas.press('Enter');
+            await expect(weather).toHaveAttribute('data-weather', 'snow');
+            const night = art.locator('.orbit-time');
+            await night.click();
+            await expect(page.locator('html')).toHaveClass(/dark/);
+            await expect(canvas).toHaveAccessibleName(prefix ? /last bus/ : /末班车/);
+            await canvas.press('Enter');
+            await expect(art.locator('.wish-star')).toBeAttached();
+            const deck = page.locator('.theme-deck');
+            const headline = deck.locator('h3');
+            await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
+            for (const id of ['fluid-glass', 'research-folio', 'terminal-cyber', 'vanblog-v2']) {
+              const choice = deck.locator('button').filter({has: page.locator('img[src*="' + id + '"]')});
+              await choice.click();
+              await expect(choice).toHaveAttribute('aria-pressed','true');
+              await expect(deck.locator('a')).toHaveAttribute('href',prefix+'/marketplace/themes?preview='+id);
+              await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
+            }
+            await night.click();
+            await expect(headline).toContainText(prefix ? 'first bus' : '早班车');
+            const window = page.locator('.window-scroll');
+            const zoom = page.locator('.window-bar button');
+            const magnified = () => window.evaluate(el => el.scrollWidth > el.clientWidth);
+            await expect.poll(magnified).toBe(width === 360);
+            await zoom.click();
+            await expect.poll(magnified).toBe(width !== 360);
+            await zoom.click();
+            if (width === 1440) {
+              await page.locator('.route-rail button').last().click();
+              await expect(page.locator('.last-stop')).toBeInViewport();
+            } else {
+              await page.locator('.last-stop').scrollIntoViewIfNeeded();
+            }
+            const cat = page.locator('.station-cat');
+            await cat.click();
+            await expect(cat).toHaveAttribute('aria-pressed','true');
+            await page.locator('.ticket-link').click();
+            const download = page.waitForEvent('download');
+            await page.locator('.ticket-sheet .primary').click();
+            expect((await download).suggestedFilename()).toMatch(/^VanBlog-[A-F0-9]{8}\.png$/);
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.route-rail button').last()).toHaveAttribute('aria-current','step');
+            await expect(page.locator('.last-stop a').last()).toHaveAttribute('href',prefix+'/advanced/migrate');
+          }
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
-          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-9-0');
+          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-10-0');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
@@ -219,6 +331,13 @@ for (const width of [320, 360, 820, 1024, 1440]) {
     await page.evaluate(() => localStorage.setItem('vanblog.dismissedRelease', 'v0.1.0'));
     await page.reload();
     await expect(bar.getByRole('button', { name: 'Dismiss update' })).toBeVisible();
+    if (width === 360) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('https://docs.vanblog.test/#try-writing');
+      await expect(page.locator('.writing-sheet')).toBeInViewport();
+      await expect(page.locator('.writing-sheet')).toHaveAttribute('data-step', 'review');
+      await expect(page.locator('.studio-illustration .orbit-play')).toHaveAccessibleName('播放动画');
+    }
     expect(errors).toEqual([]);
   });
 }
