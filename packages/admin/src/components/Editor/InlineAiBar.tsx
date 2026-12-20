@@ -139,9 +139,9 @@ export function InlineAiDrawer({
     setLoading(true);
     setNotice('');
     const fallback = tr(
-      '公益 AI 暂时不可用，可以复制指令继续改稿。',
-      '公益 AI 暫時無法使用，可以複製指令繼續改稿。',
-      'Community AI is unavailable. Copy the prompt to continue.',
+      'VanBlog AI 暂时不可用，可以复制指令继续改稿。',
+      'VanBlog AI 暫時無法使用，可以複製指令繼續改稿。',
+      'VanBlog AI is unavailable. Copy the prompt to continue.',
     );
     try {
       setArchive(false);
@@ -180,9 +180,9 @@ export function InlineAiDrawer({
         else if (code === 'origin')
           setNotice(
             tr(
-              '请检查站点地址。公益 AI 需要可公开访问的 HTTPS 域名。',
-              '請檢查站點位址。公益 AI 需要公開的 HTTPS 網域。',
-              'Check your site URL. Community AI needs a public HTTPS domain.',
+              '请检查站点地址。VanBlog AI 需要可公开访问的 HTTPS 域名。',
+              '請檢查站點位址。VanBlog AI 需要公開的 HTTPS 網域。',
+              'Check your site URL. VanBlog AI needs a public HTTPS domain.',
             ),
           );
         else if (code === 'length')
@@ -323,7 +323,7 @@ export function InlineAiDrawer({
                   >
                     <div className="flex flex-wrap justify-between gap-1 text-sm">
                       <strong>
-                        {tr('VanBlog 公益 AI', 'VanBlog 公益 AI', 'VanBlog Community AI')}
+                        VanBlog AI
                       </strong>
                       <span className="text-xs text-muted-foreground">
                         {remaining === undefined
@@ -394,9 +394,9 @@ export function InlineAiDrawer({
                           )
                         : instruction.trim()
                           ? tr(
-                              '清空补充要求后可使用公益 AI。',
-                              '清空補充要求後可使用公益 AI。',
-                              'Clear custom instructions to use Community AI.',
+                              '清空补充要求后可使用VanBlog AI。',
+                              '清空補充要求後可使用VanBlog AI。',
+                              'Clear custom instructions to use VanBlog AI.',
                             )
                           : notice}
                     </div>
@@ -508,9 +508,9 @@ export function InlineAiDrawer({
                     <Label>
                       {adoption.current
                         ? tr(
-                            '公益 AI 修改稿（可编辑）',
-                            '公益 AI 修改稿（可編輯）',
-                            'Community revision (editable)',
+                            'VanBlog AI 修改稿（可编辑）',
+                            'VanBlog AI 修改稿（可編輯）',
+                            'VanBlog AI revision (editable)',
                           )
                         : tr(
                             '贴回修改稿，对比后再决定',

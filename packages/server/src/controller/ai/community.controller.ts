@@ -21,7 +21,8 @@ const actions = new Set([
 const type = 'communityIdentity' as const;
 
 export function communityEndpoint() {
-  const raw = process.env.VANBLOG_COMMUNITY_AI_URL;
+  // Only a deliberate edit sends anything. An explicit empty value or "off" opts out.
+  const raw = process.env.VANBLOG_COMMUNITY_AI_URL ?? 'https://vanblog-ai.mereith.com';
   if (!raw || isDemoSite()) return '';
   try {
     const url = new URL(raw);

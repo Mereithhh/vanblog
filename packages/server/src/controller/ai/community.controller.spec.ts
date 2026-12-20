@@ -25,8 +25,10 @@ describe('community writing', () => {
     else process.env.VANBLOG_COMMUNITY_AI_URL = initial;
   });
 
-  it('disables the integration unless configured and never permits demo requests', async () => {
+  it('defaults to the official service, respects opt-out and never permits demo requests', async () => {
     delete process.env.VANBLOG_COMMUNITY_AI_URL;
+    expect(communityEndpoint()).toBe('https://vanblog-ai.mereith.com');
+    process.env.VANBLOG_COMMUNITY_AI_URL='off';
     expect(communityEndpoint()).toBe('');
     process.env.VANBLOG_COMMUNITY_AI_URL = 'http://outside.example.org';
     expect(communityEndpoint()).toBe('');

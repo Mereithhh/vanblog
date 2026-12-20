@@ -18,7 +18,7 @@ describe('editor writing status', () => {
   it('reports each task separately and omits connection details', async () => {
     (isDemoSite as jest.Mock).mockReturnValue(false);
     expect((await status(setting)).data).toEqual({
-      isDemo: false, editing: true, writing: false, metadata: false,
+      community: true, isDemo: false, editing: true, writing: false, metadata: false,
     });
     expect((await status({ ...setting, enabled: false })).data.editing).toBe(false);
   });

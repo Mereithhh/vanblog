@@ -22,7 +22,7 @@ docker run -d \
   mereith/van-blog:latest
 ```
 
-Then open `http://your-server-ip/admin` to create an administrator account and name your site.
+Open `http://your-server-ip/admin` to name your blog and create an administrator account. Check the public URL, then preview a theme or skip this step. You’ll be signed in automatically. Try VanBlog AI with a sample sentence, connect your own model, or start writing. To restore a VanBlog JSON backup, choose **Restore a backup** on the first screen.
 
 > **Tip**: Switch the Admin Dashboard to English immediately using the language selector in the top-right corner of the Login page or sidebar, and set **Site Settings → Site Language (i18n)** to `English (en)` if you want English as your blog's default locale.
 

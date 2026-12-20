@@ -4,13 +4,13 @@
       "title": "VanBlog · AI 时代的新博客（AI-Native Blog）",
       "headline": "AI 时代的新博客，",
       "subhead": "跑在你的服务器上。",
-      "description": "选中一段文字，逐行对比 AI 的修改建议。打开内置的 VanBlog Agent，让它查旧文、存草稿、管理评论。默认情况下，改动前它会先问你。"
+      "description": "从灵感到发布，让 AI 参与你的创作。选中文字，逐行对比润色、扩写和翻译结果。写作助手开箱即用，连接自己的模型后，还能让 VanBlog Agent 查找旧文、整理草稿、管理评论。"
     },
     "en": {
       "title": "VanBlog · An AI-native blog you can self-host",
       "headline": "An AI-native blog.",
       "subhead": "On your server.",
-      "description": "Compare AI edits line by line. Ask the built-in VanBlog Agent to find past posts, save a draft or moderate comments. By default it asks before making changes."
+      "description": "Write with AI from the first idea to the final edit. Select text to polish, expand or translate, then compare changes line by line. Start with VanBlog AI or connect your own model to let VanBlog Agent find posts, organize drafts and manage comments."
     }
   },
   "github": "An open-source, self-hosted AI-native blog and headless CMS. Compare edits in the editor, manage posts and comments with VanBlog Agent, or connect your own AI tools via MCP.",

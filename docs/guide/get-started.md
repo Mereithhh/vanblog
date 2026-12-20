@@ -27,7 +27,7 @@ docker run -d --name vanblog \
 
 ## 安装好以后
 
-登录后台，按提示完成初始化。[接入模型](/features/ai-mcp)后，试着对 VanBlog Agent 说「我想写一篇周末散步的游记，请列一份提纲，存为草稿」。确认保存后，就能在[编辑器](/features/editor)里接着写。
+在后台给博客起名、创建管理员账号，选择主题后会自动登录。你可以先用例句体验 VanBlog AI，或直接写第一篇文章。[接入模型](/features/ai-mcp)后，试着对 VanBlog Agent 说「我想写一篇周末散步的游记，请列一份提纲，存为草稿」。确认保存后，就能在[编辑器](/features/editor)里接着写。
 
 ## 其他部署方式
 
