@@ -1,46 +1,80 @@
 .studio-illustration {
-  position: relative;
   isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 1.15rem;
+  background: #0d1a41;
+  box-shadow: 0 18px 50px -22px #17499e66;
 }
-.studio-illustration > svg {
+.studio-illustration::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffba69;
+  transform-origin: left;
+  transform: scaleX(var(--scene-played, 0));
+}
+.studio-illustration canvas {
   display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 720/420;
 }
-.studio-illustration::before {
-  content: '';
-  position: absolute;
-  inset: 8% 5%;
-  background: #497dff;
-  filter: blur(42px);
-  opacity: 0.2;
-  z-index: -1;
-}
-.studio-illustration:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: 1.125rem;
-  background:
-    radial-gradient(ellipse at 70% 40%, #ffdf9626, transparent 54%),
-    linear-gradient(120deg, #3f72ee22, transparent 65%, #04153f55);
+.studio-illustration nav {
+  display: flex;
+  gap: clamp(0px, 1vw, 12px);
+  padding: 2px 48px 8px 15px;
 }
 .studio-illustration button {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  z-index: 1;
-  width: 36px;
-  height: 36px;
+  border: 0;
+  background: transparent;
+  color: #bdcae8;
+  cursor: pointer;
   display: grid;
   place-items: center;
-  cursor: pointer;
-  border-radius: 50%;
-  color: white;
-  background: #091d53bb;
-  border: 1px solid #ffffff59;
+  font-size: 14px;
+  font-weight: 550;
+  min-height: 40px;
+  position: relative;
+  padding-inline: 10px;
 }
-.studio-illustration button:hover {
-  background: #091d53;
+.studio-illustration button:is(:hover, [aria-pressed='true']) {
+  color: white;
+}
+.studio-illustration button[aria-pressed='true']::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  position: absolute;
+  left: 0;
+  background: #ffbe6b;
+  border-radius: 50%;
+}
+.studio-illustration .orbit-play {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: 40px;
+  color: #fff;
+  background: #ffffff16;
+  border-radius: 50%;
+}
+.studio-illustration .orbit-play:hover {
+  background: #ffffff30;
+}
+@media (max-width: 480px) {
+  .studio-illustration nav {
+    padding-left: 9px;
+    gap: 0;
+  }
+  .studio-illustration nav button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
 }
 .writing-demo {
   scroll-margin-top: 100px;

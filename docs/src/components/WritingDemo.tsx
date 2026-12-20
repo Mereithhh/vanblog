@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import './writing-demo.css';
 
-const sample = {
+export const sample = {
   zh: {
     title: '海边的早班车',
     opening: '六点零三分，整条街只有面包店亮着灯。',

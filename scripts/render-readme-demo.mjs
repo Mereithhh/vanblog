@@ -27,14 +27,14 @@ try {
     await page.addStyleTag({
       content:
         'body{background:#edf3ff} .studio-illustration,.writing-demo{position:fixed!important;z-index:9999;box-sizing:border-box}' +
-        '.studio-illustration{left:20px;top:20px;width:300px;height:420px;background:#142e73;border-radius:18px;overflow:hidden}' +
-        '.studio-illustration>svg{width:440px!important;height:290px;max-width:none;margin:0 0 0 -117px}' +
-        '.studio-illustration:after{background:linear-gradient(transparent 38%,#142e73 71%)} .studio-illustration button{display:none}' +
-        '.writing-demo{inset:20px 20px 20px 340px;padding:0!important;border:0!important} .writing-stage{padding:0;display:block;background:none;border:0}' +
+        '.studio-illustration{left:20px;top:20px;width:392px;height:420px;background:#0d1a41;border-radius:18px;overflow:hidden}' +
+        '.studio-illustration nav,.studio-illustration button,.studio-illustration::after{display:none}' +
+        '.studio-illustration canvas{border-bottom:3px solid #ffbd69}' +
+        '.writing-demo{inset:20px 20px 20px 432px;padding:0!important;border:0!important} .writing-stage{padding:0;display:block;background:none;border:0}' +
         '.writing-demo .studio-heading{display:none} .writing-sheet{display:flex;flex-direction:column;height:420px;box-shadow:none}' +
         '.writing-body{padding:24px 35px;flex:1} .writing-body h3{font-size:26px} .writing-lines{line-height:1.48}' +
         '.writing-body>p{margin-bottom:12px} .writing-diff{margin:0 -12px} .writing-sheet *{animation:none!important;transition:none!important}' +
-        '.readme-title{position:absolute;bottom:32px;left:26px;color:white;z-index:2;font-size:35px;letter-spacing:-1px;font-weight:700} .readme-title small{display:block;font-size:17px;letter-spacing:0;margin-top:3px;color:#ccdcff;font-weight:500}' +
+        '.readme-title{position:absolute;bottom:52px;left:26px;color:white;z-index:2;font-size:35px;letter-spacing:-1px;font-weight:700} .readme-title small{display:block;font-size:17px;letter-spacing:0;margin-top:3px;color:#ccdcff;font-weight:500}' +
         'body:before{content:"";position:fixed;inset:0;z-index:9998;background:#eef3fc}',
     });
     await page.evaluate((lang) => {
@@ -60,21 +60,21 @@ try {
     });
     const frames = [];
     for (let i = 0; i < 80; i++) {
-      if (i === 18)
+      if (i === 20)
         await page
           .locator('.writing-toolbar button')
           .first()
           .evaluate((el) => el.click());
-      if (i === 54) await page.locator('.writing-footer .apply').evaluate((el) => el.click());
+      if (i === 41) await page.locator('.writing-footer .apply').evaluate((el) => el.click());
       if (i === 72) await page.locator('.writing-footer button').evaluate((el) => el.click());
-      await page.clock.runFor(200);
+      await page.clock.runFor(150);
       await page.evaluate((i) => {
         const cursor = document.getElementById('demo-cursor');
         const [start, selector] =
           i < 28
-            ? [12, '.writing-toolbar button']
-            : i < 62
-              ? [48, '.writing-footer button:last-child']
+            ? [14, '.writing-toolbar button']
+            : i < 60
+              ? [35, '.writing-footer button:last-child']
               : [66, '.writing-footer button:last-child'];
         const box = document.querySelector(selector).getBoundingClientRect();
         cursor.style.left = box.right - 18 + Math.max(0, start + 4 - i) * 5 + 'px';
@@ -97,7 +97,7 @@ try {
         '-i',
         '-',
         '-filter_complex',
-        'scale=936:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=112[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+        'scale=936:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=184[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
         '-loop',
         '0',
         'img/writing-' + lang + '.gif',

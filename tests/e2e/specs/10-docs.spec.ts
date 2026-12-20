@@ -196,16 +196,23 @@ for (const width of [320, 360, 820, 1024, 1440]) {
             await expect(page.locator('header nav').getByText('VanBlog Agent')).toHaveAttribute('href', prefix + '/features/ai-mcp');
           }
           const art = page.locator('.studio-illustration');
-          const line = art.locator('ellipse').first();
-          const pause = art.getByRole('button');
-          await expect(line).toHaveAttribute('transform', /^translate/);
+          const canvas = art.locator('canvas');
+          const pause = art.locator('.orbit-play');
+          const frames = art.locator('nav button');
+          const pixels = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
           await pause.click();
-          const frozen = await line.getAttribute('transform');
           await expect(pause).toHaveAccessibleName(prefix ? 'Play animation' : '播放动画');
+          const frozen = await pixels();
           await page.mouse.move(5, 5);
-          expect(await line.getAttribute('transform')).toBe(frozen);
+          expect((await pixels()) === frozen).toBeTruthy();
+          await frames.nth(1).click();
+          await expect(frames.nth(1)).toHaveAttribute('aria-pressed','true');
+          expect((await pixels()) !== frozen).toBeTruthy();
+          await frames.last().click();
+          await expect(frames.last()).toHaveAttribute('aria-pressed','true');
+          const preview = await pixels();
           await pause.click();
-          await expect.poll(() => line.getAttribute('transform')).not.toBe(frozen);
+          await expect.poll(async () => (await pixels()) !== preview).toBeTruthy();
           await page.locator('a[href="#try-writing"]').click();
           const sheet = page.locator('.writing-sheet');
           await expect(sheet).toBeInViewport();
@@ -276,7 +283,7 @@ for (const width of [320, 360, 820, 1024, 1440]) {
       await page.goto('https://docs.vanblog.test/#try-writing');
       await expect(page.locator('.writing-sheet')).toBeInViewport();
       await expect(page.locator('.writing-sheet')).toHaveAttribute('data-step', 'review');
-      await expect(page.locator('.studio-illustration button')).toHaveAccessibleName('播放动画');
+      await expect(page.locator('.studio-illustration .orbit-play')).toHaveAccessibleName('播放动画');
     }
     expect(errors).toEqual([]);
   });
