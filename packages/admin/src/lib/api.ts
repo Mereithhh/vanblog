@@ -185,8 +185,12 @@ export const api = {
     apiFetch(`/api/admin/revision/${id}/restore`, { method: 'POST' }),
 
   // AI Polish & Settings
+  communityEdit: (action: string, content: string) =>
+    apiFetch<{ result?: string; remaining?: number; code?: string; trace?: string }>('/api/admin/ai/community', {
+      method: 'POST', body: { action, content, consent: true },
+    }),
   writingStatus: () =>
-    apiFetch<{ isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
+    apiFetch<{ community?: boolean; isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
       '/api/admin/ai/writing-status',
     ),
   getAiSetting: () => apiFetch('/api/admin/ai/setting'),

@@ -9,6 +9,14 @@ VanBlog is a self-hosted **AI-native blog**. Edit selected text with AI right in
 
 Open VanBlog Agent to choose an outline or resume a draft. In the editor, check your post locally or [compare a revision from your own chat app](/en/features/editor). For live chat and blog management, connect a model below.
 
+### Try a community edit
+
+On sites with VanBlog Community AI enabled, tasks without a connected model can use the editor’s community allowance. Select a paragraph, choose a preset and click **Send selection**. Without a selection, the button says **Send full text**. Compare the result before applying it. The demo never calls a model.
+
+Your blog sends that text, task, hostname and installation public key to the gateway. DeepSeek Flash processes the text via OpenRouter. The pilot gateway stores pseudonymous identifiers, usage, timing, status and acceptance for 30 days. It keeps neither drafts nor responses. Each site gets up to 10 requests a day, subject to a shared budget. Both reset at midnight Singapore time. You can still copy a prompt or use your own model.
+
+The pilot needs a public HTTPS site. Set `VANBLOG_COMMUNITY_AI_URL` on the server to a trusted HTTPS gateway origin and restart. The site generates its keys on the first request. Allow public access to `/api/public/community-ai/key`. Remove the variable and restart to disable it.
+
 ## Turn a popular post into a follow-up
 
 1. Open VanBlog Agent and ask “Which three posts have the most views? Show me the titles and links.”

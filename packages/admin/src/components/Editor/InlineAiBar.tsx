@@ -42,6 +42,9 @@ export function InlineAiDrawer({
   const [settings, setSettings] = useState<WritingStatus | null>(null);
   const [tab, setTab] = useState<'review' | 'edit' | null>(null);
   const [manual, setManual] = useState(false);
+  const [remaining, setRemaining] = useState<number>();
+  const [notice, setNotice] = useState('');
+  const adoption = useRef('');
   const [checking, setChecking] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const runId = useRef(0);
@@ -53,6 +56,9 @@ export function InlineAiDrawer({
 
   useEffect(() => {
     runId.current++;
+    adoption.current = '';
+    setNotice('');
+    setRemaining(undefined);
     setOutput('');
     setLoading(false);
     setTab(presetAction === 'outline' ? 'review' : null);
@@ -116,6 +122,67 @@ export function InlineAiDrawer({
     [inputBasis, output],
   );
 
+  const eligible = settings?.community && !settings.isDemo && !connected && action !== 'custom';
+  const tooLong = eligible && new TextEncoder().encode(inputBasis).length > 12000;
+  const adopted = () => {
+    if (adoption.current) void api.communityEdit('adopt', adoption.current).catch(() => {});
+    adoption.current = '';
+  };
+  const runCommunity = async () => {
+    if (!eligible || loading || tooLong || !inputBasis.trim()) return;
+    const id = ++runId.current;
+    setLoading(true);
+    setNotice('');
+    const fallback = tr(
+      '公益 AI 暂时不可用，可以复制指令继续改稿。',
+      '公益 AI 暫時無法使用，可以複製指令繼續改稿。',
+      'Community AI is unavailable. Copy the prompt to continue.',
+    );
+    try {
+      const res = await api.communityEdit(action, inputBasis);
+      if (id !== runId.current) return;
+      if (res.statusCode === 200 && res.data?.result) {
+        setOutput(res.data.result);
+        setRemaining(res.data.remaining);
+        adoption.current = res.data.trace || '';
+      } else {
+        const code = res.data?.code;
+        if (code === 'quota' || code === 'budget')
+          setNotice(
+            tr(
+              '今天的免费额度已用完，新加坡时间零点恢复。',
+              '今天的免費額度已用完，新加坡時間零點恢復。',
+              'Daily allowance reached. Resets at midnight Singapore time.',
+            ),
+          );
+        else if (code === 'slow' || code === 'rate')
+          setNotice(
+            tr('请求较多，请稍后再试。', '請求較多，請稍後再試。', 'Please try again in a minute.'),
+          );
+        else if (code === 'origin')
+          setNotice(
+            tr(
+              '请检查站点地址。公益 AI 需要可公开访问的 HTTPS 域名。',
+              '請檢查站點位址。公益 AI 需要公開的 HTTPS 網域。',
+              'Check your site URL. Community AI needs a public HTTPS domain.',
+            ),
+          );
+        else if (code === 'length')
+          setNotice(
+            tr(
+              '结果太长，请分段尝试。',
+              '結果太長，請分段嘗試。',
+              'The result was too long. Try a shorter selection.',
+            ),
+          );
+        else setNotice(fallback);
+      }
+    } catch {
+      if (id === runId.current) setNotice(fallback);
+    } finally {
+      if (id === runId.current) setLoading(false);
+    }
+  };
   const handleRun = async () => {
     if (!connected || external) return;
     if (!inputBasis.trim()) {
@@ -231,6 +298,72 @@ export function InlineAiDrawer({
                   </div>
                 )}
 
+                {eligible && (
+                  <section
+                    data-testid="community-panel"
+                    className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2"
+                  >
+                    <div className="flex flex-wrap justify-between gap-1 text-sm">
+                      <strong>
+                        {tr('VanBlog 公益 AI', 'VanBlog 公益 AI', 'VanBlog Community AI')}
+                      </strong>
+                      <span className="text-xs text-muted-foreground">
+                        {remaining === undefined
+                          ? tr(
+                              '每站每天最多 10 次',
+                              '每站每天最多 10 次',
+                              'Up to 10 edits per site daily',
+                            )
+                          : tr(
+                              `本站今天还剩 ${remaining} 次`,
+                              `本站今天還剩 ${remaining} 次`,
+                              `${remaining} edits left today`,
+                            )}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-5">
+                      {tr(
+                        `点击后，${isSelection ? '选中文字' : '全文'}将经站点配置的网关发送给 OpenRouter 上的 DeepSeek Flash。网关记录站点标识、用量和是否采纳，不保存正文。仅支持下方预设任务。`,
+                        `點擊後，${isSelection ? '選取文字' : '全文'}將經站點設定的閘道傳至 OpenRouter 上的 DeepSeek Flash。閘道記錄站點識別碼、用量和是否採用，不儲存正文。僅支援下方預設任務。`,
+                        `Clicking sends ${isSelection ? 'the selection' : 'the full text'} via your site's gateway to DeepSeek Flash on OpenRouter. The gateway logs site ID, usage and acceptance, not your text. Preset tasks only.`,
+                      )}
+                    </p>
+                    <Button
+                      className="max-w-full whitespace-normal h-auto min-h-9"
+                      data-testid="community-run"
+                      disabled={
+                        loading || !inputBasis.trim() || tooLong || !!output || !!instruction.trim()
+                      }
+                      onClick={runCommunity}
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {loading
+                        ? tr('正在改稿…', '正在改稿…', 'Editing…')
+                        : tr(
+                            isSelection ? '发送选段' : '发送全文',
+                            isSelection ? '傳送選段' : '傳送全文',
+                            isSelection ? 'Send selection' : 'Send full text',
+                          ) +
+                          ' · ' +
+                          taskLabel(action, locale)}
+                    </Button>
+                    <div role="status" className="text-xs">
+                      {tooLong
+                        ? tr(
+                            '内容超过 12 KB，请选短一点的段落。',
+                            '內容超過 12 KB，請縮短選段。',
+                            'Over 12 KB. Select a shorter passage.',
+                          )
+                        : instruction.trim()
+                          ? tr(
+                              '清空补充要求后可使用公益 AI。',
+                              '清空補充要求後可使用公益 AI。',
+                              'Clear custom instructions to use Community AI.',
+                            )
+                          : notice}
+                    </div>
+                  </section>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <Label>{tr('想怎么改？', '想怎麼改？', 'Editing task')}</Label>
@@ -242,6 +375,8 @@ export function InlineAiDrawer({
                         setOutput('');
                         setTab('edit');
                         setAction(e.target.value);
+                        adoption.current = '';
+                        setNotice('');
                       }}
                     >
                       {Object.keys(tasks).map((a) => (
@@ -290,6 +425,7 @@ export function InlineAiDrawer({
                       '例如，保留原來的語氣',
                       'For example, keep my tone',
                     )}
+                    disabled={loading}
                     value={instruction}
                     onChange={(e) => setInstruction(e.target.value)}
                   />
@@ -297,43 +433,54 @@ export function InlineAiDrawer({
 
                 {external && (
                   <div className="space-y-3">
-                    <p className="text-sm leading-6">
-                      {tr(
-                        '把指令粘贴到常用的聊天工具，再把改好的文字贴回来。复制前请检查隐私内容，VanBlog 不会自动发送。',
-                        '把指令貼到常用的聊天工具，再把改好的文字貼回來。複製前請檢查隱私內容，VanBlog 不會自動傳送。',
-                        'Paste the prompt into your chat app, then paste the revision below. Check for private information before copying. Nothing is sent automatically.',
-                      )}
-                    </p>
-                    <Textarea
-                      ref={promptRef}
-                      readOnly
-                      rows={3}
-                      data-testid="writing-prompt"
-                      value={prompt}
-                      onFocus={(e) => e.target.select()}
-                    />
-                    {!connected && !settings?.isDemo && (
-                      <a
-                        className="block text-xs text-primary underline"
-                        target="_blank"
-                        rel="noreferrer"
-                        href="/admin/site/setting?tab=ai"
-                      >
-                        {tr(
-                          '想在站内直接生成？连接 AI 服务',
-                          '想在站內直接產生？連接 AI 服務',
-                          'Connect a model to generate here',
+                    {!adoption.current && (
+                      <>
+                        <p className="text-sm leading-6">
+                          {tr(
+                            '把指令粘贴到常用的聊天工具，再把改好的文字贴回来。复制前请检查隐私内容，VanBlog 不会自动发送。',
+                            '把指令貼到常用的聊天工具，再把改好的文字貼回來。複製前請檢查隱私內容，VanBlog 不會自動傳送。',
+                            'Paste the prompt into your chat app, then paste the revision below. Check for private information before copying. Nothing is sent automatically.',
+                          )}
+                        </p>
+                        <Textarea
+                          ref={promptRef}
+                          readOnly
+                          rows={3}
+                          data-testid="writing-prompt"
+                          value={prompt}
+                          onFocus={(e) => e.target.select()}
+                        />
+                        {!connected && !settings?.isDemo && (
+                          <a
+                            className="block text-xs text-primary underline"
+                            target="_blank"
+                            rel="noreferrer"
+                            href="/admin/site/setting?tab=ai"
+                          >
+                            {tr(
+                              '想在站内直接生成？连接 AI 服务',
+                              '想在站內直接產生？連接 AI 服務',
+                              'Connect a model to generate here',
+                            )}
+                          </a>
                         )}
-                      </a>
+                      </>
                     )}
                     <Label>
-                      {tr(
-                        '贴回修改稿，对比后再决定',
-                        '貼回修改稿，比較後再決定',
-                        'Paste your revision to compare',
-                      )}
+                      {adoption.current
+                        ? tr(
+                            '公益 AI 修改稿（可编辑）',
+                            '公益 AI 修改稿（可編輯）',
+                            'Community revision (editable)',
+                          )
+                        : tr(
+                            '贴回修改稿，对比后再决定',
+                            '貼回修改稿，比較後再決定',
+                            'Paste your revision to compare',
+                          )}
                     </Label>
                     <Textarea
+                      disabled={loading}
                       data-testid="manual-result"
                       rows={5}
                       value={output}
@@ -410,6 +557,7 @@ export function InlineAiDrawer({
                         size="sm"
                         onClick={() => {
                           onAppend(output);
+                          adopted();
                           onOpenChange(false);
                         }}
                       >
@@ -430,7 +578,10 @@ export function InlineAiDrawer({
                                 !summary && isSelection,
                                 external,
                               );
-                              if (ok) onOpenChange(false);
+                              if (ok) {
+                                adopted();
+                                onOpenChange(false);
+                              }
                             } finally {
                               setApplying(false);
                             }
@@ -444,7 +595,14 @@ export function InlineAiDrawer({
                               : tr('替换编辑器正文', '替換編輯器正文', 'Replace text')}
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => setOutput('')}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          adoption.current = '';
+                          setOutput('');
+                        }}
+                      >
                         <X className="h-3.5 w-3.5" />
                         {tr('放弃', '捨棄', 'Discard')}
                       </Button>

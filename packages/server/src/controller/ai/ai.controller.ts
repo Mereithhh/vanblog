@@ -1,3 +1,4 @@
+import { communityEndpoint } from './community.controller';
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -35,7 +36,13 @@ export class AiController {
     };
     return {
       statusCode: 200,
-      data: { isDemo, editing: ready('editing'), writing: ready('writing'), metadata: ready('metadata') },
+      data: {
+        ...(communityEndpoint() ? { community: true } : {}),
+        isDemo,
+        editing: ready('editing'),
+        writing: ready('writing'),
+        metadata: ready('metadata'),
+      },
     };
   }
 

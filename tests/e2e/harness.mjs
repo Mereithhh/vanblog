@@ -4,6 +4,7 @@
  * Boots real built NestJS server (SQLite via Drizzle ORM) + real built Next.js 14 standalone website
  * + built Admin SPA + local OpenAI stub + Caddy-equivalent reverse proxy on 127.0.0.1:3180.
  */
+import { createPublicKey, verify } from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -75,6 +76,24 @@ const aiServer = http.createServer((req, res) => {
     } catch {
       body = {};
     }
+    if (req.url === '/v1/edit') {
+      const key = createPublicKey({
+        format: 'der',
+        type: 'spki',
+        key: Buffer.concat([
+          Buffer.from('302a300506032b6570032100', 'hex'),
+          Buffer.from(body.key, 'base64'),
+        ]),
+      });
+      const valid = verify(null, Buffer.from(raw), key, Buffer.from(req.headers['x-signature'], 'base64'));
+      if (!valid || body.host !== 'blog.example.org' || 'instruction' in body || 'title' in body) {
+        res.writeHead(403);
+        res.end('{}');
+        return;
+      }
+      res.end(JSON.stringify({ trace: body.nonce, result: '改稿：' + body.content, remaining: 9 }));
+      return;
+    }
     const userMsg = body.messages?.[body.messages.length - 1]?.content || '';
     const isTest = userMsg.includes('Reply with OK');
     const content = isTest
@@ -100,6 +119,7 @@ const serverProc = spawn('node', [serverEntry], {
   env: {
     ...process.env,
     NODE_ENV: 'production',
+    VANBLOG_COMMUNITY_AI_URL: 'http://127.0.0.1:' + Number(process.env.E2E_COMMUNITY_PORT || AI_MOCK_PORT),
     VAN_BLOG_DATABASE_DRIVER: 'sqlite',
     VAN_BLOG_SQLITE_PATH: sqlitePath,
     VAN_BLOG_STATIC_PATH: staticPath,

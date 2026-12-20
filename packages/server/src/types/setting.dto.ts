@@ -21,6 +21,7 @@ export type SettingType =
   | 'version'
   | 'isr'
   | 'githubNotes'
+  | 'communityIdentity'
   | 'ai';
 
 export interface GithubNotes {

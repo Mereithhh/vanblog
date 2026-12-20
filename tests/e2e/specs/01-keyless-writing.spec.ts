@@ -102,3 +102,84 @@ test('first post can be published from a blank dashboard outline without a divid
   await expect(page).toHaveURL(/\/admin\/article$/);
   await request.delete('/api/admin/article/' + article.id, { headers: { token } });
 });
+
+test('community edits require an explicit click and send only the selection', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  const headers = { token };
+  const path = '/api/admin/ai/community';
+  expect((await request.post(path, { data: {} })).status()).toBe(401);
+  const site = '/api/admin/meta/site';
+  const original = (await (await request.get(site, { headers })).json()).data;
+  const update = (baseUrl: string) =>
+    request.put(site, { headers, data: { ...original, baseUrl } });
+  try {
+    await update('https://blog.example.org');
+    await page.addInitScript((tok) => {
+      localStorage.setItem('token', tok);
+      localStorage.setItem('vanblog_admin_locale', 'zh-CN');
+    }, token);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const sent: any[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith(path)) sent.push(r.postDataJSON());
+    });
+    await page.goto('/admin/agent');
+    await page.getByTestId('start-outline').click();
+    const editor = page.locator('[data-testid="codemirror-editor"] .cm-content');
+    await expect(editor).toContainText('操作步骤');
+    await editor.click();
+    const all = await page.evaluate(() =>
+      /Mac/.test(navigator.platform) ? 'Meta+a' : 'Control+a',
+    );
+    await page.keyboard.press(all);
+    await page.keyboard.insertText('第一段。\n\n不发送后文。');
+    await page.keyboard.press(all);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Shift+End');
+    await page.locator('[data-inline-ai="polish"]').click();
+    const btn = page.getByTestId('community-run');
+    await expect(btn).toContainText('发送选段');
+    expect(sent).toEqual([]);
+    await btn.click();
+    await expect(page.getByTestId('community-panel')).toContainText('还剩 9 次');
+    expect(sent).toEqual([{ action: 'polish', content: '第一段。', consent: true }]);
+    await expect(editor).not.toContainText('改稿：');
+    await expect(page.getByTestId('ai-diff-view')).toContainText('改稿：第一段。');
+    const key = await (await request.get('/api/public/community-ai/key')).text();
+    expect(key).toMatch(/^[a-zA-Z0-9+/]{43}=$/);
+    await page.getByTestId('ai-apply-btn').click();
+    await expect(editor).toContainText('改稿：第一段。');
+    await expect(editor).toContainText('不发送后文。');
+    await expect.poll(() => sent[1]?.action).toBe('adopt');
+    expect(sent[1].content).toMatch(/^[a-f0-9]{32}$/);
+  } finally {
+    await update(original.baseUrl);
+  }
+});
+
+test('full-text community edits explain exhausted budgets and leave manual editing available', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  await page.addInitScript((tok) => {
+    localStorage.setItem('token', tok);
+    localStorage.setItem('vanblog_admin_locale', 'en');
+  }, token);
+  await page.route('**/api/admin/ai/community', (route) =>
+    route.fulfill({ json: { statusCode: 400, data: { code: 'budget' } } }),
+  );
+  await page.goto('/admin/agent');
+  await page.getByTestId('start-outline').click();
+  await page.getByTestId('editor-ai-btn').click();
+  await page.getByTestId('writing-edit').click();
+  await expect(page.getByTestId('community-run')).toContainText('Send full text');
+  await page.getByTestId('community-run').click();
+  await expect(page.getByTestId('community-panel')).toContainText('midnight Singapore time');
+  await expect(page.getByTestId('copy-prompt')).toBeEnabled();
+  await page.getByTestId('ai-action-select').selectOption('custom');
+  await expect(page.getByTestId('community-panel')).toHaveCount(0);
+});
