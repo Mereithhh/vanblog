@@ -195,6 +195,34 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           if (width >= 1024) {
             await expect(page.locator('header nav').getByText('VanBlog Agent')).toHaveAttribute('href', prefix + '/features/ai-mcp');
           }
+          const art = page.locator('.studio-illustration');
+          const line = art.locator('ellipse').first();
+          const pause = art.getByRole('button');
+          await expect(line).toHaveAttribute('transform', /^translate/);
+          await pause.click();
+          const frozen = await line.getAttribute('transform');
+          await expect(pause).toHaveAccessibleName(prefix ? 'Play animation' : '播放动画');
+          await page.mouse.move(5, 5);
+          expect(await line.getAttribute('transform')).toBe(frozen);
+          await pause.click();
+          await expect.poll(() => line.getAttribute('transform')).not.toBe(frozen);
+          await page.locator('a[href="#try-writing"]').click();
+          const sheet = page.locator('.writing-sheet');
+          await expect(sheet).toBeInViewport();
+          const initial = await sheet.locator('.writing-lines mark').textContent();
+          const height = (await sheet.boundingBox())!.height;
+          await sheet.locator('.writing-toolbar button').first().click();
+          const suggestion = await sheet.locator('ins').innerText();
+          expect(suggestion.length).toBeLessThan(initial!.length);
+          expect((await sheet.boundingBox())!.height).toBeCloseTo(height, 0);
+          await sheet.locator('.apply').click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(suggestion);
+          await sheet.locator('.writing-footer button').click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(initial!);
+          await sheet.locator('.writing-toolbar button').last().click();
+          await expect(sheet.locator('ins')).not.toHaveText(suggestion);
+          await sheet.locator('.writing-footer button').first().click();
+          await expect(sheet.locator('.writing-lines > p')).toHaveText(initial!);
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
@@ -243,6 +271,13 @@ for (const width of [320, 360, 820, 1024, 1440]) {
     await page.evaluate(() => localStorage.setItem('vanblog.dismissedRelease', 'v0.1.0'));
     await page.reload();
     await expect(bar.getByRole('button', { name: 'Dismiss update' })).toBeVisible();
+    if (width === 360) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('https://docs.vanblog.test/#try-writing');
+      await expect(page.locator('.writing-sheet')).toBeInViewport();
+      await expect(page.locator('.writing-sheet')).toHaveAttribute('data-step', 'review');
+      await expect(page.locator('.studio-illustration button')).toHaveAccessibleName('播放动画');
+    }
     expect(errors).toEqual([]);
   });
 }

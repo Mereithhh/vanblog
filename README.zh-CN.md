@@ -32,6 +32,11 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ v2 重启手记</strong></a>
 </p>
 
+<p align="center">
+  <a href="https://vanblog.mereith.com/#try-writing"><img src="img/writing-zh.gif" width="100%" alt="VanBlog AI 写作演示，选中一句，逐行比较精简建议，接受或撤销修改" /></a><br/>
+  <a href="https://vanblog.mereith.com/#try-writing"><strong>试试 AI 改稿 →</strong></a> · 预设示例，无需登录
+</p>
+
 ## VanBlog 里的 AI 能做什么？
 
 - **一起改稿。** 选中一段话，在浮动工具栏里点「精简」或「译英文」，逐行对照后再决定是否替换。保存草稿后，按 `⌘J` 或 `Ctrl+J` 打开 [VanBlog Agent](https://vanblog.mereith.com/features/ai-mcp) 继续讨论。

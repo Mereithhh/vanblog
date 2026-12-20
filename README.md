@@ -32,6 +32,11 @@
   <a href="https://www.mereith.com/post/203"><strong>✍️ Why v2 (Author's Note)</strong></a>
 </p>
 
+<p align="center">
+  <a href="https://vanblog.mereith.com/en/#try-writing"><img src="img/writing-en.gif" width="100%" alt="VanBlog AI writing demo showing a sentence selection, a shorter version, acceptance and undo" /></a><br/>
+  <a href="https://vanblog.mereith.com/en/#try-writing"><strong>Try an AI edit →</strong></a> · Preset example, no sign-in
+</p>
+
 ## What makes VanBlog AI-native?
 
 - **Edit in place.** Select a paragraph, shorten or translate it, then compare the changes line by line. Save your draft and open [VanBlog Agent](https://vanblog.mereith.com/en/features/ai-mcp) with `⌘J` or `Ctrl+J` to discuss the next edit.

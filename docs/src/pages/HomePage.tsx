@@ -1,4 +1,5 @@
-import { CoverArt } from '../../../packages/website/components/ThemeLayouts/CoverArt';
+import { Orbit } from '../components/Orbit';
+import { WritingDemo } from '../components/WritingDemo';
 import { Archive, FilePenLine, MessagesSquare, Plug, BookOpen, WandSparkles, Terminal, ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
 import { homepage } from '../lib/siteCopy';
 import { useState } from 'react';
@@ -165,15 +166,22 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
             <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
               {isEn ? 'Get started' : '安装指南'} <ArrowRight size={17} />
             </Link>
-            <a href="https://blog-demo.mereith.com/admin/user/login" target="_blank" rel="noopener noreferrer" className="studio-cta">
-              {isEn ? 'View demo' : '体验后台'} <ArrowUpRight size={17} />
+            <a href="#try-writing" className="studio-cta">
+              {isEn ? 'Try an AI edit' : '试试 AI 改稿'}
             </a>
           </div>
-          <small>{isEn ? 'Sign in with demo / demo. Publishing and live AI are disabled. Keep personal details out of drafts.'
-            : '账号和密码都是 demo。不能发布或调用模型。草稿由访客共享，请勿填写私人内容。'}</small>
+          <small>
+            <a href="https://blog-demo.mereith.com/admin/user/login" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+              {isEn ? 'View demo' : '体验后台'} <ArrowUpRight size={13} />
+            </a>
+            {isEn ? ' · Sign in with demo / demo. Publishing and live AI are disabled. Keep personal details out of shared drafts.'
+              : ' · 账号和密码都是 demo。不能发布或调用模型。草稿由访客共享，请勿填写私人内容。'}
+          </small>
         </div>
-        <div className="studio-illustration"><CoverArt variant="orbit" seed={0} /></div>
+        <Orbit isEn={isEn} />
       </section>
+
+      <WritingDemo key={prefix} isEn={isEn} />
 
       <section className="studio-section">
         <div className="studio-heading">
@@ -188,7 +196,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </div>
         <figure className="studio-preview">
           <a href={'https://' + currentStage.url} target="_blank" rel="noopener noreferrer">
-            <img src={currentStage.src + '?v=' + __VANBLOG_VERSION__} alt={currentStage.label} loading="lazy" />
+            <img key={activeTab} src={currentStage.src + '?v=' + __VANBLOG_VERSION__} alt={currentStage.label} loading="lazy" />
           </a>
           <figcaption>
             <span>{currentStage.caption}</span>
