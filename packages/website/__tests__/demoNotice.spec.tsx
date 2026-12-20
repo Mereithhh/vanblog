@@ -20,11 +20,11 @@ it.each(["zh-CN", "zh-TW", "en"])("separates public updates from self-hosted dem
     <LocaleProvider defaultLocale={locale}>{content}</LocaleProvider>
   );
   const html = render(<DemoRelease sidebar />);
-  expect(html).toContain('data-release-bar="v2.8.3"');
+  expect(html).toContain('data-release-bar="v2.9.0"');
   expect(html).toContain('data-sidebar="true"');
   expect(html).toContain('aria-label="' + (locale === "en" ? "Dismiss update" : locale === "zh-TW" ? "關閉更新提示" : "关闭更新提示") + '"');
   expect(html).not.toContain("demo / demo");
-  expect(html).toContain("https://vanblog.mereith.com/" + (locale === "en" ? "en/" : "") + "blog/vanblog-2-8-1");
+  expect(html).toContain("https://vanblog.mereith.com/" + (locale === "en" ? "en/" : "") + "blog/vanblog-2-9-0");
   const hint = render(<DemoNotice />);
   expect(hint).toContain("demo / demo");
   expect(hint).toContain('href="/admin/user/login"');

@@ -128,6 +128,7 @@ export const SIDEBAR_ZH: SidebarGroup[] = [
     items: [
       { title: '项目介绍', slug: 'intro' },
       { title: '官方博客', slug: 'blog' },
+      { title: '从一个主题写到第一篇文章', slug: 'blog/vanblog-2-9-0' },
       { title: '2.8.1 的阅读速度', slug: 'blog/vanblog-2-8-1' },
       { title: '用一篇游记试试新版编辑器', slug: 'blog/vanblog-2-6' },
       { title: '文章索引、订阅与 AI 工具', slug: 'features/webmcp-geo' },
@@ -190,6 +191,7 @@ export const SIDEBAR_EN: SidebarGroup[] = [
     items: [
       { title: 'Install VanBlog', slug: 'en/guide/get-started' },
       { title: 'VanBlog blog', slug: 'en/blog' },
+      { title: 'From topic to first post', slug: 'en/blog/vanblog-2-9-0' },
       { title: 'Faster reading in 2.8.1', slug: 'en/blog/vanblog-2-8-1' },
       { title: 'Writing a photo essay', slug: 'en/blog/vanblog-2-6' },
       { title: 'Write and preview posts', slug: 'en/features/editor' },

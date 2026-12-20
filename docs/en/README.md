@@ -80,6 +80,8 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 ## What’s new
 
+**[v2.9.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.9.0)** Turn a topic into an outline, review AI edits and choose tags before publishing. Markdown imports now open as drafts. [Write your first post](https://vanblog.mereith.com/en/blog/vanblog-2-9-0).
+
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
 
 **[v2.8.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.2)** lets you dismiss the update above the navigation on the docs and demo sites. The demo sign-in page explains the shared account and draft visibility.

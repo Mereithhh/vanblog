@@ -3,9 +3,9 @@ import styles from "./ReleaseBar.module.css";
 
 // Both official homepages link to the same announcement, with separate
 // preferences per origin. New announcements have their own dismissal state.
-export const releaseVersion = "v2.8.3";
+export const releaseVersion = "v2.9.0";
 const storageKey = "vanblog.dismissedRelease";
-export const releasePath = "/blog/vanblog-2-8-1";
+export const releasePath = "/blog/vanblog-2-9-0";
 
 // The demo serves pre-rendered HTML. Hide a dismissed update before first paint.
 export const releaseInit = `try{if(localStorage.getItem("${storageKey}")==="${releaseVersion}")document.documentElement.classList.add("vb-release-closed")}catch(e){}`;
