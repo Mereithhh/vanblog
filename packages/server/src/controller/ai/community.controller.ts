@@ -11,6 +11,7 @@ const actions = new Set([
   'polish',
   'fix_grammar',
   'expand',
+  'outline',
   'concise',
   'summary',
   'tags',
@@ -20,9 +21,22 @@ const actions = new Set([
 ]);
 const type = 'communityIdentity' as const;
 
+export const officialGateway = 'https://vanblog-ai.mereith.com';
+
+export function communityHost(baseUrl: string) {
+  try {
+    const url = new URL(baseUrl);
+    if (url.protocol !== 'https:' || url.port || url.username || url.password) return '';
+    // The gateway verifies a DNS hostname. IP literals and single-label names cannot pass.
+    const domain = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+    if (url.hostname.length <= 253 && domain.test(url.hostname)) return url.hostname;
+  } catch {}
+  return '';
+}
+
 export function communityEndpoint() {
   // Only a deliberate edit sends anything. An explicit empty value or "off" opts out.
-  const raw = process.env.VANBLOG_COMMUNITY_AI_URL ?? 'https://vanblog-ai.mereith.com';
+  const raw = process.env.VANBLOG_COMMUNITY_AI_URL ?? officialGateway;
   if (!raw || isDemoSite()) return '';
   try {
     const url = new URL(raw);
@@ -103,14 +117,8 @@ export class CommunityController {
     )
       return fail('invalid');
     const site = await this.meta.getSiteInfo();
-    let host: string;
-    try {
-      const url = new URL(site?.baseUrl);
-      if (url.protocol !== 'https:' || url.port) return fail('origin');
-      host = url.hostname;
-    } catch {
-      return fail('origin');
-    }
+    const host = communityHost(site?.baseUrl);
+    if (!host) return fail('origin');
     let pair = await this.readIdentity();
     if (!pair) {
       if (adoption) return fail('invalid');

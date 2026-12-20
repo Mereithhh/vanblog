@@ -1,4 +1,5 @@
-import { communityEndpoint } from './community.controller';
+import { MetaProvider } from 'src/provider/meta/meta.provider';
+import { communityEndpoint, communityHost, officialGateway } from './community.controller';
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
 import { Body, Controller, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -20,6 +21,7 @@ export class AiController {
   constructor(
     private readonly aiProvider: AiProvider,
     private readonly agentHarness: AgentHarnessProvider,
+    private readonly meta: MetaProvider,
   ) {}
 
   // The editor needs availability only. Keep profile details in Settings.
@@ -27,6 +29,8 @@ export class AiController {
   async writingStatus() {
     const isDemo = isDemoSite();
     const setting = await this.aiProvider.getSetting(true);
+    const endpoint = communityEndpoint();
+    const available = endpoint && communityHost((await this.meta.getSiteInfo())?.baseUrl);
     const ready = (usage: 'editing' | 'writing' | 'metadata') => {
       if (isDemo || !setting.enabled) return false;
       const route = setting.routes?.[usage];
@@ -37,7 +41,11 @@ export class AiController {
     return {
       statusCode: 200,
       data: {
-        ...(communityEndpoint() ? { community: true } : {}),
+        ...(endpoint ? {
+          community: !!available,
+          ...(!available ? { communityBlocked: 'origin' } : {}),
+          ...(endpoint !== officialGateway ? { customGateway: endpoint } : {}),
+        } : {}),
         isDemo,
         editing: ready('editing'),
         writing: ready('writing'),

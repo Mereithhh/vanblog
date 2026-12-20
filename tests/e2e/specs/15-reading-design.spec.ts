@@ -276,15 +276,19 @@ test('rich text paste of 100,000 formatted characters saves without loss', async
   expect(saved.replace(/[\s*]/g, '') === '一二三四五六七八九十'.repeat(10000) + '终').toBe(true);
 });
 
-test('article import reads front matter without assigning a database ID', async ({
+test('MD import previews a draft before publishing and keeps original metadata', async ({
   page,
   request,
 }) => {
   const token = await getAdminToken(request);
   await page.addInitScript((t) => localStorage.setItem('token', t), token);
   await page.goto('/admin/article');
+  const published: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/admin/article')) published.push(r.url());
+  });
   const save = page.waitForResponse(
-    (r) => r.url().endsWith('/api/admin/article') && r.request().method() === 'POST',
+    (r) => r.url().endsWith('/api/admin/draft') && r.request().method() === 'POST',
   );
   await page.locator('input[accept=".md,text/markdown"]').setInputFiles({
     name: 'alias.md',
@@ -298,6 +302,60 @@ test('article import reads front matter without assigning a database ID', async 
   expect(post.id).not.toBe(9876543);
   expect(post.disableComments).toBe(true);
   expect(new Date(post.updatedAt).toISOString()).toBe('2026-01-02T04:00:00.000Z');
+  await expect(page).toHaveURL(/type=draft&id=\d+&preview=1/);
+  await expect(page.getByTestId('markdown-preview')).toContainText('body');
+  expect(published).toEqual([]);
+  await page.getByTestId('editor-publish-draft-btn').click();
+  const publish = page.waitForResponse('**/api/admin/draft/publish?*');
+  await page.getByTestId('meta-save-btn').click();
+  const article = (await (await publish).json()).data;
+  expect(new Date(article.updatedAt).toISOString()).toBe('2026-01-02T04:00:00.000Z');
   await page.goto('/post/article-alias');
   await expect(page.locator('.reader-title').first()).toContainText('Migrated');
+});
+
+test('backup restore requires confirmation and defaults to the current domain', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  await page.addInitScript((t) => localStorage.setItem('token', t), token);
+  const site = '/api/admin/meta/site';
+  const headers = { token };
+  const getSite = async () => (await (await request.get(site, { headers })).json()).data;
+  const current = await getSite();
+  const old = 'https://old.example.org';
+  const sent: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/admin/backup/import')) sent.push(r.url());
+  });
+  const backup = {
+    meta: { siteInfo: { ...current, siteName: 'Restored example', baseUrl: old } },
+    articles: [],
+    drafts: [],
+    setting: {},
+    static: [],
+  };
+  try {
+    for (const useBackup of [false, true]) {
+      await page.goto('/admin/site/setting?tab=backup');
+      await page.locator('input[accept="application/json"]').setInputFiles({
+        name: 'site.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(backup)),
+      });
+      const urls = page.locator('input[name="restore-url"]');
+      await expect(urls.first()).toBeChecked();
+      await expect(page.getByText(old, { exact: true })).toBeVisible();
+      if (useBackup) await urls.last().check();
+      expect(sent).toHaveLength(useBackup ? 1 : 0);
+      await Promise.all([page.waitForEvent('load'), page.getByTestId('confirm-restore').click()]);
+      expect(await getSite()).toMatchObject({
+        baseUrl: useBackup ? old : current.baseUrl,
+        siteName: 'Restored example',
+      });
+    }
+  } finally {
+    await request.put(site, { headers, data: current });
+  }
 });

@@ -9,6 +9,11 @@ export class Draft extends Document {
   editors?: string[];
 
   @Prop()
+  importedCreatedAt?: Date;
+  @Prop()
+  importedUpdatedAt?: Date;
+
+  @Prop()
   series?: string;
   @Prop()
   private?: boolean;

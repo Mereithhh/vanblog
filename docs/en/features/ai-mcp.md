@@ -9,13 +9,19 @@ VanBlog is a self-hosted **AI-native blog**. Edit selected text with AI right in
 
 Open VanBlog Agent to choose an outline or resume a draft. In the editor, check your post locally or [compare a revision from your own chat app](/en/features/editor). For live chat and blog management, connect a model below.
 
+### Start with a topic
+
+Choose **Write your first post** after setup. Type a topic and click **Generate outline with AI** to send it. Edit the outline before accepting it, or choose a local template. The topic fills an empty title. Select a paragraph to polish it, then review a suggested summary and tags before publishing.
+
 ### Try VanBlog AI
 
 For tasks without a connected model, you can use VanBlog AI in the editor. Select a paragraph, choose a preset and click **Send selection**. Without a selection, the button says **Send full text**. Compare the result before applying it. The demo never calls a model.
 
-Your blog sends that text, task, hostname and installation public key to the gateway. DeepSeek Flash processes the text via OpenRouter. The pilot gateway stores pseudonymous identifiers, usage, timing, status and acceptance for 30 days. By default it keeps neither drafts nor responses. For each edit you may let operators diagnose issues by storing the request and entire draft, including unsaved text, encrypted for up to 7 days. When editing a selection, only that passage goes to the model. Each site gets up to 10 requests a day, subject to a shared budget. Both reset at midnight Singapore time. You can still copy a prompt or use your own model.
+When using the official service, your blog sends that text, task, hostname and installation public key to the gateway. DeepSeek Flash processes the text via OpenRouter. The pilot gateway stores pseudonymous identifiers, usage, timing, status and acceptance for 30 days. By default it keeps neither drafts nor responses. For each edit you may let operators diagnose issues by storing the request and entire draft, including unsaved text, encrypted for up to 7 days. When editing a selection, only that passage goes to the model. Each site gets up to 10 requests a day, subject to a shared budget. Both reset at midnight Singapore time. You can still copy a prompt or use your own model.
 
 The default service at `https://vanblog-ai.mereith.com` requires a public HTTPS site. No model request is made until you click send. The site generates its keys on the first request. Allow public access to `/api/public/community-ai/key`. Set `VANBLOG_COMMUNITY_AI_URL=off` and restart to disable the service, or specify a trusted HTTPS gateway origin to use your own.
+
+The editor shows the destination before sending to a custom gateway. Its operator sets the model, quotas and data retention policy. The official archive option is unavailable for custom gateways.
 
 ## Turn a popular post into a follow-up
 

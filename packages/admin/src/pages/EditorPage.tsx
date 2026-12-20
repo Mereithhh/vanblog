@@ -58,6 +58,7 @@ export default function EditorPage({
       content,
     },
   );
+  const [suggestedTags, setSuggestedTags] = useState<string[]>([]);
   const [publishOpen, setPublishOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const saveLock = useRef(false);
@@ -235,7 +236,12 @@ export default function EditorPage({
           t(type === 'about' ? 'aboutSaved' : type === 'draft' ? 'draftSaved' : 'articleSaved'),
         );
         if (type === 'draft' && !id)
-          navigate(`/editor?type=draft&id=${response.data.id}`, { replace: true });
+          navigate(
+            '/editor?type=draft&id=' +
+              response.data.id +
+              (searchParams.get('tools') === '1' ? '&tools=1' : ''),
+            { replace: true },
+          );
       }
       return true;
     } catch {
@@ -452,6 +458,31 @@ export default function EditorPage({
         </Button>
       </header>
 
+      {searchParams.get('tools') === '1' && !!content.trim() && (
+        <div className="flex items-center flex-wrap gap-1 px-3 py-1 border-b bg-muted/40 text-xs">
+          <span className="mr-auto">
+            {tr('选中一段文字即可润色', '選取一段文字即可潤飾', 'Select a passage to polish it')}
+          </span>
+          {['summary', 'tags'].map((action) => (
+            <Button
+              key={action}
+              size="sm"
+              variant="ghost"
+              data-testid={'writing-' + action}
+              onClick={() => {
+                setAiSelectedText('');
+                setAiPresetAction(action);
+                setAiPresetInstruction('');
+                setAiOpen(true);
+              }}
+            >
+              {action === 'summary'
+                ? tr('生成摘要', '產生摘要', 'Suggest summary')
+                : tr('推荐标签', '推薦標籤', 'Suggest tags')}
+            </Button>
+          ))}
+        </div>
+      )}
       {/* Main Editor + Optional GEO Sidebar */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {loading ? (
@@ -464,6 +495,7 @@ export default function EditorPage({
           </div>
         ) : (
           <DualModeEditor
+            initialPreview={searchParams.get('preview') === '1'}
             status={t(saving ? 'saving' : backup.status)}
             disabled={saving && !id}
             feedback={<FeedbackButton editor version={version} />}
@@ -559,6 +591,15 @@ export default function EditorPage({
         targetType={type}
         targetId={id}
         onApply={handleApplyAi}
+        onOutline={async (topic, body) => {
+          if (content.trim() || !canSave) return false;
+          if (!title.trim()) setTitle(topic);
+          return handleApplyAi(body, false, true);
+        }}
+        onTags={(tags) => {
+          setSuggestedTags(tags);
+          setMetaOpen(true);
+        }}
         onAppend={(res) => {
           setContent((c) => `${c}\n\n${res}`);
           toast.success(tr('已追加到文末', '已附加到文末', 'Appended to the end.'));
@@ -589,12 +630,13 @@ export default function EditorPage({
         open={metaOpen || publishOpen}
         onOpenChange={(open) => {
           if (!open) {
+            setSuggestedTags([]);
             setMetaOpen(false);
             setPublishOpen(false);
           }
         }}
         mode={publishOpen ? 'publish' : type === 'draft' ? 'draft' : 'article'}
-        values={{ ...meta, title }}
+        values={{ ...meta, title, tags: Array.from(new Set([...meta.tags, ...suggestedTags])) }}
         categories={categories}
         onSave={async (next) => {
           if (publishOpen) return save(next);

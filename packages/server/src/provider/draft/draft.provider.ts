@@ -249,6 +249,9 @@ export class DraftProvider {
     for (const [k, v] of Object.entries(options || {})) {
       createArticleDto[k] = v;
     }
+    // Only imported posts carry their original publication dates.
+    if (draft.importedCreatedAt) Object.assign(createArticleDto, { createdAt: draft.importedCreatedAt });
+    if (draft.importedUpdatedAt) Object.assign(createArticleDto, { updatedAt: draft.importedUpdatedAt });
     assertArticleHasPassword(createArticleDto, null);
     (createArticleDto as any).editors = draft.editors || [];
     const res = await this.articleProvider.create(createArticleDto);

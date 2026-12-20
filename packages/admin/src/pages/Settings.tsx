@@ -1,5 +1,6 @@
+import { RestoreBackup } from '@/components/RestoreBackup';
 import { useStudio } from '@/lib/studio';
-import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Trash2, Upload } from 'lucide-react';
+import { Copy, Cpu, Download, Globe, Plug, Plus, RefreshCw, Shield, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -1530,59 +1531,7 @@ export default function SettingsPage() {
                   <Download className="h-4 w-4" />
                   导出全站 JSON 备份
                 </Button>
-                <label className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium hover:bg-muted cursor-pointer">
-                  <Upload className="h-4 w-4" />
-                  导入备份恢复
-                  <input
-                    type="file"
-                    accept="application/json"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      e.target.value = '';
-                      let data;
-                      try {
-                        data = JSON.parse(await f.text());
-                        if (
-                          !data?.meta?.siteInfo ||
-                          !['articles', 'drafts'].every((k) => Array.isArray(data[k]))
-                        )
-                          throw Error();
-                      } catch {
-                        toast.error(
-                          msg(
-                            '请选择有效的 VanBlog 全站备份',
-                            '請選擇有效的 VanBlog 全站備份',
-                            'Choose a valid VanBlog site backup',
-                          ),
-                        );
-                        return;
-                      }
-                      if (
-                        !window.confirm(
-                          [
-                            String(data.meta.siteInfo.siteName || f.name),
-                            msg(
-                              `${data.articles.length} 篇文章，${data.drafts.length} 篇草稿`,
-                              `${data.articles.length} 篇文章，${data.drafts.length} 篇草稿`,
-                              `${data.articles.length} posts and ${data.drafts.length} drafts`,
-                            ),
-                            msg(
-                              '将写入数据并覆盖站点配置，保留当前账号。请单独恢复本地图片。确认继续？',
-                              '將寫入資料並覆蓋網站設定，保留目前帳號。請另行還原本機圖片。確認繼續？',
-                              'Import data and replace site settings? Your account stays unchanged. Restore local images separately.',
-                            ),
-                          ].join('\n'),
-                        )
-                      )
-                        return;
-                      const res = await api.importBackup(f);
-                      if (res?.statusCode === 200) toast.success('备份恢复成功');
-                      else toast.error(res?.message || '恢复失败');
-                    }}
-                  />
-                </label>
+                <RestoreBackup />
               </div>
             </Card>
           )}

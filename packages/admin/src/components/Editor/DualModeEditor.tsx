@@ -67,6 +67,7 @@ export type SourceLayout = 'split' | 'editor' | 'preview';
 const SOFT_BREAK_KEY = 'vanblog_editor_soft_break';
 
 export function DualModeEditor({
+  initialPreview = false,
   status,
   feedback,
   disabled,
@@ -75,6 +76,7 @@ export function DualModeEditor({
   onSelectionAi,
   onSlashAi,
 }: {
+  initialPreview?: boolean;
   status: string;
   feedback: React.ReactNode;
   disabled: boolean;
@@ -98,8 +100,8 @@ export function DualModeEditor({
     resize.observe(host.current);
     return () => resize.disconnect();
   }, []);
-  const [reading, setReading] = useState(false);
-  const [sourceLayout, setSourceLayout] = useState<SourceLayout>('split');
+  const [reading, setReading] = useState(initialPreview && narrow);
+  const [sourceLayout, setSourceLayout] = useState<SourceLayout>(initialPreview ? 'preview' : 'split');
   const [softBreak, setSoftBreak] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(SOFT_BREAK_KEY) === 'true';

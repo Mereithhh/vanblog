@@ -103,6 +103,19 @@ test('first post can be published from a blank dashboard outline without a divid
   await request.delete('/api/admin/article/' + article.id, { headers: { token } });
 });
 
+// The test harness routes requests to a local gateway. Simulate the official
+// service's disclosure for tests which exercise its archive and quota UI.
+async function officialStatus(page: import('@playwright/test').Page) {
+  await page.route('**/api/admin/ai/writing-status', (route) =>
+    route.fulfill({
+      json: {
+        statusCode: 200,
+        data: { community: true, isDemo: false, editing: false, writing: false, metadata: false },
+      },
+    }),
+  );
+}
+
 test('community edits require an explicit click and send only the selection', async ({
   page,
   request,
@@ -117,6 +130,7 @@ test('community edits require an explicit click and send only the selection', as
     request.put(site, { headers, data: { ...original, baseUrl } });
   try {
     await update('https://blog.example.org');
+    await officialStatus(page);
     await page.addInitScript((tok) => {
       localStorage.setItem('token', tok);
       localStorage.setItem('vanblog_admin_locale', 'zh-CN');
@@ -180,6 +194,7 @@ test('full-text community edits explain exhausted budgets and leave manual editi
     localStorage.setItem('token', tok);
     localStorage.setItem('vanblog_admin_locale', 'en');
   }, token);
+  await officialStatus(page);
   await page.route('**/api/admin/ai/community', (route) =>
     route.fulfill({ json: { statusCode: 400, data: { code: 'budget' } } }),
   );
@@ -193,4 +208,61 @@ test('full-text community edits explain exhausted budgets and leave manual editi
   await expect(page.getByTestId('copy-prompt')).toBeEnabled();
   await page.getByTestId('ai-action-select').selectOption('custom');
   await expect(page.getByTestId('community-panel')).toHaveCount(0);
+});
+
+test('first draft respects HTTP, discloses the actual service and applies only reviewed suggestions', async ({
+  page,
+  request,
+}) => {
+  const token = await getAdminToken(request);
+  const headers = { token };
+  const site = '/api/admin/meta/site';
+  const original = (await (await request.get(site, { headers })).json()).data;
+  const update = (baseUrl: string) =>
+    request.put(site, { headers, data: { ...original, baseUrl } });
+  await page.addInitScript((t) => {
+    localStorage.setItem('token', t);
+    localStorage.setItem('vanblog_admin_locale', 'zh-CN');
+  }, token);
+  const sent: any[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/admin/ai/community')) sent.push(r.postDataJSON());
+  });
+  const by = page.getByTestId.bind(page);
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await update('http://blog.example.org');
+    await page.goto('/admin/editor?type=draft&tools=1');
+    await expect(by('writing-site-url')).toContainText('HTTPS');
+    await expect(by('outline-generate')).toHaveCount(0);
+    await update('https://blog.example.org');
+    await page.reload();
+    await expect(by('writing-start')).toContainText('127.0.0.1');
+    await by('writing-topic').fill('沿河散步');
+    expect(sent).toEqual([]);
+    await by('outline-generate').click();
+    await expect(by('outline-result')).toHaveValue(/起点/);
+    expect(sent[0]).toEqual({ action: 'outline', content: '沿河散步', consent: true });
+    await expect(by('editor-title-input')).toHaveValue('');
+    await by('outline-insert').click();
+    await expect(by('editor-title-input')).toHaveValue('沿河散步');
+    await expect(by('codemirror-editor')).toContainText('起点');
+    await by('writing-summary').click();
+    await expect(by('community-panel')).toContainText('127.0.0.1');
+    await expect(by('community-panel')).not.toContainText('OpenRouter');
+    await expect(by('archive-consent')).toHaveCount(0);
+    await by('community-run').click();
+    await by('ai-apply-btn').click();
+    await expect(by('codemirror-editor')).toContainText('关于散步的随笔');
+    await expect(by('codemirror-editor')).toContainText('起点');
+    await by('writing-tags').click();
+    await by('community-run').click();
+    await by('ai-use-tags').click();
+    await expect(by('meta-tags-input')).toHaveValue('散步, 生活');
+    await by('meta-save-btn').click();
+    await by('editor-publish-draft-btn').click();
+    await expect(by('meta-tags-input')).toHaveValue('散步, 生活');
+  } finally {
+    await update(original.baseUrl);
+  }
 });

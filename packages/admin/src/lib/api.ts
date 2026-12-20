@@ -190,7 +190,7 @@ export const api = {
       method: 'POST', body: { action, content, consent: true, ...(article ? { archiveConsent: true, article } : {}) },
     }),
   writingStatus: () =>
-    apiFetch<{ community?: boolean; isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
+    apiFetch<{ community?: boolean; customGateway?: string; communityBlocked?: 'origin'; isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
       '/api/admin/ai/writing-status',
     ),
   getAiSetting: () => apiFetch('/api/admin/ai/setting'),

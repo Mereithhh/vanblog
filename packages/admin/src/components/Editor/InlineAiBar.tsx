@@ -8,6 +8,8 @@ import { withSummary } from './sourceCommands';
 import { computeLineDiff } from '@/lib/diff';
 
 import { tasks, taskLabel, translator, writingPrompt } from '@/lib/writingKit';
+import { WritingStart, SiteUrlHint } from './WritingStart';
+import { parseTagTokens } from '@/lib/utils';
 import { WritingReview } from './WritingReview';
 
 type WritingStatus = Awaited<ReturnType<typeof api.writingStatus>>['data'];
@@ -24,6 +26,8 @@ export function InlineAiDrawer({
   targetId,
   onApply,
   onAppend,
+  onOutline,
+  onTags,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -35,6 +39,8 @@ export function InlineAiDrawer({
   targetType?: 'article' | 'draft' | 'about';
   targetId?: number | string;
   onApply: (result: string, isSelection: boolean, local?: boolean) => Promise<boolean>;
+  onOutline: (topic: string, body: string) => Promise<boolean>;
+  onTags: (tags: string[]) => void;
   onAppend: (result: string) => Promise<void> | void;
 }) {
   const { t, locale } = useAdminLocale();
@@ -124,10 +130,14 @@ export function InlineAiDrawer({
     [inputBasis, output],
   );
 
+  const custom = settings?.customGateway;
   const eligible = settings?.community && !settings.isDemo && !connected && action !== 'custom';
   const tooLong = eligible && new TextEncoder().encode(inputBasis).length > 12000;
   const canArchive =
-    eligible && !!sourceText.trim() && new TextEncoder().encode(sourceText).length <= 65536;
+    eligible &&
+    !custom &&
+    !!sourceText.trim() &&
+    new TextEncoder().encode(sourceText).length <= 65536;
   const shareArticle = archive && canArchive;
   const adopted = () => {
     if (adoption.current) void api.communityEdit('adopt', adoption.current).catch(() => {});
@@ -138,11 +148,17 @@ export function InlineAiDrawer({
     const id = ++runId.current;
     setLoading(true);
     setNotice('');
-    const fallback = tr(
-      'VanBlog AI 暂时不可用，可以复制指令继续改稿。',
-      'VanBlog AI 暫時無法使用，可以複製指令繼續改稿。',
-      'VanBlog AI is unavailable. Copy the prompt to continue.',
-    );
+    const fallback = custom
+      ? tr(
+          '自定义服务暂时不可用，可以复制指令继续改稿。',
+          '自訂服務暫時無法使用，可以複製指令繼續改稿。',
+          'Custom service unavailable. Copy the prompt to continue.',
+        )
+      : tr(
+          'VanBlog AI 暂时不可用，可以复制指令继续改稿。',
+          'VanBlog AI 暫時無法使用，可以複製指令繼續改稿。',
+          'VanBlog AI is unavailable. Copy the prompt to continue.',
+        );
     try {
       setArchive(false);
       const res = await api.communityEdit(
@@ -164,6 +180,10 @@ export function InlineAiDrawer({
               '閘道未開啟原文留存，可取消勾選後再試。',
               'Archiving is unavailable. Retry without sharing your draft.',
             ),
+          );
+        else if (custom && (code === 'quota' || code === 'budget'))
+          setNotice(
+            tr('自定义服务额度已用完。', '自訂服務額度已用完。', 'Custom service quota reached.'),
           );
         else if (code === 'quota' || code === 'budget')
           setNotice(
@@ -248,7 +268,9 @@ export function InlineAiDrawer({
       title={
         <span className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-500" />
-          {t('editorAiPolish')}
+          {presetAction === 'outline'
+            ? tr('开始写作', '開始寫作', 'Start writing')
+            : t('editorAiPolish')}
         </span>
       }
     >
@@ -259,7 +281,20 @@ export function InlineAiDrawer({
           </p>
         ) : (
           <>
-            {!isSelection && (
+            {presetAction === 'outline' && !sourceText.trim() && (
+              <WritingStart
+                status={settings}
+                title={title}
+                insert={async (topic, body) => {
+                  if (await onOutline(topic, body)) {
+                    onOpenChange(false);
+                    return true;
+                  }
+                  return false;
+                }}
+              />
+            )}
+            {!isSelection && presetAction !== 'outline' && (
               <div className="flex gap-1 rounded-lg bg-muted p-1">
                 {(['review', 'edit'] as const).map((item) => (
                   <button
@@ -285,23 +320,27 @@ export function InlineAiDrawer({
                     if (await onApply(next, false, true)) onOpenChange(false);
                   }}
                 />
-                <div className="border-t pt-3 text-xs text-muted-foreground leading-5">
-                  {tr(
-                    '检查在浏览器里完成。没有 API Key 也可以用常用的聊天工具改稿。',
-                    '檢查在瀏覽器裡完成。沒有 API Key 也可以用常用的聊天工具改稿。',
-                    'Checks run in this browser. You can also revise with a chat app without an API key.',
-                  )}
-                </div>
-                <Button
-                  variant="outline"
-                  disabled={!sourceText.trim()}
-                  onClick={() => {
-                    setTab('edit');
-                    setManual(true);
-                  }}
-                >
-                  {tr('准备改稿指令', '準備改稿指令', 'Prepare a prompt')}
-                </Button>
+                {sourceText.trim() && (
+                  <>
+                    <div className="border-t pt-3 text-xs text-muted-foreground leading-5">
+                      {tr(
+                        '检查在浏览器里完成。没有 API Key 也可以用常用的聊天工具改稿。',
+                        '檢查在瀏覽器裡完成。沒有 API Key 也可以用常用的聊天工具改稿。',
+                        'Checks run in this browser. You can also revise with a chat app without an API key.',
+                      )}
+                    </div>
+                    <Button
+                      variant="outline"
+                      disabled={!sourceText.trim()}
+                      onClick={() => {
+                        setTab('edit');
+                        setManual(true);
+                      }}
+                    >
+                      {tr('准备改稿指令', '準備改稿指令', 'Prepare a prompt')}
+                    </Button>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -316,35 +355,45 @@ export function InlineAiDrawer({
                   </div>
                 )}
 
+                {!connected && settings?.communityBlocked && action !== 'custom' && <SiteUrlHint />}
                 {eligible && (
                   <section
                     data-testid="community-panel"
                     className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2"
                   >
                     <div className="flex flex-wrap justify-between gap-1 text-sm">
-                      <strong>
-                        VanBlog AI
-                      </strong>
-                      <span className="text-xs text-muted-foreground">
-                        {remaining === undefined
-                          ? tr(
-                              '每站每天最多 10 次',
-                              '每站每天最多 10 次',
-                              'Up to 10 edits per site daily',
-                            )
-                          : tr(
-                              `本站今天还剩 ${remaining} 次`,
-                              `本站今天還剩 ${remaining} 次`,
-                              `${remaining} edits left today`,
-                            )}
-                      </span>
+                      <strong className="break-all">{custom || 'VanBlog AI'}</strong>
+                      {!custom && (
+                        <span className="text-xs text-muted-foreground">
+                          {remaining === undefined
+                            ? tr(
+                                '每站每天最多 10 次',
+                                '每站每天最多 10 次',
+                                'Up to 10 edits per site daily',
+                              )
+                            : tr(
+                                `本站今天还剩 ${remaining} 次`,
+                                `本站今天還剩 ${remaining} 次`,
+                                `${remaining} edits left today`,
+                              )}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground leading-5">
-                      {tr(
-                        `点击后，${isSelection ? '选中文字' : '全文'}将经站点配置的网关发送给 OpenRouter 上的 DeepSeek Flash。网关记录站点标识、用量和是否采纳，默认不保存正文。`,
-                        `點擊後，${isSelection ? '選取文字' : '全文'}將經站點設定的閘道傳至 OpenRouter 上的 DeepSeek Flash。閘道記錄站點識別碼、用量和是否採用，預設不儲存正文。`,
-                        `Clicking sends ${isSelection ? 'the selection' : 'the full text'} via your site's gateway to DeepSeek Flash on OpenRouter. The gateway logs site ID, usage and acceptance, and discards your text by default.`,
-                      )}
+                      {custom
+                        ? tr(
+                            (isSelection ? '选中文字' : '全文') +
+                              '将发给上方自定义服务。模型和数据保留规则由该服务决定，发送前请确认。',
+                            (isSelection ? '選取文字' : '全文') +
+                              '將傳給上方自訂服務。模型與資料保留規則由該服務決定，傳送前請確認。',
+                            (isSelection ? 'Your selection' : 'The full post') +
+                              ' goes to this custom service. Check its model and retention policy before sending.',
+                          )
+                        : tr(
+                            `点击后，${isSelection ? '选中文字' : '全文'}将经站点配置的网关发送给 OpenRouter 上的 DeepSeek Flash。网关记录站点标识、用量和是否采纳，默认不保存正文。`,
+                            `點擊後，${isSelection ? '選取文字' : '全文'}將經站點設定的閘道傳至 OpenRouter 上的 DeepSeek Flash。閘道記錄站點識別碼、用量和是否採用，預設不儲存正文。`,
+                            `Clicking sends ${isSelection ? 'the selection' : 'the full text'} via your site's gateway to DeepSeek Flash on OpenRouter. The gateway logs site ID, usage and acceptance, and discards your text by default.`,
+                          )}
                     </p>
                     {canArchive && !output && !loading && (
                       <label className="flex items-start gap-2 text-xs leading-5 cursor-pointer">
@@ -394,9 +443,9 @@ export function InlineAiDrawer({
                           )
                         : instruction.trim()
                           ? tr(
-                              '清空补充要求后可使用VanBlog AI。',
-                              '清空補充要求後可使用VanBlog AI。',
-                              'Clear custom instructions to use VanBlog AI.',
+                              '清空补充要求后即可发送。',
+                              '清空補充要求後即可傳送。',
+                              'Clear custom instructions to send.',
                             )
                           : notice}
                     </div>
@@ -507,11 +556,7 @@ export function InlineAiDrawer({
                     )}
                     <Label>
                       {adoption.current
-                        ? tr(
-                            'VanBlog AI 修改稿（可编辑）',
-                            'VanBlog AI 修改稿（可編輯）',
-                            'VanBlog AI revision (editable)',
-                          )
+                        ? tr('修改稿（可编辑）', '修改稿（可編輯）', 'Revision (editable)')
                         : tr(
                             '贴回修改稿，对比后再决定',
                             '貼回修改稿，比較後再決定',
@@ -602,6 +647,44 @@ export function InlineAiDrawer({
                       >
                         {tr('追加到文末', '附加到文末', 'Append')}
                       </Button>
+                      {action === 'tags' && targetType !== 'about' && (
+                        <Button
+                          size="sm"
+                          data-testid="ai-use-tags"
+                          onClick={() => {
+                            let raw = output
+                              .trim()
+                              .replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, '');
+                            if (raw.startsWith('[')) {
+                              try {
+                                const list = JSON.parse(raw);
+                                if (
+                                  !Array.isArray(list) ||
+                                  !list.every((v) => typeof v === 'string')
+                                )
+                                  throw Error();
+                                raw = list.join(',');
+                              } catch {
+                                toast.error(
+                                  tr(
+                                    '请用逗号分隔标签',
+                                    '請用逗號分隔標籤',
+                                    'Separate tags with commas.',
+                                  ),
+                                );
+                                return;
+                              }
+                            }
+                            const tags = parseTagTokens(raw);
+                            if (!tags.length) return;
+                            onTags(tags);
+                            adopted();
+                            onOpenChange(false);
+                          }}
+                        >
+                          {tr('检查并添加标签', '檢查並新增標籤', 'Review and add tags')}
+                        </Button>
+                      )}
                       {action !== 'tags' && action !== 'title' && (
                         <Button
                           disabled={loading}

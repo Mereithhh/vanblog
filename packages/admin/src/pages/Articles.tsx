@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-table';
 import { GithubNotes } from '@/components/GithubNotes';
 import { ArchiveImport } from '@/components/ArchiveImport';
+import { useStudio } from '@/lib/studio';
 import { importMetadata } from '@/lib/importMetadata';
 import fm from 'front-matter';
 import {
@@ -23,16 +24,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import {
-  Badge,
-  Button,
-  Card,
-  Input,
-  Label,
-  Modal,
-  NativeSelect,
-  Switch,
-} from '@/components/ui';
+import { Badge, Button, Card, Input, Label, Modal, NativeSelect, Switch } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { formatDate, parseTagTokens } from '@/lib/utils';
@@ -43,6 +35,7 @@ export default function ArticlesPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useAdminLocale();
+  const { msg } = useStudio();
 
   const [articles, setArticles] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
@@ -150,34 +143,54 @@ export default function ArticlesPage() {
 
   const handleImportMd = async (file?: File) => {
     if (!file) return;
-    const raw = await file.text();
-    const parsed: any = fm(raw, { allowUnsafe: false });
-    const attrs = parsed.attributes || {};
-    const title = attrs.title || file.name.replace(/\.md$/i, '');
-    const tags = Array.isArray(attrs.tags)
-      ? attrs.tags.map(String)
-      : parseTagTokens(String(attrs.tags || ''));
-    const protect = /^(true|1)$/i.test(String(attrs.private));
-    const save = protect ? api.createDraft : api.createArticle;
-    const res = await save({
-      title,
-      private: protect,
-      hidden: /^(true|1)$/i.test(String(attrs.hidden)),
-      content: parsed.body || raw,
-      category: attrs.category || attrs.categories || categories[0] || '默认分类',
-      tags,
-      cover: attrs.cover || attrs.image || '',
-      ...importMetadata(attrs),
-      series: String(attrs.series || ''),
-      chapter: Number(attrs.chapter) || 0,
-    });
-    if (res?.statusCode === 200) {
-      toast.success(
-        protect ? `《${title}》已存为受保护草稿，请设置密码后发布` : `已导入《${title}》`,
+    try {
+      const raw = await file.text();
+      const parsed: any = fm(raw, { allowUnsafe: false });
+      const attrs = parsed.attributes || {};
+      const title = attrs.title || file.name.replace(/\.md$/i, '');
+      const tags = Array.isArray(attrs.tags)
+        ? attrs.tags.map(String)
+        : parseTagTokens(String(attrs.tags || ''));
+      const protect = /^(true|1)$/i.test(String(attrs.private));
+      const info = importMetadata(attrs);
+      const res = await api.createDraft({
+        title,
+        private: protect,
+        hidden: /^(true|1)$/i.test(String(attrs.hidden)),
+        content: parsed.body || raw,
+        category: attrs.category || attrs.categories || categories[0] || '默认分类',
+        tags,
+        cover: attrs.cover || attrs.image || '',
+        ...info,
+        importedCreatedAt: info.createdAt,
+        importedUpdatedAt: info.updatedAt,
+        series: String(attrs.series || ''),
+        chapter: Number(attrs.chapter) || 0,
+      });
+      if (res?.statusCode === 200 && res.data?.id) {
+        toast.success(
+          protect
+            ? msg(
+                '已存为受保护草稿，发布前请设置密码',
+                '已存為受保護草稿，發佈前請設定密碼',
+                'Protected draft saved. Set a password before publishing.',
+              )
+            : msg(
+                '已存为草稿，确认后再发布',
+                '已存為草稿，確認後再發佈',
+                'Saved as a draft. Review before publishing.',
+              ),
+        );
+        navigate('/editor?type=draft&id=' + res.data.id + '&preview=1');
+      } else throw Error();
+    } catch {
+      toast.error(
+        msg(
+          '导入失败，请检查文件格式或网络',
+          '匯入失敗，請檢查檔案格式或網路',
+          'Import failed. Check the file and connection.',
+        ),
       );
-      load(1);
-    } else {
-      toast.error(res?.message || '导入失败');
     }
   };
 
@@ -200,7 +213,9 @@ export default function ArticlesPage() {
     () => [
       columnHelper.accessor('id', {
         header: 'ID',
-        cell: (info) => <span className="font-mono text-xs text-muted-foreground">#{info.getValue()}</span>,
+        cell: (info) => (
+          <span className="font-mono text-xs text-muted-foreground">#{info.getValue()}</span>
+        ),
       }),
       columnHelper.accessor('title', {
         header: '标题',
@@ -312,7 +327,7 @@ export default function ArticlesPage() {
           </Button>
           <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium hover:bg-muted cursor-pointer">
             <Upload className="h-3.5 w-3.5" />
-            导入 MD
+            {msg('导入 MD 为草稿', '匯入 MD 為草稿', 'Import MD as draft')}
             <input
               type="file"
               accept=".md,text/markdown"

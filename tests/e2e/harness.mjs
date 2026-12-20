@@ -91,7 +91,7 @@ const aiServer = http.createServer((req, res) => {
         res.end('{}');
         return;
       }
-      res.end(JSON.stringify({ trace: body.nonce, result: '改稿：' + body.content, remaining: 9 }));
+      res.end(JSON.stringify({ trace: body.nonce, result: ({outline:'## 起点\n\n为什么开始？',tags:'["散步","生活","散步"]',summary:'关于散步的随笔。'})[body.action] || '改稿：' + body.content, remaining: 9 }));
       return;
     }
     const userMsg = body.messages?.[body.messages.length - 1]?.content || '';

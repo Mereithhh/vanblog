@@ -460,7 +460,7 @@ export default function InitPage({
                   )}
                 </p>
               )}
-              <SetupAI site={new URL(baseUrl)} finish={() => move(4)} />
+              <SetupAI finish={() => move(4)} />
             </>
           ) : (
             <div className="grid gap-3 mt-6">
