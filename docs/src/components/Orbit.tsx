@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Moon, Sun } from 'lucide-react';
+import { sky, type Weather } from './sky';
+import { CloudRain, Snowflake, CloudSun } from 'lucide-react';
 import { coast } from './coast';
 import { sample, nightSample } from './WritingDemo';
 
@@ -16,6 +18,7 @@ function render(
   en: boolean,
   offset: number,
   dark: boolean,
+  weather: Weather,
 ) {
   const text = (dark ? nightSample : sample)[en ? 'en' : 'zh'];
   const title = text.title;
@@ -57,6 +60,7 @@ function render(
   c.scale(1 - (page * 204) / 720, 1 - (page * 204) / 720);
   c.translate(0, -67 * page);
   coast(c, t, offset, dark);
+  sky(c, t, weather, dark);
   c.restore();
   const review = ease((t - 3.5) / 0.42);
   if (t < 3.92) {
@@ -152,10 +156,14 @@ export function Orbit({
   isEn,
   dark,
   toggleDark,
+  weather,
+  changeWeather,
 }: {
   isEn: boolean;
   dark: boolean;
   toggleDark: () => void;
+  weather: Weather;
+  changeWeather: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const elapsed = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches ? 2.95 : 0.72);
@@ -182,7 +190,7 @@ export function Orbit({
       target = 0;
     function paint() {
       const t = elapsed.current % 12;
-      render(ctx!, t, isEn, x, dark);
+      render(ctx!, t, isEn, x, dark, weather);
       const stage = t < 3.5 ? 0 : t < 7.35 ? 1 : 2;
       node.style.setProperty('--scene-played', String(t / 12));
       buttons.forEach((b, i) => {
@@ -237,7 +245,10 @@ export function Orbit({
       canvas.removeEventListener('pointermove', point);
       canvas.removeEventListener('pointerleave', reset);
     };
-  }, [isEn, paused, dark]);
+  }, [isEn, paused, dark, weather]);
+  const [wish, setWish] = useState(0);
+  const weatherLabel = isEn ? 'Change weather' : '切换天气';
+  const WeatherIcon = weather === 'clear' ? CloudSun : weather === 'rain' ? CloudRain : Snowflake;
   const switchLabel = dark ? (isEn ? 'Morning bus' : '早班车') : isEn ? 'Night bus' : '夜班车';
   const label = paused
     ? isEn
@@ -258,18 +269,45 @@ export function Orbit({
         {dark ? <Sun size={15} /> : <Moon size={15} />}
         <span>{switchLabel}</span>
       </button>
+      <button
+        type="button"
+        className="orbit-weather"
+        data-weather={weather}
+        title={weatherLabel}
+        aria-label={weatherLabel}
+        onClick={changeWeather}
+      >
+        <WeatherIcon size={17} />
+      </button>
+      {wish > 0 && dark && (
+        <span
+          aria-hidden="true"
+          key={wish}
+          className="wish-star"
+          onAnimationEnd={() => setWish(0)}
+        />
+      )}
       <canvas
+        tabIndex={0}
+        title={dark ? (isEn ? 'Make a wish' : '点亮流星') : weatherLabel}
+        onClick={() => (dark ? setWish((v) => v + 1) : changeWeather())}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        }}
         width={720}
         height={420}
-        role="img"
+        role="button"
         aria-label={
           dark
             ? isEn
-              ? 'The last bus follows the moonlit coast.'
-              : '末班车沿着月光下的海岸行驶。'
+              ? 'The last bus follows the moonlit coast. Make a wish.'
+              : '末班车沿着月光下的海岸行驶。点亮流星。'
             : isEn
-              ? 'A bus follows the coast at sunrise as a draft becomes a blog post.'
-              : '日出时早班车沿海岸行驶，草稿经 AI 精简后排成文章。'
+              ? 'A bus follows the coast at sunrise as a draft becomes a blog post. Change weather.'
+              : '日出时早班车沿海岸行驶，草稿经 AI 精简后排成文章。切换天气。'
         }
       />
       <nav aria-label={isEn ? 'Writing animation' : '写作动画'}>

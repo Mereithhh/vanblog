@@ -236,10 +236,17 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await expect(sheet).toBeHidden();
           await expect(page).not.toHaveURL(/#try-writing/);
           if (width === 360 || width === 1440) {
+            const weather = art.locator('.orbit-weather');
+            await weather.click();
+            await expect(weather).toHaveAttribute('data-weather', 'rain');
+            await canvas.press('Enter');
+            await expect(weather).toHaveAttribute('data-weather', 'snow');
             const night = art.locator('.orbit-time');
             await night.click();
             await expect(page.locator('html')).toHaveClass(/dark/);
             await expect(canvas).toHaveAccessibleName(prefix ? /last bus/ : /末班车/);
+            await canvas.press('Enter');
+            await expect(art.locator('.wish-star')).toBeAttached();
             const deck = page.locator('.theme-deck');
             const headline = deck.locator('h3');
             await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
@@ -260,12 +267,21 @@ for (const width of [320, 360, 820, 1024, 1440]) {
             await expect.poll(magnified).toBe(width !== 360);
             await zoom.click();
             await page.locator('.last-stop').scrollIntoViewIfNeeded();
+            const cat = page.locator('.station-cat');
+            await cat.click();
+            await expect(cat).toHaveAttribute('aria-pressed','true');
+            await page.locator('.ticket-link').click();
+            const download = page.waitForEvent('download');
+            await page.locator('.ticket-sheet .primary').click();
+            expect((await download).suggestedFilename()).toMatch(/^VanBlog-[A-F0-9]{8}\.png$/);
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.route-rail button').last()).toHaveAttribute('aria-current','step');
             await expect(page.locator('.last-stop a').last()).toHaveAttribute('href',prefix+'/advanced/migrate');
           }
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
-          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-9-0');
+          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-10-0');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');

@@ -1,3 +1,5 @@
+import {RouteRail} from '../components/RouteRail';
+import type {Weather} from '../components/sky';
 import { LastStop, StudioFrame, ThemeDeck } from '../components/Journey';
 import { Orbit } from '../components/Orbit';
 import { WritingDemo } from '../components/WritingDemo';
@@ -17,6 +19,8 @@ const FEATURED_THEMES = [
 ];
 
 export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: boolean; toggleDark: () => void }) {
+  const [weather,setWeather]=useState<Weather>('clear')
+  const changeWeather=()=>setWeather(w=>w==='clear'?'rain':w==='rain'?'snow':'clear')
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'manual'>('idle');
   const [activeTab, setActiveTab] = useState<'editor' | 'agent-split' | 'agent-full' | 'mcp' | 'ota' | 'storefront' | 'dashboard'>('agent-split');
   const [stripMode, setStripMode] = useState<boolean>();
@@ -181,7 +185,7 @@ export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: bool
               : ' · 账号和密码都是 demo。不能发布或调用模型。草稿由访客共享，请勿填写私人内容。'}
           </small>
         </div>
-        <Orbit isEn={isEn} dark={dark} toggleDark={toggleDark} />
+        <Orbit weather={weather} changeWeather={changeWeather} isEn={isEn} dark={dark} toggleDark={toggleDark} />
       </section>
 
       <section className="studio-section">
@@ -249,7 +253,8 @@ export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: bool
         </button>
       </div>
 
-      <LastStop isEn={isEn} dark={dark} />
+      <RouteRail isEn={isEn} />
+      <LastStop weather={weather} isEn={isEn} dark={dark} />
     </div>
   );
 }

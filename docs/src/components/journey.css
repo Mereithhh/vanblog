@@ -474,3 +474,224 @@
     padding-right: 82px;
   }
 }
+.studio-illustration canvas {
+  cursor: pointer;
+}
+.studio-illustration .orbit-weather {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #0d1a4188;
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  backdrop-filter: blur(6px);
+}
+.wish-star {
+  position: absolute;
+  pointer-events: none;
+  top: 5%;
+  right: 14%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 12px 3px #ffe491;
+  animation: wish 1.6s ease-out both;
+}
+.wish-star::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 115px;
+  height: 2px;
+  background: linear-gradient(90deg, white, transparent);
+  transform-origin: left;
+  transform: rotate(-26deg);
+}
+@keyframes wish {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    right: 80%;
+    top: 53%;
+  }
+}
+.studio-home > section {
+  scroll-margin-top: 100px;
+}
+.route-rail {
+  position: fixed;
+  top: 33vh;
+  right: 20px;
+  height: 34vh;
+  width: 2px;
+  background: var(--vb-border);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+.route-rail::before,
+.route-rail svg {
+  position: absolute;
+  pointer-events: none;
+}
+.route-rail::before {
+  content: '';
+  inset: 0;
+  height: var(--route);
+  background: #f39743;
+}
+.route-rail svg {
+  top: var(--route);
+  transform: translateY(-50%);
+  color: #492917;
+  fill: #ffb150;
+  background: #ffb150;
+  border-radius: 6px;
+  padding: 2px;
+}
+.route-rail button {
+  position: relative;
+  height: 0;
+  display: grid;
+  place-items: center;
+}
+.route-rail button::before {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 28px;
+}
+.route-rail button::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--vb-muted);
+  border: 2px solid #ac927b;
+  border-radius: 50%;
+}
+.route-rail span {
+  position: absolute;
+  right: 18px;
+  transform: translateY(-50%);
+  top: 0;
+  background: #212537;
+  color: white;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 4px 9px;
+  visibility: hidden;
+}
+.route-rail button:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+@media (max-width: 1240px) {
+  .route-rail {
+    right: 3px;
+    pointer-events: none;
+  }
+  .route-rail button {
+    visibility: hidden;
+  }
+  .route-rail svg {
+    width: 9px;
+    height: 14px;
+    padding: 0;
+    border-radius: 3px;
+  }
+}
+.station {
+  position: relative;
+  aspect-ratio: 720/420;
+  width: 100%;
+}
+.station > canvas,
+.ticket-sheet canvas {
+  display: block;
+  max-height: none;
+}
+.station-cat {
+  position: absolute;
+  left: 78%;
+  top: 82%;
+  width: 7%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 3px #ffe4a9);
+}
+.station-cat::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.station-cat[aria-pressed='true'] {
+  left: 57.36%;
+  top: 75%;
+}
+.ticket-link,
+.ticket-sheet form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.ticket-link:hover {
+  text-decoration: underline;
+}
+.ticket-sheet {
+  width: min(92%, 510px);
+  margin: auto;
+  background: var(--vb-muted);
+  color: inherit;
+  border-radius: 18px;
+  padding: 16px;
+  border: 0;
+}
+.ticket-sheet canvas {
+  height: auto;
+  aspect-ratio: 720/620;
+  border-radius: 10px;
+}
+.ticket-sheet form {
+  justify-content: space-between;
+  padding-right: 12px;
+}
+.ticket-sheet::backdrop {
+  background: #101632aa;
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .station-cat {
+    transition:
+      left 0.6s,
+      top 0.6s;
+  }
+  .station-cat[aria-pressed='true'] {
+    animation: hop 0.6s;
+  }
+  @keyframes hop {
+    50% {
+      transform: translate(-50%, -160%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wish-star {
+    animation: twinkle 1.5s;
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0;
+  }
+}

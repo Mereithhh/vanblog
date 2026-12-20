@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { coast } from './coast';
 import { sample, nightSample } from './WritingDemo';
 import './journey.css';
+import { Ticket } from './Ticket';
+import { sky, cat, type Weather } from './sky';
 
 const focus: Record<string, number> = {
   'agent-split': 1,
@@ -72,7 +74,15 @@ export function StudioFrame({
   );
 }
 
-function Scene({ dark, stop = false }: { dark: boolean; stop?: boolean }) {
+function Scene({
+  dark,
+  stop = false,
+  weather = 'clear',
+}: {
+  dark: boolean;
+  stop?: boolean;
+  weather?: Weather;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = canvas.current!,
@@ -90,6 +100,7 @@ function Scene({ dark, stop = false }: { dark: boolean; stop?: boolean }) {
       if (!start) start = time;
       const v = reduced.matches ? 1 : Math.min(1, (time - start) / 2700);
       coast(ctx!, 3.25, 0, dark, 1 - (1 - v) ** 2);
+      sky(ctx!, 3.25, weather, dark);
       if (v < 1) frame = requestAnimationFrame(animate);
     }
     const observer = new IntersectionObserver(
@@ -106,7 +117,7 @@ function Scene({ dark, stop = false }: { dark: boolean; stop?: boolean }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [dark, stop]);
+  }, [dark, stop, weather]);
   return <canvas aria-hidden="true" ref={canvas} width={1440} height={840} />;
 }
 
@@ -173,7 +184,25 @@ export function ThemeDeck({
   );
 }
 
-export function LastStop({ dark, isEn }: { dark: boolean; isEn: boolean }) {
+export function LastStop({
+  dark,
+  isEn,
+  weather,
+}: {
+  dark: boolean;
+  isEn: boolean;
+  weather: Weather;
+}) {
+  const [boarded, setBoarded] = useState(false);
+  const label = isEn ? 'Take the cat along' : '带小猫上车';
+  const kitty = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = kitty.current!.getContext('2d');
+    if (c) {
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      cat(c, 24, 40);
+    }
+  }, []);
   const prefix = isEn ? '/en' : '';
   return (
     <section className="last-stop">
@@ -189,8 +218,21 @@ export function LastStop({ dark, isEn }: { dark: boolean; isEn: boolean }) {
             <ArrowRight size={16} />
           </Link>
         </div>
+        <Ticket {...{ dark, isEn, weather, boarded }} />
       </div>
-      <Scene dark={dark} stop />
+      <aside className="station">
+        <Scene dark={dark} stop weather={weather} />
+        <button
+          type="button"
+          className="station-cat"
+          aria-label={label}
+          title={label}
+          aria-pressed={boarded}
+          onClick={() => setBoarded((v) => !v)}
+        >
+          <canvas width={96} height={96} ref={kitty} />
+        </button>
+      </aside>
     </section>
   );
 }

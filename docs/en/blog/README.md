@@ -3,6 +3,12 @@ title: The VanBlog blog
 description: Writing and publishing with VanBlog, an open-source AI-native blog. Explore real examples, working with VanBlog Agent and recent releases.
 ---
 
+## [Move your blog to VanBlog](/en/blog/vanblog-2-10-0)
+
+21 December 2026 · VanBlog 2.10.0
+
+Preview your old posts, check for duplicates and save selected posts as drafts.
+
 ## [From topic to first post](/en/blog/vanblog-2-9-0)
 
 21 December 2026 · VanBlog 2.9.0
