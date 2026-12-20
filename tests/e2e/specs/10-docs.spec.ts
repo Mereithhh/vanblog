@@ -266,7 +266,12 @@ for (const width of [320, 360, 820, 1024, 1440]) {
             await zoom.click();
             await expect.poll(magnified).toBe(width !== 360);
             await zoom.click();
-            await page.locator('.last-stop').scrollIntoViewIfNeeded();
+            if (width === 1440) {
+              await page.locator('.route-rail button').last().click();
+              await expect(page.locator('.last-stop')).toBeInViewport();
+            } else {
+              await page.locator('.last-stop').scrollIntoViewIfNeeded();
+            }
             const cat = page.locator('.station-cat');
             await cat.click();
             await expect(cat).toHaveAttribute('aria-pressed','true');

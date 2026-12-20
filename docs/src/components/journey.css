@@ -560,15 +560,11 @@
 }
 .route-rail button {
   position: relative;
-  height: 0;
+  width: 32px;
+  height: 32px;
+  margin-block: -16px;
   display: grid;
   place-items: center;
-}
-.route-rail button::before {
-  content: '';
-  position: absolute;
-  width: 28px;
-  height: 28px;
 }
 .route-rail button::after {
   content: '';
@@ -581,9 +577,9 @@
 }
 .route-rail span {
   position: absolute;
-  right: 18px;
+  right: 34px;
   transform: translateY(-50%);
-  top: 0;
+  top: 50%;
   background: #212537;
   color: white;
   border-radius: 8px;
