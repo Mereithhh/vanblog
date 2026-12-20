@@ -213,6 +213,8 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           const preview = await pixels();
           await pause.click();
           await expect.poll(async () => (await pixels()) !== preview).toBeTruthy();
+          await expect(page.locator('.writing-demo')).toBeHidden();
+          await expect(page.locator('.studio-intro + .studio-section .studio-preview')).toBeVisible();
           await page.locator('a[href="#try-writing"]').click();
           const sheet = page.locator('.writing-sheet');
           await expect(sheet).toBeInViewport();
@@ -230,6 +232,9 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await expect(sheet.locator('ins')).not.toHaveText(suggestion);
           await sheet.locator('.writing-footer button').first().click();
           await expect(sheet.locator('.writing-lines > p')).toHaveText(initial!);
+          await page.keyboard.press('Escape');
+          await expect(sheet).toBeHidden();
+          await expect(page).not.toHaveURL(/#try-writing/);
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);

@@ -158,6 +158,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
   return (
     <div className="studio-home">
+      <WritingDemo key={prefix} isEn={isEn} />
       <section className="studio-intro">
         <div>
           <h1>{copy.headline}<br /><em>{copy.subhead}</em></h1>
@@ -166,7 +167,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
             <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
               {isEn ? 'Get started' : '安装指南'} <ArrowRight size={17} />
             </Link>
-            <a href="#try-writing" className="studio-cta">
+            <a aria-haspopup="dialog" href="#try-writing" className="studio-cta">
               {isEn ? 'Try an AI edit' : '试试 AI 改稿'}
             </a>
           </div>
@@ -180,8 +181,6 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </div>
         <Orbit isEn={isEn} />
       </section>
-
-      <WritingDemo key={prefix} isEn={isEn} />
 
       <section className="studio-section">
         <div className="studio-heading">

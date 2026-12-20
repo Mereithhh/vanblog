@@ -22,6 +22,7 @@ try {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
     await page.clock.pauseAt(new Date('2026-01-01T00:00:02Z'));
     await page.goto('https://preview.test/' + (lang === 'zh' ? '' : 'en/'));
+    await page.locator('.writing-demo').evaluate(dialog => dialog.show());
     await page.locator('.writing-sheet').waitFor();
     // Compose the two live examples in one small frame for the GitHub column.
     await page.addStyleTag({
@@ -30,7 +31,7 @@ try {
         '.studio-illustration{left:20px;top:20px;width:392px;height:420px;background:#0d1a41;border-radius:18px;overflow:hidden}' +
         '.studio-illustration nav,.studio-illustration button,.studio-illustration::after{display:none}' +
         '.studio-illustration canvas{border-bottom:3px solid #ffbd69}' +
-        '.writing-demo{inset:20px 20px 20px 432px;padding:0!important;border:0!important} .writing-stage{padding:0;display:block;background:none;border:0}' +
+        '.writing-panel{padding:0}.writing-demo{margin:0;width:auto;background:transparent;inset:20px 20px 20px 432px;padding:0!important;border:0!important} .writing-stage{padding:0;display:block;background:none;border:0}' +
         '.writing-demo .studio-heading{display:none} .writing-sheet{display:flex;flex-direction:column;height:420px;box-shadow:none}' +
         '.writing-body{padding:24px 35px;flex:1} .writing-body h3{font-size:26px} .writing-lines{line-height:1.48}' +
         '.writing-body>p{margin-bottom:12px} .writing-diff{margin:0 -12px} .writing-sheet *{animation:none!important;transition:none!important}' +
