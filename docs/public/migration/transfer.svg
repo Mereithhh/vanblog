@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 142" fill="none">
+ <defs>
+ <linearGradient id="folder" x2=".25" y2="1"><stop stop-color="#699aff"/><stop offset="1" stop-color="#2656db"/></linearGradient>
+ <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#7997d9" opacity=".35"/></pattern>
+ <g id="sheet" stroke="#96afe8" stroke-width="1.4"><path d="M0 4Q0 0 4 0H36L49 13V60Q49 64 45 64H4Q0 64 0 60Z" fill="#fff"/><path d="M36 0V13H49" fill="#dbe8ff"/><path d="M9 16H24M9 26H39M9 34H39M9 42H32M9 50H26" stroke="#96b1f1" stroke-width="3" stroke-linecap="round"/></g>
+ </defs>
+ <rect x="20" y="12" width="276" height="120" fill="url(#grid)"/>
+ <g transform="translate(16 57) rotate(-16)"><use href="#sheet"/><use href="#sheet" transform="translate(13 -4) rotate(13)"/><use href="#sheet" transform="translate(26 -4) rotate(24)"/></g>
+ <path d="M92 71Q130 25 177 55" stroke="#527fec" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+ <path d="M168 39L196 59L166 65L173 55Z" fill="#376bf4"/><path d="M173 55L196 59L171 59" fill="#a0c1ff"/>
+ <g transform="translate(206 24) rotate(8)"><use href="#sheet"/></g>
+ <g transform="translate(181 60) rotate(-6)">
+ <path d="M0 52V4Q0 -3 7 -3H33L42 5H93Q99 5 99 12V54Q99 62 92 62H9Q0 62 0 52" fill="#1842ae"/>
+ <rect x="9" y="5" width="84" height="46" rx="5" fill="#e8f0ff"/>
+ <path d="M0 51L7 18Q8 12 15 12H102Q109 12 107 20L100 56Q99 62 92 62H8Q-2 62 0 51" fill="url(#folder)"/>
+ <path d="M1 4H11L18 20.3333 13 32ZM14.5 4H23.5L19 14.5ZM27 4H35L23 32H15Z" transform="translate(40 22) scale(.82)" fill="white"/>
+ </g>
+</svg>

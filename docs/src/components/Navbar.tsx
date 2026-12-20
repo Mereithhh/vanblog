@@ -20,7 +20,7 @@ export function Navbar({ isEn, dark, onToggleDark, onOpenSearch }: {
   onToggleDark: () => void;
   onOpenSearch: () => void;
 }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { ref: drawer, open: mobileOpen, show, close } = useDrawer();
   const prefix = isEn ? '/en' : '';
@@ -34,7 +34,10 @@ export function Navbar({ isEn, dark, onToggleDark, onOpenSearch }: {
     { label: isEn ? 'Plugins' : '插件市场', to: prefix + '/marketplace/plugins', icon: Plug, active: path === '/marketplace/plugins' },
     { label: isEn ? 'Changelog' : '更新日志', to: '/changelog', icon: History, active: path === '/changelog' },
   ];
-  const switchLocale = () => navigate(isEn ? (pathname.replace(/^\/en/, '') || '/') : '/en' + pathname);
+  const switchLocale = () => {
+    const next = isEn ? (pathname.replace(/^\/en/, '') || '/') : '/en' + pathname;
+    navigate(next + (path === '/advanced/migrate' ? search : ''));
+  };
 
   return (
     <>

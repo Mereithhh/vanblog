@@ -89,7 +89,30 @@ for (const width of [320, 360, 820, 1024, 1440]) {
         await page.goto('https://docs.vanblog.test' + prefix + route);
         const content = (route === '/guide/get-started' || route === '/advanced/migrate') ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
         await expect(content).toBeVisible();
-        if (route === '/advanced/migrate') await expect(content).toContainText('WordPress');
+        if (route === '/advanced/migrate') {
+          const ghost = content.getByRole('button', { name: /Ghost/ });
+          const first = content.getByRole('checkbox').first();
+          await expect(content).toContainText('WordPress');
+          await ghost.click();
+          await expect(ghost).toHaveAttribute('aria-pressed', 'true');
+          await expect(content.locator('a[download]')).toHaveAttribute('href', '/migration/ghost.json');
+          if (width === 360 || width === 1440) {
+            if (width === 360) await content.getByRole('button', {name: /查看迁移清单|View checklist/}).click();
+            await first.check();
+            await page.reload();
+            await expect(first).toBeChecked();
+            await content.getByRole('button', { name: /Markdown/ }).click();
+            await expect(first).not.toBeChecked();
+            await expect(content).toContainText('source/_posts');
+            await ghost.click();
+            await content.getByRole('button', {name: /重置|Reset/}).click();
+            await expect(first).not.toBeChecked();
+            await content.getByRole('link', {name: /完整文档|Full guide/}).click();
+            await expect(content.locator('h2')).toHaveCount(7);
+            await page.getByRole('link',{name: /返回交互式迁移指南|Interactive migration guide/}).click();
+            await expect(ghost).toHaveAttribute('aria-pressed','true');
+          }
+        }
         if (route === '/marketplace/themes') {
           await expect(page.locator('[data-theme-card]')).toHaveCount(12);
           await page.locator('[data-theme-card="research-folio"] button').first().click();

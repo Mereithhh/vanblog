@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>VanBlog</title><link>https://vanblog.mereith.com/</link><description>Sample feed</description>
+<item><title>VanBlog · RSS</title><category>VanBlog</category><content:encoded><![CDATA[<p>Hello, VanBlog!</p><p>你好，VanBlog！</p>]]></content:encoded></item>
+</channel></rss>

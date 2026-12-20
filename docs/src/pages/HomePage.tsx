@@ -251,7 +251,9 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-5 border-t border-border py-10">
-        <span className="text-muted-foreground text-sm">{isEn ? 'Ready to publish your first post?' : '准备好写第一篇文章了吗？'}</span>
+        <Link to={prefix + '/advanced/migrate'} className="inline-flex items-center gap-2 text-accent text-sm hover:underline">
+          {isEn ? 'Already have a blog? Import your posts' : '已有博客？把文章迁入 VanBlog'} <ArrowRight size={16} />
+        </Link>
         <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
           {isEn ? 'Read the deployment guide' : '查看部署指南'} <ArrowRight size={17} />
         </Link>

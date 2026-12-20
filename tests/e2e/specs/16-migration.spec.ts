@@ -156,3 +156,14 @@ test('migration checks again after an interrupted response and does not duplicat
   await expect(button(page)).toBeDisabled();
   expect(writes).toEqual(['POST']);
 });
+
+test('migration guide samples open as draft previews', async ({ page }) => {
+  for (const name of ['wordpress.xml', 'ghost.json', 'markdown.md', 'rss.rss']) {
+    await page.getByTestId('migration-file').setInputFiles('docs/public/migration/' + name);
+    await expect(
+      page.getByRole('dialog').getByRole('checkbox', { name: /VanBlog ·/ }),
+    ).toBeChecked();
+    await expect(button(page)).toBeEnabled();
+    await page.getByRole('button', { name: /换文件|Change file/ }).click();
+  }
+});
