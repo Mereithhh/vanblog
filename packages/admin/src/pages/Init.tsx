@@ -474,7 +474,7 @@ export default function InitPage({
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => navigate('/article', { replace: true })}
+                onClick={() => navigate('/article?migrate=1', { replace: true })}
               >
                 <Import size={16} />
                 {m('导入已有文章', '匯入已有文章', 'Import existing posts')}

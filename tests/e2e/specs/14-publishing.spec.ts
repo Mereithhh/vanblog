@@ -212,10 +212,11 @@ test('preview and import ZIP drafts, export local images, preserve external URLs
     '笔记/插图.png': image,
   });
   await page.goto('/admin/article');
+  await page.getByTestId('migration-open').click();
   await page
-    .locator('input[accept=".zip"]')
+    .getByTestId('migration-file')
     .setInputFiles({ name: 'posts.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) });
-  await expect(page.getByText(/missing\.png/)).toBeVisible();
+  await expect(page.getByText(/^(缺图|Missing).*missing\.png/)).toBeVisible();
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/api/admin/draft') && r.request().method() === 'POST',
   );

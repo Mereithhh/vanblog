@@ -7,7 +7,7 @@ description: Move Markdown with local images, share editing rights and organize 
 
 Zip the Markdown files with their original folder structure. For example, `travel/sea.md` can use `![Beach](photos/beach.jpg)` when the picture lives at `travel/photos/beach.jpg`.
 
-Choose the ZIP in Posts. Check duplicate titles and missing images, then confirm the upload. Each post becomes a new draft. Review the cover, category, `<!-- more -->` marker and visibility, and set a fresh password for protected posts before publishing. Repeating the import creates additional drafts.
+Choose [Import blog](/en/advanced/migrate) in Posts and select the ZIP. Check duplicate titles and missing images, then confirm the upload. Each post becomes a new draft. Review the cover, category, `<!-- more -->` marker and visibility, and set a fresh password for protected posts before publishing. Duplicate titles and conflicting slugs start unchecked.
 
 For scheduled imports from public repositories, [set up GitHub sync](/en/features/editor#import-notes-and-edit-the-theme).
 

@@ -24,6 +24,8 @@ docker run -d \
 
 Open `http://your-server-ip/admin` to name your blog and create an administrator account. Check the public URL, then preview a theme or skip this step. You’ll be signed in automatically. Try VanBlog AI with a sample sentence, connect your own model, or start writing. To restore a VanBlog JSON backup, choose **Restore a backup** on the first screen. If the URLs differ, the current site URL is selected by default. Choose **Use backup URL** to keep the old domain.
 
+[Import existing posts](/en/advanced/migrate) to preview an export before creating drafts.
+
 **Import MD as draft** opens the imported post in preview. Check the content, URL and tags before publishing.
 
 > **Tip**: Switch the Admin Dashboard to English immediately using the language selector in the top-right corner of the Login page or sidebar, and set **Site Settings → Site Language (i18n)** to `English (en)` if you want English as your blog's default locale.

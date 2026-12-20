@@ -17,6 +17,7 @@
 
 ## Getting started
 
+- [Import from WordPress, Ghost, Markdown, RSS or Atom](https://vanblog.mereith.com/en/advanced/migrate). Preview files and save selected posts as drafts.
 - [Install with SQLite](https://vanblog.mereith.com/en/guide/get-started) to run one Docker container. The interactive setup script uses MongoDB.
 - [Back up your blog](https://vanblog.mereith.com/en/guide/backup) before updating an existing installation.
 - [Check for updates](https://vanblog.mereith.com/en/guide/update) in the dashboard. Some versions require an updated Docker image.

@@ -7,8 +7,6 @@ import {
 import { GithubNotes } from '@/components/GithubNotes';
 import { ArchiveImport } from '@/components/ArchiveImport';
 import { useStudio } from '@/lib/studio';
-import { importMetadata } from '@/lib/importMetadata';
-import fm from 'front-matter';
 import {
   Download,
   ExternalLink,
@@ -31,7 +29,7 @@ import { formatDate, parseTagTokens } from '@/lib/utils';
 
 const columnHelper = createColumnHelper<any>();
 
-export default function ArticlesPage() {
+export default function ArticlesPage({ demo = false }: { demo?: boolean }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useAdminLocale();
@@ -144,29 +142,16 @@ export default function ArticlesPage() {
   const handleImportMd = async (file?: File) => {
     if (!file) return;
     try {
-      const raw = await file.text();
-      const parsed: any = fm(raw, { allowUnsafe: false });
-      const attrs = parsed.attributes || {};
-      const title = attrs.title || file.name.replace(/\.md$/i, '');
-      const tags = Array.isArray(attrs.tags)
-        ? attrs.tags.map(String)
-        : parseTagTokens(String(attrs.tags || ''));
-      const protect = /^(true|1)$/i.test(String(attrs.private));
-      const info = importMetadata(attrs);
-      const res = await api.createDraft({
-        title,
-        private: protect,
-        hidden: /^(true|1)$/i.test(String(attrs.hidden)),
-        content: parsed.body || raw,
-        category: attrs.category || attrs.categories || categories[0] || '默认分类',
-        tags,
-        cover: attrs.cover || attrs.image || '',
-        ...info,
-        importedCreatedAt: info.createdAt,
-        importedUpdatedAt: info.updatedAt,
-        series: String(attrs.series || ''),
-        chapter: Number(attrs.chapter) || 0,
-      });
+      if (file.size > 15 * 1024 * 1024) throw Error();
+      const { markdownRow } = await import('@/lib/archive');
+      const { draft, issues } = markdownRow(
+        file.name,
+        await file.text(),
+        categories[0] || '默认分类',
+      );
+      if (issues.includes('empty')) throw Error();
+      const protect = draft.private;
+      const res = await api.createDraft(draft);
       if (res?.statusCode === 200 && res.data?.id) {
         toast.success(
           protect
@@ -339,7 +324,7 @@ export default function ArticlesPage() {
             />
           </label>
           <GithubNotes categories={categories} />
-          <ArchiveImport category={categories[0] || '默认分类'} />
+          <ArchiveImport demo={demo} category={categories[0] || '默认分类'} />
           <Button size="sm" variant="outline" onClick={handleExportZip}>
             <Download className="h-3.5 w-3.5" />
             导出 ZIP

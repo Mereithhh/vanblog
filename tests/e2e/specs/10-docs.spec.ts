@@ -85,10 +85,11 @@ for (const width of [320, 360, 820, 1024, 1440]) {
     });
     await page.setViewportSize({ width, height: 900 });
     for (const prefix of ['', '/en']) {
-      for (const route of ['/', '/guide/get-started', '/marketplace/themes', '/marketplace/plugins']) {
+      for (const route of ['/', '/guide/get-started', '/advanced/migrate', '/marketplace/themes', '/marketplace/plugins']) {
         await page.goto('https://docs.vanblog.test' + prefix + route);
-        const content = route === '/guide/get-started' ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
+        const content = (route === '/guide/get-started' || route === '/advanced/migrate') ? page.getByTestId('doc-article-content') : page.locator('main h1').first();
         await expect(content).toBeVisible();
+        if (route === '/advanced/migrate') await expect(content).toContainText('WordPress');
         if (route === '/marketplace/themes') {
           await expect(page.locator('[data-theme-card]')).toHaveCount(12);
           await page.locator('[data-theme-card="research-folio"] button').first().click();
