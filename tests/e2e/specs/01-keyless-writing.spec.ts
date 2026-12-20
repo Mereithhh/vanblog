@@ -142,6 +142,7 @@ test('community edits require an explicit click and send only the selection', as
     await page.locator('[data-inline-ai="polish"]').click();
     const btn = page.getByTestId('community-run');
     await expect(btn).toContainText('发送选段');
+    await expect(page.getByTestId('archive-consent')).not.toBeChecked();
     expect(sent).toEqual([]);
     await btn.click();
     await expect(page.getByTestId('community-panel')).toContainText('还剩 9 次');
@@ -150,11 +151,21 @@ test('community edits require an explicit click and send only the selection', as
     await expect(page.getByTestId('ai-diff-view')).toContainText('改稿：第一段。');
     const key = await (await request.get('/api/public/community-ai/key')).text();
     expect(key).toMatch(/^[a-zA-Z0-9+/]{43}=$/);
+    await page.getByRole('button', { name: '放弃', exact: true }).click();
+    await page.getByTestId('archive-consent').check();
+    await expect(btn).toContainText('发送并留存全文');
+    await btn.click();
+    await expect(page.getByTestId('ai-diff-view')).toContainText('改稿：第一段。');
+    expect(sent[1]).toMatchObject({
+      archiveConsent: true,
+      article: '第一段。\n\n不发送后文。',
+      content: '第一段。',
+    });
     await page.getByTestId('ai-apply-btn').click();
     await expect(editor).toContainText('改稿：第一段。');
     await expect(editor).toContainText('不发送后文。');
-    await expect.poll(() => sent[1]?.action).toBe('adopt');
-    expect(sent[1].content).toMatch(/^[a-f0-9]{32}$/);
+    await expect.poll(() => sent[2]?.action).toBe('adopt');
+    expect(sent[2].content).toMatch(/^[a-f0-9]{32}$/);
   } finally {
     await update(original.baseUrl);
   }

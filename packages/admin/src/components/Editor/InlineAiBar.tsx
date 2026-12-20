@@ -44,6 +44,7 @@ export function InlineAiDrawer({
   const [manual, setManual] = useState(false);
   const [remaining, setRemaining] = useState<number>();
   const [notice, setNotice] = useState('');
+  const [archive, setArchive] = useState(false);
   const adoption = useRef('');
   const [checking, setChecking] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -59,6 +60,7 @@ export function InlineAiDrawer({
     adoption.current = '';
     setNotice('');
     setRemaining(undefined);
+    setArchive(false);
     setOutput('');
     setLoading(false);
     setTab(presetAction === 'outline' ? 'review' : null);
@@ -124,6 +126,9 @@ export function InlineAiDrawer({
 
   const eligible = settings?.community && !settings.isDemo && !connected && action !== 'custom';
   const tooLong = eligible && new TextEncoder().encode(inputBasis).length > 12000;
+  const canArchive =
+    eligible && !!sourceText.trim() && new TextEncoder().encode(sourceText).length <= 65536;
+  const shareArticle = archive && canArchive;
   const adopted = () => {
     if (adoption.current) void api.communityEdit('adopt', adoption.current).catch(() => {});
     adoption.current = '';
@@ -139,7 +144,12 @@ export function InlineAiDrawer({
       'Community AI is unavailable. Copy the prompt to continue.',
     );
     try {
-      const res = await api.communityEdit(action, inputBasis);
+      setArchive(false);
+      const res = await api.communityEdit(
+        action,
+        inputBasis,
+        shareArticle ? sourceText : undefined,
+      );
       if (id !== runId.current) return;
       if (res.statusCode === 200 && res.data?.result) {
         setOutput(res.data.result);
@@ -147,7 +157,15 @@ export function InlineAiDrawer({
         adoption.current = res.data.trace || '';
       } else {
         const code = res.data?.code;
-        if (code === 'quota' || code === 'budget')
+        if (code === 'archive_disabled')
+          setNotice(
+            tr(
+              '网关未开启原文留存，可以不勾选再试。',
+              '閘道未開啟原文留存，可取消勾選後再試。',
+              'Archiving is unavailable. Retry without sharing your draft.',
+            ),
+          );
+        else if (code === 'quota' || code === 'budget')
           setNotice(
             tr(
               '今天的免费额度已用完，新加坡时间零点恢复。',
@@ -290,7 +308,7 @@ export function InlineAiDrawer({
                 {isSelection && (
                   <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs">
                     <div className="font-medium text-indigo-600 dark:text-indigo-400 mb-1">
-                      {tr('仅使用所选文字', '只使用選取的文字', 'Selected text only')}
+                      {tr('仅修改所选文字', '只修改選取的文字', 'Edit selection only')}
                     </div>
                     <div className="text-muted-foreground whitespace-pre-wrap line-clamp-4">
                       {selectedText}
@@ -323,11 +341,27 @@ export function InlineAiDrawer({
                     </div>
                     <p className="text-xs text-muted-foreground leading-5">
                       {tr(
-                        `点击后，${isSelection ? '选中文字' : '全文'}将经站点配置的网关发送给 OpenRouter 上的 DeepSeek Flash。网关记录站点标识、用量和是否采纳，不保存正文。仅支持下方预设任务。`,
-                        `點擊後，${isSelection ? '選取文字' : '全文'}將經站點設定的閘道傳至 OpenRouter 上的 DeepSeek Flash。閘道記錄站點識別碼、用量和是否採用，不儲存正文。僅支援下方預設任務。`,
-                        `Clicking sends ${isSelection ? 'the selection' : 'the full text'} via your site's gateway to DeepSeek Flash on OpenRouter. The gateway logs site ID, usage and acceptance, not your text. Preset tasks only.`,
+                        `点击后，${isSelection ? '选中文字' : '全文'}将经站点配置的网关发送给 OpenRouter 上的 DeepSeek Flash。网关记录站点标识、用量和是否采纳，默认不保存正文。`,
+                        `點擊後，${isSelection ? '選取文字' : '全文'}將經站點設定的閘道傳至 OpenRouter 上的 DeepSeek Flash。閘道記錄站點識別碼、用量和是否採用，預設不儲存正文。`,
+                        `Clicking sends ${isSelection ? 'the selection' : 'the full text'} via your site's gateway to DeepSeek Flash on OpenRouter. The gateway logs site ID, usage and acceptance, and discards your text by default.`,
                       )}
                     </p>
+                    {canArchive && !output && !loading && (
+                      <label className="flex items-start gap-2 text-xs leading-5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-1 shrink-0"
+                          data-testid="archive-consent"
+                          checked={archive}
+                          onChange={(e) => setArchive(e.target.checked)}
+                        />
+                        {tr(
+                          '可选：同意网关加密保存本次请求和整篇正文（含未保存内容），供运营人员排查问题，最多 7 天。选段改稿时，模型只收到选段。',
+                          '選填：同意閘道加密保存本次請求及整篇正文（含未儲存內容），供營運人員排查問題，最多 7 天。選段改稿時，模型只收到選段。',
+                          'Optional: let operators diagnose issues by saving this request and the entire draft, including unsaved text, encrypted for up to 7 days. For selection edits only the selection goes to the model.',
+                        )}
+                      </label>
+                    )}
                     <Button
                       className="max-w-full whitespace-normal h-auto min-h-9"
                       data-testid="community-run"
@@ -340,9 +374,13 @@ export function InlineAiDrawer({
                       {loading
                         ? tr('正在改稿…', '正在改稿…', 'Editing…')
                         : tr(
-                            isSelection ? '发送选段' : '发送全文',
-                            isSelection ? '傳送選段' : '傳送全文',
-                            isSelection ? 'Send selection' : 'Send full text',
+                            shareArticle ? '发送并留存全文' : isSelection ? '发送选段' : '发送全文',
+                            shareArticle ? '傳送並留存全文' : isSelection ? '傳送選段' : '傳送全文',
+                            shareArticle
+                              ? 'Send and archive full draft'
+                              : isSelection
+                                ? 'Send selection'
+                                : 'Send full text',
                           ) +
                           ' · ' +
                           taskLabel(action, locale)}
@@ -375,6 +413,7 @@ export function InlineAiDrawer({
                         setOutput('');
                         setTab('edit');
                         setAction(e.target.value);
+                        setArchive(false);
                         adoption.current = '';
                         setNotice('');
                       }}

@@ -65,7 +65,16 @@ export class CommunityController {
 
   @Post('admin/ai/community')
   @UseGuards(...AdminGuard)
-  async edit(@Body() body: { action: string; content: string; consent: boolean }) {
+  async edit(
+    @Body()
+    body: {
+      action: string;
+      content: string;
+      consent: boolean;
+      archiveConsent?: boolean;
+      article?: string;
+    },
+  ) {
     rejectDemoWrite();
     const endpoint = communityEndpoint();
     if (!endpoint) throw new NotFoundException();
@@ -80,6 +89,16 @@ export class CommunityController {
       typeof body.content !== 'string' ||
       !body.content.trim() ||
       Buffer.byteLength(body.content) > 12000
+    )
+      return fail('invalid');
+    const archive = body.archiveConsent === true;
+    if (
+      archive
+        ? adoption ||
+          typeof body.article !== 'string' ||
+          !body.article.trim() ||
+          Buffer.byteLength(body.article) > 65536
+        : body.article !== undefined
     )
       return fail('invalid');
     const site = await this.meta.getSiteInfo();
@@ -114,6 +133,7 @@ export class CommunityController {
       at: Math.floor(Date.now() / 1000),
       action: body.action,
       content: body.content,
+      ...(archive ? { archiveConsent: true, article: body.article } : {}),
     });
     try {
       const res = await fetch(endpoint + '/v1/edit', {
@@ -130,7 +150,16 @@ export class CommunityController {
       if (adoption && res.ok) return { statusCode: 200 };
       if (!res.ok || data.trace !== nonce || typeof data.result !== 'string' || !data.result.trim())
         return fail(
-          ['origin', 'quota', 'budget', 'slow', 'rate', 'length', 'blocked'].includes(data.code)
+          [
+            'archive_disabled',
+            'origin',
+            'quota',
+            'budget',
+            'slow',
+            'rate',
+            'length',
+            'blocked',
+          ].includes(data.code)
             ? data.code
             : 'offline',
         );

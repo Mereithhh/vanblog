@@ -13,7 +13,7 @@ Open VanBlog Agent to choose an outline or resume a draft. In the editor, check 
 
 On sites with VanBlog Community AI enabled, tasks without a connected model can use the editor’s community allowance. Select a paragraph, choose a preset and click **Send selection**. Without a selection, the button says **Send full text**. Compare the result before applying it. The demo never calls a model.
 
-Your blog sends that text, task, hostname and installation public key to the gateway. DeepSeek Flash processes the text via OpenRouter. The pilot gateway stores pseudonymous identifiers, usage, timing, status and acceptance for 30 days. It keeps neither drafts nor responses. Each site gets up to 10 requests a day, subject to a shared budget. Both reset at midnight Singapore time. You can still copy a prompt or use your own model.
+Your blog sends that text, task, hostname and installation public key to the gateway. DeepSeek Flash processes the text via OpenRouter. The pilot gateway stores pseudonymous identifiers, usage, timing, status and acceptance for 30 days. By default it keeps neither drafts nor responses. For each edit you may let operators diagnose issues by storing the request and entire draft, including unsaved text, encrypted for up to 7 days. When editing a selection, only that passage goes to the model. Each site gets up to 10 requests a day, subject to a shared budget. Both reset at midnight Singapore time. You can still copy a prompt or use your own model.
 
 The pilot needs a public HTTPS site. Set `VANBLOG_COMMUNITY_AI_URL` on the server to a trusted HTTPS gateway origin and restart. The site generates its keys on the first request. Allow public access to `/api/public/community-ai/key`. Remove the variable and restart to disable it.
 

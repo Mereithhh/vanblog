@@ -185,9 +185,9 @@ export const api = {
     apiFetch(`/api/admin/revision/${id}/restore`, { method: 'POST' }),
 
   // AI Polish & Settings
-  communityEdit: (action: string, content: string) =>
+  communityEdit: (action: string, content: string, article?: string) =>
     apiFetch<{ result?: string; remaining?: number; code?: string; trace?: string }>('/api/admin/ai/community', {
-      method: 'POST', body: { action, content, consent: true },
+      method: 'POST', body: { action, content, consent: true, ...(article ? { archiveConsent: true, article } : {}) },
     }),
   writingStatus: () =>
     apiFetch<{ community?: boolean; isDemo: boolean; editing: boolean; writing: boolean; metadata: boolean }>(
