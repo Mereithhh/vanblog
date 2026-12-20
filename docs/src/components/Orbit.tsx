@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Moon, Sun } from 'lucide-react';
 import { coast } from './coast';
-import { sample } from './WritingDemo';
+import { sample, nightSample } from './WritingDemo';
 
 const labels = { zh: ['起草', 'AI 精简', '文章预览'], en: ['Draft', 'AI edit', 'Preview'] };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -10,9 +10,15 @@ function ease(value: number) {
   return v * v * (3 - 2 * v);
 }
 
-function render(c: CanvasRenderingContext2D, t: number, en: boolean, offset: number) {
-  const text = sample[en ? 'en' : 'zh'];
-  const title = en ? 'The first bus along the coast' : text.title;
+function render(
+  c: CanvasRenderingContext2D,
+  t: number,
+  en: boolean,
+  offset: number,
+  dark: boolean,
+) {
+  const text = (dark ? nightSample : sample)[en ? 'en' : 'zh'];
+  const title = text.title;
   const page = ease((t - 7.35) / 0.85) - ease((t - 11.15) / 0.85);
   function rect(x: number, y: number, w: number, h: number, r: number, color: string) {
     c.beginPath();
@@ -50,7 +56,7 @@ function render(c: CanvasRenderingContext2D, t: number, en: boolean, offset: num
   c.clip();
   c.scale(1 - (page * 204) / 720, 1 - (page * 204) / 720);
   c.translate(0, -67 * page);
-  coast(c, t, offset);
+  coast(c, t, offset, dark);
   c.restore();
   const review = ease((t - 3.5) / 0.42);
   if (t < 3.92) {
@@ -70,10 +76,13 @@ function render(c: CanvasRenderingContext2D, t: number, en: boolean, offset: num
     const lines = en
       ? [
           'I took a seat next to the window and',
-          'watched as the sun slowly began to',
+          dark ? 'watched as the moon slowly began to' : 'watched as the sun slowly began to',
           'rise above the sea.',
         ]
-      : ['我坐在靠近车窗的位置上，看着太阳', '一点一点地从海平面上升了起来。'];
+      : [
+          dark ? '我坐在靠近车窗的位置上，看着月亮' : '我坐在靠近车窗的位置上，看着太阳',
+          '一点一点地从海平面上升了起来。',
+        ];
     let n = Math.max(0, Math.floor(((t - 1.05) / 1.92) * lines.join('').length));
     let x = w + 80,
       y = 42;
@@ -139,7 +148,15 @@ function render(c: CanvasRenderingContext2D, t: number, en: boolean, offset: num
   }
 }
 
-export function Orbit({ isEn }: { isEn: boolean }) {
+export function Orbit({
+  isEn,
+  dark,
+  toggleDark,
+}: {
+  isEn: boolean;
+  dark: boolean;
+  toggleDark: () => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const elapsed = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches ? 2.95 : 0.72);
   const repaint = useRef(() => {});
@@ -165,7 +182,7 @@ export function Orbit({ isEn }: { isEn: boolean }) {
       target = 0;
     function paint() {
       const t = elapsed.current % 12;
-      render(ctx!, t, isEn, x);
+      render(ctx!, t, isEn, x, dark);
       const stage = t < 3.5 ? 0 : t < 7.35 ? 1 : 2;
       node.style.setProperty('--scene-played', String(t / 12));
       buttons.forEach((b, i) => {
@@ -220,7 +237,8 @@ export function Orbit({ isEn }: { isEn: boolean }) {
       canvas.removeEventListener('pointermove', point);
       canvas.removeEventListener('pointerleave', reset);
     };
-  }, [isEn, paused]);
+  }, [isEn, paused, dark]);
+  const switchLabel = dark ? (isEn ? 'Morning bus' : '早班车') : isEn ? 'Night bus' : '夜班车';
   const label = paused
     ? isEn
       ? 'Play animation'
@@ -230,14 +248,28 @@ export function Orbit({ isEn }: { isEn: boolean }) {
       : '暂停动画';
   return (
     <div ref={root} className="studio-illustration">
+      <button
+        type="button"
+        className="orbit-time"
+        title={switchLabel}
+        aria-label={switchLabel}
+        onClick={toggleDark}
+      >
+        {dark ? <Sun size={15} /> : <Moon size={15} />}
+        <span>{switchLabel}</span>
+      </button>
       <canvas
         width={720}
         height={420}
         role="img"
         aria-label={
-          isEn
-            ? 'A bus follows the coast at sunrise as a draft becomes a blog post.'
-            : '日出时早班车沿海岸行驶，草稿经 AI 精简后排成文章。'
+          dark
+            ? isEn
+              ? 'The last bus follows the moonlit coast.'
+              : '末班车沿着月光下的海岸行驶。'
+            : isEn
+              ? 'A bus follows the coast at sunrise as a draft becomes a blog post.'
+              : '日出时早班车沿海岸行驶，草稿经 AI 精简后排成文章。'
         }
       />
       <nav aria-label={isEn ? 'Writing animation' : '写作动画'}>

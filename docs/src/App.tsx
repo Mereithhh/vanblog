@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ReleaseBar, releasePath } from '../../packages/website/components/ReleaseBar';
@@ -48,8 +49,13 @@ function AppShell() {
 
   const toggleDark = () => {
     const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle('dark', next);
+    const apply = () => {
+      setDark(next);
+      document.documentElement.classList.toggle('dark', next);
+    };
+    if (home && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => flushSync(apply));
+    } else apply();
     try {
       window.localStorage.setItem('vanblog_docs_theme', next ? 'dark' : 'light');
     } catch {
@@ -75,11 +81,11 @@ function AppShell() {
 
       <main className="min-w-0 flex-1">
         <Routes>
-          <Route path="/" element={<HomePage dark={dark} isEn={false} />} />
-          <Route path="/index.html" element={<HomePage dark={dark} isEn={false} />} />
-          <Route path="/en" element={<HomePage dark={dark} isEn={true} />} />
-          <Route path="/en/" element={<HomePage dark={dark} isEn={true} />} />
-          <Route path="/en/index.html" element={<HomePage dark={dark} isEn={true} />} />
+          <Route path="/" element={<HomePage toggleDark={toggleDark} dark={dark} isEn={false} />} />
+          <Route path="/index.html" element={<HomePage toggleDark={toggleDark} dark={dark} isEn={false} />} />
+          <Route path="/en" element={<HomePage toggleDark={toggleDark} dark={dark} isEn={true} />} />
+          <Route path="/en/" element={<HomePage toggleDark={toggleDark} dark={dark} isEn={true} />} />
+          <Route path="/en/index.html" element={<HomePage toggleDark={toggleDark} dark={dark} isEn={true} />} />
 
           {/* Interactive Official Theme Marketplace (including legacy .html routes) */}
           <Route path="/marketplace/themes" element={<ThemeMarketplacePage dark={dark} isEn={false} />} />

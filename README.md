@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vanblog.mereith.com/en/#try-writing"><img src="img/writing-en.gif" width="100%" alt="VanBlog AI writing demo showing a sentence selection, a shorter version, acceptance and undo" /></a><br/>
+  <a href="https://vanblog.mereith.com/en/#try-writing"><picture><source media="(prefers-color-scheme: dark)" srcset="img/writing-en-dark.gif" /><img src="img/writing-en.gif" width="100%" alt="VanBlog AI writing demo showing a sentence selection, a shorter version, acceptance and undo" /></picture></a><br/>
   <a href="https://vanblog.mereith.com/en/#try-writing"><strong>Try an AI edit →</strong></a> · Preset example, no sign-in
 </p>
 

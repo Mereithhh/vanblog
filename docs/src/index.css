@@ -325,7 +325,7 @@ main { overflow-wrap: anywhere; }
 .studio-intro + .studio-section { padding-top: 1.5rem; }
 .studio-install { margin-bottom: 2.75rem; }
 .studio-section + .studio-section { border-top: 1px solid var(--vb-border); }
-.studio-heading, .studio-preview figcaption, .studio-variant div {
+.studio-heading, .studio-preview figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -343,7 +343,7 @@ main { overflow-wrap: anywhere; }
   color: var(--vb-muted-fg);
 }
 .studio-switch button[aria-pressed="true"] { background: var(--vb-card); color: var(--vb-accent); box-shadow: 0 1px 5px #121c351a; }
-.studio-preview img, .studio-variant img {
+.studio-preview img {
   width: 100%;
   aspect-ratio: 1.6;
   object-fit: cover;
@@ -353,13 +353,12 @@ main { overflow-wrap: anywhere; }
   transition: border-color .2s;
 }
 .studio-preview img { aspect-ratio: auto; height: auto; }
-.studio-preview img:hover, .studio-variant:hover img { border-color: var(--vb-accent); }
+.studio-preview img:hover { border-color: var(--vb-accent); }
 .studio-preview figcaption { margin-top: 1.125rem; font-size: .95rem; color: var(--vb-muted-fg); }
-.studio-variant div { margin-top: 1rem; font-weight: 600; }
 .studio-feature { padding-block: 1.75rem; border-top: 1px solid var(--vb-border); }
 .studio-feature h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 .5rem; }
 .studio-feature p { font-size: .94rem; }
-.studio-feature:hover h3, .studio-variant:hover, .studio-install button:hover { color: var(--vb-accent); }
+.studio-feature:hover h3, .studio-install button:hover { color: var(--vb-accent); }
 .studio-text-link:hover { text-decoration: underline; text-underline-offset: .25rem; }
 @media (max-width: 919px) {
   .studio-home { max-width: 42rem; }

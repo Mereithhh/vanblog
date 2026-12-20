@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vanblog.mereith.com/#try-writing"><img src="img/writing-zh.gif" width="100%" alt="VanBlog AI 写作演示，选中一句，逐行比较精简建议，接受或撤销修改" /></a><br/>
+  <a href="https://vanblog.mereith.com/#try-writing"><picture><source media="(prefers-color-scheme: dark)" srcset="img/writing-zh-dark.gif" /><img src="img/writing-zh.gif" width="100%" alt="VanBlog AI 写作演示，选中一句，逐行比较精简建议，接受或撤销修改" /></picture></a><br/>
   <a href="https://vanblog.mereith.com/#try-writing"><strong>试试 AI 改稿 →</strong></a> · 预设示例，无需登录
 </p>
 

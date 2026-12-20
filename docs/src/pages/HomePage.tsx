@@ -1,8 +1,9 @@
+import { LastStop, StudioFrame, ThemeDeck } from '../components/Journey';
 import { Orbit } from '../components/Orbit';
 import { WritingDemo } from '../components/WritingDemo';
 import { Archive, FilePenLine, MessagesSquare, Plug, BookOpen, WandSparkles, Terminal, ArrowRight, ArrowUpRight, Check, Copy, Moon, Sun } from 'lucide-react';
 import { homepage } from '../lib/siteCopy';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const INSTALL_CMD =
@@ -15,10 +16,11 @@ const FEATURED_THEMES = [
   { id: 'terminal-cyber', zh: '终端极客', en: 'Terminal Cyber' },
 ];
 
-export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
+export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: boolean; toggleDark: () => void }) {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'manual'>('idle');
   const [activeTab, setActiveTab] = useState<'editor' | 'agent-split' | 'agent-full' | 'mcp' | 'ota' | 'storefront' | 'dashboard'>('agent-split');
   const [stripMode, setStripMode] = useState<boolean>();
+  useEffect(() => setStripMode(undefined), [dark]);
   const themeStripDark = stripMode ?? dark;
   const prefix = isEn ? '/en' : '';
 
@@ -158,7 +160,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
 
   return (
     <div className="studio-home">
-      <WritingDemo key={prefix} isEn={isEn} />
+      <WritingDemo key={prefix} isEn={isEn} dark={dark} />
       <section className="studio-intro">
         <div>
           <h1>{copy.headline}<br /><em>{copy.subhead}</em></h1>
@@ -179,7 +181,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
               : ' · 账号和密码都是 demo。不能发布或调用模型。草稿由访客共享，请勿填写私人内容。'}
           </small>
         </div>
-        <Orbit isEn={isEn} />
+        <Orbit isEn={isEn} dark={dark} toggleDark={toggleDark} />
       </section>
 
       <section className="studio-section">
@@ -194,9 +196,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
           </div>
         </div>
         <figure className="studio-preview">
-          <a href={'https://' + currentStage.url} target="_blank" rel="noopener noreferrer">
-            <img key={activeTab} src={currentStage.src + '?v=' + __VANBLOG_VERSION__} alt={currentStage.label} loading="lazy" />
-          </a>
+          <StudioFrame tab={currentStage} isEn={isEn} />
           <figcaption>
             <span>{currentStage.caption}</span>
             <a href={'https://' + currentStage.url} target="_blank" rel="noopener noreferrer" className="studio-text-link">
@@ -236,15 +236,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {FEATURED_THEMES.map(theme => (
-            <Link key={theme.id} to={prefix + '/marketplace/themes?preview=' + theme.id} className="studio-variant">
-              <img src={'/assets/themes/' + theme.id + '-' + (themeStripDark ? 'dark' : 'light') + '.webp?v=' + __VANBLOG_VERSION__}
-                alt="" loading="lazy" />
-              <div>{isEn ? theme.en : theme.zh} <ArrowUpRight size={17} /></div>
-            </Link>
-          ))}
-        </div>
+        <ThemeDeck themes={FEATURED_THEMES} isEn={isEn} dark={themeStripDark} />
       </section>
 
       <div className="studio-install">
@@ -257,14 +249,7 @@ export function HomePage({ isEn, dark }: { isEn: boolean; dark: boolean }) {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-5 border-t border-border py-10">
-        <Link to={prefix + '/advanced/migrate'} className="inline-flex items-center gap-2 text-accent text-sm hover:underline">
-          {isEn ? 'Already have a blog? Import your posts' : '已有博客？把文章迁入 VanBlog'} <ArrowRight size={16} />
-        </Link>
-        <Link to={prefix + '/guide/get-started'} className="studio-cta primary">
-          {isEn ? 'Read the deployment guide' : '查看部署指南'} <ArrowRight size={17} />
-        </Link>
-      </div>
+      <LastStop isEn={isEn} dark={dark} />
     </div>
   );
 }

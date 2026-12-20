@@ -29,10 +29,26 @@ export const sample = {
     translation: 'I settled into a window seat and watched the sun inch above the sea.',
   },
 };
+export const nightSample = {
+  zh: {
+    title: '海边的末班车',
+    opening: '面包店熄了灯，末班车刚好进站。',
+    original: sample.zh.original.replace('太阳', '月亮'),
+    shorter: sample.zh.shorter.replace('太阳', '月亮'),
+    translation: sample.zh.translation.replace('sun', 'moon'),
+  },
+  en: {
+    title: 'The last bus along the coast',
+    opening: 'The bakery went dark as the last bus arrived.',
+    original: sample.en.original.replace('sun', 'moon'),
+    shorter: sample.en.shorter.replace('sun', 'moon'),
+    translation: sample.en.translation.replace('sun', 'moon'),
+  },
+};
 type Edit = 'shorter' | 'translation';
 type Step = 'select' | 'review' | 'accepted' | 'original';
-export function WritingDemo({ isEn }: { isEn: boolean }) {
-  const text = sample[isEn ? 'en' : 'zh'];
+export function WritingDemo({ isEn, dark }: { isEn: boolean; dark: boolean }) {
+  const text = (dark ? nightSample : sample)[isEn ? 'en' : 'zh'];
   const t = (zh: string, en: string) => (isEn ? en : zh);
   const [edit, setEdit] = useState<Edit>('shorter');
   const [step, setStep] = useState<Step>('select');

@@ -235,6 +235,33 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await page.keyboard.press('Escape');
           await expect(sheet).toBeHidden();
           await expect(page).not.toHaveURL(/#try-writing/);
+          if (width === 360 || width === 1440) {
+            const night = art.locator('.orbit-time');
+            await night.click();
+            await expect(page.locator('html')).toHaveClass(/dark/);
+            await expect(canvas).toHaveAccessibleName(prefix ? /last bus/ : /末班车/);
+            const deck = page.locator('.theme-deck');
+            const headline = deck.locator('h3');
+            await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
+            for (const id of ['fluid-glass', 'research-folio', 'terminal-cyber', 'vanblog-v2']) {
+              const choice = deck.locator('button').filter({has: page.locator('img[src*="' + id + '"]')});
+              await choice.click();
+              await expect(choice).toHaveAttribute('aria-pressed','true');
+              await expect(deck.locator('a')).toHaveAttribute('href',prefix+'/marketplace/themes?preview='+id);
+              await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
+            }
+            await night.click();
+            await expect(headline).toContainText(prefix ? 'first bus' : '早班车');
+            const window = page.locator('.window-scroll');
+            const zoom = page.locator('.window-bar button');
+            const magnified = () => window.evaluate(el => el.scrollWidth > el.clientWidth);
+            await expect.poll(magnified).toBe(width === 360);
+            await zoom.click();
+            await expect.poll(magnified).toBe(width !== 360);
+            await zoom.click();
+            await page.locator('.last-stop').scrollIntoViewIfNeeded();
+            await expect(page.locator('.last-stop a').last()).toHaveAttribute('href',prefix+'/advanced/migrate');
+          }
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
