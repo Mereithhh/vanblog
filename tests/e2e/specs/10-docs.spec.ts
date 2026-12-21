@@ -235,6 +235,12 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await page.keyboard.press('Escape');
           await expect(sheet).toBeHidden();
           await expect(page).not.toHaveURL(/#try-writing/);
+          const viewer = page.locator('.window-scroll');
+          const fits = () => viewer.evaluate(async el => {
+            await el.querySelector('img')!.decode();
+            return el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight;
+          });
+          await expect.poll(fits).toBe(true);
           if (width === 360 || width === 1440) {
             const weather = art.locator('.orbit-weather');
             await weather.click();
@@ -259,13 +265,11 @@ for (const width of [320, 360, 820, 1024, 1440]) {
             }
             await night.click();
             await expect(headline).toContainText(prefix ? 'first bus' : '早班车');
-            const window = page.locator('.window-scroll');
             const zoom = page.locator('.window-bar button');
-            const magnified = () => window.evaluate(el => el.scrollWidth > el.clientWidth);
-            await expect.poll(magnified).toBe(width === 360);
             await zoom.click();
-            await expect.poll(magnified).toBe(width !== 360);
+            await expect.poll(() => viewer.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
             await zoom.click();
+            await expect.poll(fits).toBe(true);
             if (width === 1440) {
               await page.locator('.route-rail button').last().click();
               await expect(page.locator('.last-stop')).toBeInViewport();
