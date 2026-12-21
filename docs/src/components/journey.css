@@ -77,6 +77,9 @@
   color: var(--vb-accent);
 }
 .window-scroll {
+  overflow: clip;
+}
+.window-toggle {
   overflow: auto;
   overscroll-behavior-inline: contain;
   max-height: min(75vh, 720px);
@@ -399,7 +402,7 @@
   .window-toggle a {
     width: max(100%, 1060px);
   }
-  .window-scroll {
+  .window-toggle {
     max-height: 400px;
   }
   .window-bar {

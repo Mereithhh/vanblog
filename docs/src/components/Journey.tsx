@@ -24,16 +24,11 @@ export function StudioFrame({
   tab: { id: string; src: string; label: string; url: string };
   isEn: boolean;
 }) {
-  const [zoom, setZoom] = useState(() => matchMedia('(max-width:840px)').matches);
-  useEffect(() => {
-    const mobile = matchMedia('(max-width:840px)');
-    const sync = () => setZoom(mobile.matches);
-    mobile.addEventListener('change', sync);
-    return () => mobile.removeEventListener('change', sync);
-  }, []);
+  const [zoom, setZoom] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
   const label = zoom ? (isEn ? 'Fit window' : '查看全图') : isEn ? 'Zoom in' : '放大查看';
   useEffect(() => {
+    if (!zoom) return;
     const el = viewer.current!;
     const position = () => {
       el.scrollLeft = (el.scrollWidth - el.clientWidth) * (focus[tab.id] ?? 0.5);
@@ -58,7 +53,7 @@ export function StudioFrame({
       <div
         ref={viewer}
         className={'window-scroll ' + (zoom ? 'window-toggle' : '')}
-        tabIndex={0}
+        tabIndex={zoom ? 0 : undefined}
         aria-label={tab.label}
       >
         <a href={'https://' + tab.url} target="_blank" rel="noopener noreferrer">
