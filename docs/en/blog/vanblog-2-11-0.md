@@ -5,6 +5,8 @@ description: Try the same posts as stops on a railway, tracks on a record or pho
 
 23 December 2026 · VanBlog 2.11.0
 
+In 2.11.1, Studio once again shows one post per row on tablets and desktops. The author profile stays on the right on desktop. [See the demo](https://blog-demo.mereith.com/)
+
 Open the [theme preview](/en/#themes) and switch from Studio to Pixel Transit. Pick a station and watch the train pull in. The title changes with each stop. Open the post when you find one you like.
 
 ## Choose how to browse

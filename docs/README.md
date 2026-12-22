@@ -84,7 +84,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.11.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.0)** 用同一组文章试试三种读法，选一站、转动唱片，或横滑浏览摄影画廊。 [坐上像素列车读博客](https://vanblog.mereith.com/blog/vanblog-2-11-0)
+**[v2.11.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.1)** 修复 Studio 首页文章在平板和桌面端排成两列的问题，保留桌面端右侧作者栏。[查看主题介绍](https://vanblog.mereith.com/blog/vanblog-2-11-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 

@@ -20,7 +20,7 @@ it.each(["zh-CN", "zh-TW", "en"])("separates public updates from self-hosted dem
     <LocaleProvider defaultLocale={locale}>{content}</LocaleProvider>
   );
   const html = render(<DemoRelease sidebar />);
-  expect(html).toContain('data-release-bar="v2.11.0"');
+  expect(html).toContain('data-release-bar="v2.11.1"');
   expect(html).toContain('data-sidebar="true"');
   expect(html).toContain('aria-label="' + (locale === "en" ? "Dismiss update" : locale === "zh-TW" ? "關閉更新提示" : "关闭更新提示") + '"');
   expect(html).not.toContain("demo / demo");

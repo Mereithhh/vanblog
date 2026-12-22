@@ -181,7 +181,9 @@
 .journal[data-brutalist] .journal-index + .journal-copy { padding-top: .75rem; }
 .journal[data-brutalist] .journal-name h1 { text-transform: uppercase; font-weight: 900; }
 @media (min-width: 48rem) {
-  .journal[data-theme-shell="studio"] .journal-stream, .journal[data-theme-shell="bento"] .journal-stream { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  /* Studio with an author sidebar keeps one post per row, regardless of stylesheet order. */
+  .journal[data-theme-shell="studio"]:not(.studio-feed) .journal-stream,
+  .journal[data-theme-shell="bento"] .journal-stream { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .journal [data-lead] { grid-column: 1 / -1; flex-direction: row; gap: var(--gap); }
   .journal[data-theme-shell] [data-lead] .journal-cover { max-height: none; width: 46%; aspect-ratio: auto; min-height: 17rem; }
   .journal [data-lead] .journal-copy { justify-content: center; }
