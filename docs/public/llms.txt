@@ -11,6 +11,7 @@
 
 ## From the blog
 
+- [VanBlog 2.11.0 themes](https://vanblog.mereith.com/en/blog/vanblog-2-11-0). Try a train route, a turntable and a photo gallery with the same posts.
 - [VanBlog 2.10.0 migration](https://vanblog.mereith.com/en/blog/vanblog-2-10-0). Preview posts and check images before importing drafts.
 - [VanBlog 2.9.0 writing guide](https://vanblog.mereith.com/en/blog/vanblog-2-9-0). From a topic to a reviewed draft, with local templates and optional AI.
 - [VanBlog 2.8.1 reader performance](https://vanblog.mereith.com/en/blog/vanblog-2-8-1). Static rendering, mobile navigation and the slow-network test.

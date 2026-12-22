@@ -29,7 +29,7 @@
   --toc-ink: #17202d;
   --toc-sub: #536174;
   --toc-line: #8292a539;
-  --toc-accent: var(--vanblog-accent, #315fdf);
+  --toc-accent: var(--reader-accent);
   color: var(--toc-ink);
   font-size: .89rem;
   overscroll-behavior: contain;
@@ -109,9 +109,8 @@
   min-height: 2rem;
   font-size: .82rem;
   font-weight: 500;
-  color: var(--vanblog-accent, #275adb);
+  color: var(--reader-accent);
 }
-.dark .toc-inline { color: #a8c0ff; }
 .toc-intro span { font-size: .76rem; font-variant-numeric: tabular-nums; }
 .post-content > .markdown-body { clear: both; }
 

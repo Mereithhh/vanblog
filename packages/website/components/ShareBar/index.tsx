@@ -1,17 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import copy from "copy-to-clipboard";
 import { useLocale } from "../../utils/localeContext";
+import { activeSection, articleUrl, SECTION_CHANGE } from "../../utils/articleUrl";
 
 export default function ShareBar(props: { title: string }) {
   const { t } = useLocale();
   const [copied, setCopied] = useState(false);
 
-  const getUrl = () => (typeof window !== "undefined" ? window.location.href : "");
+  const [section, setSection] = useState<ReturnType<typeof activeSection>>(null);
+  useEffect(() => {
+    const update = () => setSection(activeSection());
+    update();
+    const events = ["hashchange", "popstate", SECTION_CHANGE];
+    events.forEach(event => window.addEventListener(event, update));
+    return () => events.forEach(event => window.removeEventListener(event, update));
+  }, [props.title]);
 
   const handleCopy = () => {
-    const url = getUrl();
-    if (!url) return;
+    const url = articleUrl(location);
     if (!copy(url)) {
       toast.error(t("copyFailed"));
       return;
@@ -22,7 +29,7 @@ export default function ShareBar(props: { title: string }) {
   };
 
   const handleNativeShare = async () => {
-    const url = getUrl();
+    const url = articleUrl(location);
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title: props.title, url });
@@ -35,7 +42,7 @@ export default function ShareBar(props: { title: string }) {
   };
 
   const openShare = (platform: "x" | "weibo") => {
-    const url = encodeURIComponent(getUrl());
+    const url = encodeURIComponent(articleUrl(location));
     const text = encodeURIComponent(props.title || "");
     const target =
       platform === "x"
@@ -45,9 +52,9 @@ export default function ShareBar(props: { title: string }) {
   };
 
   return (
-    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-dark-400 vanblog-share-bar">
+    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 dark:text-slate-300 vanblog-share-bar">
       <span>{t("quickShare")}</span>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={handleCopy}
@@ -56,6 +63,18 @@ export default function ShareBar(props: { title: string }) {
         >
           {copied ? t("copiedLink") : t("copyLink")}
         </button>
+        {section && (
+          <button
+            type="button"
+            title={section.id}
+            onClick={() => copy(section.url) ? toast.success(t("sectionCopied")) : toast.error(t("copyFailed"))}
+            className="px-2.5 py-1 rounded border border-gray-200 dark:border-dark-border hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-800 dark:hover:text-dark transition"
+          >
+            {t("copySectionLink")}
+          </button>
+        )}
+      </div>
+      <div className="ml-auto flex flex-wrap items-center gap-1.5 sm:ml-0">
         <button
           type="button"
           onClick={() => openShare("x")}

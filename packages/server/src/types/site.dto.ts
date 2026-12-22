@@ -36,6 +36,7 @@ export class SiteInfo {
   defaultTheme: 'auto' | 'dark' | 'light';
   enableCustomizing: 'true' | 'false';
   showRSS: 'true' | 'false';
+  showViewCount?: 'true' | 'false';
   openArticleLinksInNewWindow: 'true' | 'false';
   showExpirationReminder?: 'true' | 'false';
   showEditButton?: 'true' | 'false';

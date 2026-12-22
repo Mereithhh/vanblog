@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://vanblog.mereith.com/en/"><strong>📖 English Docs</strong></a> ·
   <a href="https://vanblog.mereith.com"><strong>🇨🇳 中文文档</strong></a> ·
-  <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (12)</strong></a> ·
+  <a href="https://vanblog.mereith.com/en/marketplace/themes"><strong>🎨 Theme Marketplace (15)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/marketplace/plugins"><strong>🧩 Plugin Marketplace (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ Live Demo (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/en/features/agent-skill"><strong>Guides for AI assistants</strong></a> ·
@@ -54,11 +54,11 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. Publishing and live AI are disabled. Other visitors can see drafts, so keep private data out of them.
 2. [Start your blog](https://vanblog.mereith.com/en/guide/get-started). A new site can run in one Docker container with a local SQLite database. Existing MongoDB sites can keep their database.
-3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 12 themes in light and dark mode. Updates keep your chosen theme.
+3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 15 themes in light and dark mode. Six animate as you switch between posts. Updates keep your chosen theme.
 
 ## What’s new
 
-**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** Preview your old posts, check for duplicates and save selected posts as drafts. [Move your blog to VanBlog](https://vanblog.mereith.com/en/blog/vanblog-2-10-0)
+**[v2.11.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.0)** Try the same posts as stops on a railway, tracks on a record or photos in a gallery. [Read a blog by train](https://vanblog.mereith.com/en/blog/vanblog-2-11-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
 
@@ -90,7 +90,7 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 | --- | --- |
 | ![Dashboard with sample data](docs/public/assets/v2/admin-dashboard-light.webp) | ![Check for updates and choose a download source](docs/public/assets/v2/admin-ota-update-light.webp) |
 
-### Theme previews ([see all 12](https://vanblog.mereith.com/en/marketplace/themes))
+### Theme previews ([see all 15](https://vanblog.mereith.com/en/marketplace/themes))
 
 | Studio for personal blogs | Research Folio for projects and notes |
 | --- | --- |
@@ -149,11 +149,11 @@ See [skills/vanblog-ops/SKILL.md](skills/vanblog-ops/SKILL.md), [skills/vanblog-
 
 ## Themes, plugins and custom frontends
 
-- **Change the design.** Pick one of 12 multilingual themes under `/admin/site/theme`, customize CSS/headers/scripts, or move a theme between blogs with `.vbtheme.json`. Each theme ships its own header and layout shell; Research Folio groups papers, projects and notes by category. New blogs start with Studio; upgrades preserve your active theme.
+- **Change the design.** Pick one of 15 multilingual themes under `/admin/site/theme`, customize CSS/headers/scripts, or move a theme between blogs with `.vbtheme.json`. Each theme has a distinct header. Research Folio groups papers, projects and notes by category. New blogs start with Studio; upgrades preserve your active theme.
 - **Add features.** Enable a reading progress bar, image lightbox, article summary card, IndexNow ping or scheduled backups under `/admin/site/plugin`. Choose from 12 built-in plugins or run a custom sandboxed hook.
 - **Keep your frontend.** Enable pure headless CMS mode under `/admin/site/setting?tab=cms` (or `VAN_BLOG_CMS_ONLY=true`), pull public posts from `/api/public/cms/export`, and trigger external rebuilds via webhook.
 
-For local previews, run `pnpm build` and `pnpm preview:themes`, then open `dist/vanblog-preview.html` to compare themes across screen sizes in light and dark mode. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
+For local previews, run `pnpm build` and `pnpm preview:themes`, then open `dist/vanblog-preview.html` to compare themes across screen sizes in light and dark mode. Open `dist/vanblog-motion.html` to try the six animated themes. With Playwright Chromium installed, add `--screenshots` to generate gallery images under `dist/themes`.
 
 ## Docker quick start
 

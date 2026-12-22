@@ -14,7 +14,7 @@ actions:
     link: /en/features/ai-mcp.html
     type: secondary
 
-  - text: 🎨 Theme Marketplace (12)
+  - text: 🎨 Theme Marketplace (15)
     link: /en/marketplace/themes.html
     type: secondary
 
@@ -49,7 +49,7 @@ features:
 
   - title: Write and publish
     icon: keyboard
-    details: Preview Markdown or rich text and choose from 12 themes.
+    details: Preview Markdown or rich text and choose from 15 themes.
 
   - title: Choose your model and hosting
     icon: database
@@ -76,11 +76,11 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 1. [Explore the dashboard](https://blog-demo.mereith.com/admin/user/login). Use `demo` for both the username and password. Publishing and live AI are disabled. Other visitors can see drafts, so keep private data out of them.
 2. [Start your blog](https://vanblog.mereith.com/en/guide/get-started). A new site can run in one Docker container with a local SQLite database. Existing MongoDB sites can keep their database.
-3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 12 themes in light and dark mode. Updates keep your chosen theme.
+3. [Pick a theme](https://vanblog.mereith.com/en/marketplace/themes). Preview all 15 themes in light and dark mode. Six animate as you switch between posts. Updates keep your chosen theme.
 
 ## What’s new
 
-**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** Preview your old posts, check for duplicates and save selected posts as drafts. [Move your blog to VanBlog](https://vanblog.mereith.com/en/blog/vanblog-2-10-0)
+**[v2.11.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.0)** Try the same posts as stops on a railway, tracks on a record or photos in a gallery. [Read a blog by train](https://vanblog.mereith.com/en/blog/vanblog-2-11-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
 
@@ -112,7 +112,7 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 | --- | --- |
 | ![Dashboard with sample data](/assets/v2/admin-dashboard-light.webp) | ![Check for updates and choose a download source](/assets/v2/admin-ota-update-light.webp) |
 
-### Theme previews ([see all 12](https://vanblog.mereith.com/en/marketplace/themes))
+### Theme previews ([see all 15](https://vanblog.mereith.com/en/marketplace/themes))
 
 | Studio for personal blogs | Research Folio for projects and notes |
 | --- | --- |

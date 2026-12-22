@@ -1,23 +1,29 @@
 ---
 title: Theme Engine v2、Headless CMS 与 Hexo 桥接
-description: 12 种页头与 7 种首页布局、.vbtheme.json 导入导出、官方主题开发 Skill、纯 Headless CMS 模式与 @vanblog/hexo-bridge 完整指南。
+description: 15 种页头与 7 种首页布局、.vbtheme.json 导入导出、官方主题开发 Skill、纯 Headless CMS 模式与 @vanblog/hexo-bridge 完整指南。
 ---
 
 # Theme Engine v2、Headless CMS 与 Hexo 桥接
 
 ## 1. 选择首页和页头
 
-在后台「主题管理」中可以切换 12 套主题。新站默认使用 Studio，老站升级会保留当前主题和改过的 CSS。开发主题时，`manifest.layout.shell` 决定首页布局，`manifest.layout.header` 决定首页和文章页的导航样式。
+在后台「主题管理」中可以切换 15 套主题。新站默认使用 Studio，老站升级会保留当前主题和改过的 CSS。开发主题时，`manifest.layout.shell` 决定首页布局，`manifest.layout.header` 决定首页和文章页的导航样式。
 
 | 首页布局 | 内置主题及对应页头 |
 | --- | --- |
-| `classic` | default (`classic`) |
-| `studio` | vanblog-v2 (`studio`), nordic-calm (`glacier`) |
-| `fluid` | fluid-glass (`glass`), midnight-ocean (`tide`) |
+| `studio` | vanblog-v2 (`studio`) |
+| `motion` | paper-harbor (`harbor`), film-arc (`arc`), vinyl-room (`vinyl`), star-atlas (`orbit`), pixel-transit (`metro`), airmail (`letters`) |
 | `next-rail` | next-scholar (`sidebar`), editorial-serif (`folio`) |
 | `cactus` | terminal-cyber (`terminal`), minimal-mono (`line`) |
 | `bento` | atelier-bento (`workshop`), swiss-brutalist (`poster`) |
+| `gallery` | photo-journal (`gallery`) |
 | `academic` | research-folio (`academic`) |
+
+升级后仍支持`classic`、`fluid` 布局及 `glacier`、`glass`、`tide` 页头。
+
+### 动态主题
+
+`motion` 布局根据页头选择对应的场景。将 `config.motion` 设为 `false` 可关闭动画，保留文章选择功能。读者的系统动效偏好始终生效。
 
 ### 学术主页
 

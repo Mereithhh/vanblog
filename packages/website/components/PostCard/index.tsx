@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import type { CountValue } from "../../utils/countPlaceholder";
 import AlertCard from "../AlertCard";
 import ArticleCover from "../ArticleCover";
 import CopyRight from "../CopyRight";
@@ -20,6 +21,7 @@ export default function (props: {
   id: number | string;
   articleId?: number;
   title: string;
+  titleAnchor?: string;
   updatedAt: Date;
   createdAt: Date;
   catelog: string;
@@ -34,6 +36,7 @@ export default function (props: {
   tags?: string[];
   next?: { id: number; title: string; pathname?: string };
   pre?: { id: number; title: string; pathname?: string };
+  showViewCount?: "true" | "false";
   enableComment: "true" | "false";
   top: number;
   private: boolean;
@@ -49,6 +52,7 @@ export default function (props: {
   cover?: string | null;
 }) {
   const { t } = useLocale();
+  const [commentCount, setCommentCount] = useState<CountValue>(null);
   const lock = props.type === "article" && props.private && props.html == null;
   const showDonate = useMemo(() => {
     if (lock) {
@@ -73,7 +77,7 @@ export default function (props: {
     <div className="post-card-wrapper" data-post-type={props.type}>
       <div
         style={{ position: "relative" }}
-        id="post-card"
+        id={props.type === "overview" ? undefined : "post-card"}
         className="overflow-hidden post-card bg-white card-shadow py-4 px-1 sm:px-3 md:py-6 md:px-5 dark:bg-dark  dark:nav-shadow-dark"
       >
         {props.type == "article" && !lock && (
@@ -85,6 +89,7 @@ export default function (props: {
           type={props.type}
           id={props.id}
           title={props.title}
+          titleAnchor={props.titleAnchor}
           openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
           showEditButton={props.showEditButton}
         />
@@ -96,9 +101,11 @@ export default function (props: {
           updatedAt={props.updatedAt}
           createdAt={props.createdAt}
           catelog={props.catelog}
+          showViewCount={props.showViewCount}
           enableComment={props.enableComment}
+          commentCount={commentCount}
         />
-        <div className="post-content text-sm md:text-base text-gray-600 mt-4 mx-2">
+        <div className="post-content text-sm md:text-base text-gray-600 dark:text-slate-300 mt-4 mx-2">
           {props.type == "article" && (
             <AlertCard
               showExpirationReminder={props.showExpirationReminder}
@@ -151,7 +158,7 @@ export default function (props: {
         )}
 
         {props.type == "article" && !lock && (
-          <ShareBar title={props.title} />
+          <ShareBar key={props.id} title={props.title} />
         )}
         <PostBottom
           type={props.type}
@@ -169,6 +176,7 @@ export default function (props: {
       </div>
       {props.type != "overview" && (
         <WaLine enable={props.enableComment} visible={true}
+          onCount={setCommentCount}
           path={props.type === "article" ? `/post/${encodeURIComponent(props.id)}` : undefined} />
       )}
     </div>

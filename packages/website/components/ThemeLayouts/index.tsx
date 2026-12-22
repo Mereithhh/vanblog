@@ -1,3 +1,5 @@
+import { GalleryHome } from "./GalleryHome";
+import { MotionHome } from "./MotionHome";
 import Link from "next/link";
 import AuthorCard, { AuthorCardProps } from "../AuthorCard";
 import type { FeedArticle } from "../../utils/readerProps";
@@ -13,8 +15,7 @@ import { isStudioFeed, resolveHeader } from "../NavBar/EditionHeader";
 import { ProfileImage, ResilientImage } from "../ImageBox/ResilientImage";
 import SocialCard from "../SocialCard";
 import { CoverArt } from "./CoverArt";
-import PostViewer from "../PostViewer";
-import { COUNT_LOADING_PLACEHOLDER } from "../../utils/countPlaceholder";
+import { EntryMetrics } from "./EntryMetrics";
 
 import { useSiteDate } from "../../utils/siteDate";
 
@@ -104,6 +105,8 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
   const fmtDate = useSiteDate();
   const bp: ThemeLayoutBlueprint = site.activeThemeLayout || { shell: "classic" };
   const { shell } = bp;
+  if (shell === "gallery") return <GalleryHome key={currPage} {...{ layoutProps: site, articles, pageNav }} />;
+  if (shell === "motion") return <MotionHome key={`${bp.header}-${currPage}`} {...{ layoutProps: site, articles, currPage, pageNav }} />;
   if (shell === "academic") return <AcademicHome {...{ layoutProps: site, authorCardProps: author, currPage, articles, pageNav }} />;
   const header = resolveHeader(bp);
   const feed = isStudioFeed(bp);
@@ -183,34 +186,16 @@ export function ThemedHomeView({ layoutProps: site, authorCardProps: author, art
             {art.category && <Link prefetch={false} href={`/category/${encodeURIComponent(art.category)}`}>
               {feed && <StudioIcon name="folder" />}{art.category}
             </Link>}
-            {site.showViewCount !== "false" && (
-              <span className="journal-metric">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <PostViewer shouldAddViewer={false} id={articlePath} />
-              </span>
-            )}
-            {site.enableComment !== "false" && (
-              <span className="journal-metric">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                <span className="waline-comment-count" data-path={href}>
-                  {COUNT_LOADING_PLACEHOLDER}
-                </span>
-              </span>
-            )}
+            <EntryMetrics site={site} post={art} />
             {feed && tags.length > 0 && <span className="studio-tags">{tags}</span>}
           </div>
           {!feed && title}
           {excerpt && <div className="studio-excerpt post-content"><StaticMarkdown html={excerpt} /></div>}
           {summary && <p>{summary}</p>}
-          {shell !== "cactus" && (
+          {(shell !== "cactus" || (bp.terminalPrompt && tags.length > 0)) && (
             <div className="journal-links">
               {!feed && tags}
-              <Link href={href} target={target} className="journal-read">{t("readMore")} {feed ? <StudioIcon name="arrow" /> : "→"}</Link>
+              {shell !== "cactus" && <Link href={href} target={target} className="journal-read">{t("readMore")} {feed ? <StudioIcon name="arrow" /> : "→"}</Link>}
             </div>
           )}
         </div>

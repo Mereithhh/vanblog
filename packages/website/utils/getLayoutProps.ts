@@ -10,8 +10,13 @@ import {
   DEFAULT_FRIEND_LINK_INTRO,
   resolvePageCopy,
 } from "./pageCopy";
+export const motionHeaders = ["harbor", "arc", "vinyl", "orbit", "metro", "letters"] as const;
+export function motionHeader(header?: string) {
+  return motionHeaders.find(name => name === header) || "harbor";
+}
+
 export interface ThemeLayoutBlueprint {
-  shell: "classic" | "studio" | "fluid" | "next-rail" | "cactus" | "bento" | "academic";
+  shell: "classic" | "studio" | "fluid" | "next-rail" | "cactus" | "bento" | "academic" | "motion" | "gallery";
   header?: string;
   heroGradient?: string;
   heroDarkGradient?: string;
@@ -69,6 +74,7 @@ export interface LayoutProps {
   customHead?: HeadTag[];
   articleWidgets?: import("../components/ArticleWidgets").WidgetOptions;
   activeThemeId?: string;
+  disableMotion?: boolean;
   activeThemeLayout?: ThemeLayoutBlueprint;
   research?: Partial<Record<"affiliation" | "publications" | "projects" | "cvUrl" | "scholarUrl", string>>;
   activeThemeCss?: string;
@@ -208,6 +214,7 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
     aboutTitle: resolvePageCopy(siteInfo.aboutTitle, DEFAULT_ABOUT_TITLE),
     articleWidgets: data.activeTheme?.config || {},
     activeThemeId: data.activeTheme?.themeId || "default",
+    ...(data.activeTheme?.config?.motion === false ? { disableMotion: true } : {}),
     activeThemeLayout: data.activeTheme?.layout || { shell: "classic" },
     ...(data.activeTheme?.layout?.shell === "academic"
       ? { research: data.activeTheme.config || {} } : {}),
@@ -220,7 +227,7 @@ export function getLayoutProps(data: PublicMetaProp): LayoutProps {
     pluginBodyEndHtml: (data as any)?.pluginSlots?.bodyEnd || [],
     siteLanguage: (siteInfo as any).siteLanguage || "zh-CN",
     expirationDays: Number((siteInfo as any).expirationDays) || 30,
-    showViewCount: (siteInfo as any).showViewCount === "false" ? "false" : "true",
+    showViewCount: siteInfo.showViewCount === "false" ? "false" : "true",
     demo: Boolean(data.demo),
     baseUrl: (siteInfo as any).baseUrl || "",
     author: siteInfo.author || "",

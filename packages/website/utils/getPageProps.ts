@@ -129,8 +129,9 @@ export async function getAboutPageProps(): Promise<AboutPageProps> {
 }
 export async function getTagPagesProps(
   currTag: string
-): Promise<TagPagesProps> {
+): Promise<TagPagesProps | null> {
   const data = await getPublicMeta();
+  if (!data.tags.includes(currTag)) return null;
   const layoutProps = getLayoutProps(data);
   const authorCardProps = getAuthorCardProps(data);
   const {
@@ -163,10 +164,11 @@ export async function getTagPagesProps(
 
 export async function getPostPagesProps(
   curId: string
-): Promise<PostPagesProps> {
+): Promise<PostPagesProps | null> {
   const [data, currArticleProps] = await Promise.all([
     getPublicMeta(), getArticleByIdOrPathname(curId),
   ]);
+  if (!currArticleProps) return null;
   const layoutProps = getLayoutProps(data);
   const payProps = {
     pay: [
@@ -183,7 +185,7 @@ export async function getPostPagesProps(
   return {
     layoutProps,
     ...currArticleProps,
-    ...(article ? preparePost(article, layoutProps, author) : {}),
+    ...preparePost(article, layoutProps, author),
     ...payProps,
     author,
     showSubMenu: layoutProps.showSubMenu,
@@ -192,12 +194,14 @@ export async function getPostPagesProps(
 }
 export async function getPagePagesProps(
   curId: string
-): Promise<PagePagesProps> {
+): Promise<PagePagesProps | null> {
+  if (!/^[1-9]\d*$/.test(curId) || !Number.isSafeInteger(Number(curId))) return null;
   const data = await getPublicMeta();
   const layoutProps = getLayoutProps(data);
   const authorCardProps = getAuthorCardProps(data);
-  const currPage = parseInt(curId);
+  const currPage = Number(curId);
   const pageSize = sanitizeArticlesPerPage(data.meta.siteInfo?.articlesPerPage);
+  if (currPage > Math.ceil(data.totalArticles / pageSize)) return null;
   const { articles } = await getArticlesByOption({
     page: currPage,
     pageSize,
@@ -234,7 +238,7 @@ export async function getCategoryPagesProps(
   const curNum = total;
   const sortedArticles = washArticlesByKey(
     articlesInThisCategory,
-    (each) => each.category,
+    (each) => new Date(each.createdAt).getFullYear(),
     false
   );
   return {

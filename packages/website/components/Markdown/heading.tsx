@@ -52,9 +52,20 @@ export function isFootnotesHeading(node): boolean {
   return classes.includes("sr-only");
 }
 
-export type RenderedHeading = { level: number; anchor: string; text: string };
+// A matching label can still contain a link, image, or footnote worth keeping.
+function isPlainTitle(node): boolean {
+  if (node.type === "text") return true;
+  if (node.tagName === "a" && /\bheading-permalink\b/.test(permalinkClassName(node))) return true;
+  return ["strong", "em", "code"].includes(node.tagName) && node.children.every(isPlainTitle);
+}
 
-export const headingRehypePlugin = (outline?: RenderedHeading[]) => (tree) => {
+export type RenderedHeading = { level: number; anchor: string; text: string };
+export interface HeadingOptions {
+  outline?: RenderedHeading[];
+  pageHeading?: { title: string; anchor: string | null };
+}
+
+export const headingRehypePlugin = ({ outline, pageHeading }: HeadingOptions = {}) => (tree) => {
   const ids = new Set<string>();
   const nextSuffix = new Map<string, number>();
   visit(tree, (node) => {
@@ -93,10 +104,26 @@ export const headingRehypePlugin = (outline?: RenderedHeading[]) => (tree) => {
       }
     }
   });
+
+  // Allocate IDs first so links to subsequent headings (e.g. About-2) stay valid.
+  if (pageHeading) {
+    const first = tree.children.findIndex((node) =>
+      node.type !== "comment" && !(node.type === "text" && !node.value.trim())
+    );
+    const heading = tree.children[first];
+    if (
+      (heading?.tagName === "h1" || heading?.tagName === "h2") &&
+      heading.properties?.["data-id"] === normalizeHeadingText(pageHeading.title) &&
+      heading.children.every(isPlainTitle)
+    ) {
+      pageHeading.anchor = heading.properties.id;
+      tree.children.splice(first, 1);
+    }
+  }
 }
 
-export function Heading(outline?: RenderedHeading[]): BytemdPlugin {
+export function Heading(options?: HeadingOptions): BytemdPlugin {
   return {
-    rehype: (processor) => processor.use(() => headingRehypePlugin(outline)),
+    rehype: (processor) => processor.use(() => headingRehypePlugin(options)),
   };
 }

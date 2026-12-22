@@ -7,6 +7,7 @@ import { getTimeLinePageProps } from "../utils/getPageProps";
 import { TimelineYearGroup } from "../utils/timelineMonths";
 import { revalidate } from "../utils/loadConfig";
 import { useLocale } from "../utils/localeContext";
+import { archiveSummary } from "../utils/i18n";
 export interface TimeLinePageProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
@@ -20,14 +21,14 @@ const TimelineHeader = (props: {
   tagNum: number;
   wordTotal: number;
 }) => {
-  const { t, tf } = useLocale();
+  const { t, locale } = useLocale();
   return (
     <div>
-      <div className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark">
+      <h1 className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark [overflow-wrap:anywhere]">
         {t("timeline")}
-      </div>
-      <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">
-        {tf("statsSummary", {
+      </h1>
+      <div className="text-center text-gray-600 text-sm mt-2 mb-4 text-balance dark:text-slate-300">
+        {archiveSummary(locale, {
           categories: props.catelogNum,
           posts: props.postNum,
           tags: props.tagNum,
@@ -39,13 +40,14 @@ const TimelineHeader = (props: {
 };
 
 const TimeLine = (props: TimeLinePageProps) => {
+  const { t } = useLocale();
   return (
     <Layout
-      title={"时间线"}
+      title={t("timeline")}
       option={props.layoutProps}
       sideBar={<AuthorCard option={props.authorCardProps} />}
     >
-      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
+      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-5 md:py-6 md:px-8">
         <TimelineHeader
           catelogNum={props.authorCardProps.catelogNum}
           postNum={props.authorCardProps.postNum}

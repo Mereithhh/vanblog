@@ -38,6 +38,15 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     categories: "分类",
     tags: "标签",
     timeline: "时间线",
+    previousPost: "上一篇",
+    nextPost: "下一篇",
+    postNavigation: "相邻文章",
+    cancelSearch: "取消",
+    matchTag: "标签",
+    matchCategory: "分类",
+    matchContent: "正文匹配",
+    copySectionLink: "复制章节链接",
+    sectionCopied: "章节链接已复制",
     links: "友链",
     about: "关于",
     toc: "目录",
@@ -59,7 +68,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     researchProfile: "学术主页",
     demoHint: "这里是公开演示站。用 demo / demo 登录，可以试写和预览。部分保存操作已关闭，请勿输入私人信息。",
     closeUpdate: "关闭更新提示",
-    readerUpdate: "把旧博客搬到 VanBlog",
+    readerUpdate: "坐上像素列车读博客",
     tryAdmin: "试用后台",
     pinnedPost: "置顶",
     latestPost: "最新文章",
@@ -100,7 +109,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     // Category / Timeline stats
     expandAll: "全部展开",
     collapseAll: "全部收起",
-    statsSummary: "{categories} 分类 × {posts} 文章 × {tags} 标签 × {words} 字",
+    statsSummary: "{categories} 分类 · {posts} 篇文章 · {tags} 标签 · {words} 字",
     // Article meta / Copyright / Alert / Reward / Unlock
     authorLabel: "本文作者:",
     linkLabel: "本文链接:",
@@ -110,6 +119,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     expirationNotice:
       "请注意，本文编写于 {createdDays} 天前，最后修改于 {updatedDays} 天前，其中某些信息可能已经过时。",
     updatedAtLabel: "更新于",
+    viewsLabel: "阅读量",
     donatePrompt: "如果对你有用的话，可以打赏哦",
     donateBtn: "打赏",
     lockedPrompt: "文章已加密，请输入密码后查看：",
@@ -180,6 +190,8 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     commentSuccess: "评论发表成功！",
     commentPending: "评论已提交，等待博主审核后展示",
     commentFailed: "评论提交失败",
+    commentNotPublished: "评论未公开。已保留原文，可以修改后再提交。",
+    commentUnconfirmed: "暂时无法确认是否提交成功。内容已保留，请刷新查看评论列表，避免重复提交。",
     needNick: "请填写昵称",
     needMail: "请填写邮箱",
     needContent: "评论内容不能为空",
@@ -204,6 +216,15 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     categories: "分類",
     tags: "標籤",
     timeline: "時間線",
+    previousPost: "上一篇",
+    nextPost: "下一篇",
+    postNavigation: "相鄰文章",
+    cancelSearch: "取消",
+    matchTag: "標籤",
+    matchCategory: "分類",
+    matchContent: "內文符合",
+    copySectionLink: "複製章節連結",
+    sectionCopied: "章節連結已複製",
     links: "友鏈",
     about: "關於",
     toc: "目錄",
@@ -225,7 +246,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     researchProfile: "學術主頁",
     demoHint: "這裡是公開示範站。使用 demo / demo 登入，即可試寫和預覽。部分儲存操作已停用，請勿輸入私人資訊。",
     closeUpdate: "關閉更新提示",
-    readerUpdate: "把舊部落格搬到 VanBlog",
+    readerUpdate: "搭上像素列車讀部落格",
     tryAdmin: "試用後台",
     pinnedPost: "置頂",
     latestPost: "最新文章",
@@ -263,7 +284,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     jumpGo: "前往",
     expandAll: "全部展開",
     collapseAll: "全部收起",
-    statsSummary: "{categories} 分類 × {posts} 文章 × {tags} 標籤 × {words} 字",
+    statsSummary: "{categories} 分類 · {posts} 篇文章 · {tags} 標籤 · {words} 字",
     authorLabel: "本文作者:",
     linkLabel: "本文連結:",
     copyrightLabel: "版權聲明:",
@@ -272,6 +293,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     expirationNotice:
       "請注意，本文撰寫於 {createdDays} 天前，最後修改於 {updatedDays} 天前，其中部分資訊可能已經過時。",
     updatedAtLabel: "更新於",
+    viewsLabel: "閱讀次數",
     donatePrompt: "如果對你有幫助的話，歡迎打賞支持",
     donateBtn: "打賞",
     lockedPrompt: "文章已加密，請輸入密碼後查看：",
@@ -339,6 +361,8 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     commentSuccess: "評論發表成功！",
     commentPending: "評論已送出，等待審核後顯示",
     commentFailed: "評論送出失敗",
+    commentNotPublished: "這則評論未公開。內容已保留，可以修改後再送出。",
+    commentUnconfirmed: "暫時無法確認是否送出成功。內容已保留，請重新整理並查看評論列表，避免重複送出。",
     needNick: "請填寫暱稱",
     needMail: "請填寫信箱",
     needContent: "評論內容不能為空",
@@ -363,6 +387,15 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     categories: "Categories",
     tags: "Tags",
     timeline: "Archives",
+    previousPost: "Previous post",
+    nextPost: "Next post",
+    postNavigation: "Post navigation",
+    cancelSearch: "Cancel",
+    matchTag: "Tag",
+    matchCategory: "Category",
+    matchContent: "In the text",
+    copySectionLink: "Copy section link",
+    sectionCopied: "Section link copied",
     links: "Links",
     about: "About",
     toc: "Contents",
@@ -384,7 +417,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     researchProfile: "Scholar profile",
     demoHint: "This is a public demo. Sign in with demo / demo to try the editor and preview. Some changes are disabled. Keep personal details out of the demo.",
     closeUpdate: "Dismiss update",
-    readerUpdate: "Move your blog to VanBlog",
+    readerUpdate: "Read a blog by train",
     tryAdmin: "Try the editor",
     pinnedPost: "Pinned",
     latestPost: "Latest",
@@ -432,6 +465,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     expirationNotice:
       "Note: This post was written {createdDays} days ago and last updated {updatedDays} days ago. Some details may be outdated.",
     updatedAtLabel: "Updated",
+    viewsLabel: "Views",
     donatePrompt: "Enjoyed this post? Buy the author a coffee",
     donateBtn: "Donate",
     lockedPrompt: "This post is password-protected. Enter the password to view:",
@@ -499,6 +533,8 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     commentSuccess: "Comment posted!",
     commentPending: "Comment submitted and awaiting moderation.",
     commentFailed: "Failed to post comment.",
+    commentNotPublished: "This comment was not published. You can edit the saved text and try again.",
+    commentUnconfirmed: "We couldn’t confirm whether your comment was posted. Your draft is saved. Refresh and check the discussion before posting again.",
     needNick: "Please enter your name.",
     needMail: "Please enter your email.",
     needContent: "Comment cannot be empty.",
@@ -552,6 +588,29 @@ export function tf(
     out = out.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
   }
   return out;
+}
+
+export function archivePostCount(locale: SiteLocale, n: number) {
+  return locale === "en" ? `${n} ${n === 1 ? "post" : "posts"}` : `${n} 篇`;
+}
+
+export function archiveSummary(
+  locale: SiteLocale,
+  counts: { posts: number; words: number; categories?: number; tags?: number },
+): string {
+  const { posts, words, categories, tags } = counts;
+  const postCount = archivePostCount(locale, posts);
+  if (locale === "en") {
+    return [
+      categories == null ? null : `${categories} ${categories === 1 ? "category" : "categories"}`,
+      postCount,
+      tags == null ? null : `${tags} ${tags === 1 ? "tag" : "tags"}`,
+      `${words} ${words === 1 ? "word" : "words"}`,
+    ].filter(Boolean).join(" · ");
+  }
+  return categories == null || tags == null
+    ? `${postCount} · ${words} 字`
+    : tf("statsSummary", { categories, posts, tags, words }, locale);
 }
 
 export function translateMenuName(name: string, lang?: string): string {

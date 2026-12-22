@@ -1,4 +1,26 @@
+/* Keep bright theme colors readable on paper and dark backgrounds. */
+:root {
+  --reader-accent: #2151ae;
+  --reader-accent: color-mix(in srgb, var(--vanblog-accent, #275adb) 55%, #101828);
+}
+:root.dark {
+  --reader-accent: #afcaff;
+  --reader-accent: color-mix(in srgb, var(--vanblog-accent, #275adb) 45%, white);
+}
 .article-cover:empty { display: none; }
+.reader-article-list > a, .post-neighbors > a {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  outline-offset: -2px;
+}
+.reader-article-list mark {
+  color: #174e99;
+  background: #e1efff;
+  border-radius: .16em;
+}
+.dark .reader-article-list mark { color: #dbeafe; background: #264776; }
+.vanblog-share-bar button { min-height: 36px; min-width: 36px; }
+.post-neighbors a:hover > :last-child { text-decoration: underline; text-underline-offset: .24em; }
 body { min-height: 100vh; min-height: 100dvh; }
 .post-card-title .post-edit {
   flex: none;
@@ -51,10 +73,11 @@ body { min-height: 100vh; min-height: 100dvh; }
   color: #1b1d21;
 }
 .dark .reader-title { color: #f4f4f5; }
+.reader-title[id] { scroll-margin-top: 5rem; }
 :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: .25rem 1rem;
   font-variant-numeric: tabular-nums;
   margin: 1rem 0 0;
@@ -62,9 +85,10 @@ body { min-height: 100vh; min-height: 100dvh; }
   line-height: 1.9;
   color: #636775;
 }
-[data-post-type] .post-card-sub-title > * {
-  border-inline-width: 0;
+:is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title > * {
   padding-inline: 0;
+}
+[data-post-type] .post-card-sub-title > * {
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -83,8 +107,39 @@ body { min-height: 100vh; min-height: 100dvh; }
 @media (max-width: 639px) {
   :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { column-gap: .5rem; }
 }
-[data-post-type] .post-card-sub-title [rel~="author"] { color: var(--vanblog-accent, inherit); }
+[data-post-type] .post-card-sub-title [rel~="author"] { color: var(--reader-accent); }
 .dark :is([data-post-type="article"], [data-post-type="about"]) .post-card-sub-title { color: #abb1bc; }
+.post-card-metrics {
+  display: inline-flex;
+  align-items: center;
+  column-gap: inherit;
+}
+.post-card-metrics > * { padding-inline: 0; }
+.post-card-metrics > a {
+  color: var(--reader-accent);
+  text-underline-offset: .23em;
+}
+.post-card-metrics > a svg { fill: currentColor; }
+.post-card-metrics > a:is(:hover, :focus-visible) { text-decoration: underline; }
+[data-post-type="about"] .post-card-sub-title {
+  margin-top: .5rem;
+  column-gap: clamp(.75rem, 3.6vw, 1.25rem);
+}
+[data-post-type="about"] .post-card-metrics > span {
+  min-inline-size: calc(4ch + 20px);
+  justify-content: center;
+}
+[data-post-type="about"] .post-card-metrics > a {
+  min-height: 2rem;
+  min-inline-size: calc(3ch + 3.25em);
+  gap: .25em;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+[data-post-type="about"] .post-card-metrics :is([data-article-viewer], .waline-comment-count) { min-inline-size: 0; }
+[data-post-type="about"] .post-card-sub-title svg { fill: currentColor; }
+[data-post-type="about"] .post-content { margin-top: 1rem; }
 .markdown-body { overflow-wrap: anywhere; }
 .markdown-body a { word-break: normal; }
 .markdown-body :is(table, .katex-display, .code-block-wrapper) {
@@ -122,21 +177,18 @@ body { min-height: 100vh; min-height: 100dvh; }
 .article-credit dt { color: #5d6776; }
 .dark .article-credit dt { color: #a4aab4; }
 .article-credit dd { margin: 0; overflow-wrap: anywhere; }
-.article-credit button { text-align: start; color: var(--vanblog-accent, #275adb); }
+.article-credit button { text-align: start; color: var(--reader-accent); }
 .article-credit button:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
-.dark .article-credit button { color: #a8c0ff; }
 
 /* The typography belongs to the article, not the comment editor or card list. */
 .post-content .markdown-body {
   --reading-line: #8693a73d;
   --reading-muted: #586375;
   --reading-heading: #191e28;
-  --reading-accent: var(--vanblog-accent, #275adb);
 }
 .dark .post-content .markdown-body {
   --reading-heading: #f2f4f8;
   --reading-muted: #adb5c2;
-  --reading-accent: color-mix(in srgb, var(--vanblog-accent, #275adb) 48%, white);
 }
 :is([data-post-type="article"], [data-post-type="about"]) .markdown-body .markdown-heading {
   color: var(--reading-heading);
@@ -151,7 +203,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 .post-content .markdown-body h2.markdown-heading { font-size: clamp(1.3em, 2.1vw, 1.5em); }
 .post-content .markdown-body h3.markdown-heading { font-size: 1.18em; }
 .post-content .markdown-heading .heading-permalink {
-  color: var(--reading-accent);
+  color: var(--reader-accent);
   font-weight: 500;
   text-decoration: none;
   user-select: none;
@@ -160,6 +212,7 @@ body { min-height: 100vh; min-height: 100dvh; }
   .post-content .markdown-heading:not(:hover, :focus-within, :target) .heading-permalink { opacity: 0; }
 }
 .post-content .markdown-body :where(p, li) a:not(.heading-permalink) {
+  color: var(--reader-accent);
   text-decoration: underline;
   text-underline-offset: .21em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
@@ -167,9 +220,9 @@ body { min-height: 100vh; min-height: 100dvh; }
 .post-content .markdown-body blockquote {
   color: var(--reading-muted);
   padding: .55em 1.05em;
-  border-inline-start: 3px solid var(--reading-accent);
+  border-inline-start: 3px solid var(--reader-accent);
   border-radius: 0 6px 6px 0;
-  background-color: color-mix(in srgb, var(--reading-accent) 5%, transparent);
+  background-color: color-mix(in srgb, var(--reader-accent) 5%, transparent);
 }
 .post-content .markdown-body .contains-task-list { padding-inline-start: 1.25em; }
 .post-content .markdown-body .task-list-item > input[type="checkbox"] {
@@ -184,7 +237,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 .post-content .markdown-body .task-list-item > input:checked {
   border-color: transparent;
-  background: var(--vanblog-accent, #275adb) url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 8l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / contain;
+  background: color-mix(in srgb, var(--vanblog-accent, #275adb) 65%, black) url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 8l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / contain;
 }
 .post-content .markdown-body table {
   width: fit-content;
@@ -313,7 +366,8 @@ body { min-height: 100vh; min-height: 100dvh; }
 [data-vanblog-theme="editorial-serif"] .reader-title { font-family: Georgia, "Songti SC", serif; }
 [data-vanblog-theme="editorial-serif"] :is([data-post-type="article"], [data-post-type="about"]) { max-width: 48rem; }
 [data-vanblog-theme="minimal-mono"] :is([data-post-type="article"], [data-post-type="about"]) > .post-card { border: 0; background: transparent; }
-[data-vanblog-theme="terminal-cyber"] .reader-title::before { content: "$ "; color: var(--vanblog-accent); }
+[data-vanblog-theme="terminal-cyber"] .markdown-body h2.markdown-heading::before { color: var(--reader-accent); }
+[data-vanblog-theme="terminal-cyber"] .reader-title::before { content: "$ "; color: var(--reader-accent); }
 [data-vanblog-theme="swiss-brutalist"] .reader-title { border-top: .32rem solid var(--vanblog-accent); padding-top: 1rem; }
 [data-vanblog-theme="nordic-calm"] .reader-title { font-weight: 500; }
 [data-vanblog-theme="midnight-ocean"] .reader-title { border-inline-start: .25rem solid #0284c7; padding-inline-start: 1rem; }

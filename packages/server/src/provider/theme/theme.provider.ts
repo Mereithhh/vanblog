@@ -1,3 +1,4 @@
+import { MOTION_EDITIONS, motionThemes } from './motion.themes';
 import { createHash } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -6,7 +7,7 @@ import { ThemeDocument } from 'src/scheme/theme.schema';
 import { ISRProvider } from '../isr/isr.provider';
 
 export interface ThemeLayoutBlueprint {
-  shell: 'classic' | 'studio' | 'fluid' | 'next-rail' | 'cactus' | 'bento' | 'academic';
+  shell: 'classic' | 'studio' | 'fluid' | 'next-rail' | 'cactus' | 'bento' | 'academic' | 'motion' | 'gallery';
   header?: string;
   heroGradient?: string;
   heroDarkGradient?: string;
@@ -19,6 +20,7 @@ export interface ThemeLayoutBlueprint {
 }
 
 export const THEME_LAYOUT_BLUEPRINTS: Record<string, ThemeLayoutBlueprint> = {
+  ...Object.fromEntries(MOTION_EDITIONS.map(({ id, header }) => [id, { shell: 'motion' as const, header }])),
   default: { shell: 'classic', header: 'classic', cardColumns: 1 },
   'vanblog-v2': { shell: 'studio', header: 'studio', cardColumns: 1, authorSidebar: true },
   'editorial-serif': { shell: 'next-rail', header: 'folio', railBg: '#2b241f', cardColumns: 1 },
@@ -40,6 +42,7 @@ export const THEME_LAYOUT_BLUEPRINTS: Record<string, ThemeLayoutBlueprint> = {
   },
   'terminal-cyber': { shell: 'cactus', header: 'terminal', terminalPrompt: true, cardColumns: 1 },
   'nordic-calm': { shell: 'studio', header: 'glacier', cardColumns: 1 },
+  'photo-journal': { shell: 'gallery', header: 'gallery', cardColumns: 1 },
   'research-folio': { shell: 'academic', header: 'academic', cardColumns: 1 },
 };
 
@@ -94,14 +97,15 @@ const SHARED_CONFIG_SCHEMA = [
   },
 ];
 
-export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
+// Keep the original blueprints for installed sites and their exported packages.
+export const THEME_SEEDS: BuiltinThemeSeed[] = [
   {
     themeId: 'default',
     name: 'VanBlog 经典主题',
     version: '2.0.0',
     author: 'Mereith',
     description: '文章按时间排列，侧栏展示作者信息和分类。',
-    active: true,
+    active: false,
     builtin: true,
     manifest: {
       category: 'classic',
@@ -155,7 +159,7 @@ export const BUILTIN_THEMES: BuiltinThemeSeed[] = [
     version: '2.1.0',
     author: 'Mereith',
     description: '文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。',
-    active: false,
+    active: true,
     builtin: true,
     manifest: {
       category: 'modern',
@@ -682,7 +686,41 @@ html.dark body { background: #15191c; }
     customHead: '',
     customScript: '',
   },
+  ...motionThemes(SHARED_CONFIG_SCHEMA),
+  {
+    themeId: 'photo-journal',
+    name: '摄影画廊',
+    version: '2.0.0',
+    author: 'Mereith',
+    description: '有封面的文章可横滑看图，完整目录按日期列出图文和纯文字文章。',
+    active: false,
+    builtin: true,
+    manifest: {
+      category: 'editorial',
+      tags: ['photography', 'gallery', 'i18n'],
+      previewColor: '#186059',
+      previewBg: '#f7f7f2',
+      previewCard: '#ffffff',
+      supportsDark: true,
+      i18n: {
+        'zh-CN': { name: '摄影画廊', description: '有封面的文章可横滑看图，完整目录按日期列出图文和纯文字文章。' },
+        'zh-TW': { name: '攝影畫廊', description: '有封面的文章可橫滑看圖，完整目錄按日期列出圖文和純文字文章。' },
+        en: { name: 'Photo Journal', description: 'Swipe through cover photos or browse the dated index, which includes posts without photos.' },
+      },
+      configSchema: SHARED_CONFIG_SCHEMA,
+    },
+    config: {
+      accentColor: '#186059', centeredLayout: false, fontFamily: '', codeTheme: 'default',
+      articleSize: 18, articleLeading: 1.65,
+    },
+    customCss: 'html:not(.dark) body { background: #f7f7f2; } html.dark body { background: #111614; }',
+    customHead: '',
+    customScript: '',
+  },
 ];
+
+const retiredThemes = new Set(['default', 'nordic-calm', 'midnight-ocean', 'fluid-glass']);
+export const BUILTIN_THEMES = THEME_SEEDS.filter(seed => !retiredThemes.has(seed.themeId));
 
 // Fingerprints of previously shipped, unmodified styles. Upgrades must never
 // overwrite CSS edited in the admin, even when the metadata version changes.
@@ -812,7 +850,9 @@ export class ThemeProvider {
   async ensureBuiltinThemes() {
     const existing = await this.themeModel.find({}).exec();
     const hasAnyActive = existing.some((t) => t.active);
-    for (const rawSeed of BUILTIN_THEMES) {
+    for (const rawSeed of THEME_SEEDS) {
+      const found = existing.find((t) => t.themeId === rawSeed.themeId);
+      if (!found && retiredThemes.has(rawSeed.themeId)) continue;
       const seed = {
         ...rawSeed,
         manifest: {
@@ -823,7 +863,6 @@ export class ThemeProvider {
             { shell: 'classic' },
         },
       };
-      const found = existing.find((t) => t.themeId === seed.themeId);
       if (!found) {
         await this.themeModel.create({
           ...seed,
@@ -884,7 +923,8 @@ export class ThemeProvider {
     await this.ensureBuiltinThemes();
     const active = await this.themeModel.findOne({ active: true }).exec();
     if (active) return active;
-    return this.themeModel.findOne({ themeId: 'default' }).exec();
+    const classic = await this.themeModel.findOne({ themeId: 'default' }).exec();
+    return classic || this.themeModel.findOne({ themeId: 'vanblog-v2' }).exec();
   }
 
   compileThemeCss(theme: any): string {

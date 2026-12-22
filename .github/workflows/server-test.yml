@@ -100,7 +100,7 @@ jobs:
       - name: Render sample theme previews for the gallery
         run: |
           pnpm preview:themes --screenshots
-          cp dist/themes/*.webp docs/dist/assets/themes/
+          cp dist/themes/*.webp dist/themes/*.html docs/dist/assets/themes/
           cp dist/vanblog-preview.html docs/dist/theme-preview.html
 
       - name: Run full-stack headless browser E2E tests

@@ -1,0 +1,55 @@
+/* Vinyl Room */
+.record-player {
+  width: 100%; aspect-ratio: 360/340; position: relative; isolation: isolate;
+  border: 1px solid #86634d; border-radius: 1.4rem;
+  background: repeating-linear-gradient(4deg,#2c1b1210 0 1px, transparent 1px 5px),linear-gradient(115deg,#d7ad73,#b67745 43%,#9a5533 60%,#c38b50);
+  box-shadow: inset 0 3px 6px #ffedc780, inset 0 -9px 1px #421d1740,0 5px 10px #30201925;
+}
+.record-player::after { content:""; position: absolute; bottom: 8%; right: 6%; width: 6%; aspect-ratio: 1; border-radius: 50%; background: #fee17d; border: 4px solid #272222; box-shadow: 1px 2px 2px #15101180; }
+.record-disc {
+  position: absolute; left: 4%; top: 5%; width: 83%; aspect-ratio: 1; border-radius: 50%; display:grid; place-items: center;
+  background: conic-gradient(#0000,#efe9ff39 12%,#0000 20%, #0000 47%,#efe9ff45 62%,#0000 70%),
+    repeating-radial-gradient(#131114 0 1px,#28262a 1px 2px,#151416 2px 3px);
+  border: 4px solid #171618; box-shadow: 1px 5px 7px #160c09a1;
+}
+.record-disc::before { content: ""; position: absolute; inset: 10%; border: 2px solid #100d0fee; border-radius: 50%; outline: 1px solid #ffffff1f; }
+.record-label { width: 37%; padding: 2%; border-radius: 50%; background: hsl(calc(40deg + var(--progress)*150deg) 84% 63%); border: 5px solid #141214; }
+.record-arm { position: absolute; inset: 0; width: 100%; transform-origin: 90% 9.1%; transform: rotate(calc(2deg + var(--progress) * 21deg)); filter: drop-shadow(3px 6px 3px #21131880); }
+.motion-journal[data-layout-header="vinyl"] .journal-copy h2 { order: -1; }
+.motion-journal[data-layout-header="vinyl"] .motion-number { font-weight: 400; border-style: dashed; }
+.motion-journal[data-layout-header="vinyl"] .journal-entry[data-current] .motion-number { background: #191819; color: #ffe28a; border: 3px double #ead394; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-journal[data-ready]:not([data-still]) .record-label { transition: background .6s; }
+  .motion-journal .record-label { animation: vb-spin 9s linear infinite; }
+}
+@keyframes vb-spin { to { transform: rotate(360deg); } }
+
+/* Turn the disc directly, or use the track numbers and the transport. */
+.record-player[title] .record-disc {
+  cursor: grab; touch-action: none; user-select: none;
+  transform: rotate(var(--scratch,0rad));
+}
+.record-disc:active { cursor: grabbing; }
+.record-arm { pointer-events: none; }
+[data-layout-header="vinyl"] .motion-posts {
+  border-block: 2px solid; padding-block: .35rem;
+}
+[data-layout-header="vinyl"] article.journal-entry { align-items: center; padding: 1.1rem .35rem; }
+[data-layout-header="vinyl"] .journal-copy { gap: .42rem; }
+[data-layout-header="vinyl"] .journal-copy h2 { font-size: clamp(1.02rem,1.55vw,1.3rem); }
+[data-layout-header="vinyl"] .journal-links { display: none; }
+[data-layout-header="vinyl"] [data-current] .journal-copy p { margin-top: .25rem; }
+[data-layout-header="vinyl"][data-ready] article:not([data-current]) .journal-copy p { display: none; }
+[data-layout-header="vinyl"] .motion-controls { border: none; }
+[data-layout-header="vinyl"] .motion-controls button { background: var(--ink); color: var(--paper); }
+[data-layout-header="vinyl"] [data-current]::after {
+  content: ""; width: 1.6rem; height: 1.25rem;
+  background: linear-gradient(currentColor 0 0) 0 100%/12% 46%, linear-gradient(currentColor 0 0) 29% 100%/12% 94%,
+              linear-gradient(currentColor 0 0) 58% 100%/12% 66%,linear-gradient(currentColor 0 0) 87% 100%/12% 82%;
+  background-repeat: no-repeat; color: var(--tint); transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-layout-header="vinyl"][data-ready]:not([data-still],[data-away]) [data-current]::after { animation: meter .55s alternate infinite; }
+}
+@keyframes meter { 25% { transform: scaleY(.35); } 80% { transform: scaleY(.78); } }

@@ -85,9 +85,12 @@ export const getArticlesByTag = async (tagName: string) => {
 };
 export const getArticleByIdOrPathname = async (id: string) => {
   try {
-    const url = `${config.baseUrl}api/public/article/${id}`;
+    const url = `${config.baseUrl}api/public/article/${encodeURIComponent(id)}`;
     const res = await fetch(url);
-    const { data } = await res.json();
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Article request failed (${res.status})`);
+    const { statusCode, data } = await res.json();
+    if (statusCode !== 200 || !data?.article) throw new Error("Invalid article response");
     const { article, pre, next } = data;
     const r: any = { article };
     if (pre) {
@@ -100,11 +103,9 @@ export const getArticleByIdOrPathname = async (id: string) => {
   } catch (err) {
     if (process.env.isBuild == "t") {
       console.log("无法连接，采用默认值");
-      return {};
-    } else {
-      // console.log(err);
-      return {};
+      return null;
     }
+    throw err;
   }
 };
 export const getArticleByIdOrPathnameWithPassword = async (
@@ -112,7 +113,7 @@ export const getArticleByIdOrPathnameWithPassword = async (
   password: string
 ) => {
   try {
-    const url = `/api/public/article/${id}`;
+    const url = `/api/public/article/${encodeURIComponent(id)}`;
     const res = await fetch(url, {
       method: "POST",
       headers: {

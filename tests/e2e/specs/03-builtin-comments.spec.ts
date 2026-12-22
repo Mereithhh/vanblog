@@ -135,6 +135,101 @@ test('previews Waline JSON locally, confirms once and renders imported comments'
   await expect(page.locator('#waline strong').filter({ hasText: '留言' })).toBeVisible();
 });
 
+test('restores a reply on page two, focuses it after posting, and retries the failed sort', async ({ page }) => {
+  const root = {
+    id: 401, nick: '读者', comment: '<p>第二页留言</p>',
+    createdAt: '2026-01-01T00:00:00Z', avatar: '', like: 0,
+  };
+  const reply = { ...root, id: 402, pid: root.id, rid: root.id, status: 'approved', comment: '<p>草稿回复</p>' };
+  let posted = false;
+  const sorts: string[] = [];
+  await page.route('**/api/comment?path=*', async route => {
+    const args = new URL(route.request().url()).searchParams;
+    const second = args.get('page') === '2';
+    if (args.get('sortBy') === 'like_desc') {
+      sorts.push(args.toString());
+      if (sorts.length === 1) return route.abort();
+    }
+    await route.fulfill({ json: {
+      count: posted ? 12 : 11, totalPages: 2,
+      data: second ? [{ ...root, children: posted ? [reply] : [] }] : [{ ...root, id: 400 }],
+    } });
+  });
+  await page.route('**/api/comment', async route => {
+    const body = route.request().postDataJSON();
+    posted = body.pid === root.id && body.rid === root.id && body.comment === '草稿回复';
+    await route.fulfill({ json: { errno: 0, data: reply } });
+  });
+  await page.goto('/about');
+  const panel = page.locator('#waline');
+  const draft = panel.locator('textarea');
+  await panel.getByRole('button', { name: '下一页' }).click();
+  await panel.locator('[data-comment-id="401"]').getByRole('button', { name: '回复' }).click();
+  await draft.fill('草稿回复');
+  await page.reload();
+  await expect(draft).toHaveValue('草稿回复');
+  await expect(panel.locator('.comment-target')).toContainText('读者');
+  await expect(panel.locator('.comment-pages')).toContainText('2 / 2');
+  await panel.getByLabel('评论昵称').fill('阿林');
+  await panel.getByLabel('评论邮箱').fill('reader@example.org');
+  await panel.getByRole('button', { name: '提交评论' }).click();
+  await expect(panel.locator('[data-comment-id="402"]')).toBeFocused();
+  await expect(panel.locator('.comment-pages')).toContainText('2 / 2');
+  await expect(draft).toHaveValue('');
+  await panel.getByRole('button', { name: '最热' }).click();
+  await panel.getByRole('button', { name: '重试' }).click();
+  await expect(panel.getByRole('button', { name: '最热' })).toHaveAttribute('aria-pressed', 'true');
+  expect(sorts).toHaveLength(2);
+  expect(sorts[1]).toEqual(sorts[0]);
+  await page.reload();
+  await expect(panel.locator('.comment-pages')).toContainText('1 / 2');
+  await expect(draft).toHaveValue('');
+});
+
+test('blocked or timed out comments keep an editable draft without automatic retries', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/post/vanblog-v1-arch');
+  const panel = page.locator('#waline');
+  const draft = panel.locator('textarea');
+  const issue = panel.locator('.comment-submit-issue');
+  const submit = panel.getByRole('button', { name: '提交评论' });
+  const message = '需要保留的原文';
+  await panel.getByLabel('评论昵称').fill('访客');
+  await panel.getByLabel('评论邮箱').fill('reader@example.org');
+  await draft.fill(message);
+  let writes = 0;
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/comment/preview', () => held);
+  await page.route('**/api/comment', route => {
+    if (++writes === 1) return route.fulfill({ json: { errno: 0, data: { status: 'spam' } } });
+    return held;
+  });
+  try {
+    await submit.click();
+    await expect(issue).toContainText('未公开');
+    await expect(draft).toHaveValue(message);
+    await page.reload();
+    await expect(draft).toHaveValue(message);
+    const preview = page.waitForRequest('**/api/comment/preview');
+    await panel.getByRole('button', { name: '预览', exact: true }).click();
+    await preview;
+    await page.clock.fastForward(11_000);
+    await expect(draft).toBeEditable();
+    const post = page.waitForRequest('**/api/comment');
+    await submit.click();
+    await post;
+    await page.clock.fastForward(21_000);
+    await expect(issue).toContainText('避免重复提交');
+    await expect(submit).toBeEnabled();
+    await expect(draft).toBeEditable();
+    await expect(draft).toHaveValue(message);
+    expect(writes).toBe(2);
+  } finally {
+    release();
+  }
+});
+
 test('keeps comment controls and replies usable on narrow screens', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
   const nick = 'reader'.repeat(10);
@@ -211,7 +306,9 @@ test('keeps comment controls and replies usable on narrow screens', async ({ pag
   const submit = panel.getByRole('button', { name: 'Post Comment' });
   await expect(submit).toBeVisible();
   await expect(panel.getByLabel('Comment email')).toHaveAttribute('aria-required', 'true');
-  await expect(panel.locator('.comment-limit')).toHaveText('0/1000');
+  await expect(draft).toHaveValue('你😄好');
+  await expect(panel.locator('.comment-target')).toHaveCount(0);
+  await expect(panel.locator('.comment-limit')).toHaveText('4/1000');
   const preview = panel.getByRole('button', { name: 'Preview', exact: true });
   expect((await preview.boundingBox())!.y).toEqual((await submit.boundingBox())!.y);
   await panel.getByRole('button', { name: 'Sign In / Sign Up' }).click();

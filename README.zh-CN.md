@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://vanblog.mereith.com"><strong>📖 中文文档</strong></a> ·
   <a href="https://vanblog.mereith.com/en/"><strong>🌍 English Docs</strong></a> ·
-  <a href="https://vanblog.mereith.com/marketplace/themes"><strong>🎨 主题市场 (12)</strong></a> ·
+  <a href="https://vanblog.mereith.com/marketplace/themes"><strong>🎨 主题市场 (15)</strong></a> ·
   <a href="https://vanblog.mereith.com/marketplace/plugins"><strong>🧩 插件市场 (12)</strong></a> ·
   <a href="https://blog-demo.mereith.com"><strong>✈️ 在线演示站 (demo / demo)</strong></a> ·
   <a href="https://vanblog.mereith.com/features/agent-skill"><strong>给 AI 安装操作指南</strong></a> ·
@@ -54,11 +54,11 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 1. [体验后台](https://blog-demo.mereith.com/admin/user/login)。账号和密码都是 `demo`。演示站不能发布文章或调用模型。其他访客能看到草稿，请勿填写私人信息。
 2. [搭建自己的博客](https://vanblog.mereith.com/guide/get-started)。新站用一个 Docker 容器就能运行，文章存放在服务器上的 SQLite 文件里。已有的 MongoDB 站点可以沿用原数据库。
-3. [挑一套主题](https://vanblog.mereith.com/marketplace/themes)。12 套主题都能预览浅色和深色效果。更新软件会保留你选的主题。
+3. [挑一套主题](https://vanblog.mereith.com/marketplace/themes)。15 套主题都能预览浅色和深色效果，其中 6 套可以在首页切换文章时播放动效。更新软件会保留你选的主题。
 
 ## 近期变化
 
-**[v2.10.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.10.0)** 在浏览器里预览旧文章，检查重复内容，再把选中的文章存成草稿。 [把旧博客搬到 VanBlog](https://vanblog.mereith.com/blog/vanblog-2-10-0)
+**[v2.11.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.0)** 用同一组文章试试三种读法，选一站、转动唱片，或横滑浏览摄影画廊。 [坐上像素列车读博客](https://vanblog.mereith.com/blog/vanblog-2-11-0)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 
@@ -90,7 +90,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 | --- | --- |
 | ![后台概览，展示示例数据](docs/public/assets/v2/admin-dashboard-light.webp) | ![从设置检查更新和选择下载线路](docs/public/assets/v2/admin-ota-update-light.webp) |
 
-### 主题预览（[浏览全部 12 套](https://vanblog.mereith.com/marketplace/themes)）
+### 主题预览（[浏览全部 15 套](https://vanblog.mereith.com/marketplace/themes)）
 
 | Studio，适合个人博客 | Research Folio，整理项目和研究笔记 |
 | --- | --- |
@@ -149,11 +149,11 @@ npx skills add Mereithhh/vanblog
 
 ## 主题、插件与自定义前端
 
-- **更换外观**。在 `/admin/site/theme` 选择 12 套内置多语言主题之一，或在线自定义 CSS、页头和脚本。每套主题都有独立的页头与导航布局；学术主页可按分类展示论文、项目和研究笔记。新站默认使用 Studio，老站升级保留原来的主题。支持通过 `.vbtheme.json` 在不同站点间导入导出主题。
+- **更换外观**。在 `/admin/site/theme` 选择 15 套内置多语言主题之一，或在线自定义 CSS、页头和脚本。每套主题都有独立的页头与导航布局。学术主页可按分类展示论文、项目和研究笔记。新站默认使用 Studio，老站升级保留原来的主题。支持通过 `.vbtheme.json` 在不同站点间导入导出主题。
 - **增加功能**。在 `/admin/site/plugin` 按需启用阅读进度条、图片灯箱、文章导读卡、IndexNow 推送、定时备份等 12 款内置插件，或编写自定义钩子插件。
 - **保留已有前端**。在 `/admin/site/setting?tab=cms` 开启纯 Headless CMS 模式（或设置 `VAN_BLOG_CMS_ONLY=true`），通过 `/api/public/cms/export` 获取公开内容，用 Webhook 通知外部前端重新构建。
 
-本地开发时，先运行 `pnpm build`，再运行 `pnpm preview:themes`，打开 `dist/vanblog-preview.html` 即可离线对比明暗模式和不同屏幕宽度。安装 Playwright Chromium 后，加上 `--screenshots` 可在 `dist/themes` 生成主题市场预览图。
+本地开发时，先运行 `pnpm build`，再运行 `pnpm preview:themes`，打开 `dist/vanblog-preview.html` 即可离线对比明暗模式和不同屏幕宽度。打开 `dist/vanblog-motion.html` 可直接试用 6 套动态主题。安装 Playwright Chromium 后，加上 `--screenshots` 可在 `dist/themes` 生成主题市场预览图。
 
 ## 用 Docker 部署
 

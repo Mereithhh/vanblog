@@ -1,0 +1,38 @@
+/* Film Arc */
+[data-layout-header="arc"].journal { max-width: 83rem; }
+[data-layout-header="arc"] .motion-layout { gap: 1rem; }
+[data-layout-header="arc"] .motion-directory { width: min(100%,58rem); margin-inline: auto; }
+[data-layout-header="arc"] .motion-selection a { font-family: Georgia,"Songti SC",serif; }
+.film-deck {
+  position: relative; overflow: hidden; isolation: isolate; perspective: 65rem;
+  height: clamp(14rem, 34vw, 25rem); touch-action: pan-y pinch-zoom; user-select: none;
+}
+.film-deck button.motion-print {
+  position: absolute; top: 6%; left: 50%; width: clamp(9rem,21vw,15.5rem); aspect-ratio: .82;
+  display: flex; flex-direction: column; background: #fffcf4; padding: clamp(.45rem,1vw,.85rem);
+  box-shadow: 0 3px 7px #19151524,0 13px 25px #25180d25;
+  transform: translate(calc(-50% + var(--d) * 81%),calc(var(--z) * 6%)) rotate(calc(var(--d) * 8deg)) rotateY(calc(var(--d) * -9deg)) scale(calc(1 - var(--z) * .06));
+  cursor: grab; touch-action: pan-y pinch-zoom; -webkit-user-select: none;
+}
+.film-deck button.motion-print[hidden] { display: none; }
+.motion-print > * { pointer-events: none; }
+.motion-print :is(img,svg) { width: 100%; height: 88%; object-fit: cover; flex: none; }
+.motion-print span { width: 100%; margin-top: auto; color: #332a25; display: flex; align-items: center; gap: .5rem; font: clamp(.56rem,.9vw,.75rem) var(--mono); }
+.motion-print i { flex: 1; height: 3px; background: repeating-linear-gradient(90deg,#a9a197 0 2px,transparent 2px 5px); }
+.film-deck[data-dragging] .motion-print { cursor: grabbing; }
+.motion-journal[data-layout-header="arc"] .motion-number { border-radius: 0; border: 1px solid currentColor; transform: rotate(-5deg); }
+.motion-journal[data-layout-header="arc"] .journal-copy h2 { order: -1; }
+.motion-journal[data-layout-header="arc"] .motion-controls { max-width: 52rem; margin-inline: auto; border: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-journal[data-ready]:not([data-still]) .film-deck:not([data-dragging]) .motion-print { transition: transform .5s cubic-bezier(.18,.72,.24,1); }
+  .motion-journal .film-deck { animation: vb-bob 4s ease-in-out infinite alternate; }
+}
+@keyframes vb-bob { to { transform: translateY(-4px); } }
+@media(min-width: 1024px) {
+  .edition[data-header="arc"][data-home] .edition-row { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  [data-header="arc"][data-home] .edition-identity { grid-column: 1/-1; border: 0; padding: 0; text-align: center; }
+  [data-header="arc"][data-home] .edition-identity p { margin-top: .5rem; }
+  [data-header="arc"][data-home] .edition-brand { font-family: Georgia,"Songti SC",serif; font-weight: 500; }
+  [data-header="arc"][data-home] .edition-inner { border-bottom: 1px solid var(--hair); }
+}

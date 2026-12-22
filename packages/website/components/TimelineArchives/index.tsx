@@ -1,11 +1,16 @@
 import TimeLineItem from "../TimeLineItem";
 import { TimelineYearGroup } from "../../utils/timelineMonths";
 import { Article } from "../../types/article";
+import { useLocale } from "../../utils/localeContext";
+import { archivePostCount } from "../../utils/i18n";
+
+const englishMonth = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 
 export default function TimelineArchives(props: {
   yearGroups: TimelineYearGroup<Article>[];
   openArticleLinksInNewWindow: boolean;
 }) {
+  const { locale } = useLocale();
   if (!props.yearGroups.length) {
     return null;
   }
@@ -37,7 +42,9 @@ export default function TimelineArchives(props: {
               <h2 className="text-xl md:text-2xl font-bold dark:text-dark">
                 {yearGroup.label}
               </h2>
-              <div className="ml-2 text-sm md:text-base text-gray-400 font-normal dark:text-dark-400">{`${yearGroup.articles.length}篇`}</div>
+              <div className="ml-2 text-sm md:text-base text-gray-600 font-normal dark:text-slate-300">
+                {archivePostCount(locale, yearGroup.articles.length)}
+              </div>
             </div>
             <div className="pl-3 md:pl-4 border-l border-gray-200 dark:border-dark-2">
               {yearGroup.months.map((monthGroup) => (
@@ -51,7 +58,10 @@ export default function TimelineArchives(props: {
                     }
                     defaultOpen={true}
                     compact={true}
-                    date={monthGroup.label}
+                    periodKey={monthGroup.key}
+                    date={locale === "en"
+                      ? englishMonth.format(Date.UTC(yearGroup.year, monthGroup.month - 1, 1))
+                      : monthGroup.label}
                     articles={monthGroup.articles}
                   ></TimeLineItem>
                 </div>

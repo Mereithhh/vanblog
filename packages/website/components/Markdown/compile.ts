@@ -7,7 +7,7 @@ import { numberHeadings, parseNavStructure, type NavItem } from "../MarkdownTocB
 import { renderTocLabelHtml, tocLabelNeedsMath } from "../MarkdownTocBar/tocMath";
 import { customCodeBlock } from "./codeBlock";
 import { customContainer } from "./customContainer";
-import { Heading, type RenderedHeading } from "./heading";
+import { Heading, type HeadingOptions, type RenderedHeading } from "./heading";
 import { highlightSsr } from "./highlightSsr";
 import { Img } from "./img";
 import { LinkTarget, type ExcerptLinks } from "./linkTarget";
@@ -21,13 +21,13 @@ export interface Reading {
 }
 
 export function compileMarkdown(
-  source: string, locale: SiteLocale, article?: ExcerptLinks, outline?: RenderedHeading[],
+  source: string, locale: SiteLocale, article?: ExcerptLinks, headings: HeadingOptions = {},
 ): ReaderHtml {
   try {
     const file = getProcessor({
       plugins: [
         rawHTML(), gfm(), highlightSsr(), math(), customContainer(),
-        customCodeBlock(locale), LinkTarget(article), Heading(outline), Img(locale),
+        customCodeBlock(locale), LinkTarget(article), Heading(headings), Img(locale),
       ],
       remarkRehype: { allowDangerousHtml: true },
       sanitize: sanitizeMarkdownSchema,
@@ -36,7 +36,8 @@ export function compileMarkdown(
   } catch {
     // One malformed imported post must not break the whole feed. Never fall
     // back to treating raw Markdown as trusted HTML.
-    if (outline) outline.length = 0;
+    if (headings.outline) headings.outline.length = 0;
+    if (headings.pageHeading) headings.pageHeading.anchor = null;
     const text = String(source || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     return `<pre>${text}</pre>` as ReaderHtml;
   }
@@ -46,7 +47,7 @@ export function compileMarkdown(
 // The compiler runs at static generation, or on demand after a successful unlock.
 export function compileReading(source: string, locale: SiteLocale): Reading {
   const headings: RenderedHeading[] = [];
-  const html = compileMarkdown(source, locale, undefined, headings);
+  const html = compileMarkdown(source, locale, undefined, { outline: headings });
   const toc = numberHeadings(headings);
   // Keep existing public heading IDs. KaTeX expands equations into multiple
   // text nodes, so fetch the unexpanded label only for pages that need it.

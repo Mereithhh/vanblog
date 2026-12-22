@@ -11,13 +11,6 @@ import { Link } from 'react-router-dom';
 const INSTALL_CMD =
   'curl -L https://vanblog.mereith.com/vanblog.sh -o vanblog.sh && chmod +x vanblog.sh && ./vanblog.sh';
 
-const FEATURED_THEMES = [
-  { id: 'vanblog-v2', zh: 'Studio', en: 'Studio' },
-  { id: 'fluid-glass', zh: '流光毛玻璃', en: 'Fluid Glass' },
-  { id: 'research-folio', zh: '学术主页', en: 'Research Folio' },
-  { id: 'terminal-cyber', zh: '终端极客', en: 'Terminal Cyber' },
-];
-
 export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: boolean; toggleDark: () => void }) {
   const [weather,setWeather]=useState<Weather>('clear')
   const changeWeather=()=>setWeather(w=>w==='clear'?'rain':w==='rain'?'snow':'clear')
@@ -26,6 +19,9 @@ export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: bool
   const [stripMode, setStripMode] = useState<boolean>();
   useEffect(() => setStripMode(undefined), [dark]);
   const themeStripDark = stripMode ?? dark;
+  useEffect(() => {
+    if (window.location.hash === '#themes') document.getElementById('themes')?.scrollIntoView();
+  }, []);
   const prefix = isEn ? '/en' : '';
 
   const copyCmd = async () => {
@@ -93,7 +89,7 @@ export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: bool
       id: 'storefront' as const,
       label: isEn ? 'Blog' : '博客前台',
       url: 'blog-demo.mereith.com',
-      src: mode === 'dark' ? '/assets/themes/vanblog-v2-dark.webp' : '/assets/v2/article-reader-light.webp',
+      src: `/assets/themes/vanblog-v2-${mode}.webp`,
       caption: isEn
         ? 'New blogs start with Studio. Updating an existing blog keeps the theme you picked.'
         : '新博客使用 Studio 主题。已经搭好的博客，升级后仍用你选的主题。',
@@ -227,20 +223,20 @@ export function HomePage({ isEn, dark, toggleDark }: { isEn: boolean; dark: bool
           ))}
         </div>
       </section>
-      <section className="studio-section">
+      <section className="studio-section" id="themes">
         <div className="studio-heading">
-          <h2>{isEn ? 'Find a layout for your writing' : '为你的内容挑一套主题'}</h2>
+          <h2>{isEn ? 'Read the same posts in different ways' : '同一组文章，换种读法'}</h2>
           <div className="flex gap-4 items-center flex-wrap">
             <div className="studio-switch">
               <button type="button" aria-pressed={!themeStripDark} onClick={() => setStripMode(false)}><Sun size={16} />{isEn ? 'Light' : '亮色'}</button>
               <button type="button" aria-pressed={themeStripDark} onClick={() => setStripMode(true)}><Moon size={16} />{isEn ? 'Dark' : '暗色'}</button>
             </div>
             <Link to={prefix + '/marketplace/themes'} className="studio-text-link">
-              {isEn ? 'All 12 themes' : '全部 12 套主题'} <ArrowRight size={16} />
+              {isEn ? `All ${__THEME_SHOWCASE__.count} themes` : `全部 ${__THEME_SHOWCASE__.count} 套主题`} <ArrowRight size={16} />
             </Link>
           </div>
         </div>
-        <ThemeDeck themes={FEATURED_THEMES} isEn={isEn} dark={themeStripDark} />
+        <ThemeDeck isEn={isEn} dark={themeStripDark} />
       </section>
 
       <div className="studio-install">

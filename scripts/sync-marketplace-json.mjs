@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { showcaseOrder } from './theme-order.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -29,7 +30,7 @@ const themesPayload = {
   homepage: 'https://vanblog.mereith.com/marketplace/themes',
   updatedAt,
   count: BUILTIN_THEMES.length,
-  themes: BUILTIN_THEMES.map((t) => ({
+  themes: showcaseOrder(BUILTIN_THEMES, t => t.themeId).map((t) => ({
     themeId: t.themeId,
     name: t.name,
     version: t.version,

@@ -1,0 +1,20 @@
+/* Paper Harbor */
+.paper-bay {
+  display: block; width: 100%; overflow: hidden;
+  --sky: #8accca; --horizon: #ffefbb; --sun: #ffad5d; --sea: #389a9e;
+}
+.dark .paper-bay { --sky: #0a2943; --horizon: #8ba5b7; --sea: #146174; --sun: #fff5cc; }
+.dark .bay-cloud { opacity: .25; }
+.dark .bay-gulls { stroke: #fff4ce; }
+.paper-bay { border-radius: 46% 46% .25rem .25rem / 13% 13% .25rem .25rem; }
+.bay-boat { transform: translateX(calc(720px * var(--progress))); }
+.motion-journal[data-layout-header="harbor"] .motion-number { border-radius: 50% 50% 8% 8%; }
+.motion-journal[data-layout-header="harbor"] .journal-copy h2 { font-size: clamp(1.35rem,2vw,1.7rem); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-journal .bay-gulls, .motion-journal .bay-cloud { animation: vb-drift 12s ease-in-out infinite alternate; }
+  .motion-journal .bay-bob { animation: vb-bob 3s ease-in-out infinite alternate; }
+  .motion-journal .beacon { transform-origin: 0 13px; animation: vb-beam 7s ease-in-out infinite alternate; }
+}
+@keyframes vb-beam { to { transform: rotate(-14deg); opacity: .07; } }
+@keyframes vb-drift { to { transform: translateX(-26px); } }

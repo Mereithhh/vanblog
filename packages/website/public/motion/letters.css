@@ -1,0 +1,74 @@
+/* A date-ordered mailbox and an open letter. */
+[data-layout-header="letters"] .motion-layout { gap: clamp(1rem,4vw,4.25rem); }
+[data-layout-header="letters"] .motion-stage { align-self: start; }
+.mail-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.mail-heading strong { font: 600 1.35rem Georgia,"Songti SC",serif; letter-spacing: .06em; }
+.postcard-art { width: 8.25rem; color: #327189; }
+.dark .postcard-art { color: #8bb9c7; }
+.mail-index { max-height: 25rem; overflow: auto; scrollbar-width: thin; }
+.mail-index button {
+  display: grid; width: 100%; padding: .9rem .85rem; text-align: left; gap: .25rem;
+  border-bottom: 1px solid var(--line); grid-template-columns: minmax(0,1fr);
+}
+.mail-index button[aria-pressed=true] {
+  color: var(--tint); box-shadow: inset 3px 0 var(--tint);
+  background: color-mix(in srgb, var(--tint) 7%, transparent);
+}
+.motion-journal .mail-index button:focus-visible { outline-offset: -3px; }
+.mail-index time { font: .78rem/1.3 var(--mono); color: var(--muted); }
+.mail-index span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-weight: 600; }
+[data-layout-header="letters"] .motion-controls { border-bottom: 0; }
+[data-layout-header="letters"] .motion-selection a { display: none; }
+[data-layout-header="letters"] .motion-selection output { display: block; }
+[data-layout-header="letters"][data-ready] article:not([data-current]) { display: none; }
+[data-layout-header="letters"] .motion-posts { perspective: 85rem; }
+[data-layout-header="letters"] article.journal-entry {
+  position: relative; min-height: min(34rem,70vh); margin-block: 1rem 2rem;
+  background: linear-gradient(165deg,#fffdf5, #fffaf0 60%,#faf0dc);
+  padding: 4.2rem clamp(1.6rem,5vw,4.2rem) 2.9rem;
+  border: 1px solid #84644440; transform-origin: left;
+  box-shadow: -3px 4px #e4dac8, -6px 7px #fff9e8, 0 24px 45px -14px #54371635;
+}
+.dark [data-layout-header="letters"] article.journal-entry {
+  background: linear-gradient(165deg,#383632,#252421); box-shadow: -3px 4px #48433e,-6px 7px #24211d,0 12px 25px #0003;
+}
+.mail-stamp {
+  position: absolute; top: 1.6rem; right: 7%; display: grid; place-items: center;
+  width: 3.6rem; aspect-ratio: 1; border-radius: 50%; font: bold 1.15rem var(--mono);
+  color: var(--tint); border: 4px double; outline: 2px dotted; outline-offset: 3px;
+  transform: rotate(14deg); opacity: .78;
+}
+.mail-stamp::before {
+  content: ""; position: absolute; right: 75%; width: 130%; height: 1.2rem;
+  background: repeating-linear-gradient(currentColor 0 1px,transparent 1px 6px); opacity: .65;
+}
+[data-layout-header="letters"] .journal-meta { padding-right: 6.5rem; }
+[data-layout-header="letters"] .journal-copy h2 { margin: 2.3rem 0 1rem; font-size: clamp(1.45rem,2.3vw,2rem); }
+[data-layout-header="letters"] .journal-copy p {
+  font-family: Georgia,"Songti SC",STSong,serif; font-size: 1.1rem; width: 100%; color: inherit;
+  line-height: 2.1; min-height: 8.4em;
+  background: repeating-linear-gradient(transparent 0 calc(2.1em - 1px),var(--line) calc(2.1em - 1px) 2.1em);
+}
+[data-layout-header="letters"] .motion-read { margin: 1.6rem 0 0 auto; }
+@media(min-width: 850px) {
+  [data-layout-header="letters"] .motion-layout { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+}
+@media(max-width: 849px) {
+  .mail-heading { height: 4.5rem; }
+  .postcard-art { width: 6.5rem; }
+  .mail-index { display: flex; }
+  .mail-index button { flex: 0 0 10rem; padding: .6rem; }
+  [data-layout-header="letters"] article.journal-entry { margin-top: 0; padding-top: 2rem; }
+  [data-layout-header="letters"] .journal-meta { padding-right: 5.5rem; }
+  .mail-stamp { width: 2.8rem; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .motion-journal .mail-plane { animation: vb-flight 8s ease-in-out infinite; }
+  [data-layout-header="letters"][data-ready]:not([data-still]) [data-current] { animation: mail-open .6s ease-out; }
+  [data-ready]:not([data-still])[data-side="0"] .mail-note { animation: vb-unfold 1s ease both; }
+  [data-ready]:not([data-still])[data-side="1"] .mail-note { animation: vb-unfold-next 1s ease both; }
+}
+@keyframes mail-open { from { transform: rotateY(-38deg) translateX(-2%); opacity: 0; } }
+@keyframes vb-flight { 50% { transform: translate(29px,9px) rotate(-6deg); } }
+@keyframes vb-unfold { 0% { transform: translateY(42px); } 65% { transform: translateY(-23px); } }
+@keyframes vb-unfold-next { 0% { transform: translateY(42px); } 65% { transform: translateY(-23px); } }

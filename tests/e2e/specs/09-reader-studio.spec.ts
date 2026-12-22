@@ -5,7 +5,7 @@ import { getAdminToken } from './auth-helper';
 
 const themes = JSON.parse(
   readFileSync(path.resolve(__dirname, '../../../docs/public/marketplace/themes.json'), 'utf8'),
-).themes as { themeId: string; manifest: { layout: { header: string } } }[];
+).themes as { themeId: string; manifest: { layout: { header: string; shell: string } } }[];
 const sizes = [
   { width: 360, height: 800 },
   { width: 820, height: 1180 },
@@ -35,6 +35,10 @@ async function activate(request: APIRequestContext, token: string, id: string) {
 
 test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () => {
   test.beforeAll(async ({ request }) => {
+    // Playwright starts a new worker after a failed test, while SQLite stays alive.
+    const existing = await request.get('/api/public/search', { params: { value: 'C++' } });
+    const results = (await existing.json()).data.data as { pathname: string }[];
+    if (results.some(article => article.pathname === slug)) return;
     const token = await getAdminToken(request);
     const res = await request.post('/api/admin/article', {
       headers: { token },
@@ -137,7 +141,41 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await checkWidth(page);
   });
 
-  test('collapsed archive years exclude article links from keyboard navigation', async ({ page }) => {
+  test('missing posts, tags and invalid pages return 404, and search matches partial tags', async ({ request }) => {
+    for (const route of ['/post/not-a-real-post', '/tag/not-a-real-tag', '/page/1a', '/page/999999']) {
+      expect((await request.get(route)).status(), route).toBe(404);
+    }
+    const result = await request.get('/api/public/search', { params: { value: '++' } });
+    expect((await result.json()).data.data).toContainEqual(expect.objectContaining({ pathname: slug }));
+  });
+
+  test('hiding views applies to the feed and reader while comments still link to the list', async ({ page, request }) => {
+    const token = await getAdminToken(request);
+    const headers = { token };
+    const route = '/api/admin/meta/site';
+    const original = (await (await request.get(route, { headers })).json()).data;
+    const setViews = async (showViewCount: string) => {
+      const saved = await request.put(route, { headers, data: { ...original, showViewCount } });
+      expect(saved.ok()).toBeTruthy();
+      await activate(request, token, 'vanblog-v2');
+    };
+    try {
+      await setViews('false');
+      await page.goto('/');
+      await expect(page.locator('.journal-entry [data-article-viewer]')).toHaveCount(0);
+      const link = page.locator(`a[href="${postUrl}#vanblog-comment-list"]`);
+      await expect(link).toBeVisible();
+      await page.goto(postUrl + '#vanblog-comment-list');
+      await expect(page.locator('#vanblog-comment-list')).toBeInViewport();
+      await expect(page.locator('[data-article-viewer]')).toHaveCount(0);
+    } finally {
+      await setViews(original.showViewCount ?? 'true');
+    }
+  });
+
+  test('collapsed archive years exclude article links from keyboard navigation', async ({ page, request }) => {
+    const refresh = await request.get('/api/revalidate', { params: { path: '/timeline' } });
+    expect(refresh.ok()).toBeTruthy();
     await page.goto('/timeline');
     await expect(page.locator('#nav button[aria-label="切换主题"]')).toBeVisible();
     const year = page.locator('button[aria-controls^="timeline-articles-"]').first();
@@ -153,6 +191,53 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await expect(panel.locator('a').first()).toBeFocused();
   });
 
+  test('wrapped archive titles fit on phones and English counts follow the month', async ({ page, request }) => {
+    const refresh = await request.get('/api/revalidate', { params: { path: '/timeline' } });
+    expect(refresh.ok()).toBeTruthy();
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.addInitScript(() => localStorage.setItem('vanblog_site_locale', 'en'));
+    await page.goto('/timeline');
+    await expect(page).toHaveTitle(/Archives/);
+    await expect(page.locator('main')).not.toContainText(/\b1 (categories|posts|tags|words)\b/i);
+    const link = page.locator('[data-timeline-month] a[href="' + postUrl + '"]').first();
+    await expect(link).toBeVisible();
+    const group = page.locator('[data-timeline-month]').filter({ has: page.locator('a[href="' + postUrl + '"]') });
+    await expect(group.locator('button')).toContainText(/\w+\s*\d+ posts?/);
+    await expect(group.locator('button')).not.toContainText(/[篇月]/);
+    for (const width of [320, 390, 820]) {
+      await page.setViewportSize({ width, height: 740 });
+      const clipped = await group.locator('a').evaluateAll(links => links.filter(link =>
+        link.getBoundingClientRect().bottom > link.closest('[id^="timeline-articles-"]')!.getBoundingClientRect().bottom + 1
+      ).length);
+      expect(clipped).toBe(0);
+      await checkWidth(page);
+    }
+  });
+
+  test('copies clean article URLs and offers a separate link only for a heading', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(postUrl + '?ref=test#开始');
+    const bar = page.locator('.vanblog-share-bar');
+    const section = bar.getByRole('button', { name: '复制章节链接' });
+    await expect(section).toBeVisible();
+    // Capture the selected text without writing the system clipboard.
+    await page.evaluate(() => {
+      (window as any).copied = [];
+      document.execCommand = action => {
+        if (action === 'copy') (window as any).copied.push(window.getSelection()?.toString());
+        return true;
+      };
+    });
+    await page.locator('.article-credit button').click();
+    await bar.getByRole('button', { name: '复制链接', exact: true }).click();
+    await section.click();
+    const url = new URL(postUrl, page.url()).href;
+    expect(await page.evaluate(() => (window as any).copied)).toEqual([url, url, url + '#' + encodeURIComponent('开始')]);
+    await page.evaluate(() => { location.hash = 'vanblog-comment-list'; });
+    await expect(section).toHaveCount(0);
+    await checkWidth(page);
+  });
+
   test('literal search and narrow landscape results, with recovery after a failed request', async ({ page, request }) => {
     await activate(request, await getAdminToken(request), 'vanblog-v2');
     await page.setViewportSize({ width: 667, height: 320 });
@@ -164,6 +249,7 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     await input.fill('C++');
     await page.getByRole('button', { name: '重试' }).click();
     await expect(page.getByRole('dialog').locator('a[href="' + postUrl + '"]')).toBeVisible();
+    await expect(page.getByRole('dialog').locator('a[href="' + postUrl + '"] mark')).toHaveText('C++');
     await page.route('**/api/public/search?*', route => route.fulfill({
       json: { data: { data: Array.from({ length: 20 }, (_, id) => ({
         id, title: '日记 ' + id, createdAt: '2026-01-01',
@@ -171,7 +257,11 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
     }));
     await input.fill('日记');
     await expect(page.getByRole('dialog').locator('a')).toHaveCount(20);
+    await expect(page.getByRole('dialog').locator('a mark')).toHaveCount(20);
     await expect(input).toBeInViewport({ ratio: 1 });
+    await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click();
+    await expect(opener).toBeFocused();
+    await opener.click();
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   });
@@ -191,6 +281,75 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
           await expect(page.locator('main[data-vanblog-theme]')).toHaveAttribute('data-vanblog-theme', themeId);
           const header = page.locator('#nav');
           await expect(header).toHaveAttribute('data-header', manifest.layout.header);
+          if (manifest.layout.shell === 'motion' && url === '/' && mode === 'light') {
+            const journal = page.locator('.motion-journal[data-ready]');
+            const stage = journal.locator('.motion-stage');
+            const control = stage.locator('[data-toggle-motion]');
+            const next = stage.locator('[data-step="1"]');
+            const second = journal.locator('article h2 a').nth(1);
+            await expect(journal).toHaveAttribute('data-index', '0');
+            await expect(stage.locator('.motion-controls')).toHaveCSS('display', 'flex');
+            const running = () => stage.evaluate(el => el.getAnimations({ subtree: true })
+              .filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length);
+            await expect.poll(running).toBeGreaterThan(0);
+            await next.click();
+            await expect(journal).toHaveAttribute('data-index', '1');
+            await expect(stage.locator('.motion-title')).toHaveAttribute('href', (await second.getAttribute('href'))!);
+            await next.press('ArrowLeft');
+            await expect(journal).toHaveAttribute('data-index', '0');
+            if (themeId === 'film-arc') {
+              const deck = await stage.locator('.film-deck').boundingBox();
+              const mid = deck!.x + deck!.width / 2;
+              await page.mouse.move(mid, deck!.y + 100);
+              await page.mouse.down();
+              await page.mouse.move(mid - 85, deck!.y + 100, { steps: 10 });
+              await page.mouse.up();
+              await expect(journal).toHaveAttribute('data-index', '1');
+            }
+            if (themeId === 'star-atlas') {
+              await stage.locator('.atlas-point').nth(1).click();
+              await expect(journal).toHaveAttribute('data-index', '1');
+              await expect(stage.locator('.atlas-point small').nth(1)).toHaveText(await second.textContent() || '');
+            }
+            if (themeId === 'pixel-transit') {
+              const line = stage.getByRole('slider');
+              await line.press('ArrowRight');
+              await expect(journal.locator('.ticket-stub:visible')).toHaveText('02');
+              await expect(line).toHaveValue('1');
+              const city = (await stage.locator('.pixel-city').boundingBox())!;
+              await page.mouse.click(city.x + 5, city.y + 25);
+              await expect(line).toHaveValue('0');
+            }
+            if (themeId === 'airmail') {
+              await stage.locator('.mail-index button').nth(1).click();
+              await expect(journal.locator('article:visible')).toHaveCount(1);
+              await expect(second).toBeVisible();
+              await stage.locator('.mail-index button').nth(1).press('Home');
+              await expect(stage.locator('.mail-index button').first()).toBeFocused();
+              await expect(journal.locator('.mail-stamp:visible')).toHaveText('01');
+            }
+            if (themeId === 'vinyl-room') {
+              const disc = (await stage.locator('.record-disc').boundingBox())!;
+              const radius = disc.width / 2;
+              await page.mouse.move(disc.x + radius, disc.y + radius * .28);
+              await page.mouse.down();
+              await page.mouse.move(disc.x + radius * 1.72, disc.y + radius, { steps: 10 });
+              await page.mouse.up();
+              await expect(journal).toHaveAttribute('data-index', '1');
+            }
+            await control.click();
+            await expect(control).toHaveAttribute('aria-pressed', 'true');
+            await expect.poll(running).toBe(0);
+            await control.click();
+            await expect.poll(running).toBeGreaterThan(0);
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await expect(control).toBeHidden();
+            await expect.poll(running).toBe(0);
+            await next.press('Home');
+            await next.press('ArrowRight');
+            await expect(journal).toHaveAttribute('data-index', '1');
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+          }
           if (themeId === 'research-folio' && url === '/') {
             await expect(page.locator('.research-bio h1')).toBeVisible();
             await expect(page.locator('[data-section="researchNotes"]')).toBeVisible();
@@ -230,7 +389,17 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
             await expect(header.locator('button[aria-label="搜索"]')).toBeVisible();
             if (url === '/') {
               if (themeId !== 'default') {
-                await expect(page.locator('.journal-entry').first()).toBeVisible();
+                const index = page.locator('.motion-directory');
+                if (await index.count()) {
+                  await expect(page.locator('.motion-selection .motion-title')).toBeVisible();
+                  await index.locator('summary').click();
+                  await expect(index.locator('.journal-entry').first()).toBeVisible();
+                  await index.locator('summary').click();
+                } else if (manifest.layout.shell === 'motion') {
+                  await expect(page.locator('.journal-entry[data-current] h2 a')).toBeVisible();
+                } else {
+                  await expect(page.locator('.journal-entry').first()).toBeVisible();
+                }
                 await expect(page.locator('.journal')).not.toContainText(/:::info|<br\//);
               }
               if (themeId === 'vanblog-v2') {
@@ -296,6 +465,56 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
       expect(errors).toEqual([]);
     });
   }
+
+  test('Photo Journal browses public photos and keeps the text index when images fail', async ({ page, request }) => {
+    const token = await getAdminToken(request);
+    const headers = { token };
+    const ids: number[] = [];
+    const pictures = ['rain', 'ride', 'broken', 'private'];
+    const loaded: string[] = [];
+    await page.route('**/photo-test/*.webp', route => {
+      const file = route.request().url().split('/').pop()!;
+      loaded.push(file);
+      if (file === 'broken.webp' || file === 'private.webp') return route.fulfill({ status: 404, body: '' });
+      return route.fulfill({ path: path.resolve(__dirname, '../../../scripts/fixtures/photo-journal', file) });
+    });
+    try {
+      for (const picture of pictures) {
+        const response = await request.post('/api/admin/article', { headers, data: {
+          title: '影记 ' + picture, pathname: 'journal-' + picture, category: '技术分享',
+          cover: '/photo-test/' + picture + '.webp', content: '影像摘要\n\n## 拍摄笔记\n\n正文',
+          ...(picture === 'private' ? { private: true, password: 'preview-test' } : {}),
+        } });
+        const id = (await response.json()).data?.id;
+        expect(id).toBeTruthy();
+        ids.push(id);
+      }
+      await activate(request, token, 'photo-journal');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      const stage = page.locator('.photo-stage[data-ready]');
+      await expect(stage.locator('figure:visible')).toHaveCount(2);
+      expect(loaded).not.toContain('private.webp');
+      await expect(page.locator('.photo-index')).toContainText('影记 broken');
+      await expect(stage.locator('output')).toHaveText('01 / 02');
+      await stage.locator('.photo-strip').press('ArrowRight');
+      await expect(stage.locator('output')).toHaveText('02 / 02');
+      await stage.locator('.photo-expand').click();
+      await expect(stage.locator('dialog img')).toHaveCSS('object-fit', 'contain');
+      await page.keyboard.press('Escape');
+      await checkWidth(page);
+      const row = page.locator('.photo-index article').filter({ hasText: '影记 ride' });
+      await row.locator('summary').click();
+      await expect(row.locator('p')).toContainText('影像摘要');
+      await row.locator('h3 a').click();
+      await expect(page.locator('.reader-title')).toHaveText('影记 ride');
+      await expect(page.locator('[data-article-cover] img')).toHaveCSS('object-fit', 'contain');
+    } finally {
+      for (const id of ids) await request.delete('/api/admin/article/' + id, { headers });
+      await activate(request, token, 'vanblog-v2');
+    }
+  });
 
   test('Mobile drawers dismiss and follow a deep section without losing the reading position', async ({ page, request }) => {
     await activate(request, await getAdminToken(request), 'vanblog-v2');

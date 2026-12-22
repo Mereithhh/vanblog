@@ -3,7 +3,7 @@ import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nes
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { ApiToken } from 'src/provider/swagger/token';
-import { BUILTIN_THEMES, ThemeProvider } from 'src/provider/theme/theme.provider';
+import { THEME_SEEDS, ThemeProvider } from 'src/provider/theme/theme.provider';
 
 @ApiTags('theme')
 @Controller('/api/public/theme')
@@ -30,7 +30,7 @@ export class AdminThemeController {
     const data = themes.map((theme) => ({
       ...(typeof theme.toObject === 'function' ? theme.toObject() : theme),
       defaults: theme.builtin
-        ? BUILTIN_THEMES.find((seed) => seed.themeId === theme.themeId)?.config
+        ? THEME_SEEDS.find((seed) => seed.themeId === theme.themeId)?.config
         : undefined,
     }));
     return { statusCode: 200, data };

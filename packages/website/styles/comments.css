@@ -184,6 +184,15 @@
 }
 .comment-sort button[aria-pressed=true] { border-color: currentColor; font-weight: 600; }
 .comment-notice { padding: 1.5rem 1rem; text-align: center; color: var(--muted); }
+.comment-submit-issue {
+  text-wrap: balance;
+  border-radius: 0 0 .65rem .65rem;
+  padding: .65rem .875rem;
+  border-inline-start: 3px solid #d97706;
+  color: var(--ink);
+  background: color-mix(in srgb, #f59e0b 10%, var(--paper));
+  line-height: 1.6;
+}
 .comment-thread { padding-top: 1.25rem; }
 .comment-thread + .comment-thread { margin-top: 1rem; border-top: 1px solid var(--line); }
 .comment-message {
@@ -191,6 +200,11 @@
   grid-template-columns: 2.5rem minmax(0, 1fr);
   column-gap: .875rem;
   row-gap: .25rem;
+}
+.comment-message:focus {
+  outline: 1px solid var(--action);
+  outline-offset: 4px;
+  border-radius: .35rem;
 }
 .comment-message > :not(.comment-avatar) { grid-column: 2; min-width: 0; }
 .comment-avatar {

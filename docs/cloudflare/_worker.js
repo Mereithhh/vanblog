@@ -16,6 +16,9 @@ const CORS = {
 };
 const RELEASES = 'https://github.com/Mereithhh/vanblog/releases';
 const OTA_PACKAGE = /^\/ota\/vanblog-ota-(v[0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz$/;
+// Pages can redirect a .html file to its extensionless URL. Only these embeds
+// may return HTML under /assets/; a missing image must still be a real 404.
+const THEME_PREVIEW = /^\/assets\/themes\/(?:pixel-transit|vinyl-room|photo-journal|paper-harbor|star-atlas|film-arc|airmail)(?:\.html)?$/;
 const MARKETPLACE_JSON = new Set(['/marketplace/themes.json', '/marketplace/plugins.json']);
 
 function redirect(location) {
@@ -33,6 +36,7 @@ function policyFor(path) {
   if (path === '/build-meta.json') return { headers: NO_STORE, fileOnly: true };
   if (MARKETPLACE_JSON.has(path)) return { headers: { ...CORS, ...SHORT }, fileOnly: true };
   if (path.startsWith('/marketplace/')) return { headers: { ...CORS, ...NO_STORE }, fileOnly: false };
+  if (THEME_PREVIEW.test(path)) return { headers: SHORT, fileOnly: false };
   if (path.startsWith('/assets/v2/') || path.startsWith('/assets/themes/')) return { headers: SHORT, fileOnly: true };
   if (path.startsWith('/assets/')) return { headers: IMMUTABLE, fileOnly: true };
   return { headers: { ...NO_STORE, Expires: '0' }, fileOnly: false };

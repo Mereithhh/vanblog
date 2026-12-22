@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Maximize2, Minimize2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { coast } from './coast';
-import { sample, nightSample } from './WritingDemo';
+import { hasThemePreview, previewLabel, themeImageUrl, themePreviewUrl } from '../lib/themePreview';
 import './journey.css';
 import { Ticket } from './Ticket';
 import { sky, cat, type Weather } from './sky';
@@ -61,6 +61,7 @@ export function StudioFrame({
             key={tab.id}
             src={tab.src + '?v=' + __VANBLOG_VERSION__}
             alt={tab.label}
+            width={1440} height={900}
             loading="lazy"
           />
         </a>
@@ -71,11 +72,9 @@ export function StudioFrame({
 
 function Scene({
   dark,
-  stop = false,
   weather = 'clear',
 }: {
   dark: boolean;
-  stop?: boolean;
   weather?: Weather;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -84,10 +83,6 @@ function Scene({
       ctx = el.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    if (!stop) {
-      coast(ctx, 3.05, 0, dark);
-      return;
-    }
     let frame = 0,
       start = 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -112,69 +107,68 @@ function Scene({
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [dark, stop, weather]);
+  }, [dark, weather]);
   return <canvas aria-hidden="true" ref={canvas} width={1440} height={840} />;
 }
 
-type Theme = { id: string; zh: string; en: string };
-export function ThemeDeck({
-  themes,
-  isEn,
-  dark,
-}: {
-  themes: Theme[];
-  isEn: boolean;
-  dark: boolean;
-}) {
+const themes = __THEME_SHOWCASE__.featured;
+const gestures: Record<string, [string, string]> = {
+  'pixel-transit': ['拖动列车，看看下一站', 'Drag the train to another stop'],
+  'vinyl-room': ['转动唱片切换曲目', 'Spin the record to change tracks'],
+  'photo-journal': ['左右滑动照片，点右上角放大', 'Swipe through the photos or expand one'],
+  'paper-harbor': ['点文章编号，让帆船靠岸', 'Pick a post number to move the boat'],
+  'star-atlas': ['点星星，沿星座读文章', 'Pick a star to explore a post'],
+  'film-arc': ['左右拖动底片', 'Drag the prints to browse'],
+  airmail: ['从收件箱里拆一封信', 'Open a letter from the inbox'],
+};
+
+export function ThemeDeck({ isEn, dark }: { isEn: boolean; dark: boolean }) {
   const [index, setIndex] = useState(0);
   const theme = themes[index];
   const language = isEn ? 'en' : 'zh';
-  const text = (dark ? nightSample : sample)[language];
+  const mode = dark ? 'dark' : 'light';
+  const image = themeImageUrl(theme.id, mode);
+  const preview = hasThemePreview ? themePreviewUrl(theme.id, isEn, dark) : image;
+  const hint = hasThemePreview && gestures[theme.id]?.[isEn ? 1 : 0];
+  const [loaded, setLoaded] = useState('');
+  const embed = `/assets/themes/${theme.id}.html?v=${__VANBLOG_VERSION__}&mode=${mode}&lang=${language}`;
+
   return (
     <div className="theme-deck">
       <div className="theme-choices" role="group" aria-label={isEn ? 'Choose a theme' : '挑选主题'}>
         {themes.map((item, i) => (
-          <button key={item.id} aria-pressed={i === index} onClick={() => setIndex(i)}>
-            <img
-              loading="lazy"
-              alt=""
-              src={
-                '/assets/themes/' +
-                item.id +
-                '-' +
-                (dark ? 'dark' : 'light') +
-                '.webp?v=' +
-                __VANBLOG_VERSION__
-              }
-            />
-            <span>{item[language]}</span>
-            {i === index && <Check size={16} />}
+          <button key={item.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
+            <img loading="lazy" alt="" src={themeImageUrl(item.id, mode)} />
+            <span>{item.shell === 'studio' ? 'Studio' : item[language]}</span>
+            {i === index && <Check size={16} aria-hidden="true" />}
           </button>
         ))}
       </div>
-      <div className="theme-proof" data-look={theme.id} data-night={dark}>
-        <div className="proof-top">
-          <span>
-            {isEn ? 'Sample layout' : '排版示例'} · {theme[language]}
-          </span>
-          <Link to={(isEn ? '/en' : '') + '/marketplace/themes?preview=' + theme.id}>
-            {isEn ? 'Full theme' : '完整主题'}
-            <ArrowUpRight size={14} />
-          </Link>
+      <figure className="theme-proof">
+        <div className="theme-stage" data-live={hint ? true : undefined}>
+          <a href={preview} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+            <img key={image} src={image} loading="lazy" width="1440" height="900" alt="" />
+          </a>
+          {hint && (
+            <iframe
+              key={embed} src={embed} title={theme[language] + ' · ' + hint}
+              data-loaded={loaded === embed}
+              onLoad={event => {
+                if (event.currentTarget.contentDocument?.documentElement.dataset.showcase === theme.id) setLoaded(embed);
+              }}
+            />
+          )}
         </div>
-        <article key={theme.id + language} aria-live="polite">
-          <div className="proof-cover">
-            <Scene dark={dark} />
-          </div>
-          <div className="proof-copy">
-            <small>{index === 3 ? '~/posts/coast.md' : isEn ? 'Travel notes' : '旅行随笔'}</small>
-            <h3>{text.title}</h3>
-            <p>
-              {text.opening} {text.shorter}
-            </p>
-          </div>
-        </article>
-      </div>
+        <figcaption aria-live="polite">
+          <Link to={(isEn ? '/en' : '') + '/marketplace/themes?preview=' + theme.id}>
+            {theme[language]} · {isEn ? 'Compare' : '明暗对比'}
+          </Link>
+          {hint && loaded === embed && <span>{hint}</span>}
+          <a href={preview} target="_blank" rel="noopener noreferrer" className="studio-text-link">
+            {previewLabel(hint ? undefined : theme.shell, isEn)} <ArrowUpRight size={16} />
+          </a>
+        </figcaption>
+      </figure>
     </div>
   );
 }
@@ -216,7 +210,7 @@ export function LastStop({
         <Ticket {...{ dark, isEn, weather, boarded }} />
       </div>
       <aside className="station">
-        <Scene dark={dark} stop weather={weather} />
+        <Scene dark={dark} weather={weather} />
         <button
           type="button"
           className="station-cat"

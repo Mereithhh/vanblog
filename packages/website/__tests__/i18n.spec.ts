@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { resolveLocale, t, tf, translateMenuName, SUPPORTED_LOCALES } from "../utils/i18n";
+import { archiveSummary, resolveLocale, t, tf, translateMenuName, SUPPORTED_LOCALES } from "../utils/i18n";
 
 describe("website i18n", () => {
+  it("formats summary counts in full archives and individual categories", () => {
+    const counts = { categories: 1, posts: 2, tags: 0, words: 1 };
+    expect(archiveSummary("en", counts)).toBe("1 category · 2 posts · 0 tags · 1 word");
+    expect(archiveSummary("en", { posts: 1, words: 90 })).toBe("1 post · 90 words");
+    expect(archiveSummary("zh-TW", counts)).toBe("1 分類 · 2 篇文章 · 0 標籤 · 1 字");
+    expect(archiveSummary("zh-CN", { posts: 2, words: 90 })).toBe("2 篇 · 90 字");
+  });
+
   it("defaults to zh-CN and resolves en/zh-TW variants", () => {
     expect(resolveLocale(undefined)).toBe("zh-CN");
     expect(resolveLocale("")).toBe("zh-CN");

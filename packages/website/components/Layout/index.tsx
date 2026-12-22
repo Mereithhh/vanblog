@@ -6,7 +6,7 @@ import NavBar from "../NavBar";
 import { useEffect, useRef, useState } from "react";
 import BaiduAnalysis from "../BaiduAnalysis";
 import GaAnalysis from "../gaAnalysis";
-import { LayoutProps } from "../../utils/getLayoutProps";
+import { motionHeader, type LayoutProps } from "../../utils/getLayoutProps";
 import { RealThemeType, ThemeContext } from "../../utils/themeContext";
 import { LocaleProvider, useLocale } from "../../utils/localeContext";
 import { buildWebsiteJsonLd } from "../../utils/websiteJsonLd";
@@ -158,6 +158,18 @@ export default function (props: {
     <LocaleProvider defaultLocale={props.option.siteLanguage}>
       <WebMcpBridge setTheme={setTheme} />
       <Head>
+        {(props.option.activeThemeLayout?.shell === "studio" || props.option.activeThemeId === "vanblog-v2") && (
+          <link rel="stylesheet" href="/studio.css" />
+        )}
+        {props.option.activeThemeLayout?.shell === "gallery" && (
+          <link rel="stylesheet" href="/gallery.css" />
+        )}
+        {props.option.activeThemeLayout?.shell === "motion" && (
+          <link rel="stylesheet" href="/motion.css" />
+        )}
+        {props.journalHome && props.option.activeThemeLayout?.shell === "motion" && (
+          <link rel="stylesheet" href={"/motion/" + motionHeader(props.option.activeThemeLayout.header) + ".css"} />
+        )}
         <title>{props.title}</title>
         {/* The original demo stored its v1 welcome overlay in custom layout data. */}
         {props.option.demo && <style>{`#vb-demo-v1-ov { display: none !important; }`}</style>}

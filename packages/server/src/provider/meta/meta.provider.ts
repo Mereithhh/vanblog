@@ -25,7 +25,9 @@ import { ViewerProvider } from '../viewer/viewer.provider';
 @Injectable()
 export class MetaProvider {
   logger = new Logger(MetaProvider.name);
-  timer = null;
+  private wordTimer?: ReturnType<typeof setTimeout>;
+  private pendingWords?: string;
+  private countingWords?: Promise<void>;
   constructor(
     @InjectModel('Meta')
     private metaModel: Model<MetaDocument>,
@@ -37,12 +39,33 @@ export class MetaProvider {
   ) {}
 
   async updateTotalWords(reason: string) {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(async () => {
-      const total = await this.articleProvider.countTotalWords();
-      await this.update({ totalWordCount: total });
-      this.logger.log(`${reason}触发更新字数缓存：当前文章总字数: ${total}`);
-    }, 1000 * 30);
+    this.pendingWords = reason;
+    if (this.wordTimer) clearTimeout(this.wordTimer);
+    // CMS-only instances may not have a reader requesting the new total.
+    this.wordTimer = setTimeout(() => {
+      this.refreshWords().catch((err) => this.logger.warn(`字数统计失败：${err.message}`));
+    }, 30_000);
+  }
+
+  private async refreshWords() {
+    // All concurrent page builds share the scan. If a write lands during
+    // counting, finish one more pass before returning a total to the reader.
+    while (this.pendingWords || this.countingWords) {
+      if (!this.countingWords) {
+        const reason = this.pendingWords;
+        this.pendingWords = undefined;
+        clearTimeout(this.wordTimer);
+        this.wordTimer = undefined;
+        this.countingWords = this.articleProvider.countTotalWords().then(async total => {
+          await this.update({ totalWordCount: total });
+          this.logger.log(`${reason}触发更新字数缓存：当前文章总字数: ${total}`);
+        }).catch(err => {
+          this.pendingWords ||= reason;
+          throw err;
+        }).finally(() => { this.countingWords = undefined; });
+      }
+      await this.countingWords;
+    }
   }
 
   async getViewer() {
@@ -94,7 +117,8 @@ export class MetaProvider {
     return { visited: newVisited, viewer: newViewer };
   }
 
-  async getAll() {
+  async getAll(options?: { withWordCount?: boolean }) {
+    if (options?.withWordCount) await this.refreshWords();
     return this.metaModel.findOne().exec();
   }
 
@@ -131,7 +155,7 @@ export class MetaProvider {
     ];
   }
   async getTotalWords() {
-    return (await this.getAll()).totalWordCount || 0;
+    return (await this.getAll({ withWordCount: true }))?.totalWordCount || 0;
   }
 
   async update(updateMetaDto: Partial<Meta>) {

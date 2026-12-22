@@ -18,7 +18,7 @@ VanBlog 是开源、自托管的 **AI 时代的新博客（AI-Native Blog）**�
 
 - 用[编辑器](/features/editor)写一篇游记，可以直接拖入照片。写技术文章时，也能预览代码、表格、公式和流程图。
 - 接入自己常用的 [AI 服务](/features/ai-mcp)后，选中一段话让它改短一点。你可以比较两个版本，再决定要不要替换。
-- 从 [12 套主题](/marketplace/themes)中挑一种版式，按需开启[阅读进度、订阅和定时备份](/marketplace/plugins)。
+- 从 [15 套主题](/marketplace/themes)中挑一种版式，按需开启[阅读进度、订阅和定时备份](/marketplace/plugins)。
 - [部署新博客](/guide/get-started)只需一个 Docker 容器。已有的 MongoDB 站点可以保留原来的数据库。日后可以在后台[检查更新](/guide/update)。
 
 ## 写作和阅读

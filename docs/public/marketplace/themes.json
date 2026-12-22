@@ -2,111 +2,9 @@
   "schemaVersion": 1,
   "maintainer": "Mereith",
   "homepage": "https://vanblog.mereith.com/marketplace/themes",
-  "updatedAt": "2026-12-17T17:03:35.422Z",
-  "count": 12,
+  "updatedAt": "2026-12-22T16:48:48.453Z",
+  "count": 15,
   "themes": [
-    {
-      "themeId": "default",
-      "name": "VanBlog 经典主题",
-      "version": "2.0.0",
-      "author": "Mereith",
-      "description": "文章按时间排列，侧栏展示作者信息和分类。",
-      "builtin": true,
-      "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/default-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/default-dark.webp?v=2.8.0",
-      "shell": "classic",
-      "manifest": {
-        "category": "classic",
-        "inspiration": "VanBlog Classic",
-        "tags": [
-          "classic",
-          "fast",
-          "i18n"
-        ],
-        "previewColor": "#2563eb",
-        "previewBg": "#f4f4f4",
-        "previewCard": "#ffffff",
-        "supportsDark": true,
-        "i18n": {
-          "zh-CN": {
-            "name": "VanBlog 经典主题",
-            "description": "文章按时间排列，侧栏展示作者信息和分类。"
-          },
-          "en": {
-            "name": "VanBlog Classic",
-            "description": "A chronological list of posts with the author profile and categories in a sidebar."
-          },
-          "zh-TW": {
-            "name": "VanBlog 經典主題",
-            "description": "文章按時間排列，側欄顯示作者資訊和分類。"
-          }
-        },
-        "configSchema": [
-          {
-            "key": "centeredLayout",
-            "label": "居中单栏布局",
-            "labelEn": "Centered Single-Column Layout",
-            "labelTw": "置中單欄佈局",
-            "type": "boolean",
-            "default": false
-          },
-          {
-            "key": "codeTheme",
-            "label": "代码块高亮风格",
-            "labelEn": "Code Block Theme",
-            "labelTw": "程式碼高亮風格",
-            "type": "select",
-            "options": [
-              "default",
-              "github",
-              "atom-one-dark",
-              "tokyo-night"
-            ],
-            "default": "default"
-          },
-          {
-            "key": "fontFamily",
-            "label": "自定义正文字体",
-            "labelEn": "Custom Body Font",
-            "labelTw": "自訂正文字體",
-            "type": "string",
-            "default": ""
-          },
-          {
-            "key": "accentColor",
-            "label": "主题强调色",
-            "labelEn": "Accent Color",
-            "labelTw": "主題強調色",
-            "type": "string",
-            "default": ""
-          },
-          {
-            "key": "rendererUrl",
-            "label": "外部自定义前端渲染器地址（可选）",
-            "labelEn": "External Custom Frontend Renderer URL (Optional)",
-            "labelTw": "外部自訂前端渲染器網址（選填）",
-            "type": "string",
-            "default": ""
-          }
-        ],
-        "layout": {
-          "shell": "classic",
-          "header": "classic",
-          "cardColumns": 1
-        }
-      },
-      "config": {
-        "centeredLayout": false,
-        "codeTheme": "default",
-        "fontFamily": "",
-        "accentColor": "",
-        "rendererUrl": ""
-      },
-      "customCss": "",
-      "customHead": "",
-      "customScript": ""
-    },
     {
       "themeId": "vanblog-v2",
       "name": "VanBlog Studio",
@@ -115,8 +13,8 @@
       "description": "文章单列排列，标题居中，桌面端右侧显示作者资料。只展示你设置的封面。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/vanblog-v2-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/vanblog-v2-dark.webp?v=2.11.0",
       "shell": "studio",
       "manifest": {
         "category": "modern",
@@ -203,6 +101,712 @@
       "customScript": ""
     },
     {
+      "themeId": "pixel-transit",
+      "name": "像素列车",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "每篇文章都是一站，列车穿过像素黄昏，停在选中的站台。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/pixel-transit-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/pixel-transit-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "metro",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "metro"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "像素列车",
+            "description": "每篇文章都是一站，列车穿过像素黄昏，停在选中的站台。"
+          },
+          "zh-TW": {
+            "name": "像素列車",
+            "description": "每篇文章都是一站，列車穿過像素黃昏，停在選中的月台。"
+          },
+          "en": {
+            "name": "Pixel Transit",
+            "description": "Move a train through a pixel-art sunset, one post per stop."
+          }
+        },
+        "previewColor": "#593694",
+        "previewBg": "#f7f0fc",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#593694",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #f7f0fc; }\nhtml.dark body { background: #221932; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "vinyl-room",
+      "name": "黑胶唱片",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "从曲目表选文章，唱针随篇目移动，唱片静音旋转。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/vinyl-room-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/vinyl-room-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "vinyl",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "vinyl"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "黑胶唱片",
+            "description": "从曲目表选文章，唱针随篇目移动，唱片静音旋转。"
+          },
+          "zh-TW": {
+            "name": "黑膠唱片",
+            "description": "從曲目表選文章，唱針隨篇目移動，唱片靜音旋轉。"
+          },
+          "en": {
+            "name": "Vinyl Room",
+            "description": "Choose a post from the track list to move the tonearm on a silent turntable."
+          }
+        },
+        "previewColor": "#934019",
+        "previewBg": "#f3edda",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#934019",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #f3edda; }\nhtml.dark body { background: #24251d; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "photo-journal",
+      "name": "摄影画廊",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "有封面的文章可横滑看图，完整目录按日期列出图文和纯文字文章。",
+      "builtin": true,
+      "category": "editorial",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/photo-journal-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/photo-journal-dark.webp?v=2.11.0",
+      "shell": "gallery",
+      "manifest": {
+        "category": "editorial",
+        "tags": [
+          "photography",
+          "gallery",
+          "i18n"
+        ],
+        "previewColor": "#186059",
+        "previewBg": "#f7f7f2",
+        "previewCard": "#ffffff",
+        "supportsDark": true,
+        "i18n": {
+          "zh-CN": {
+            "name": "摄影画廊",
+            "description": "有封面的文章可横滑看图，完整目录按日期列出图文和纯文字文章。"
+          },
+          "zh-TW": {
+            "name": "攝影畫廊",
+            "description": "有封面的文章可橫滑看圖，完整目錄按日期列出圖文和純文字文章。"
+          },
+          "en": {
+            "name": "Photo Journal",
+            "description": "Swipe through cover photos or browse the dated index, which includes posts without photos."
+          }
+        },
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          }
+        ],
+        "layout": {
+          "shell": "gallery",
+          "header": "gallery",
+          "cardColumns": 1
+        }
+      },
+      "config": {
+        "accentColor": "#186059",
+        "centeredLayout": false,
+        "fontFamily": "",
+        "codeTheme": "default",
+        "articleSize": 18,
+        "articleLeading": 1.65
+      },
+      "customCss": "html:not(.dark) body { background: #f7f7f2; } html.dark body { background: #111614; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "paper-harbor",
+      "name": "纸上风港",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "在剪纸海湾里换一篇文章，帆船驶向下一个停靠点。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/paper-harbor-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/paper-harbor-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "harbor",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "harbor"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "纸上风港",
+            "description": "在剪纸海湾里换一篇文章，帆船驶向下一个停靠点。"
+          },
+          "zh-TW": {
+            "name": "紙上風港",
+            "description": "在剪紙海灣裡換一篇文章，帆船駛向下一個停靠點。"
+          },
+          "en": {
+            "name": "Paper Harbor",
+            "description": "Sail between posts in a layered paper seascape."
+          }
+        },
+        "previewColor": "#166c72",
+        "previewBg": "#edf6f1",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#166c72",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #edf6f1; }\nhtml.dark body { background: #11262e; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "star-atlas",
+      "name": "星图书房",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "点选星图里的星星，在文章之间连出一条阅读路线。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/star-atlas-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/star-atlas-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "orbit",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "orbit"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "星图书房",
+            "description": "点选星图里的星星，在文章之间连出一条阅读路线。"
+          },
+          "zh-TW": {
+            "name": "星圖書房",
+            "description": "點選星圖裡的星星，在文章之間連出一條閱讀路線。"
+          },
+          "en": {
+            "name": "Star Atlas",
+            "description": "Select stars on a celestial chart to trace a route through the posts."
+          }
+        },
+        "previewColor": "#46449f",
+        "previewBg": "#eeeffb",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#46449f",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #eeeffb; }\nhtml.dark body { background: #10142b; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "film-arc",
+      "name": "日光底片",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "横向拖动弧形相册，让文章封面在中央定格。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/film-arc-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/film-arc-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "arc",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "arc"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "日光底片",
+            "description": "横向拖动弧形相册，让文章封面在中央定格。"
+          },
+          "zh-TW": {
+            "name": "日光底片",
+            "description": "橫向拖動弧形相簿，讓文章封面在中央定格。"
+          },
+          "en": {
+            "name": "Film Arc",
+            "description": "Drag the curved contact sheet to bring a cover into focus."
+          }
+        },
+        "previewColor": "#b74427",
+        "previewBg": "#f3efe7",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#b74427",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #f3efe7; }\nhtml.dark body { background: #22201f; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
+      "themeId": "airmail",
+      "name": "航空信笺",
+      "version": "2.0.0",
+      "author": "Mereith",
+      "description": "翻阅按日期排列的信件，纸飞机飞过邮戳，信封随之展开。",
+      "builtin": true,
+      "category": "motion",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/airmail-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/airmail-dark.webp?v=2.11.0",
+      "shell": "motion",
+      "manifest": {
+        "category": "motion",
+        "tags": [
+          "motion",
+          "letters",
+          "i18n"
+        ],
+        "supportsDark": true,
+        "layout": {
+          "shell": "motion",
+          "header": "letters"
+        },
+        "i18n": {
+          "zh-CN": {
+            "name": "航空信笺",
+            "description": "翻阅按日期排列的信件，纸飞机飞过邮戳，信封随之展开。"
+          },
+          "zh-TW": {
+            "name": "航空信箋",
+            "description": "翻閱按日期排列的信件，紙飛機飛過郵戳，信封隨之展開。"
+          },
+          "en": {
+            "name": "Air Mail",
+            "description": "Browse dated letters as an envelope opens and a paper plane flies past the postmark."
+          }
+        },
+        "previewColor": "#af3434",
+        "previewBg": "#f6f2e8",
+        "previewCard": "#ffffff",
+        "configSchema": [
+          {
+            "key": "centeredLayout",
+            "label": "居中单栏布局",
+            "labelEn": "Centered Single-Column Layout",
+            "labelTw": "置中單欄佈局",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "codeTheme",
+            "label": "代码块高亮风格",
+            "labelEn": "Code Block Theme",
+            "labelTw": "程式碼高亮風格",
+            "type": "select",
+            "options": [
+              "default",
+              "github",
+              "atom-one-dark",
+              "tokyo-night"
+            ],
+            "default": "default"
+          },
+          {
+            "key": "fontFamily",
+            "label": "自定义正文字体",
+            "labelEn": "Custom Body Font",
+            "labelTw": "自訂正文字體",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "accentColor",
+            "label": "主题强调色",
+            "labelEn": "Accent Color",
+            "labelTw": "主題強調色",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "key": "motion",
+            "label": "首页动效",
+            "labelTw": "首頁動效",
+            "labelEn": "Homepage animation",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "config": {
+        "centeredLayout": false,
+        "codeTheme": "default",
+        "fontFamily": "",
+        "accentColor": "#af3434",
+        "articleSize": 18,
+        "articleLeading": 1.6,
+        "motion": true
+      },
+      "customCss": "html:not(.dark) body { background: #f6f2e8; }\nhtml.dark body { background: #242324; }",
+      "customHead": "",
+      "customScript": ""
+    },
+    {
       "themeId": "editorial-serif",
       "name": "书卷阅读 (Editorial)",
       "version": "1.1.1",
@@ -210,8 +814,8 @@
       "description": "暖色纸面、衬线标题和更长的摘要，适合随笔和深度长文。",
       "builtin": true,
       "category": "editorial",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/editorial-serif-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/editorial-serif-dark.webp?v=2.11.0",
       "shell": "next-rail",
       "manifest": {
         "category": "editorial",
@@ -304,8 +908,8 @@
       "description": "按日期浏览文章。单栏黑白排版，省去封面和侧栏。",
       "builtin": true,
       "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/minimal-mono-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/minimal-mono-dark.webp?v=2.11.0",
       "shell": "cactus",
       "manifest": {
         "category": "minimal",
@@ -391,101 +995,6 @@
       "customScript": ""
     },
     {
-      "themeId": "midnight-ocean",
-      "name": "深海夜色 (Midnight Ocean)",
-      "version": "1.1.1",
-      "author": "Mereith",
-      "description": "月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。",
-      "builtin": true,
-      "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/midnight-ocean-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/midnight-ocean-dark.webp?v=2.8.0",
-      "shell": "fluid",
-      "manifest": {
-        "category": "modern",
-        "inspiration": "Midnight Ocean",
-        "tags": [
-          "dark-first",
-          "ocean",
-          "developer"
-        ],
-        "previewColor": "#0284c7",
-        "previewBg": "#0b1120",
-        "previewCard": "#111827",
-        "supportsDark": true,
-        "i18n": {
-          "zh-CN": {
-            "name": "深海夜色 (Midnight Ocean)",
-            "description": "月光海面和蓝色章节标记，夜间阅读时可切换到深蓝底色。"
-          },
-          "en": {
-            "name": "Midnight Ocean",
-            "description": "A moonlit seascape and blue markers with a deep navy night mode."
-          },
-          "zh-TW": {
-            "name": "深海夜色 (Midnight Ocean)",
-            "description": "月光海面與藍色章節標記，夜間可切換至深藍底色。"
-          }
-        },
-        "configSchema": [
-          {
-            "key": "centeredLayout",
-            "label": "居中单栏布局",
-            "labelEn": "Centered Single-Column Layout",
-            "labelTw": "置中單欄佈局",
-            "type": "boolean",
-            "default": false
-          },
-          {
-            "key": "codeTheme",
-            "label": "代码块高亮风格",
-            "labelEn": "Code Block Theme",
-            "labelTw": "程式碼高亮風格",
-            "type": "select",
-            "options": [
-              "default",
-              "github",
-              "atom-one-dark",
-              "tokyo-night"
-            ],
-            "default": "default"
-          },
-          {
-            "key": "fontFamily",
-            "label": "自定义正文字体",
-            "labelEn": "Custom Body Font",
-            "labelTw": "自訂正文字體",
-            "type": "string",
-            "default": ""
-          },
-          {
-            "key": "accentColor",
-            "label": "主题强调色",
-            "labelEn": "Accent Color",
-            "labelTw": "主題強調色",
-            "type": "string",
-            "default": ""
-          }
-        ],
-        "layout": {
-          "shell": "fluid",
-          "header": "tide",
-          "heroGradient": "linear-gradient(135deg, #061428 0%, #0d2b52 55%, #164e63 100%)",
-          "heroDarkGradient": "linear-gradient(135deg, #030a14 0%, #091d38 55%, #0e3447 100%)",
-          "cardColumns": 2
-        }
-      },
-      "config": {
-        "centeredLayout": false,
-        "codeTheme": "tokyo-night",
-        "fontFamily": "",
-        "accentColor": "#38bdf8"
-      },
-      "customCss": "html:not(.dark) body { background-color: #f0f6fc; }\nhtml:not(.dark) body .post-card { border-top: 2px solid #0284c7; border-radius: 6px; }\nhtml.dark body { background-color: #0b1120; }\nhtml.dark .bg-dark, html.dark .dark\\:bg-dark { background-color: #0f172a !important; }\nhtml.dark .bg-dark-2, html.dark .dark\\:bg-dark-2 { background-color: #111827 !important; }\nhtml.dark .post-card { border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 8px; }\nhtml.dark .markdown-body a:hover { color: #38bdf8; }",
-      "customHead": "",
-      "customScript": ""
-    },
-    {
       "themeId": "swiss-brutalist",
       "name": "瑞士粗野网格 (Swiss Brutalist)",
       "version": "1.1.1",
@@ -493,8 +1002,8 @@
       "description": "用醒目编号、粗边框和大标题排列文章，适合系列作品。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/swiss-brutalist-dark.webp?v=2.11.0",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -587,8 +1096,8 @@
       "description": "首篇文章占两列，封面拼成作品墙，适合摄影和设计作品集。",
       "builtin": true,
       "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/atelier-bento-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/atelier-bento-dark.webp?v=2.11.0",
       "shell": "bento",
       "manifest": {
         "category": "modern",
@@ -681,8 +1190,8 @@
       "description": "作者资料和分类固定在左侧，右侧按篇阅读，适合整理学习笔记。",
       "builtin": true,
       "category": "classic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/next-scholar-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/next-scholar-dark.webp?v=2.11.0",
       "shell": "next-rail",
       "manifest": {
         "category": "classic",
@@ -768,101 +1277,6 @@
       "customScript": ""
     },
     {
-      "themeId": "fluid-glass",
-      "name": "流光毛玻璃 (Fluid Glass)",
-      "version": "1.1.1",
-      "author": "Mereith",
-      "description": "山景横幅下按左右交替排列图文，适合旅行和照片日记。",
-      "builtin": true,
-      "category": "modern",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/fluid-glass-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/fluid-glass-dark.webp?v=2.8.0",
-      "shell": "fluid",
-      "manifest": {
-        "category": "modern",
-        "inspiration": "Hexo Fluid",
-        "tags": [
-          "hexo-fluid",
-          "glassmorphism",
-          "gradient"
-        ],
-        "previewColor": "#0ea5e9",
-        "previewBg": "#f0f9ff",
-        "previewCard": "#ffffff",
-        "supportsDark": true,
-        "i18n": {
-          "zh-CN": {
-            "name": "流光毛玻璃 (Fluid Glass)",
-            "description": "山景横幅下按左右交替排列图文，适合旅行和照片日记。"
-          },
-          "en": {
-            "name": "Fluid Glass",
-            "description": "A mountain panorama above alternating photos and text for travel journals."
-          },
-          "zh-TW": {
-            "name": "流光毛玻璃 (Fluid Glass)",
-            "description": "山景橫幅下交錯排列圖文，適合旅行與照片日記。"
-          }
-        },
-        "configSchema": [
-          {
-            "key": "centeredLayout",
-            "label": "居中单栏布局",
-            "labelEn": "Centered Single-Column Layout",
-            "labelTw": "置中單欄佈局",
-            "type": "boolean",
-            "default": false
-          },
-          {
-            "key": "codeTheme",
-            "label": "代码块高亮风格",
-            "labelEn": "Code Block Theme",
-            "labelTw": "程式碼高亮風格",
-            "type": "select",
-            "options": [
-              "default",
-              "github",
-              "atom-one-dark",
-              "tokyo-night"
-            ],
-            "default": "default"
-          },
-          {
-            "key": "fontFamily",
-            "label": "自定义正文字体",
-            "labelEn": "Custom Body Font",
-            "labelTw": "自訂正文字體",
-            "type": "string",
-            "default": ""
-          },
-          {
-            "key": "accentColor",
-            "label": "主题强调色",
-            "labelEn": "Accent Color",
-            "labelTw": "主題強調色",
-            "type": "string",
-            "default": ""
-          }
-        ],
-        "layout": {
-          "shell": "fluid",
-          "header": "glass",
-          "heroGradient": "linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%)",
-          "heroDarkGradient": "linear-gradient(135deg, #090d16 0%, #172554 50%, #0c4a6e 100%)",
-          "cardColumns": 2
-        }
-      },
-      "config": {
-        "centeredLayout": false,
-        "codeTheme": "tokyo-night",
-        "fontFamily": "",
-        "accentColor": "#0ea5e9"
-      },
-      "customCss": "html:not(.dark) body { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 280px, #f8fafc 100%); }\nhtml.dark body { background: linear-gradient(180deg, #0c192c 0%, #0f172a 280px, #0f172a 100%); }\n#nav { backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); background: rgba(255, 255, 255, 0.72) !important; border-bottom: 1px solid rgba(14, 165, 233, 0.14); }\nhtml.dark #nav { background: rgba(15, 23, 42, 0.92) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.16); }\n.post-card, .card-shadow { border-radius: 14px !important; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important; }\nhtml.dark .post-card, html.dark .card-shadow { background: rgba(30, 41, 59, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.15); }",
-      "customHead": "",
-      "customScript": ""
-    },
-    {
       "themeId": "terminal-cyber",
       "name": "终端极客 (Terminal Cyber)",
       "version": "1.1.1",
@@ -870,8 +1284,8 @@
       "description": "用终端提示符和等宽字体排出更新日志，方便快速浏览技术笔记。",
       "builtin": true,
       "category": "developer",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/terminal-cyber-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/terminal-cyber-dark.webp?v=2.11.0",
       "shell": "cactus",
       "manifest": {
         "category": "developer",
@@ -957,99 +1371,6 @@
       "customScript": ""
     },
     {
-      "themeId": "nordic-calm",
-      "name": "北欧霜雪 (Nordic Calm)",
-      "version": "1.1.1",
-      "author": "Mereith",
-      "description": "雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。",
-      "builtin": true,
-      "category": "minimal",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/nordic-calm-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/nordic-calm-dark.webp?v=2.8.0",
-      "shell": "studio",
-      "manifest": {
-        "category": "minimal",
-        "inspiration": "Nord Palette",
-        "tags": [
-          "nord",
-          "calm",
-          "low-fatigue"
-        ],
-        "previewColor": "#5e81ac",
-        "previewBg": "#eceff4",
-        "previewCard": "#ffffff",
-        "supportsDark": true,
-        "i18n": {
-          "zh-CN": {
-            "name": "北欧霜雪 (Nordic Calm)",
-            "description": "雪山插画、灰蓝底色和宽松单栏，适合按时间阅读日记。"
-          },
-          "en": {
-            "name": "Nordic Calm",
-            "description": "Snowy peaks and a spacious blue-grey column for a chronological journal."
-          },
-          "zh-TW": {
-            "name": "北歐霜雪 (Nordic Calm)",
-            "description": "雪山插畫、灰藍底色和寬鬆單欄，適合按時間閱讀日記。"
-          }
-        },
-        "configSchema": [
-          {
-            "key": "centeredLayout",
-            "label": "居中单栏布局",
-            "labelEn": "Centered Single-Column Layout",
-            "labelTw": "置中單欄佈局",
-            "type": "boolean",
-            "default": false
-          },
-          {
-            "key": "codeTheme",
-            "label": "代码块高亮风格",
-            "labelEn": "Code Block Theme",
-            "labelTw": "程式碼高亮風格",
-            "type": "select",
-            "options": [
-              "default",
-              "github",
-              "atom-one-dark",
-              "tokyo-night"
-            ],
-            "default": "default"
-          },
-          {
-            "key": "fontFamily",
-            "label": "自定义正文字体",
-            "labelEn": "Custom Body Font",
-            "labelTw": "自訂正文字體",
-            "type": "string",
-            "default": ""
-          },
-          {
-            "key": "accentColor",
-            "label": "主题强调色",
-            "labelEn": "Accent Color",
-            "labelTw": "主題強調色",
-            "type": "string",
-            "default": ""
-          }
-        ],
-        "layout": {
-          "shell": "studio",
-          "header": "glacier",
-          "cardColumns": 1
-        }
-      },
-      "config": {
-        "centeredLayout": false,
-        "codeTheme": "tokyo-night",
-        "fontFamily": "",
-        "accentColor": "#5e81ac"
-      },
-      "customCss": "html:not(.dark) body { background-color: #eceff4; color: #2e3440; }\nhtml:not(.dark) body .post-card, html:not(.dark) body .card-shadow { background-color: #f8fafc !important; border: 1px solid #d8dee9; border-radius: 10px; box-shadow: 0 2px 10px rgba(46, 52, 64, 0.05) !important; }\nhtml.dark body { background-color: #242933; color: #e5e9f0; }\nhtml.dark #nav { background-color: #2e3440 !important; border-bottom: 1px solid #3b4252; }\nhtml.dark .post-card, html.dark .card-shadow { background-color: #2e3440 !important; border: 1px solid #3b4252; border-radius: 10px; }\n.markdown-body blockquote { border-left: 3px solid var(--vanblog-accent, #5e81ac); }",
-      "customHead": "",
-      "customScript": ""
-    },
-    {
       "themeId": "research-folio",
       "name": "学术主页 (Research Folio)",
       "version": "1.0.0",
@@ -1057,8 +1378,8 @@
       "description": "展示个人简介与研究方向，按论文、项目和研究笔记整理文章。可添加简历和学术主页链接。",
       "builtin": true,
       "category": "academic",
-      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.8.0",
-      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.8.0",
+      "previewLight": "https://vanblog.mereith.com/assets/themes/research-folio-light.webp?v=2.11.0",
+      "previewDark": "https://vanblog.mereith.com/assets/themes/research-folio-dark.webp?v=2.11.0",
       "shell": "academic",
       "manifest": {
         "category": "academic",

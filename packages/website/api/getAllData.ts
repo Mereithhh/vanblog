@@ -120,6 +120,7 @@ export interface SiteInfo {
   showDonateButton: "true" | "false";
   showCopyRight: "true" | "false";
   showRSS: "true" | "false";
+  showViewCount?: "true" | "false";
   openArticleLinksInNewWindow: "true" | "false";
   showExpirationReminder: "true" | "false";
   showEditButton: "true" | "false";
@@ -146,7 +147,7 @@ export interface PublicMetaProp {
   demo?: boolean;
   activeTheme?: {
     layout?: import("../utils/getLayoutProps").ThemeLayoutBlueprint;
-    config?: import("../utils/getLayoutProps").LayoutProps["research"];
+    config?: import("../utils/getLayoutProps").LayoutProps["research"] & { motion?: boolean };
     themeId?: string;
     compiledCss?: string;
     customHead?: string;

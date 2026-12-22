@@ -6,7 +6,8 @@ import { Article } from "../../types/article";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { getTagPagesProps } from "../../utils/getPageProps";
 import { revalidate } from "../../utils/loadConfig";
-import Custom404 from "../404";
+import { useLocale } from "../../utils/localeContext";
+import { archiveSummary } from "../../utils/i18n";
 export interface TagPagesProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
@@ -16,21 +17,21 @@ export interface TagPagesProps {
   wordTotal: number;
 }
 const TagPages = (props: TagPagesProps) => {
-  if (Object.keys(props.sortedArticles).length == 0) {
-    return <Custom404 name="标签" />;
-  }
+  const { locale } = useLocale();
   return (
     <Layout
       option={props.layoutProps}
       title={props.currTag}
       sideBar={<AuthorCard option={props.authorCardProps}></AuthorCard>}
     >
-      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
+      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-5 md:py-6 md:px-8">
         <div>
-          <div className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark">
+          <h1 className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark [overflow-wrap:anywhere]">
             {props.currTag}
+          </h1>
+          <div className="text-center text-gray-600 text-sm mt-2 mb-4 text-balance dark:text-slate-300">
+            {archiveSummary(locale, { posts: props.curNum, words: props.wordTotal })}
           </div>
-          <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">{`${props.curNum} 文章 × ${props.wordTotal} 字`}</div>
         </div>
         <div className="flex flex-col mt-2">
           {Object.keys(props.sortedArticles)
@@ -69,9 +70,7 @@ export async function getStaticPaths() {
 }
 export async function getStaticProps({
   params,
-}: any): Promise<{ props: TagPagesProps; revalidate?: number }> {
-  return {
-    props: await getTagPagesProps(params.tag),
-    ...revalidate,
-  };
+}: any) {
+  const props = await getTagPagesProps(params.tag);
+  return props && props.curNum ? { props, ...revalidate } : { notFound: true, revalidate: 30 };
 }

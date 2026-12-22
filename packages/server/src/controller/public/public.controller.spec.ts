@@ -20,13 +20,12 @@ function createController(siteInfo: Record<string, unknown> = {}) {
   const metaProvider = {
     getAll: jest.fn().mockResolvedValue({
       siteInfo,
-      _doc: { siteInfo },
+      _doc: { siteInfo, totalWordCount: 100 },
     }),
     getArticlesPerPage: jest.fn().mockImplementation(async () => {
       const { sanitizeArticlesPerPage } = require('src/utils/articlesPerPage');
       return sanitizeArticlesPerPage(siteInfo.articlesPerPage);
     }),
-    getTotalWords: jest.fn().mockResolvedValue(100),
   };
   const settingProvider = {
     getMenuSetting: jest.fn().mockResolvedValue({ data: [] }),
@@ -91,6 +90,14 @@ describe('PublicController article list page size (#346)', () => {
 });
 
 describe('PublicController.getBuildMeta articlesPerPage (#346)', () => {
+  it('uses the same refreshed word count in both public metadata fields', async () => {
+    const { controller, metaProvider } = createController();
+    const { data } = await controller.getBuildMeta();
+    expect(metaProvider.getAll).toHaveBeenCalledWith({ withWordCount: true });
+    expect(data.totalWordCount).toBe(100);
+    expect(data.totalWordCount).toBe(data.meta.totalWordCount);
+  });
+
   it('exposes a sanitized articlesPerPage on public siteInfo', async () => {
     const { controller } = createController({ siteName: 'demo', articlesPerPage: 12 });
     const result = await controller.getBuildMeta();

@@ -5,6 +5,11 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../../..');
 const dist = path.join(root, 'docs/dist');
 const version = require('../../../package.json').version;
+const featured = [
+  'vanblog-v2', 'pixel-transit', 'vinyl-room', 'photo-journal',
+  'paper-harbor', 'star-atlas', 'film-arc', 'airmail',
+];
+const hasPreview = process.env.CI || existsSync(path.join(dist, 'theme-preview.html'));
 
 test('the release, bilingual guides and marketplace listings agree', () => {
   const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -18,6 +23,12 @@ test('the release, bilingual guides and marketplace listings agree', () => {
     const catalog = JSON.parse(read('docs/public/marketplace/' + kind + '.json'));
     for (const prefix of ['', 'en/']) {
       const guide = read('docs/' + prefix + 'marketplace/' + kind + '.md');
+      if (kind === 'themes') {
+        const ids = catalog.themes.map((t: { themeId: string }) => t.themeId);
+        expect(ids.slice(0, featured.length)).toEqual(featured);
+        expect(guide.split('\n').filter(line => line.startsWith('| ') && line.includes('`'))
+          .map(line => line.split('`')[1])).toEqual(ids);
+      }
       for (const item of catalog[kind]) {
         const copy = prefix ? item.manifest.i18n.en : item;
         const row = guide.split('\n').find(line => line.includes('`' + (item.themeId || item.pluginId) + '`'));
@@ -25,6 +36,22 @@ test('the release, bilingual guides and marketplace listings agree', () => {
         expect(row).toContain(copy.description);
       }
     }
+  }
+});
+
+test('Pages serves interactive theme HTML and rejects the SPA fallback for missing assets', async () => {
+  const { default: worker } = await import('../../../docs/cloudflare/_worker.js');
+  const env = { ASSETS: { fetch: async () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } }) } };
+  const fetchAsset = (file: string) => worker.fetch(new Request('https://vanblog.mereith.com/assets/themes/' + file), env);
+  for (const id of featured.slice(1)) {
+    for (const suffix of ['.html?mode=dark', '?mode=dark']) {
+      const response = await fetchAsset(id + suffix);
+      expect(response.status, id).toBe(200);
+      expect(response.headers.get('Cache-Control')).toContain('max-age=60');
+    }
+  }
+  for (const missing of ['missing.html', 'missing', 'pixel-transit-light.webp', 'airmail.js']) {
+    expect((await fetchAsset(missing)).status, missing).toBe(404);
   }
 });
 
@@ -114,10 +141,26 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           }
         }
         if (route === '/marketplace/themes') {
-          await expect(page.locator('[data-theme-card]')).toHaveCount(12);
-          await page.locator('[data-theme-card="research-folio"] button').first().click();
+          await expect(page.locator('[data-theme-card]')).toHaveCount(15);
+          const marketOrder = await page.locator('[data-theme-card]').evaluateAll(
+            cards => cards.map(card => card.getAttribute('data-theme-card')));
+          expect(marketOrder.slice(0, featured.length)).toEqual(featured);
+          if (hasPreview) {
+            for (const id of featured.slice(1)) {
+              const live = page.locator(`[data-theme-card="${id}"] a[href^="/theme-preview.html"]`);
+              await expect(live).toHaveAttribute('href', '/theme-preview.html?theme=' + id + (prefix ? '&lang=en' : ''));
+            }
+          }
+          if (width === 360) {
+            await page.getByRole('textbox', { name: /Filter themes|搜索主题/ }).fill('no-such-theme');
+            await page.getByRole('button', { name: /Clear filters|清除筛选/ }).click();
+            await expect(page.locator('[data-theme-card]')).toHaveCount(15);
+          }
+          const opener = page.locator('[data-theme-card="research-folio"] button').first();
+          await opener.click();
           const modal = page.getByTestId('theme-preview-modal');
           await expect(modal).toBeInViewport();
+          await expect(modal).toHaveJSProperty('open', true);
           await expect(page).toHaveURL(/preview=research-folio/);
           const buttons = modal.locator('button[aria-pressed]');
           await expect(buttons).toHaveCount(4);
@@ -125,23 +168,57 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await buttons.nth(2).click();
           await expect(modal.locator('img[alt="research-folio dark"]')).toBeVisible();
           const link = modal.locator('a[href^="/theme-preview.html"]');
-          if (process.env.CI || existsSync(path.join(dist, 'theme-preview.html'))) {
+          if (hasPreview) {
             await expect(link).toHaveAttribute('href', /theme=research-folio.*mode=dark/);
             if (width === 360 || width === 1440) {
               const url = await link.getAttribute('href');
               await page.goto('https://docs.vanblog.test' + url);
               await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'en' : 'zh-CN');
+              expect(await page.locator('#theme option').evaluateAll(
+                options => options.map(option => option.getAttribute('value')))).toEqual(marketOrder);
               const controls = page.locator('#theme, #kind, #mode');
               expect(await controls.evaluateAll(nodes => nodes.every(node => node.clientWidth >= 74))).toBe(true);
               const sample = page.frameLocator('main > iframe');
               await expect(sample.locator('html.dark [data-header="academic"]')).toBeVisible();
               await page.selectOption('#kind', 'reader');
               await expect(sample.locator('.reader-title')).toBeVisible();
+              await page.selectOption('#width', '360px');
+              await expect(page).toHaveURL(/width=360/);
+              await page.reload();
+              await expect(page.locator('#width')).toHaveValue('360px');
+              await expect(sample.locator('.reader-title')).toBeVisible();
+              await page.selectOption('#theme', 'film-arc');
+              await page.selectOption('#kind', 'home');
+              const film = sample.locator('.motion-journal[data-ready] .film-deck');
+              const deck = (await film.boundingBox())!;
+              const middle = deck.x + deck.width / 2;
+              await page.mouse.move(middle, deck.y + 85);
+              await page.mouse.down();
+              await page.mouse.move(middle - 92, deck.y + 85, { steps: 8 });
+              await page.mouse.up();
+              await expect(sample.locator('.motion-journal')).toHaveAttribute('data-index', '1');
+              await page.selectOption('#theme', 'vinyl-room');
+              await expect(sample.locator('.record-disc')).toBeVisible();
+              await sample.locator('[data-step="1"]').click();
+              await expect(sample.locator('.motion-journal')).toHaveAttribute('data-index', '1');
+              await sample.locator('[data-toggle-motion]').click();
+              await expect(sample.locator('[data-toggle-motion]')).toHaveAttribute('aria-pressed', 'true');
+              await page.selectOption('#theme', 'photo-journal');
+              const stage = sample.locator('.photo-stage[data-ready]');
+              await stage.locator('[data-by="1"]').click();
+              await expect(stage.locator('output')).toHaveText('02 / 03');
+              await stage.locator('.photo-expand').click();
+              await expect(stage.locator('dialog')).toBeVisible();
+              await page.keyboard.press('Escape');
+              await expect(stage.locator('dialog')).toBeHidden();
+              await sample.locator('.photo-index summary').first().click();
+              await expect(sample.locator('.photo-index details p').first()).toBeVisible();
               await page.click('#compare');
-              await expect(page.locator('#gallery button')).toHaveCount(12);
+              await expect(page.locator('#gallery button')).toHaveCount(15);
             } else {
               await page.keyboard.press('Escape');
               await expect(modal).toHaveCount(0);
+              await expect(opener).toBeFocused();
             }
           }
         } else if (route === '/marketplace/plugins') {
@@ -254,17 +331,41 @@ for (const width of [320, 360, 820, 1024, 1440]) {
             await canvas.press('Enter');
             await expect(art.locator('.wish-star')).toBeAttached();
             const deck = page.locator('.theme-deck');
-            const headline = deck.locator('h3');
-            await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
-            for (const id of ['fluid-glass', 'research-folio', 'terminal-cyber', 'vanblog-v2']) {
-              const choice = deck.locator('button').filter({has: page.locator('img[src*="' + id + '"]')});
+            const choices = deck.locator('.theme-choices button');
+            const shot = deck.locator('.theme-proof img');
+            await expect(choices).toHaveCount(featured.length);
+            await expect(choices.first()).toHaveAttribute('aria-pressed', 'true');
+            await expect(shot).toHaveAttribute('src', /vanblog-v2-dark\.webp/);
+            for (const [i, id] of featured.entries()) {
+              const choice = choices.nth(i);
+              await expect(choice.locator('img')).toHaveAttribute('src', new RegExp(id + '-dark'));
               await choice.click();
-              await expect(choice).toHaveAttribute('aria-pressed','true');
-              await expect(deck.locator('a')).toHaveAttribute('href',prefix+'/marketplace/themes?preview='+id);
-              await expect(headline).toContainText(prefix ? 'last bus' : '末班车');
+              await expect(choice).toHaveAttribute('aria-pressed', 'true');
+              await expect(shot).toHaveAttribute('src', new RegExp(id + '-dark'));
+              await expect.poll(() => shot.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+              await expect(deck.locator('a[href*="marketplace/themes"]')).toHaveAttribute('href', prefix + '/marketplace/themes?preview=' + id);
+              if (hasPreview) {
+                const url = '/theme-preview.html?theme=' + id + (prefix ? '&lang=en' : '') + '&mode=dark';
+                await expect(deck.locator('figcaption a[target]')).toHaveAttribute('href', url);
+                await expect(deck.locator('.theme-stage > a')).toHaveAttribute('href', url);
+                if (i === 0) {
+                  await expect(deck.locator('iframe')).toHaveCount(0);
+                } else {
+                  await expect(deck.locator('iframe')).toHaveAttribute('data-loaded', 'true');
+                  const embedded = deck.frameLocator('iframe').frameLocator('main > iframe');
+                  if (id === 'photo-journal') {
+                    await expect(embedded.locator('.photo-stage[data-ready]')).toBeVisible();
+                  } else {
+                    const scene = embedded.locator('.motion-journal[data-ready]');
+                    await expect(scene).toBeVisible();
+                    await scene.locator('[data-step="1"]').click();
+                    await expect(scene).toHaveAttribute('data-index', '1');
+                  }
+                }
+              }
             }
             await night.click();
-            await expect(headline).toContainText(prefix ? 'first bus' : '早班车');
+            await expect(shot).toHaveAttribute('src', /airmail-light\.webp/);
             const zoom = page.locator('.window-bar button');
             await zoom.click();
             await expect.poll(() => viewer.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
@@ -290,7 +391,7 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
-          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-10-0');
+          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-11-0');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
@@ -306,7 +407,7 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://vanblog.mereith.com' + prefix + '/');
           await expect(stage).toHaveAttribute('src', /agent-split-editor/);
           await tabs.getByRole('button', { name: prefix ? 'Blog' : '博客前台', exact: true }).click();
-          await expect(stage).toHaveAttribute('src', /article-reader-light|vanblog-v2-dark/);
+          await expect(stage).toHaveAttribute('src', /vanblog-v2-(light|dark)\.webp\?v=[^?]+$/);
           await tabs.getByRole('button', { name: prefix ? 'Editor' : '文章编辑', exact: true }).click();
           await expect(stage).toHaveAttribute('src', /admin-editor/);
           await tabs.getByRole('button', { name: prefix ? 'Updates' : '版本更新' }).click();
@@ -322,6 +423,8 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           document.documentElement.clientWidth), route + ' ' + width).toBeLessThanOrEqual(1);
       }
     }
+    await page.goto('https://docs.vanblog.test/#themes');
+    await expect(page.locator('#themes .theme-choices button').first()).toBeInViewport();
     // Dismiss once across languages. A different release should still be shown.
     await page.goto('https://docs.vanblog.test/');
     const bar = page.locator('[data-release-bar]');

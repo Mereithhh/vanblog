@@ -1,4 +1,4 @@
-import { Check, Download, ExternalLink, Plus, Sliders, Trash2, Upload } from 'lucide-react';
+import { Check, Download, ExternalLink, Moon, Plus, Sliders, Sun, Trash2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -22,19 +22,31 @@ import { useStudio } from '@/lib/studio';
 import { useAdminLocale } from '@/lib/i18n';
 
 // Use local, content-hashed screenshots even on private or offline installations.
-const previews = import.meta.glob<string>('../../../../docs/public/assets/themes/*-light.webp', {
+const previews = import.meta.glob<string>('../../../../docs/public/assets/themes/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
 const OFFICIAL_THEME_REGISTRY = 'https://vanblog.mereith.com/marketplace/themes.json';
+const legacyThemes = new Set(['default', 'nordic-calm', 'midnight-ocean', 'fluid-glass']);
 
 export default function ThemesPage() {
   const { msg } = useStudio();
   const { locale, t, localizeItem } = useAdminLocale();
   const [themes, setThemes] = useState<any[]>([]);
   const [marketThemes, setMarketThemes] = useState<any[]>([]);
+  const [previewDark, setPreviewDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const categoryLabels: Record<string, string> = {
+    all: t('all'),
+    motion: msg('动态', '動態', 'Motion'),
+    classic: msg('经典', '經典', 'Classic'),
+    editorial: msg('杂志', '雜誌', 'Editorial'),
+    minimal: msg('极简', '極簡', 'Minimal'),
+    modern: msg('现代', '現代', 'Modern'),
+    developer: msg('开发者', '開發者', 'Developer'),
+    academic: msg('学术', '學術', 'Academic'),
+  };
   const [category, setCategory] = useState('all');
   const [editing, setEditing] = useState<any>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -75,7 +87,10 @@ export default function ThemesPage() {
 
   const installedIds = useMemo(() => new Set(themes.map((x) => x.themeId)), [themes]);
   const marketList = useMemo(() => {
-    const base = marketThemes.length > 0 ? marketThemes : themes.filter((x) => x.builtin);
+    // A cached or older registry can omit themes bundled with this version.
+    const listed = new Set(marketThemes.map(item => item.themeId));
+    const source = [...marketThemes, ...themes.filter(item => item.builtin && !listed.has(item.themeId))];
+    const base = source.filter(theme => !legacyThemes.has(theme.themeId));
     if (category === 'all') return base;
     return base.filter((x) => (x.manifest?.category || x.category || 'classic') === category);
   }, [marketThemes, themes, category]);
@@ -251,7 +266,7 @@ export default function ThemesPage() {
     const loc = localizeItem(theme);
     const installed = installedIds.has(theme.themeId);
     const localMatch = themes.find((x) => x.themeId === theme.themeId);
-    const screenshot = theme.builtin && previews[`../../../../docs/public/assets/themes/${theme.themeId}-light.webp`];
+    const screenshot = theme.builtin && previews[`../../../../docs/public/assets/themes/${theme.themeId}-${previewDark ? 'dark' : 'light'}.webp`];
     const bg = theme.manifest?.previewBg || '#f4f4f5';
     const cardBg = theme.manifest?.previewCard || '#ffffff';
     const accent = theme.manifest?.previewColor || '#18181b';
@@ -260,7 +275,7 @@ export default function ThemesPage() {
       <Card key={theme.themeId} className="overflow-hidden flex flex-col">
         {screenshot ? (
           <a
-            href={`${officialUrl}?preview=${encodeURIComponent(theme.themeId)}`}
+            href={legacyThemes.has(theme.themeId) ? screenshot : `${officialUrl}?preview=${encodeURIComponent(theme.themeId)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="block border-b border-border overflow-hidden focus-visible:ring-2 ring-inset"
@@ -272,7 +287,7 @@ export default function ThemesPage() {
               loading="lazy"
               width={1440}
               height={900}
-              className="w-full aspect-[16/9] object-cover object-top transition-transform hover:scale-[1.025]"
+              className="w-full aspect-[16/10] object-cover object-top motion-safe:transition-transform motion-safe:hover:scale-[1.025]"
             />
           </a>
         ) : (
@@ -304,7 +319,7 @@ export default function ThemesPage() {
         <div className="p-4 flex-1 flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold truncate">{loc.name}</h3>
+              <h3 className="min-w-0 break-words text-sm font-semibold">{loc.name}</h3>
               {localMatch?.active ? (
                 <Badge variant="success">{t('active')}</Badge>
               ) : (
@@ -314,7 +329,7 @@ export default function ThemesPage() {
             <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 min-h-[2.5rem]">
               {loc.description}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 [overflow-wrap:anywhere] text-[11px] font-mono text-muted-foreground">
               <span>
                 {theme.themeId} · {t('author')}: {theme.author || 'Mereith'} · v
                 {theme.version || '2.0.0'}
@@ -353,7 +368,8 @@ export default function ThemesPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  title="导出 .vbtheme.json"
+                  aria-label={msg('导出主题', '匯出主題', 'Export theme') + ' ' + loc.name}
+                  title={msg('导出', '匯出', 'Export') + ' .vbtheme.json'}
                   onClick={() => handleExportPkg(theme.themeId)}
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -374,6 +390,7 @@ export default function ThemesPage() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  aria-label={msg('删除主题', '刪除主題', 'Delete theme') + ' ' + loc.name}
                   onClick={async () => {
                     if (!window.confirm('确定删除该主题吗？')) return;
                     const res = await api.deleteTheme(theme.themeId);
@@ -401,6 +418,16 @@ export default function ThemesPage() {
           <p className="text-xs text-muted-foreground mt-0.5">{t('themesHelp')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="theme-preview-dark"
+            aria-pressed={previewDark}
+            onClick={() => setPreviewDark(dark => !dark)}
+          >
+            {previewDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            {msg('暗色预览', '深色預覽', 'Dark previews')}
+          </Button>
           <a
             href={officialUrl}
             target="_blank"
@@ -417,7 +444,7 @@ export default function ThemesPage() {
             onClick={() => setImportOpen(true)}
           >
             <Upload className="h-3.5 w-3.5" />
-            导入主题包
+            {msg('导入主题包', '匯入主題包', 'Import theme package')}
           </Button>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
@@ -441,16 +468,17 @@ export default function ThemesPage() {
           </TabsList>
 
           <div className="flex flex-wrap gap-1">
-            {['all', 'classic', 'editorial', 'minimal', 'modern', 'developer', 'academic'].map(
+            {Object.keys(categoryLabels).map(
               (cat) => (
                 <Button
                   key={cat}
                   size="sm"
                   variant={category === cat ? 'default' : 'outline'}
                   className="h-7 px-2.5 text-xs capitalize"
+                  aria-pressed={category === cat}
                   onClick={() => setCategory(cat)}
                 >
-                  {cat === 'all' ? t('all') : cat}
+                  {categoryLabels[cat]}
                 </Button>
               ),
             )}
@@ -493,6 +521,19 @@ export default function ThemesPage() {
         }
       >
         <div className="space-y-3">
+          {editing?.manifest?.layout?.shell === 'motion' && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={editForm.research?.motion !== false}
+                onChange={(event) => setEditForm({
+                  ...editForm,
+                  research: { ...editForm.research, motion: event.target.checked },
+                })}
+              />
+              {msg('首页动效（跟随访客的减少动态效果设置）', '首頁動效（跟隨訪客的減少動態效果設定）', 'Homepage animation (respects reduced motion)')}
+            </label>
+          )}
           {editing && <ReadingDesign theme={editing} form={editForm} change={setEditForm} />}
           <details className="border-t pt-3">
             <summary className="cursor-pointer text-sm font-medium">

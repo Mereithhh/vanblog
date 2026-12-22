@@ -73,7 +73,7 @@ export function SearchModal({
             <Search className="h-4 w-4 text-muted-foreground" />
             <Command.Input
               autoFocus
-              placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、12 款官方主题、12 款官方插件…'}
+              placeholder={isEn ? 'Search documentation, themes, plugins...' : '搜索文档、15 款官方主题、12 款官方插件…'}
               className="h-12 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             <button type="button" aria-label={isEn ? 'Close' : '关闭'} onClick={() => onOpenChange(false)}
