@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.1](https://github.com/Mereithhh/vanblog/compare/v2.11.0...v2.11.1) (2026-12-23)
+
+### Studio 首页恢复单列
+
+- 修复 v2.11.0 中默认主题在平板和桌面端把文章排成两列的问题。每行显示一篇文章，桌面端作者资料仍在右侧，窄屏时移到文章下方。[查看演示站](https://blog-demo.mereith.com/)
+- 使用 v2.11.0 的用户可在后台检查更新。升级前请备份数据库和图片，安装时博客会短暂重启。
+
 ## [2.11.0](https://github.com/Mereithhh/vanblog/compare/v2.10.0...v2.11.0) (2026-12-23)
 
 ### 坐上像素列车读博客

@@ -354,7 +354,10 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
             await expect(page.locator('.research-bio h1')).toBeVisible();
             await expect(page.locator('[data-section="researchNotes"]')).toBeVisible();
           }
-          for (const size of sizes) {
+          const viewports = themeId === 'vanblog-v2' && url === '/'
+            ? [...sizes, { width: 767, height: 1024 }, { width: 768, height: 1024 }]
+            : sizes;
+          for (const size of viewports) {
             await page.setViewportSize(size);
             await checkWidth(page);
             const menu = header.locator('[aria-controls="nav-mobile"]');
@@ -403,15 +406,22 @@ test.describe('09 - Reader and Studio at phone, tablet and desktop widths', () =
                 await expect(page.locator('.journal')).not.toContainText(/:::info|<br\//);
               }
               if (themeId === 'vanblog-v2') {
-                const first = page.locator('.journal-entry').first();
+                const stream = page.locator('.studio-feed .journal-stream');
+                const entries = stream.locator('> .journal-entry');
+                const first = entries.first();
                 const author = page.locator('#author-card');
                 await expect(header.locator('.edition-brand span')).toBeVisible();
                 await expect(page.locator('.journal-mast, .journal-cover svg')).toHaveCount(0);
                 await expect(first.locator('h2')).toHaveCSS('text-align', 'center');
+                await expect(stream).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
+                await expect(entries.nth(1)).toBeVisible();
                 const card = (await first.boundingBox())!;
+                const second = (await entries.nth(1).boundingBox())!;
+                expect(second.x).toBeCloseTo(card.x, 0);
+                expect(second.y).toBeGreaterThanOrEqual(card.y + card.height);
                 const profile = (await author.boundingBox())!;
                 if (size.width >= 1024) expect(profile.x).toBeGreaterThan(card.x + card.width);
-                else expect(profile.y).toBeGreaterThanOrEqual(card.y + card.height);
+                else expect(profile.y).toBeGreaterThanOrEqual(second.y + second.height);
               }
               if (size.width === 1440) {
                 await info.attach(themeId + '-' + mode + '.png', {

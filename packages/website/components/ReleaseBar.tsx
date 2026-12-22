@@ -3,7 +3,7 @@ import styles from "./ReleaseBar.module.css";
 
 // Both official homepages link to the same announcement, with separate
 // preferences per origin. New announcements have their own dismissal state.
-export const releaseVersion = "v2.11.0";
+export const releaseVersion = "v2.11.1";
 const storageKey = "vanblog.dismissedRelease";
 export const releasePath = "/blog/vanblog-2-11-0";
 
