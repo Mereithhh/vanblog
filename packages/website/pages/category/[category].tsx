@@ -7,6 +7,8 @@ import { Article } from "../../types/article";
 import { LayoutProps } from "../../utils/getLayoutProps";
 import { getCategoryPagesProps } from "../../utils/getPageProps";
 import { revalidate } from "../../utils/loadConfig";
+import { useLocale } from "../../utils/localeContext";
+import { archiveSummary } from "../../utils/i18n";
 export interface CategoryPagesProps {
   layoutProps: LayoutProps;
   authorCardProps: AuthorCardProps;
@@ -16,18 +18,21 @@ export interface CategoryPagesProps {
   wordTotal: number;
 }
 const CategoryPages = (props: CategoryPagesProps) => {
+  const { locale } = useLocale();
   return (
     <Layout
       option={props.layoutProps}
       title={props.curCategory}
       sideBar={<AuthorCard option={props.authorCardProps}></AuthorCard>}
     >
-      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-8 md:py-6 md:px-8">
+      <div className="bg-white card-shadow dark:bg-dark dark:card-shadow-dark py-4 px-5 md:py-6 md:px-8">
         <div>
-          <div className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark">
+          <h1 className="text-2xl md:text-3xl text-gray-700 text-center dark:text-dark [overflow-wrap:anywhere]">
             {props.curCategory}
+          </h1>
+          <div className="text-center text-gray-600 text-sm mt-2 mb-4 text-balance dark:text-slate-300">
+            {archiveSummary(locale, { posts: props.curNum, words: props.wordTotal })}
           </div>
-          <div className="text-center text-gray-600 text-sm mt-2 mb-4 font-light dark:text-dark">{`${props.curNum} 文章 × ${props.wordTotal} 字`}</div>
         </div>
         <CategoryBranches current={props.curCategory}/>
         <div className="flex flex-col mt-2">

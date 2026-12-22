@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useMemo } from "react";
+import { useLocale } from "../../utils/localeContext";
 import { encodeQuerystring } from "../../utils/encode";
 import { getTarget } from "../Link/tools";
 import { getArticlePath } from "../../utils/getArticlePath";
@@ -34,13 +34,10 @@ export function PostBottom(props: {
   pre?: { id: number; title: string; pathname?: string };
   openArticleLinksInNewWindow: boolean;
 }) {
-  const show = useMemo(() => {
-    if (props.type == "article" && !props.lock) {
-      return true;
-    }
-    return false;
-  }, [props]);
-  return show ? (
+  const { t } = useLocale();
+  if (props.type !== "article" || props.lock) return null;
+  const both = !!(props.pre?.id && props.next?.id);
+  return (
     <div className="mt-4">
       {props.tags && props.tags.length > 0 && (
         <div className="text-sm flex-wrap text-gray-500 flex justify-center space-x-2 select-none dark:text-dark">
@@ -61,35 +58,28 @@ export function PostBottom(props: {
           ))}
         </div>
       )}
-      <hr className="mt-3 dark:border-hr-dark" />
-      <div className="flex justify-between text-sm mt-2 whitespace-nowrap overflow-hidden ">
-        <div className="" style={{ maxWidth: "50%" }}>
-          {props.pre?.id && (
-            <Link
-              href={`/post/${getArticlePath(props.pre)}`}
-              target={getTarget(props.openArticleLinksInNewWindow)}
-            >
-              <div
-                style={{ whiteSpace: "break-spaces" }}
-                className="dark:text-dark dark:border-dark dark-border-hover border-b pb border-dashed hover:border-gray-800 border-white hover:text-gray-800"
-              >{`< ${props.pre?.title}`}</div>
-            </Link>
-          )}
-        </div>
-        <div className="" style={{ maxWidth: "50%" }}>
-          {props.next?.id && (
-            <Link
-              href={`/post/${getArticlePath(props.next)}`}
-              target={getTarget(props.openArticleLinksInNewWindow)}
-            >
-              <div
-                style={{ whiteSpace: "break-spaces" }}
-                className="dark:text-dark dark:border-dark  dark-border-hover border-b pb border-dashed hover:border-gray-800 border-white hover:text-gray-800"
-              >{`${props.next?.title} >`}</div>
-            </Link>
-          )}
-        </div>
-      </div>
+      {(props.pre?.id || props.next?.id) ? (
+        <>
+          <hr className="mt-3 dark:border-hr-dark" />
+          <nav aria-label={t("postNavigation")}
+            className={`post-neighbors grid gap-x-6 mt-2 ${both ? "sm:grid-cols-2" : ""}`}>
+            {[props.pre, props.next].map((article, index) => article?.id ? (
+              <Link
+                key={index}
+                href={`/post/${getArticlePath(article)}`}
+                target={getTarget(props.openArticleLinksInNewWindow)}
+                className={`min-w-0 py-2 text-gray-700 dark:text-dark ${both && index ? "sm:text-right" : ""}`}
+              >
+                <span className="block mb-1 text-sm text-gray-600 dark:text-slate-300">
+                  {index === 0 ? <><span aria-hidden="true">← </span>{t("previousPost")}</>
+                    : <>{t("nextPost")}<span aria-hidden="true"> →</span></>}
+                </span>
+                <span className="text-[15px] leading-6 font-medium">{article.title}</span>
+              </Link>
+            ) : null)}
+          </nav>
+        </>
+      ) : null}
     </div>
-  ) : null;
+  );
 }

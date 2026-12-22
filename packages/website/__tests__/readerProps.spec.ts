@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileReading } from "../components/Markdown/compile";
+import { compileMarkdown, compileReading } from "../components/Markdown/compile";
 import type { Article } from "../types/article";
 import type { LayoutProps } from "../utils/getLayoutProps";
 import { prepareFeed, preparePost } from "../utils/readerProps";
@@ -12,6 +12,26 @@ const post: Article = {
 };
 
 describe("static reader payloads", () => {
+  it("moves only a duplicate opening about heading and preserves later fragment IDs", () => {
+    const source = "## **关于我**\n\n简介\n\n## 关于我\n\n## 其他";
+    const pageHeading = { title: "关于我", anchor: null };
+    const html = compileMarkdown(source, "zh-CN", undefined, { pageHeading });
+    expect(pageHeading.anchor).toBe("关于我");
+    expect(html.trimStart()).toMatch(/^<p>简介/);
+    expect(html).toContain('id="关于我-2"');
+    expect(html).toContain('id="其他"');
+    expect(compileReading(source, "zh-CN").toc).toHaveLength(3);
+  });
+
+  it("keeps distinct headings, nested headings, and later mentions of the page title", () => {
+    for (const source of ["## Intro", "### About", "Hello\n\n## About", "> # About", "## [About](/bio)", "## About ![photo](/a.jpg)"]) {
+      const pageHeading = { title: "About", anchor: null };
+      const html = compileMarkdown(source, "en", undefined, { pageHeading });
+      expect(pageHeading.anchor).toBeNull();
+      expect(html).toContain("markdown-heading");
+    }
+  });
+
   it("does not ship a second copy of the Markdown or hidden feed content", () => {
     const [card] = prepareFeed([post], site, 1);
     expect(card.preview.html).toContain("<strong>Preview</strong>");

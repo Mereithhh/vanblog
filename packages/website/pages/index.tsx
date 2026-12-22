@@ -94,7 +94,8 @@ const Home = (props: IndexPageProps) => {
                 catelog={article.category}
                 html={article.preview.html}
                 type={"overview"}
-                enableComment={props.layoutProps.enableComment}
+                showViewCount={props.layoutProps.showViewCount}
+                enableComment={article.disableComments ? "false" : props.layoutProps.enableComment}
                 copyrightAggreement={props.layoutProps.copyrightAggreement}
               ></PostCard>
             ))}

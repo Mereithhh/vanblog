@@ -23,11 +23,11 @@ export default function CategoryList(props: {
   return (
     <div className="flex flex-col mt-2">
       {names.length > 0 && (
-        <div className="flex justify-end gap-3 mb-3 text-sm text-gray-500 dark:text-dark-400">
+        <div className="flex justify-end gap-3 mb-3 text-sm text-gray-600 dark:text-slate-300">
           <button
             type="button"
             data-category-expand-all=""
-            className="bg-transparent border-0 p-0 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
+            className="min-h-9 bg-transparent border-0 px-1 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
             onClick={() => setOpenByName(setAllCategoryOpen(names, true))}
           >
             {locale === "zh-CN" ? CATEGORY_EXPAND_ALL_LABEL : t("expandAll")}
@@ -35,7 +35,7 @@ export default function CategoryList(props: {
           <button
             type="button"
             data-category-collapse-all=""
-            className="bg-transparent border-0 p-0 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
+            className="min-h-9 bg-transparent border-0 px-1 cursor-pointer hover:text-gray-800 dark:hover:text-dark"
             onClick={() => setOpenByName(setAllCategoryOpen(names, false))}
           >
             {locale === "zh-CN" ? CATEGORY_COLLAPSE_ALL_LABEL : t("collapseAll")}

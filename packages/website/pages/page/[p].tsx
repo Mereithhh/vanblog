@@ -14,7 +14,6 @@ import { getArticlesKeyWord } from "../../utils/keywords";
 import { revalidate } from "../../utils/loadConfig";
 import { sanitizeArticlesPerPage } from "../../utils/articlesPerPage";
 import { pageCount } from "../../components/PageNav/core";
-import Custom404 from "../404";
 
 export interface PagePagesProps {
   layoutProps: LayoutProps;
@@ -24,9 +23,6 @@ export interface PagePagesProps {
 }
 
 const PagePages = (props: PagePagesProps) => {
-  if (props.articles.length == 0) {
-    return <Custom404 name="页码" />;
-  }
   const shell = props.layoutProps.activeThemeLayout?.shell || "classic";
   const isCustomShell = shell !== "classic";
   const pageNav = (
@@ -87,7 +83,8 @@ const PagePages = (props: PagePagesProps) => {
                 catelog={article.category}
                 html={article.preview.html}
                 type={"overview"}
-                enableComment={props.layoutProps.enableComment}
+                showViewCount={props.layoutProps.showViewCount}
+                enableComment={article.disableComments ? "false" : props.layoutProps.enableComment}
                 private={article.private}
               ></PostCard>
             ))}
@@ -122,9 +119,7 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({
   params,
-}: any): Promise<{ props: PagePagesProps; revalidate?: number }> {
-  return {
-    props: await getPagePagesProps(params.p),
-    ...revalidate,
-  };
+}: any) {
+  const props = await getPagePagesProps(params.p);
+  return props?.articles.length ? { props, ...revalidate } : { notFound: true, revalidate: 30 };
 }

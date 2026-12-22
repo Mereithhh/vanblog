@@ -2,17 +2,17 @@ import { test, expect } from '@playwright/test';
 import { getAdminToken } from './auth-helper';
 
 test.describe('08 - Theme Engine v2 Structural Shells, Package Import/Export & Headless CMS', () => {
-  test('renders distinct structural shells (fluid, next-rail, cactus, bento, studio) & imports/exports .vbtheme.json', async ({
+  test('renders distinct structural shells (motion, next-rail, cactus, bento, studio) & imports/exports .vbtheme.json', async ({
     page,
     request,
   }) => {
     const token = await getAdminToken(request);
 
-    // Verify fluid-glass activates fluid shell (Hero Banner + Alternating Cards)
-    await request.post('/api/admin/theme/fluid-glass/activate', { headers: { token } });
+    // Verify the interactive seascape shell.
+    await request.post('/api/admin/theme/paper-harbor/activate', { headers: { token } });
     await request.get('/api/revalidate?path=/');
     await page.goto('/');
-    await expect(page.locator('[data-theme-shell="fluid"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-theme-shell="motion"]')).toBeVisible({ timeout: 15000 });
 
     // Verify next-scholar activates next-rail shell (Fixed Left Rail + Stream)
     await request.post('/api/admin/theme/next-scholar/activate', { headers: { token } });

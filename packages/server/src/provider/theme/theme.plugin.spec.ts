@@ -1,7 +1,7 @@
 import { createSqliteConnection } from 'src/database/sqlite/client';
 import { SQLITE_TABLE_MAPPINGS } from 'src/database/sqlite/mappings';
 import { createSqliteModel } from 'src/database/sqlite/model-adapter';
-import { CODE_THEME_PALETTES, ThemeProvider, compileCodeThemeCss } from './theme.provider';
+import { CODE_THEME_PALETTES, THEME_SEEDS, ThemeProvider, compileCodeThemeCss } from './theme.provider';
 import { PluginProvider } from '../plugin/plugin.provider';
 import { RevisionProvider } from '../revision/revision.provider';
 
@@ -18,8 +18,10 @@ describe('Theme, Plugin, and Revision Systems on SQLite', () => {
     } as any);
 
     const themes = await themeProvider.listThemes();
-    expect(themes.length).toBeGreaterThanOrEqual(10);
-    expect((await themeProvider.getActiveTheme()).themeId).toBe('default');
+    expect(themes).toHaveLength(15);
+    expect(themes.filter(theme => theme.manifest?.layout?.shell === 'motion')).toHaveLength(6);
+    expect(themes.some(theme => ['default', 'nordic-calm', 'midnight-ocean', 'fluid-glass'].includes(theme.themeId))).toBe(false);
+    expect((await themeProvider.getActiveTheme()).themeId).toBe('vanblog-v2');
     for (const theme of themes) {
       expect(theme.author).toBe('Mereith');
       expect(theme.manifest?.i18n?.['zh-CN']?.name).toBeTruthy();
@@ -124,6 +126,30 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
     }
   });
 
+  it.each(['default', 'nordic-calm', 'midnight-ocean', 'fluid-glass'])('preserves installed %s and its customizations on upgrade', async themeId => {
+    const conn = createSqliteConnection(':memory:');
+    try {
+      const model = createSqliteModel(conn.db, SQLITE_TABLE_MAPPINGS.find(m => m.name === 'Theme')!);
+      const provider = new ThemeProvider(model, { activeAll: () => {} } as any);
+      await model.create({
+        ...THEME_SEEDS.find(seed => seed.themeId === themeId), active: true,
+        customCss: '.local { color: olive }', config: { fontFamily: 'Georgia' },
+      });
+      const installed = await provider.listThemes();
+      expect(installed).toHaveLength(16);
+      expect(installed.filter(theme => theme.active).map(theme => theme.themeId)).toEqual([themeId]);
+      const theme = await provider.getPublicActiveThemePayload();
+      expect(theme.themeId).toBe(themeId);
+      expect(theme.compiledCss).toContain('.local');
+      expect(theme.config).toMatchObject({ fontFamily: 'Georgia' });
+      await provider.activateTheme('vanblog-v2');
+      await provider.activateTheme(themeId);
+      expect((await provider.getActiveTheme()).themeId).toBe(themeId);
+    } finally {
+      conn.sqlite.close();
+    }
+  });
+
   it('adds headers to old builtins and round trips academic configuration through a package', async () => {
     const conn = createSqliteConnection(':memory:');
     const model = createSqliteModel(conn.db, SQLITE_TABLE_MAPPINGS.find((m) => m.name === 'Theme')!);
@@ -140,7 +166,7 @@ header { box-shadow: none !important; border-bottom: 1px solid rgba(128, 128, 12
       expect(migrated.layout.header).toBe('sidebar');
       expect(migrated.compiledCss).toContain('.my-local-rule');
       const themes = await provider.listThemes();
-      expect(new Set(themes.map(t => t.manifest.layout.header)).size).toBe(12);
+      expect(new Set(themes.map(t => t.manifest.layout.header)).size).toBe(15);
       await provider.updateTheme('research-folio', { config: { affiliation: 'Lab', cvUrl: '/cv.pdf' } });
       const pkg = await provider.exportThemePackage('research-folio');
       await provider.importThemePackage({ package: { ...pkg, themeId: 'my-lab' } });

@@ -68,7 +68,7 @@ function AppShell() {
       {home && (
         <ReleaseBar
           href={(isEn ? '/en' : '') + releasePath}
-          label={isEn ? 'Move your blog to VanBlog' : '把旧博客搬到 VanBlog'}
+          label={isEn ? 'Read a blog by train' : '坐上像素列车读博客'}
           closeLabel={isEn ? 'Dismiss update' : '关闭更新提示'}
         />
       )}

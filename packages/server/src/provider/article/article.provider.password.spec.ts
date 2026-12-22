@@ -316,6 +316,17 @@ describe('ArticleProvider public reads omit locked content', () => {
     expect('content' in locked).toBe(false);
   });
 
+  it('matches part of a visible tag, even when the article body is private', async () => {
+    const { provider } = createProvider([
+      article({ id: 1, title: 'notes', tags: ['TypeScript', 'C++'], private: false }),
+      article({ id: 2, title: 'drafting tips', tags: ['TypeScript'], private: true, password: PASSWORD }),
+    ], [{ name: '随笔', private: false }]);
+    const rows = await provider.searchByString('type', false);
+    expect(rows.map(item => item.id)).toEqual([1, 2]);
+    expect(JSON.stringify(rows)).not.toContain(SECRET);
+    expect((await provider.searchByString('++', false)).map(item => item.id)).toEqual([1]);
+  });
+
   it('searches for literal punctuation in public titles', async () => {
     const { provider } = createProvider(
       [article({ id: 1, title: 'C++ [notes]', private: false })],

@@ -52,12 +52,14 @@
     <option value="100%">自适应</option><option value="360px">360</option><option value="820px">820</option>
     <option value="1024px">1024</option><option value="1440px">1440</option>
   </select></label>
-  <small>静态示例 · 点击卡片放大，站内链接已停用</small>
+  <small>放大后可试用首页动效，站内链接已停用</small>
 </header>
-<main><section id="gallery" aria-label="全部主题"></section><iframe title="博客静态预览" sandbox=""></iframe></main>
+<main><section id="gallery" aria-label="全部主题"></section><iframe title="博客主题预览" sandbox="allow-same-origin"></iframe></main>
 <script>
+  /* gallery */
+  /* motion */
   /* render */
-  const { entries, styles } = /* data */;
+  const { entries, styles, motionOnly } = /* data */;
   const [theme, kind, mode, width] = document.querySelectorAll('select');
   const frame = document.querySelector('main > iframe');
   const gallery = document.getElementById('gallery');
@@ -65,16 +67,33 @@
   const main = document.querySelector('main');
   const params = new URLSearchParams(location.search);
   const english = params.get('lang') === 'en';
-  const selected = entries.find(entry => entry.id === params.get('theme'));
+  const embedded = entries.length === 1 && !entries[0].reader;
+  if (embedded) {
+    document.querySelector('header').hidden = true;
+    document.documentElement.dataset.showcase = entries[0].id;
+    main.style.overflow = 'hidden';
+    frame.style.transformOrigin = 'top left';
+    // Show a full desktop composition on wide displays, native touch controls on phones.
+    new ResizeObserver(([{ contentRect }]) => {
+      const scale = contentRect.width > 560 ? contentRect.width / 1152 : 1;
+      frame.style.width = Math.round(contentRect.width / scale) + 'px';
+      frame.style.height = Math.ceil(contentRect.height / scale) + 'px';
+      frame.style.transform = 'scale(' + scale + ')';
+    }).observe(main);
+  }
+  const selected = embedded ? entries[0] : entries.find(entry => entry.id === params.get('theme')) ||
+    (motionOnly && entries.find(entry => entry.id === 'film-arc'));
   const title = entry => english ? entry.en : entry.name;
   for (const entry of entries) theme.add(new Option(title(entry), entry.id));
-  theme.value = selected ? selected.id : 'research-folio';
-  if (params.get('page') === 'reader') kind.value = 'reader';
+  theme.value = selected ? selected.id : entries[0].id;
+  const savedWidth = params.get('width') + 'px';
+  if ([...width.options].some(option => option.value === savedWidth)) width.value = savedWidth;
+  if (!embedded && params.get('page') === 'reader') kind.value = 'reader';
   if (params.get('mode') === 'dark') mode.value = 'dark';
   if (english) {
     document.documentElement.lang = 'en';
     document.title = 'VanBlog · Theme previews';
-    document.querySelector('header small').textContent = 'Sample pages with links disabled. Select a theme to enlarge it.';
+    document.querySelector('header small').textContent = 'Enlarge to try homepage animations. Sample links are disabled.';
     document.querySelector('label span').textContent = 'Width';
     document.querySelector('main > iframe').title = 'Blog preview';
     gallery.setAttribute('aria-label', 'All themes');
@@ -93,13 +112,32 @@
       if (page) page.style.transform = 'scale(' + contentRect.width / parseInt(page.style.width) + ')';
     }
   });
+  // Only the parent runs trusted controls. Sample documents cannot run scripts or navigate.
+  let dispose;
+  frame.addEventListener('load', () => {
+    const body = frame.contentDocument?.body;
+    const root = body?.querySelector('.motion-journal, .photo-journal');
+    if (!root || frame.hidden) return;
+    dispose?.();
+    body.querySelectorAll('a').forEach(link => link.removeAttribute('href'));
+    body.querySelectorAll('button, input, select, [tabindex]').forEach(control => {
+      if (!root.contains(control)) control.setAttribute('inert', '');
+    });
+    dispose = root.classList.contains('photo-journal') ? mountGallery(root) : mountMotion(root);
+    body.addEventListener('click', event => {
+      if (event.target.closest('a')) event.preventDefault();
+    }, true);
+    body.removeAttribute('inert');
+  });
   function show(all) {
+    dispose?.();
+    dispose = undefined;
     main.scrollTop = 0;
     gallery.hidden = !all;
     frame.hidden = all;
     compare.textContent = english ? (all ? 'Enlarge' : 'All themes') : (all ? '放大查看' : '全部主题');
     compare.setAttribute('aria-pressed', String(all));
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
+    if (!embedded && (location.protocol === 'http:' || location.protocol === 'https:')) {
       const url = new URL(location.href);
       if (all) url.searchParams.delete('theme');
       else url.searchParams.set('theme', theme.value);
@@ -107,6 +145,8 @@
       else url.searchParams.delete('mode');
       if (kind.value === 'reader') url.searchParams.set('page', 'reader');
       else url.searchParams.delete('page');
+      if (width.value === '100%') url.searchParams.delete('width');
+      else url.searchParams.set('width', String(parseInt(width.value)));
       history.replaceState(null, '', url);
     }
     resize.disconnect();
@@ -114,10 +154,11 @@
     if (!all) {
       const entry = entries.find(e => e.id === theme.value);
       frame.style.width = width.value;
-      frame.srcdoc = preview(entry, kind.value, mode.value, styles);
+      const css = embedded ? styles + '\n@media(max-width:560px){#nav.edition{display:none}}' : styles;
+      frame.srcdoc = preview(entry, kind.value, mode.value, css);
       return;
     }
-    const w = width.value === '100%' ? 1440 : parseInt(width.value);
+    const w = width.value === '100%' ? Math.min(1440, main.clientWidth) : parseInt(width.value);
     for (const entry of entries) {
       const button = document.createElement('button');
       const label = document.createElement('span');
@@ -139,9 +180,21 @@
       resize.observe(box);
     }
   }
+  let previousWidth = main.clientWidth;
+  new ResizeObserver(() => {
+    if (previousWidth === main.clientWidth) return;
+    previousWidth = main.clientWidth;
+    if (!gallery.hidden && width.value === '100%') show(true);
+  }).observe(main);
   compare.onclick = () => show(gallery.hidden);
   theme.onchange = () => show(false);
   for (const menu of [kind, mode, width]) menu.onchange = () => show(!gallery.hidden);
+  if (motionOnly) {
+    document.title = english ? 'VanBlog · Motion themes' : 'VanBlog · 动态主题';
+    document.querySelector('header small').textContent = english
+      ? 'Select a number or use ← → to change posts. Article links are disabled.'
+      : '点击编号或按 ← → 切换文章，示例链接已停用';
+  }
   show(!selected);
 </script>
 </html>

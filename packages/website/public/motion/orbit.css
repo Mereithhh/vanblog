@@ -1,0 +1,98 @@
+/* The sky is the index. The native contents list stays usable without JS. */
+main[data-vanblog-shell]:has(.star-chart) { padding-inline: 0; }
+[data-layout-header="orbit"].journal { max-width: none; padding-inline: 0; }
+[data-layout-header="orbit"] .motion-layout { gap: 1rem; }
+[data-layout-header="orbit"] .motion-stage {
+  color: #f9f6ff; --tint: #ffdb96; --line: #b2c4ea70; isolation: isolate;
+  background: radial-gradient(ellipse at 87% 0,#574179,transparent 56%),
+    radial-gradient(ellipse at 20% 50%,#194b75,transparent 66%),#0a132f;
+  position: relative; overflow: hidden;
+}
+.dark [data-layout-header="orbit"] .motion-stage { background-color: #040816; background-blend-mode: soft-light,normal; }
+[data-layout-header="orbit"] .motion-stage::before,
+[data-layout-header="orbit"] .motion-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(#ffd687 1px,transparent 1.6px) 2px 21px/181px 233px,
+    radial-gradient(#f6f2ffbc 1px,transparent 1.5px) 23px 71px/131px 91px,
+    radial-gradient(#d4e3ff90 .7px,transparent 1.1px) 0 0/51px 39px;
+  mask-image: linear-gradient(black 55%,transparent);
+}
+[data-layout-header="orbit"] .motion-stage::after { transform: rotate(-32deg) scale(1.8); opacity: .32; }
+.star-chart {
+  width: min(100%,78rem); height: clamp(20rem,35vw,31rem);
+  position: relative; margin: auto; color: #fae6b4;
+}
+.star-chart::before, .star-chart::after {
+  content: ""; position: absolute; width: 165%; aspect-ratio: 1; top: -20%; left: -36%;
+  border: 1px solid #ffdea32b; border-radius: 50%; transform: rotate(17deg);
+}
+.star-chart::before {
+  border-style: dashed; top: -105%; left: 40%; width: 80%;
+  background: repeating-radial-gradient(circle, transparent 0 14%,#ffdea31b 14% calc(14% + 1px));
+}
+.star-chart::after { border-color: #ffdea341; box-shadow: 0 0 0 12px #ffdea305; }
+.atlas-planet {
+  position: absolute; left: 53%; top: 8%; width: 8%; min-width: 2rem; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 68% 70%, #292853 20%, #765986 55%, #ffb390 69%, #ffe6b0 78%);
+  box-shadow: -8px -6px 35px #ffad9945; transform: rotate(-24deg);
+}
+.atlas-planet::after {
+  content: ""; position: absolute; inset: 38% -32%; border: 3px solid #fcc4a0ab; border-top-color: transparent;
+  border-radius: 50%; box-shadow: 0 3px 0 #ffeaac44;
+}
+.star-chart svg { width: 100%; height: 100%; opacity: .7; stroke-dasharray: 4 5; }
+.star-chart .atlas-point, .atlas-reticle {
+  position: absolute; transform: translate(-50%,-50%); border-radius: 50%; z-index: 1;
+}
+.atlas-point {
+  height: 2.85rem; width: 2.85rem; display: grid; place-items: center;
+  color: #fffaf2; text-shadow: 0 2px 5px #08091d;
+}
+.atlas-point span { position: absolute; left: 80%; top: -2px; white-space: nowrap; font: .75rem var(--mono); }
+.atlas-point::before {
+  content: "✦"; color: #fff; font-size: 1.8rem; line-height: 1;
+  text-shadow: 0 0 .5rem #b7ecff, 0 0 2rem #ace4ff;
+}
+.atlas-point small {
+  position: absolute; top: 108%; left: 50%; transform: translateX(-50%);
+  font-size: clamp(.82rem,1.16vw,1rem); max-width: 19vw; width: max-content;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.atlas-point:is(:hover,[aria-pressed=true]) { color: #ffda88; }
+.atlas-point[aria-pressed=true]::before { color: #ffe0a1; text-shadow: 0 0 1rem #ffad58; }
+.atlas-reticle {
+  left: var(--star-x,13%); top: var(--star-y,47%); width: 2.8rem; height: 2.8rem;
+  border: 1px solid; box-shadow: 0 0 25px #ffdd9552; pointer-events: none;
+}
+[data-layout-header="orbit"] .motion-controls {
+  max-width: 56rem; margin: auto; padding: 1.5rem 1.3rem 2.25rem; border: none;
+}
+[data-layout-header="orbit"] .motion-selection a { color: #ffde9f; }
+[data-layout-header="orbit"] .motion-excerpt { color: #d6e2ff; }
+[data-layout-header="orbit"] .motion-directory { width: min(92%,54rem); margin: auto; }
+@media(max-width: 740px) {
+  .atlas-point small { display: none; }
+  .star-chart::before { top: -15%; width: 135%; }
+  [data-layout-header="orbit"] .motion-controls { padding-top: .5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-journal[data-ready]:not([data-still]) .atlas-reticle { transition: left .55s, top .55s; }
+  .motion-journal .star-chart::before { animation: vb-spin 160s linear infinite; }
+  .star-chart svg { animation: atlas-join 5s linear infinite; }
+}
+@keyframes atlas-join { to { stroke-dashoffset: -90; } }
+@keyframes vb-spin { to { transform: rotate(360deg); } }
+.star-chart::before, .star-chart::after { pointer-events: none; }
+.star-chart:not(:has(.atlas-point:nth-of-type(6):not([hidden]))) { height: clamp(16rem,31vw,26rem); }
+html body #nav.edition[data-home][data-header="orbit"] {
+  --measure: 78rem; --ink: #f4eaff; --sub: #c9cced; --surface: #101630;
+  background: #0c1430 !important; border-bottom: 1px solid #fff2 !important;
+  color: var(--ink); padding-block: 1.2rem;
+}
+.edition[data-home][data-header="orbit"] .edition-brand { font-size: 1.55rem; letter-spacing: .12em; }
+.edition[data-home][data-header="orbit"] :is(.edition-mark, .nav-item-current) { color: #ffdfab; }
+.edition[data-home][data-header="orbit"] p { margin: 0; font-size: .9rem; }
+main[data-vanblog-shell]:has(.star-chart), .journal[data-layout-header="orbit"] { padding-top: 0; }
+@media(min-width: 1024px) {
+  [data-header="orbit"][data-home] .edition-identity { display: flex; align-items: center; gap: 1.3rem; }
+}

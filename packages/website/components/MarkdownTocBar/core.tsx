@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import throttle from "lodash/throttle";
 import { NavItem } from "./tools";
 import { scrollTo } from "../../utils/scroll";
+import { replaceSection } from "../../utils/articleUrl";
 import { scrollElUntilSettled, scrollToNavHeading } from "./scrollToHeading";
 import {
   decodeHeadingHash,
@@ -66,7 +67,7 @@ export default function (props: {
     if (decodeHeadingHash(window.location.hash) === decodeHeadingHash(next)) {
       return;
     }
-    window.history.replaceState(window.history.state, "", next);
+    replaceSection(next);
   };
   // The sticky rail stays mounted on small screens. Let it track the document
   // once, even while its mobile counterpart is open.
@@ -86,14 +87,24 @@ export default function (props: {
         if (heading.getBoundingClientRect().top > props.headingOffset + 8) break;
         active = item;
       }
+      // Short final sections cannot always scroll up to the normal activation line.
+      const root = document.scrollingElement;
+      if (root && root.scrollTop > 0 && root.scrollHeight - root.clientHeight - root.scrollTop <= 1) {
+        const target = findNavItemByHash(items, window.location.hash);
+        const top = target && headings[target.index]?.getBoundingClientRect().top;
+        active = target && top >= props.headingOffset - 1 && top < root.clientHeight
+          ? target : items[items.length - 1];
+      }
       if (active) setCurrIndex(active.index);
     }, 100);
     handleScroll();
     if (props.mobile) return;
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
     return () => {
       handleScroll.cancel();
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
     };
   }, [items, props.mobile, props.headingOffset]);
 
@@ -132,6 +143,7 @@ export default function (props: {
   }, [items, props.headingOffset, props.mobile]);
   const jumpToItem = (each: NavItem) => {
     updateHash(each.anchor || each.text);
+    setCurrIndex(each.index);
     void scrollToNavHeading(each, items, props.headingOffset);
     props.onNavigate?.(each);
   };
@@ -208,7 +220,7 @@ export default function (props: {
           <strong>{t("toc")}</strong>
         ) : (
           <button type="button" onClick={() => {
-            window.history.replaceState(window.history.state, "", location.pathname + location.search);
+            replaceSection("");
             scrollTo(window, {
               top: 0,
               easing: "ease-in-out",

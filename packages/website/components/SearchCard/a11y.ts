@@ -18,7 +18,7 @@ export const SEARCH_INPUT_CLASS = "search-dialog-input";
  * Includes the same transparent-button reset as other header icon actions.
  */
 export const SEARCH_CLEAR_BUTTON_CLASS =
-  "bg-transparent border-0 p-0 appearance-none flex items-center justify-center cursor-pointer text-gray-600 dark:text-dark opacity-70 hover:opacity-100 hover:text-gray-900 dark:hover:text-dark-hover transition-opacity transition-colors";
+  "bg-transparent border-0 p-0 h-10 w-9 shrink-0 appearance-none flex items-center justify-center cursor-pointer text-gray-600 dark:text-dark opacity-70 hover:opacity-100 hover:text-gray-900 dark:hover:text-dark-hover transition-opacity transition-colors";
 
 /**
  * Extra stroke on the filled magnifier so it reads closer to neighboring

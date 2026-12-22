@@ -13,15 +13,17 @@ Choose a layout, import a theme package and check how posts, protected content a
 
 | User Goal | Recommended Path | Reference |
 | --- | --- | --- |
-| Customize the blog without running a separate frontend | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 7 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`, `academic`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
+| Customize the blog without running a separate frontend | **Native Theme Package (`.vbtheme.json`)** targeting Theme Engine v2's 9 structural shells (`classic`, `studio`, `fluid`, `next-rail`, `cactus`, `bento`, `academic`, `motion`, `gallery`) | `references/theme-spec-v2.md` + `references/hexo-migration-sop.md` |
 | Keep an existing Hexo site and write posts in VanBlog | **Headless CMS Mode + `@vanblog/hexo-bridge`** | Section 4 below |
 
 ## 2. Native Theme Creation & Porting Workflow (6 Steps)
 
 1. **Select the Structural Shell (`manifest.layout.shell`)**:
    - Pick the layout closest to the original theme:
-     - `studio`: Editorial masthead + asymmetric featured lead post + 2-column hairline grid (`vanblog-v2`, `nordic-calm`).
-     - `fluid`: Full-bleed atmospheric Hero Banner + elevated floating glass container + alternating left/right magazine cards (Hexo **Fluid** / **Butterfly**).
+     - `studio`: Single-column posts with an author sidebar (`vanblog-v2`). Older sites can still use `nordic-calm`.
+     - `gallery`: Full-width public cover photos with a date index for every post, including unillustrated ones (`photo-journal`).
+     - `motion`: Choose the interactive scene with `header`. Use `config.motion: false` for still scenes.
+     - `fluid`: Legacy full-bleed atmospheric Hero Banner + elevated floating glass container + alternating left/right magazine cards (Hexo **Fluid** / **Butterfly**).
      - `next-rail`: Fixed left dark brand header + sticky author/stats rail (`260px`) + centered literary reading stream (Hexo **NexT Pisces** / **Editorial**).
      - `cactus`: Zero sidebar, monospace prompt intro + compact chronological `date · title · category` archive list (Hexo **Cactus** / **PaperMod**).
      - `bento`: 12-column homepage Bento Dashboard (spotlight lead + author KPI + category pills) + 3-column visual card wall (**AnZhiYu** / **Swiss Brutalist**).

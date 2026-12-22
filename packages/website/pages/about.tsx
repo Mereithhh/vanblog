@@ -38,7 +38,7 @@ const getDonateTableMarkdown = (donates: DonateItem[], timeZone = "UTC") => {
   return content;
 };
 type RenderedAbout = Omit<AboutPageProps, "donates" | "about"> & {
-  about: { updatedAt: string; html: ReaderHtml };
+  about: { updatedAt: string; html: ReaderHtml; titleAnchor: string | null };
 };
 
 const AboutPage = (props: RenderedAbout) => {
@@ -57,6 +57,7 @@ const AboutPage = (props: RenderedAbout) => {
         key={"about"}
         private={false}
         title={props.layoutProps.aboutTitle}
+        titleAnchor={props.about.titleAnchor}
         updatedAt={new Date(props.about.updatedAt)}
         createdAt={new Date(props.about.updatedAt)}
         pay={props.pay}
@@ -64,6 +65,7 @@ const AboutPage = (props: RenderedAbout) => {
         catelog={"about"}
         html={props.about.html}
         type={"about"}
+        showViewCount={props.layoutProps.showViewCount}
         enableComment={props.layoutProps.enableComment}
         top={0}
         customCopyRight={null}
@@ -85,9 +87,13 @@ export async function getStaticProps(): Promise<{
   const table = donates.length && props.showDonateInfo !== "false"
     ? getDonateTableMarkdown(donates, props.layoutProps.timeZone)
     : "";
-  const html = compileMarkdown(props.about.content + table, resolveLocale(props.layoutProps.siteLanguage));
+  const pageHeading = { title: props.layoutProps.aboutTitle, anchor: null };
+  const html = compileMarkdown(
+    props.about.content + table, resolveLocale(props.layoutProps.siteLanguage),
+    undefined, { pageHeading },
+  );
   return {
-    props: { ...rest, about: { updatedAt: about.updatedAt, html } },
+    props: { ...rest, about: { updatedAt: about.updatedAt, html, titleAnchor: pageHeading.anchor } },
     ...revalidate,
   };
 }

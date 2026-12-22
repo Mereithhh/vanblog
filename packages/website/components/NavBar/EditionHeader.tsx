@@ -1,7 +1,7 @@
 import { ProfileImage } from "../ImageBox/ResilientImage";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import type { ThemeLayoutBlueprint } from "../../utils/getLayoutProps";
+import { motionHeader, motionHeaders, type ThemeLayoutBlueprint } from "../../utils/getLayoutProps";
 import { CoverArt } from "../ThemeLayouts/CoverArt";
 
 const variants = [
@@ -17,10 +17,14 @@ const variants = [
   "terminal",
   "glacier",
   "academic",
+  "gallery",
+  ...motionHeaders,
 ] as const;
 export type HeaderVariant = (typeof variants)[number];
 
 export function resolveHeader(layout?: ThemeLayoutBlueprint): HeaderVariant {
+  if (layout?.shell === "gallery") return "gallery";
+  if (layout?.shell === "motion") return motionHeader(layout.header);
   if (variants.includes(layout?.header as HeaderVariant)) return layout!.header as HeaderVariant;
   // Packages exported before headers were configurable keep their original navigation.
   return layout?.shell === "academic" ? "academic" : "classic";
@@ -51,6 +55,19 @@ function Mark({ variant }: Pick<HeaderProps, "variant">) {
         <path d="M14.5 4H23.5L19 14.5ZM27 4H35L23 32H15Z" fill="currentColor" />
       </>
     ),
+    gallery: (
+      <g fill="none" stroke="currentColor" strokeWidth="2.2">
+        <circle cx="18" cy="18" r="15" />
+        {[0, 60, 120, 180, 240, 300].map(angle =>
+          <path key={angle} transform={`rotate(${angle} 18 18)`} d="M14.5 12H31" />)}
+      </g>
+    ),
+    harbor: <path fill="currentColor" d="M19 1 4 23h15zm3 5v17h10zM1 25h34l-7 8H8z" />,
+    arc: <path fill="none" stroke="currentColor" strokeWidth="3" d="M10 6h16v24H10zM6 10l-4 1 3 17m25-18 4 1-3 17M14 24h8" />,
+    vinyl: <><circle fill="currentColor" cx="18" cy="18" r="16"/><circle stroke="#ffc764" strokeWidth="6" cx="18" cy="18" r="5"/></>,
+    orbit: <g fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="18" r="11"/><ellipse cx="18" cy="18" rx="19" ry="6" transform="rotate(-35 18 18)"/></g>,
+    metro: <path fill="currentColor" fillRule="evenodd" d="M5 3h26v24H5zM9 9v9h8V9zm11 0v9h7V9zM4 29h28v4H4z" />,
+    letters: <path fill="none" stroke="currentColor" strokeWidth="2.5" d="M2 7h32v22H2zM2 7l16 14L34 7"/>,
     academic: (
       <g fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M2 6q8-2 16 4 8-6 16-4v21q-8-2-16 4-8-6-16-4zM18 10v21M6 12l8 2m-8 3 8 2m-8 3 8 2m8-10 8-2m-8 7 8-2m-8 7 8-2" />
@@ -214,6 +231,13 @@ export function EditionHeader(props: HeaderProps) {
             {nav}
           </>
         );
+      case "gallery":
+      case "harbor":
+      case "arc":
+      case "vinyl":
+      case "orbit":
+      case "metro":
+      case "letters":
       case "studio":
         return (
           <div className="edition-row">
@@ -228,6 +252,7 @@ export function EditionHeader(props: HeaderProps) {
     <header
       id="nav"
       data-header={variant}
+      data-motion={layout?.shell === "motion" || undefined}
       data-studio-feed={feed || undefined}
       className="edition"
       data-home={home || undefined}

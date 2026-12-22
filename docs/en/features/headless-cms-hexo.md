@@ -1,23 +1,29 @@
 ---
 title: Theme Engine v2, Headless CMS & Hexo Bridge
-description: 12 headers and 7 home layouts, .vbtheme.json import/export, official theme-dev Agent Skill, pure Headless CMS mode, and @vanblog/hexo-bridge.
+description: 15 headers and 7 home layouts, .vbtheme.json import/export, official theme-dev Agent Skill, pure Headless CMS mode, and @vanblog/hexo-bridge.
 ---
 
 # Theme Engine v2, Headless CMS & Hexo Bridge
 
 ## 1. Choose a layout and a header
 
-VanBlog 2.2 includes 12 themes. Choose one in **Admin → Themes**. New sites start with Studio. Upgrades keep the active theme and any edited CSS. In a theme package, `manifest.layout.shell` sets the home layout and `manifest.layout.header` controls the navigation on home and article pages.
+New installations include 15 themes. Choose one in **Admin → Themes**. New sites start with Studio. Upgrades keep the active theme and any edited CSS. In a theme package, `manifest.layout.shell` sets the home layout and `manifest.layout.header` controls the navigation on home and article pages.
 
 | Home layout | Built-in themes and their headers |
 | --- | --- |
-| `classic` | default (`classic`) |
-| `studio` | vanblog-v2 (`studio`), nordic-calm (`glacier`) |
-| `fluid` | fluid-glass (`glass`), midnight-ocean (`tide`) |
+| `studio` | vanblog-v2 (`studio`) |
+| `motion` | paper-harbor (`harbor`), film-arc (`arc`), vinyl-room (`vinyl`), star-atlas (`orbit`), pixel-transit (`metro`), airmail (`letters`) |
 | `next-rail` | next-scholar (`sidebar`), editorial-serif (`folio`) |
 | `cactus` | terminal-cyber (`terminal`), minimal-mono (`line`) |
 | `bento` | atelier-bento (`workshop`), swiss-brutalist (`poster`) |
+| `gallery` | photo-journal (`gallery`) |
 | `academic` | research-folio (`academic`) |
+
+Existing sites retain support for the `classic` and `fluid` layouts and the `glacier`, `glass` and `tide` headers.
+
+### Motion themes
+
+The `motion` layout uses the header to choose the scene. Set `config.motion` to `false` to disable animations while keeping post selection. The reader’s reduced motion preference always applies.
 
 ### Research Folio
 

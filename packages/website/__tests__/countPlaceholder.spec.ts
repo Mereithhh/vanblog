@@ -2,11 +2,13 @@ import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "fs";
 import path from "path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getArticleViewer } from "../api/getArticleViewer";
 import PostViewer from "../components/PostViewer";
 import { SubTitle } from "../components/PostCard/title";
 import {
   ARTICLE_VIEWER_ATTR,
+  COUNT_UNAVAILABLE,
   COUNT_LOADING_PLACEHOLDER,
   formatCountDisplay,
   resolveArticleViewer,
@@ -41,10 +43,48 @@ describe("formatCountDisplay (#230)", () => {
   });
 
   it("shows the real number after load, including a legitimate zero", () => {
+    expect(formatCountDisplay(COUNT_UNAVAILABLE)).toBe("—");
     expect(formatCountDisplay(0)).toBe("0");
     expect(formatCountDisplay(0)).not.toBe(COUNT_LOADING_PLACEHOLDER);
     expect(formatCountDisplay(42)).toBe("42");
     expect(formatCountDisplay(1)).toBe("1");
+  });
+});
+
+describe("reading counts", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("distinguishes new pages and zero views from failed or incomplete responses", async () => {
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: null }))
+      .mockResolvedValueOnce(Response.json({ data: { viewer: 0 } }))
+      .mockResolvedValueOnce(Response.json({ data: null }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ data: {} }))
+      .mockResolvedValueOnce(Response.json({ data: { viewer: -1 } }));
+    vi.stubGlobal("fetch", request);
+    expect(await getArticleViewer(0)).toBeNull();
+    expect(await getArticleViewer(0)).toEqual({ viewer: 0 });
+    await expect(getArticleViewer(0)).rejects.toThrow();
+    await expect(getArticleViewer(0)).rejects.toThrow();
+    await expect(getArticleViewer(0)).rejects.toThrow();
+  });
+
+  it("aborts a stalled request and cancels work on page changes", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", (_: string, { signal }: RequestInit) =>
+      new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)))
+    );
+    const pending = expect(getArticleViewer(0)).rejects.toMatchObject({ name: "AbortError" });
+    await vi.advanceTimersByTimeAsync(10000);
+    await pending;
+    const controller = new AbortController();
+    const cancelled = getArticleViewer(1, controller.signal);
+    controller.abort();
+    await expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 
@@ -105,6 +145,16 @@ describe("resolveArticleViewer (#230)", () => {
 });
 
 describe("PostViewer and comment count markup (#230)", () => {
+  it("wraps metadata without leaving a divider at the start of a new row", () => {
+    for (const type of ["about", "article", "overview"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(SubTitle, { ...subtitleProps, type })
+      );
+      expect(html, type).not.toContain("divide-x");
+      expect(html, type).toContain("flex-wrap");
+    }
+  });
+
   it("SSR-renders a placeholder instead of 0 for pageviews before load", () => {
     const html = renderToStaticMarkup(
       createElement(PostViewer, { shouldAddViewer: true, id: 1 })
@@ -117,7 +167,6 @@ describe("PostViewer and comment count markup (#230)", () => {
     );
 
     const src = readSrc("components/PostViewer/index.tsx");
-    expect(src).toMatch(/useState<number \| null>\(null\)/);
     expect(src).not.toMatch(/useState\(0\)/);
     expect(src).toMatch(/formatCountDisplay/);
   });
@@ -137,11 +186,19 @@ describe("PostViewer and comment count markup (#230)", () => {
     expect(listHtml).toContain(`data-article-viewer`);
     expect(listHtml).toContain(COUNT_LOADING_PLACEHOLDER);
 
-    const src = readSrc("components/PostCard/title.tsx");
-    expect(src).toMatch(/COUNT_LOADING_PLACEHOLDER/);
-    expect(src).not.toMatch(
-      /waline-comment-count[^\n]*\n\s*0\s*\n/
-    );
+    expect(html).toContain('href="#vanblog-comment-list"');
+    expect(listHtml).not.toContain('href="#vanblog-comment-list"');
+  });
+
+  it("links the about count to the list and distinguishes zero from failed counts", () => {
+    for (const count of [0, 7, COUNT_UNAVAILABLE] as const) {
+      const html = renderToStaticMarkup(createElement(SubTitle, {
+        ...subtitleProps, type: "about", commentCount: count,
+      }));
+      expect(html).toContain('href="#vanblog-comment-list"');
+      expect(html).toContain(`aria-label="${count} 条评论"`);
+      expect(html).toContain(`data-path="/about">${count}</span> 条评论`);
+    }
   });
 
   it("omits the comment count when comments are disabled", () => {

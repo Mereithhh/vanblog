@@ -1,9 +1,19 @@
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { getReaderJson } from "../../api/getReaderJson";
 import { useLocale } from "../../utils/localeContext";
+import { COUNT_UNAVAILABLE, formatCountDisplay, type CountValue } from "../../utils/countPlaceholder";
 import CommentIcon from "./Icon";
 import CommentThread, { CommentItem } from "./CommentThread";
+import { readDraft, saveDraft, type CommentSort, type ReplyTarget } from "./draft";
+
+interface CommentRequest {
+  page: number;
+  sortBy: CommentSort;
+  size?: number;
+  focusId?: number;
+}
 
 interface ReactionItem {
   index: number;
@@ -45,11 +55,11 @@ const COMMENT_PROFILE_KEY = "vanblog_comment_profile";
 
 function getStoredToken(): string {
   if (typeof window === "undefined") return "";
-  return (
-    window.localStorage.getItem(COMMENT_TOKEN_KEY) ||
-    window.localStorage.getItem("token") ||
-    ""
-  );
+  try {
+    return window.localStorage.getItem(COMMENT_TOKEN_KEY) || window.localStorage.getItem("token") || "";
+  } catch {
+    return "";
+  }
 }
 
 function authHeaders(): Record<string, string> {
@@ -57,7 +67,23 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function populateCommentCounts() {
+async function fetchCommentCounts(paths: string[], signal: AbortSignal): Promise<CountValue[]> {
+  try {
+    const json = await getReaderJson(
+      `/api/comment?type=count&url=${encodeURIComponent(paths.join(","))}`,
+      signal,
+    );
+    if (!Array.isArray(json.data)) throw new Error("Invalid counts");
+    return paths.map((_, index) => {
+      const count = json.data[index];
+      return Number.isSafeInteger(count) && count >= 0 ? count : COUNT_UNAVAILABLE;
+    });
+  } catch {
+    return paths.map(() => COUNT_UNAVAILABLE);
+  }
+}
+
+async function populateCommentCounts(signal: AbortSignal) {
   if (typeof document === "undefined") return;
   const nodes = Array.from(
     document.querySelectorAll<HTMLElement>(".waline-comment-count[data-path]"),
@@ -67,27 +93,19 @@ async function populateCommentCounts() {
     new Set(nodes.map((n) => n.getAttribute("data-path") || "").filter(Boolean)),
   );
   if (!paths.length) return;
-  try {
-    const res = await fetch(
-      `/api/comment?type=count&url=${encodeURIComponent(paths.join(","))}`,
-    );
-    const json = await res.json();
-    const counts: number[] = Array.isArray(json?.data) ? json.data : [];
-    const map = new Map<string, number>();
-    paths.forEach((p, idx) => map.set(p, Number(counts[idx] || 0)));
-    nodes.forEach((node) => {
-      const p = node.getAttribute("data-path") || "";
-      node.textContent = String(map.get(p) ?? 0);
-    });
-  } catch {
-    // non-fatal
-  }
+  const counts = await fetchCommentCounts(paths, signal);
+  if (signal.aborted) return;
+  const map = new Map(paths.map((path, i) => [path, counts[i]]));
+  nodes.forEach((node) => {
+    node.textContent = formatCountDisplay(map.get(node.dataset.path) ?? COUNT_UNAVAILABLE);
+  });
 }
 
 export default function BuiltinComment(props: {
   enable: "true" | "false";
   visible: boolean;
   path?: string;
+  onCount?: (count: CountValue) => void;
 }) {
   const { t, tf } = useLocale();
   const [config, setConfig] = useState<CommentConfig>({
@@ -97,12 +115,15 @@ export default function BuiltinComment(props: {
     enableReaction: true,
   });
   const request = useRef<AbortController | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [failedRequest, setFailedRequest] = useState<CommentRequest | null>(null);
+  const [focusId, setFocusId] = useState<number>();
   const [comments, setComments] = useState<CommentItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [totalCount, setTotalCount] = useState<CountValue>(null);
+  const { onCount } = props;
+  useEffect(() => { onCount?.(totalCount); }, [onCount, totalCount]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [sortBy, setSortBy] = useState<"insertedAt_desc" | "like_desc">("insertedAt_desc");
+  const [sortBy, setSortBy] = useState<CommentSort>("insertedAt_desc");
   const [loading, setLoading] = useState(true);
 
   const [reactions, setReactions] = useState<ReactionItem[]>([]);
@@ -113,6 +134,8 @@ export default function BuiltinComment(props: {
   const [link, setLink] = useState("");
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const submission = useRef<AbortController | null>(null);
+  const [submitIssue, setSubmitIssue] = useState<"commentNotPublished" | "commentUnconfirmed" | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -126,7 +149,8 @@ export default function BuiltinComment(props: {
   const listHeader = useRef<HTMLDivElement>(null);
   const [reacting, setReacting] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
-  const [replyTarget, setReplyTarget] = useState<{ id: number; rid: number; nick: string } | null>(null);
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+  const [draftPath, setDraftPath] = useState<string>();
 
   const [authUser, setAuthUser] = useState<CommentUserInfo | null>(null);
   const [authModalMode, setAuthModalMode] = useState<"login" | "register" | null>(null);
@@ -173,6 +197,11 @@ export default function BuiltinComment(props: {
     const controller = new AbortController();
     const { signal } = controller;
     setPreview(null);
+    const deadline = window.setTimeout(() => {
+      controller.abort();
+      focusEditor();
+      toast.error(t("previewFailed"));
+    }, 10_000);
     fetch("/api/comment/preview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -187,8 +216,11 @@ export default function BuiltinComment(props: {
         setShowPreview(false);
         toast.error(t("previewFailed"));
       }
-    });
-    return () => controller.abort();
+    }).finally(() => window.clearTimeout(deadline));
+    return () => {
+      window.clearTimeout(deadline);
+      controller.abort();
+    };
   }, [showPreview, content, t]);
 
   // Restore saved guest profile
@@ -207,36 +239,69 @@ export default function BuiltinComment(props: {
     }
   }, []);
 
+  useEffect(() => {
+    if (props.visible && draftPath === currentPath) saveDraft(currentPath, { content, replyTarget });
+  }, [props.visible, currentPath, draftPath, content, replyTarget]);
+
+  useEffect(() => {
+    if (!focusId || loading) return;
+    const message = panel.current?.querySelector<HTMLElement>(`.comment-message[data-comment-id="${focusId}"]`);
+    if (message) {
+      message.tabIndex = -1;
+      message.addEventListener("blur", () => message.removeAttribute("tabindex"), { once: true });
+      message.focus({ preventScroll: true });
+      message.scrollIntoView({ block: "center" });
+    }
+    setFocusId(undefined);
+  }, [focusId, loading]);
+
   const loadComments = useCallback(
-    async (targetPage = page, targetSort = sortBy, size = config.pageSize || 10) => {
+    async ({ page: targetPage, sortBy: targetSort, size = config.pageSize || 10, focusId }: CommentRequest) => {
       if (!props.visible) return;
       request.current?.abort();
       const controller = new AbortController();
       request.current = controller;
       const { signal } = controller;
       setLoading(true);
-      setLoadFailed(false);
+      setFailedRequest(null);
+      let count: number | undefined;
       try {
-        const res = await fetch(
+        const json = await getReaderJson(
           `/api/comment?path=${encodeURIComponent(currentPath)}&page=${targetPage}&pageSize=${size}&sortBy=${targetSort}`,
-          { headers: authHeaders(), signal },
+          signal, authHeaders(),
         );
-        const json = await res.json();
-        if (!res.ok || !Array.isArray(json.data)) throw new Error("Invalid comment list");
+        if (!Array.isArray(json.data)) throw new Error("Invalid comment list");
         if (signal.aborted) return;
         setComments(json.data);
         setPage(targetPage);
         setSortBy(targetSort);
-        setTotalCount(Number(json.count || 0));
+        setFocusId(focusId);
+        // The list includes all visible replies, even when the current page has only one root.
+        if (Number.isSafeInteger(json.count) && json.count >= 0) count = json.count;
         setTotalPages(Number(json.totalPages || 1));
       } catch {
-        if (!signal.aborted) setLoadFailed(true);
+        if (signal.aborted) return;
+        setFailedRequest({ page: targetPage, sortBy: targetSort, size, focusId });
       } finally {
         if (!signal.aborted) setLoading(false);
       }
+      const total = count ?? (await fetchCommentCounts([currentPath], signal))[0];
+      if (signal.aborted) return;
+      // A failed sort or page change doesn't invalidate the last known total.
+      setTotalCount(previous =>
+        total === COUNT_UNAVAILABLE && typeof previous === "number" ? previous : total
+      );
     },
-    [props.visible, currentPath, page, sortBy, config.pageSize],
+    [props.visible, currentPath, config.pageSize],
   );
+
+  // A link from the feed can arrive before the dynamic comment bundle mounts.
+  useEffect(() => {
+    if (props.visible && window.location.hash === "#vanblog-comment-list" && window.scrollY < 2) {
+      listHeader.current?.focus({ preventScroll: true });
+      listHeader.current?.scrollIntoView({ block: "start" });
+    }
+  }, [props.visible, currentPath]);
 
   const loadReactions = useCallback(async () => {
     if (!props.visible) return;
@@ -271,30 +336,40 @@ export default function BuiltinComment(props: {
 
   useEffect(() => {
     if (!props.enable || props.enable === "false") return;
-    const raf = window.requestAnimationFrame(() => {
-      populateCommentCounts();
-    });
-    if (!props.visible) {
-      return () => window.cancelAnimationFrame(raf);
-    }
-
     const controller = new AbortController();
     const { signal } = controller;
+    if (!props.visible) {
+      const raf = window.requestAnimationFrame(() => populateCommentCounts(signal));
+      return () => {
+        window.cancelAnimationFrame(raf);
+        controller.abort();
+      };
+    }
+
     setLoading(true);
     setPage(1);
     setTotalPages(1);
     setComments([]);
-    setTotalCount(0);
-    setReplyTarget(null);
-    fetch("/api/comment/config", { signal })
-      .then((r) => r.json())
+    setTotalCount(null);
+    const draft = readDraft(currentPath);
+    setSubmitIssue(null);
+    setSubmitting(false);
+    setContent(draft?.content ?? "");
+    setReplyTarget(draft?.replyTarget ?? null);
+    setDraftPath(currentPath);
+    setShowPreview(false);
+    getReaderJson("/api/comment/config", signal)
       .then((json) => json?.data as CommentConfig | undefined)
       .catch(() => undefined)
       .then((settings) => {
         if (signal.aborted) return;
         const next = settings || { pageSize: 10 };
         setConfig(next);
-        void loadComments(1, sortBy, next.pageSize || 10);
+        void loadComments({
+          page: draft?.replyTarget?.page ?? 1,
+          sortBy: draft?.replyTarget?.sortBy ?? "insertedAt_desc",
+          size: next.pageSize || 10,
+        });
       });
 
     loadAuthUser();
@@ -302,7 +377,8 @@ export default function BuiltinComment(props: {
     return () => {
       controller.abort();
       request.current?.abort();
-      window.cancelAnimationFrame(raf);
+      submission.current?.abort();
+      submission.current = null;
     };
   }, [props.enable, props.visible, currentPath]);
 
@@ -374,15 +450,24 @@ export default function BuiltinComment(props: {
     }
 
     setSubmitting(true);
+    setSubmitIssue(null);
+    const controller = new AbortController();
+    submission.current = controller;
+    const deadline = window.setTimeout(() => controller.abort(), 20_000);
     try {
       if (!authUser && typeof window !== "undefined") {
-        window.localStorage.setItem(
-          COMMENT_PROFILE_KEY,
-          JSON.stringify({ nick: submitNick, mail: submitMail, link: link.trim() }),
-        );
+        try {
+          window.localStorage.setItem(
+            COMMENT_PROFILE_KEY,
+            JSON.stringify({ nick: submitNick, mail: submitMail, link: link.trim() }),
+          );
+        } catch {
+          // Saving a guest profile is optional.
+        }
       }
       const res = await fetch("/api/comment", {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           ...authHeaders(),
@@ -398,25 +483,45 @@ export default function BuiltinComment(props: {
         }),
       });
       const json = await res.json();
+      if (submission.current !== controller) return;
+      window.clearTimeout(deadline);
       if (!res.ok || json.errno) {
         toast.error(json?.message || json?.errmsg || t("commentFailed"));
+        return;
+      }
+      const status = json.data?.status;
+      if (status !== "approved" && status !== "waiting") {
+        setSubmitIssue(status === "spam" ? "commentNotPublished" : "commentUnconfirmed");
+        focusEditor();
         return;
       }
       setShowEmoji(false);
       setContent("");
       setReplyTarget(null);
       setShowPreview(false);
-      if (json?.data?.status === "waiting") {
+      if (status === "waiting") {
         toast.success(t("commentPending"));
       } else {
         toast.success(t("commentSuccess"));
       }
-      await loadComments(1, sortBy);
-      populateCommentCounts();
+      await loadComments({
+        page: replyTarget?.page ?? 1,
+        sortBy: replyTarget?.sortBy ?? sortBy,
+        focusId: replyTarget && json.data?.status === "approved" && Number.isSafeInteger(json.data.id)
+          ? json.data.id : undefined,
+      });
     } catch {
-      toast.error(t("commentFailed"));
+      // An interrupted POST may have arrived. Never retry a write automatically.
+      if (submission.current === controller) {
+        setSubmitIssue("commentUnconfirmed");
+        focusEditor();
+      }
     } finally {
-      setSubmitting(false);
+      window.clearTimeout(deadline);
+      if (submission.current === controller) {
+        submission.current = null;
+        setSubmitting(false);
+      }
     }
   };
 
@@ -520,7 +625,7 @@ export default function BuiltinComment(props: {
   }
 
   const reply = (item: CommentItem) => {
-    setReplyTarget({ id: item.id, rid: item.rid || item.id, nick: item.nick });
+    setReplyTarget({ id: item.id, rid: item.rid || item.id, nick: item.nick, page, sortBy });
     if (loginRequired) {
       setAuthModalMode("login");
       loginEmail.current?.focus();
@@ -530,7 +635,7 @@ export default function BuiltinComment(props: {
   };
 
   const changePage = (target: number) => {
-    void loadComments(target, sortBy);
+    void loadComments({ page: target, sortBy });
     listHeader.current?.focus({ preventScroll: true });
     listHeader.current?.scrollIntoView({ block: "start" });
   };
@@ -683,7 +788,10 @@ export default function BuiltinComment(props: {
                 dangerouslySetInnerHTML={{ __html: preview || "…" }} />
             ) : (
               <textarea ref={textarea} id="vanblog-comment-textarea" rows={3}
-                value={content} onChange={(e) => setContent(e.target.value)}
+                value={content} onChange={(e) => {
+                  setContent(e.target.value);
+                  setSubmitIssue(null);
+                }}
                 placeholder={replyTarget ? tf("commentPlaceholderReply", { nick: replyTarget.nick }) : t("commentPlaceholder")}
                 aria-label={t("commentBody")} aria-required="true" aria-invalid={overLimit}
                 readOnly={submitting} />
@@ -716,7 +824,7 @@ export default function BuiltinComment(props: {
               <button type="button" className="comment-preview-toggle"
                 aria-label={showPreview ? t("closePreview") : t("preview")}
                 title={showPreview ? t("closePreview") : t("preview")}
-                aria-pressed={showPreview} disabled={!content.trim() && !showPreview}
+                aria-pressed={showPreview} disabled={submitting || (!content.trim() && !showPreview)}
                 onClick={() => showPreview ? focusEditor() : setShowPreview(true)}>
                 <CommentIcon name="eye" /><span>{showPreview ? t("closePreview") : t("preview")}</span>
               </button>
@@ -726,23 +834,24 @@ export default function BuiltinComment(props: {
             </div>
           </>
         )}
+        {submitIssue && <p role="alert" className="comment-submit-issue">{t(submitIssue)}</p>}
       </form>
 
-      <div className="comment-list-heading" ref={listHeader} tabIndex={-1}>
-        <h2>{tf("commentCount", { n: totalCount })}</h2>
+      <div id="vanblog-comment-list" className="comment-list-heading" ref={listHeader} tabIndex={-1}>
+        <h2>{tf("commentCount", { n: formatCountDisplay(totalCount) })}</h2>
         <div className="comment-sort">
-          <button type="button" onClick={() => loadComments(1, "insertedAt_desc")}
+          <button type="button" onClick={() => loadComments({ page: 1, sortBy: "insertedAt_desc" })}
             aria-pressed={sortBy === "insertedAt_desc"}>{t("sortLatest")}</button>
-          <button type="button" onClick={() => loadComments(1, "like_desc")}
+          <button type="button" onClick={() => loadComments({ page: 1, sortBy: "like_desc" })}
             aria-pressed={sortBy === "like_desc"}>{t("sortHottest")}</button>
         </div>
       </div>
       {loading ? (
         <div role="status" className="comment-notice">{t("loadingComments")}</div>
-      ) : loadFailed ? (
+      ) : failedRequest ? (
         <div role="alert" className="comment-notice">
           {t("commentLoadError")}
-          <button type="button" className="ml-2 underline" onClick={() => loadComments()}>{t("retry")}</button>
+          <button type="button" className="ml-2 underline" onClick={() => loadComments(failedRequest)}>{t("retry")}</button>
         </div>
       ) : comments.length === 0 ? (
         <div className="comment-notice">{t("noCommentsYet")}</div>

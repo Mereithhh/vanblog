@@ -128,6 +128,7 @@ export const SIDEBAR_ZH: SidebarGroup[] = [
     items: [
       { title: '项目介绍', slug: 'intro' },
       { title: '官方博客', slug: 'blog' },
+      { title: '坐上像素列车读博客', slug: 'blog/vanblog-2-11-0' },
       { title: '把旧博客搬到 VanBlog', slug: 'blog/vanblog-2-10-0' },
       { title: '从一个主题写到第一篇文章', slug: 'blog/vanblog-2-9-0' },
       { title: '2.8.1 的阅读速度', slug: 'blog/vanblog-2-8-1' },
@@ -193,6 +194,7 @@ export const SIDEBAR_EN: SidebarGroup[] = [
     items: [
       { title: 'Install VanBlog', slug: 'en/guide/get-started' },
       { title: 'VanBlog blog', slug: 'en/blog' },
+      { title: 'Read a blog by train', slug: 'en/blog/vanblog-2-11-0' },
       { title: 'Move your blog to VanBlog', slug: 'en/blog/vanblog-2-10-0' },
       { title: 'From topic to first post', slug: 'en/blog/vanblog-2-9-0' },
       { title: 'Faster reading in 2.8.1', slug: 'en/blog/vanblog-2-8-1' },

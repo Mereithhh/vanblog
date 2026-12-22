@@ -10,13 +10,25 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
 
     // Visit Theme Management page
     await page.goto('/admin/site/theme');
-    await expect(page.locator('body')).toContainText('VanBlog 经典主题', { timeout: 15000 });
+    await expect(page.locator('body')).toContainText('VanBlog Studio', { timeout: 15000 });
+    await expect(page.locator('[data-theme-preview="default"], [data-theme-preview="nordic-calm"], [data-theme-preview="fluid-glass"], [data-theme-preview="midnight-ocean"]')).toHaveCount(0);
     await expect(page.locator('body')).toContainText('书卷阅读');
 
+    await page.getByRole('button', { name: '动态', exact: true }).click();
+    await expect(page.locator('[data-theme-preview]')).toHaveCount(6);
+    await page.getByRole('button', { name: '全部', exact: true }).click();
     const preview = page.locator('[data-theme-preview="research-folio"]');
     await preview.scrollIntoViewIfNeeded();
     await expect.poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1440);
     await expect(preview.locator('..')).toHaveAttribute('href', /preview=research-folio$/);
+    const dark = page.getByTestId('theme-preview-dark');
+    const original = await preview.getAttribute('src');
+    await dark.click();
+    await expect(preview).not.toHaveAttribute('src', original!);
+    await preview.scrollIntoViewIfNeeded();
+    await expect.poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1440);
+    await dark.click();
+    await expect(preview).toHaveAttribute('src', original!);
 
     // Activate editorial-serif via API, verify public active theme payload, then restore default
     const actRes = await request.post('/api/admin/theme/editorial-serif/activate', { headers: { token } });
@@ -27,13 +39,55 @@ test.describe('04 - Themes, Plugins, MCP Server, SEO & Backup/Restore', () => {
     expect(pubTheme.themeId).toBe('editorial-serif');
     expect(pubTheme.compiledCss).toContain('#faf7f2');
 
-    // Switch back to default so default UI stays pristine
-    await request.post('/api/admin/theme/default/activate', { headers: { token } });
+    const restored = await request.post('/api/admin/theme/vanblog-v2/activate', { headers: { token } });
+    expect(restored.ok()).toBeTruthy();
 
     // Visit Plugin Management page
     await page.goto('/admin/site/plugin');
     await expect(page.locator('body')).toContainText('给搜索引擎的文章信息', { timeout: 15000 });
     await expect(page.locator('body')).toContainText('定时备份');
+  });
+
+  test('retains bundled motion themes with an older registry and honors the site motion switch', async ({ page, request }) => {
+    const token = await getAdminToken(request);
+    await page.addInitScript(value => localStorage.setItem('token', value), token);
+    await page.route('https://vanblog.mereith.com/marketplace/themes.json', route => route.fulfill({
+      json: { themes: [{ themeId: 'fluid-glass', builtin: true, name: 'Fluid Glass' }] },
+    }));
+    const activate = async (id: string) => {
+      const response = await request.post('/api/admin/theme/' + id + '/activate', { headers: { token } });
+      expect(response.ok()).toBeTruthy();
+      await request.get('/api/revalidate?path=/');
+    };
+    const configure = async (enabled: boolean) => {
+      await page.goto('/admin/site/theme');
+      await page.locator('[data-edit-theme="paper-harbor"]').click();
+      const checkbox = page.getByRole('checkbox', { name: /首页动效/ });
+      await expect(checkbox).toHaveJSProperty('checked', !enabled);
+      await checkbox.setChecked(enabled);
+      await page.getByTestId('save-theme').click();
+      await expect(checkbox).toHaveCount(0);
+    };
+
+    await page.goto('/admin/site/theme');
+    await Promise.all([
+      page.waitForResponse('https://vanblog.mereith.com/marketplace/themes.json'),
+      page.getByRole('tab', { name: '官方主题市场' }).click(),
+    ]);
+    await page.getByRole('button', { name: '动态', exact: true }).click();
+    await expect(page.locator('[data-theme-preview]')).toHaveCount(6);
+    try {
+      await configure(false);
+      await activate('paper-harbor');
+      await page.goto('/');
+      const journal = page.locator('.motion-journal[data-ready]');
+      await expect(journal).toHaveAttribute('data-static', 'true');
+      await expect(journal.locator('[data-toggle-motion]')).toBeHidden();
+      await expect(journal.locator('article h2 a').first()).toBeVisible();
+      await configure(true);
+    } finally {
+      await activate('vanblog-v2');
+    }
   });
 
   test('operates VanBlog end-to-end via MCP Server JSON-RPC 2.0 protocol', async ({ page, request }) => {

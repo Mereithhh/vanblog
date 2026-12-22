@@ -48,15 +48,7 @@ const CREATED = isoDaysAgo(2000);
 const UPDATED_RECENT = isoDaysAgo(2);
 const UPDATED_STALE = isoDaysAgo(40);
 
-const shells = [
-  { themeId: 'default', shell: 'classic' },
-  { themeId: 'vanblog-v2', shell: 'studio' },
-  { themeId: 'editorial-serif', shell: 'next-rail' },
-  { themeId: 'terminal-cyber', shell: 'cactus' },
-  { themeId: 'fluid-glass', shell: 'fluid' },
-  { themeId: 'swiss-brutalist', shell: 'bento' },
-  { themeId: 'research-folio', shell: 'academic' },
-];
+const themes = require('../../../docs/public/marketplace/themes.json').themes as { themeId: string }[];
 
 function siteDay(iso: string) {
   return new Intl.DateTimeFormat('sv-SE', {
@@ -147,7 +139,7 @@ test.describe('11 - article updated time and outdated alert', () => {
     const token = await ensureAdminToken(request);
     const paths = ['/post/edited-recent', '/post/edited-stale', '/post/untouched-old', '/post/fresh-post'];
 
-    for (const { themeId } of shells) {
+    for (const { themeId } of themes) {
       await activate(request, token, themeId, paths);
       await page.goto('/post/edited-recent');
       await expect(page.locator('main[data-vanblog-theme]')).toHaveAttribute('data-vanblog-theme', themeId);

@@ -91,7 +91,7 @@ function unwrapUnderscoreEmphasis(source: string): string {
 export const parseNavStructure = (source: string): NavItem[] => {
   const headings: RenderedHeading[] = [];
   getProcessor({
-    plugins: [rawHTML(), gfm(), customContainer(), Heading(headings)],
+    plugins: [rawHTML(), gfm(), customContainer(), Heading({ outline: headings })],
     remarkRehype: { allowDangerousHtml: true },
     sanitize: sanitizeMarkdownSchema,
   }).processSync(source || "");

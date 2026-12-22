@@ -95,24 +95,16 @@
   margin-top: .625rem;
   justify-content: center;
   font-size: .84rem;
-  gap: .25rem 0;
+  gap: .35rem 1rem;
 }
 .studio-feed .journal-meta > * {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  padding-inline: .7rem;
-  position: relative;
   font-family: inherit;
   max-width: 100%;
 }
-.studio-feed .journal-meta > * + *::before {
-  position: absolute;
-  left: 0;
-  content: "";
-  height: .85rem;
-  border-left: 1px solid #8796a95c;
-}
+.studio-feed .journal-meta .journal-metrics { gap: .8rem; }
 .studio-feed .journal-meta svg { flex: none; width: 15px; height: 15px; opacity: .85; }
 .studio-feed .journal-meta strong { color: var(--accent); font-weight: 600; }
 .studio-feed .journal-meta .studio-tags { flex-wrap: wrap; gap: .25rem .6rem; justify-content: center; }
@@ -196,17 +188,15 @@
   .studio-pin { left: .875rem; width: 1.4rem; height: 1.75rem; }
   .studio-pin svg { width: 1rem; height: 1rem; }
   .studio-feed .journal-meta { font-size: .75rem; margin-top: .5rem; }
-  .studio-feed .journal-meta > * { padding-inline: .4rem; gap: .25rem; }
+  .studio-feed .journal-meta > * { gap: .25rem; }
   .studio-feed .journal-meta .studio-tags { flex-basis: 100%; }
-  .studio-feed .journal-meta > .studio-tags::before { display: none; }
   .studio-feed .journal-copy > :is(p, .studio-excerpt) { font-size: .95rem; margin-top: 1rem; }
   .studio-feed .journal-links { padding-top: 1rem; }
   .studio-feed .journal-cover { aspect-ratio: 2.35; }
 }
 @media (max-width: 479px) {
   .studio-feed .journal-meta { column-gap: .7rem; }
-  .studio-feed .journal-meta > * { padding: 0; }
-  .studio-feed .journal-meta > * + *::before { display: none; }
+  .studio-feed .journal-meta .journal-metrics { gap: .5rem; }
 }
 @media (max-width: 359px) {
   [data-studio-feed] .edition-brand :is(.edition-mark, img) { display: none; }
@@ -242,8 +232,4 @@
   text-align: center;
   margin: .75rem 0 0;
   line-height: 1.55;
-}
-[data-vanblog-theme="vanblog-v2"] [data-post-type="article"] .post-card-sub-title > span {
-  border-color: #8796a95c;
-  vertical-align: middle;
 }

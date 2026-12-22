@@ -115,7 +115,7 @@ export function matchesLockedArticleMetadata(
   const title = String(article?.title || '').toLocaleLowerCase();
   const category = String(article?.category || '').toLocaleLowerCase();
   const tags = Array.isArray(article?.tags) ? article.tags : [];
-  const tagHit = tags.map((tag) => String(tag).toLocaleLowerCase()).includes(needle);
+  const tagHit = tags.some((tag) => String(tag).toLocaleLowerCase().includes(needle));
   return title.includes(needle) || category.includes(needle) || tagHit;
 }
 

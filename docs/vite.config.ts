@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { stripFrontmatter } from './src/lib/frontmatter';
 import { homepage, pageTitle, shareCard, siteOrigin } from './src/lib/siteCopy';
 import { defineConfig, type Plugin } from 'vite';
+import catalog from './public/marketplace/themes.json';
 
 function emitBuildMeta(): Plugin {
   const buildId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -82,7 +83,16 @@ function siteCopy(): Plugin {
 }
 
 export default defineConfig({
-  define: { __VANBLOG_VERSION__: JSON.stringify(version) },
+  define: {
+    __VANBLOG_VERSION__: JSON.stringify(version),
+    // Keep registry order without shipping the installer configuration on the homepage.
+    __THEME_SHOWCASE__: JSON.stringify({
+      count: catalog.themes.length,
+      featured: catalog.themes
+        .filter(t => ['studio', 'motion', 'gallery'].includes(t.shell))
+        .map(t => ({ id: t.themeId, shell: t.shell, zh: t.name, en: t.manifest.i18n.en.name })),
+    }),
+  },
   plugins: [react(), tailwindcss(), emitBuildMeta(), siteCopy()],
   resolve: {
     dedupe: ['react', 'react-dom'],

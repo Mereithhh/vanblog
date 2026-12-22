@@ -3,6 +3,12 @@ title: The VanBlog blog
 description: Writing and publishing with VanBlog, an open-source AI-native blog. Explore real examples, working with VanBlog Agent and recent releases.
 ---
 
+## [Read a blog by train](/en/blog/vanblog-2-11-0)
+
+23 December 2026 · VanBlog 2.11.0
+
+Try the same posts as stops on a railway, tracks on a record or photos in a gallery.
+
 ## [Move your blog to VanBlog](/en/blog/vanblog-2-10-0)
 
 21 December 2026 · VanBlog 2.10.0

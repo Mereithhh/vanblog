@@ -5,6 +5,7 @@ import { useLocale } from "../../utils/localeContext";
 import { getArticlePath } from "../../utils/getArticlePath";
 import { getSocialHref, getSocialLabel, isQrSocialType, visibleSocials } from "../../utils/social";
 import { getTarget } from "../Link/tools";
+import { EntryMetrics } from "./EntryMetrics";
 import type { ThemedHomeProps } from "./index";
 
 function categories(input: unknown, fallback: string) {
@@ -46,6 +47,7 @@ export function AcademicHome({
         : "researchNotes";
     groups[group].push(post);
   }
+  const sections = Object.entries(groups).filter(([, posts]) => posts.length);
   const name = author.author || site.siteName;
   const affiliation = typeof config.affiliation === "string" ? config.affiliation : "";
   const links = [
@@ -75,49 +77,54 @@ export function AcademicHome({
         </div>
       </aside>
       <div className="research-work">
-        {Object.entries(groups).map(
-          ([key, posts]) =>
-            posts.length > 0 && (
-              <section key={key} data-section={key}>
-                <h2>{t(key)}</h2>
-                {posts.map((post) => {
-                  const date = fmtDate(post.createdAt);
-                  const summary = post.private
-                    ? t("privatePost")
-                    : post.preview.summary;
-                  return (
-                    <article key={post.id} className="journal-entry">
-                      <time>{date.slice(0, 4)}</time>
-                      <div>
-                        <h3>
-                          <Link
-                            href={"/post/" + getArticlePath(post)}
-                            target={getTarget(site.openArticleLinksInNewWindow === "true")}
-                          >
-                            {post.title}
-                          </Link>
-                        </h3>
-                        {summary && <p>{summary}</p>}
-                        <div className="research-meta">
-                          {post.category && (
-                            <Link prefetch={false} href={"/category/" + encodeURIComponent(post.category)}>
-                              {post.category}
-                            </Link>
-                          )}
-                          {!post.private &&
-                            (post.tags || []).slice(0, 4).map((tag) => (
-                              <Link prefetch={false} key={tag} href={"/tag/" + encodeURIComponent(tag)}>
-                                #{tag}
-                              </Link>
-                            ))}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </section>
-            ),
+        {sections.length > 1 && (
+          <nav aria-label={t("toc")} className="research-index">
+            {sections.map(([key, posts]) => (
+              <a key={key} href={"#research-" + key}>{t(key)} <span>{posts.length}</span></a>
+            ))}
+          </nav>
         )}
+        {sections.map(([key, posts]) => (
+          <section key={key} data-section={key} id={"research-" + key}>
+            <h2>{t(key)}</h2>
+            {posts.map((post) => {
+              const date = fmtDate(post.createdAt);
+              const summary = post.private
+                ? t("privatePost")
+                : post.preview.summary;
+              return (
+                <article key={post.id} className="journal-entry">
+                  <time dateTime={date || undefined} title={date}>{date.slice(0, 4)}</time>
+                  <div>
+                    <h3>
+                      <Link
+                        href={"/post/" + getArticlePath(post)}
+                        target={getTarget(site.openArticleLinksInNewWindow === "true")}
+                      >
+                        {post.title}
+                      </Link>
+                    </h3>
+                    {summary && <p>{summary}</p>}
+                    <div className="research-meta">
+                      {post.category && (
+                        <Link prefetch={false} href={"/category/" + encodeURIComponent(post.category)}>
+                          {post.category}
+                        </Link>
+                      )}
+                      {!post.private &&
+                        (post.tags || []).slice(0, 4).map((tag) => (
+                          <Link prefetch={false} key={tag} href={"/tag/" + encodeURIComponent(tag)}>
+                            #{tag}
+                          </Link>
+                        ))}
+                      <EntryMetrics site={site} post={post} />
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
         {!articles.length && <p>{t("noPosts")}</p>}
         {pageNav}
       </div>

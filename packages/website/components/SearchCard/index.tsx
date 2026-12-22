@@ -132,7 +132,7 @@ const SearchCard = forwardRef<
     const { signal } = controller;
     const timer = window.setTimeout(async () => {
       try {
-        const articles = await searchArticles(search, signal);
+        const articles = await searchArticles(search.trim(), signal);
         if (!signal.aborted) setResult(articles);
       } catch {
         if (!signal.aborted) setFailed(true);
@@ -164,6 +164,7 @@ const SearchCard = forwardRef<
           <ArticleList
             showYear={true}
             articles={result}
+            query={search.trim()}
             itemAttr={SEARCH_RESULT_ATTR}
             openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
             onClick={closeSearch}
@@ -256,7 +257,7 @@ const SearchCard = forwardRef<
               }
             }}
             placeholder={t("searchPlaceholder")}
-            className={`w-full ml-2 text-base ${SEARCH_INPUT_CLASS}`}
+            className={`min-w-0 w-full ml-2 text-base ${SEARCH_INPUT_CLASS}`}
             style={{
               height: 32,
               appearance: "none",
@@ -297,7 +298,11 @@ const SearchCard = forwardRef<
               ></path>
             </svg>
           </button>
-          <KeyCard type="esc"></KeyCard>
+          <button type="button" onClick={closeSearch}
+            className="shrink-0 ml-1 px-1 h-10 text-sm font-medium hover:underline">
+            {t("cancelSearch")}
+          </button>
+          <KeyCard type="esc" />
         </div>
         <hr className="my-2 dark:border-hr-dark"></hr>
         <div

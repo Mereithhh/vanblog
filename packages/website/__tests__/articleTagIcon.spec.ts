@@ -52,6 +52,16 @@ function tagBlocks(html: string, tag: string) {
 }
 
 describe("article-bottom tag icon (#178)", () => {
+  it("shares a row only when two neighbors exist and there is room", () => {
+    for (const one of [{ pre: undefined }, { next: undefined }]) {
+      const html = renderBottom(one);
+      expect(html).toContain("post-neighbors");
+      expect(html).not.toMatch(/grid-cols-2|max-width:50%/);
+    }
+    expect(renderBottom()).toContain("sm:grid-cols-2");
+    expect(renderBottom({ pre: undefined, next: undefined })).not.toContain("<nav");
+  });
+
   it("renders a decorative tag icon before each article tag link", () => {
     const html = renderBottom();
 

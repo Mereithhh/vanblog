@@ -1,0 +1,71 @@
+/* The train, the slider and the ticket all index the same stops. */
+.edition[data-motion][data-header="metro"] { --measure: 76rem; }
+[data-layout-header="metro"].journal { max-width: 79rem; --mono: "Courier New",monospace; }
+[data-layout-header="metro"] .motion-stage { background: #272141; color: #fff1d6; }
+.pixel-city {
+  display: block; width: 100%; --dusk: #796cc2; overflow: hidden;
+  touch-action: pan-y pinch-zoom; user-select: none;
+}
+.dark .pixel-city { --dusk: #272252; }
+.pixel-city:has(+ .metro-line) { cursor: ew-resize; }
+.city-train { transform: translateX(calc(363px * var(--progress))); }
+.metro-line { padding: .4rem max(.9rem, calc(12% - .75rem)) 0; }
+.metro-line input {
+  display: block; width: 100%; height: 1.6rem; appearance: none; background: transparent;
+  --rail: linear-gradient(to right,#ffba77 calc(100% * var(--progress)),#72678e 0);
+  cursor: ew-resize; touch-action: pan-y pinch-zoom;
+}
+.metro-line input::-webkit-slider-runnable-track { height: 4px; background: var(--rail); }
+.metro-line input::-moz-range-track { height: 4px; background: var(--rail); }
+.metro-line input::-webkit-slider-thumb {
+  appearance: none; width: 1.5rem; height: 1.5rem; margin-top: calc(2px - .75rem);
+  background: #ffba77; border: 5px double #272141;
+}
+.metro-line input::-moz-range-thumb { background: #ffba77; border: 4px double #272141; border-radius: 0; }
+.metro-line div { display: flex; justify-content: space-between; font: bold .84rem var(--mono); }
+.metro-line span { min-width: 1.5rem; text-align: center; white-space: nowrap; }
+.metro-line div:has(:nth-child(12)) { display: none; }
+[data-layout-header="metro"] .motion-controls { padding: .7rem; border: none; }
+[data-layout-header="metro"] .motion-controls button { border: 1px solid #ffffff70; border-radius: 0; }
+[data-layout-header="metro"] output { color: #ffd98a; }
+[data-layout-header="metro"][data-ready] .journal-entry:not([data-current]) { display: none; }
+[data-layout-header="metro"] .motion-posts { margin: 0 auto; width: min(100%, 52rem); }
+[data-layout-header="metro"] article.journal-entry {
+  align-items: stretch; background: #fff6db; color: #302242; --muted: #61465b; --tint: #562959;
+  border-block: .5rem solid #f5aa6e; padding: 0; gap: 0; margin-bottom: .7rem;
+  mask: radial-gradient(circle at 0 50%, transparent .65rem, #000 calc(.65rem + 1px)) 0 0/51% 100% no-repeat,
+        radial-gradient(circle at 100% 50%, transparent .65rem, #000 calc(.65rem + 1px)) 100% 0/51% 100% no-repeat;
+}
+.dark [data-layout-header="metro"] article.journal-entry {
+  background: #352847; color: #fff5cf; --muted: #e7cedf; --tint: #ffcf99;
+}
+.ticket-stub {
+  display: grid; justify-items: center; align-content: center; gap: 1.2rem;
+  width: 22%; border-right: 2px dashed #b68071; font: 900 clamp(1.65rem,5vw,4rem)/1 var(--mono);
+}
+.ticket-stub::after {
+  content: ""; height: 2.2rem; width: 65%; opacity: .84;
+  background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 4px,currentColor 4px 7px,transparent 7px 9px,currentColor 9px 11px,transparent 11px 12px);
+}
+[data-layout-header="metro"] .journal-copy { padding: clamp(1.25rem, 3vw, 2.15rem); gap: .8rem; }
+[data-layout-header="metro"] .journal-copy h2 { font-weight: 850; }
+[data-layout-header="metro"] .journal-links { display: none; }
+@media (max-width: 540px) {
+  .metro-line { padding-inline: 5%; }
+  .metro-line div:has(:nth-child(8)) { display: none; }
+  [data-layout-header="metro"] .motion-layout { gap: 1.25rem; }
+  .pixel-city { height: 26vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-journal .city-clouds { animation: vb-drift 12s ease-in-out infinite alternate; }
+  .motion-journal .city-blink { animation: vb-blink 2.7s steps(2) infinite alternate; }
+  [data-layout-header="metro"][data-ready]:not([data-still]) [data-current] { animation: issue-ticket .35s ease-out; }
+}
+@keyframes issue-ticket { from { transform: translateY(-1rem); opacity: .2; } }
+@keyframes vb-blink { to { opacity: .35; } }
+@keyframes vb-drift { to { transform: translateX(-26px); } }
+.edition[data-home][data-header="metro"] .edition-brand {
+  font-size: clamp(1.2rem,2.2vw,2rem); letter-spacing: .02em;
+  background: #272141; color: #fff2cd; padding: .4rem .65rem; box-shadow: 4px 4px #f19373;
+}
+.edition[data-home][data-header="metro"] .edition-brand .edition-mark { color: #ffba77; }

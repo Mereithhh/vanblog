@@ -14,7 +14,6 @@ import { useLocale } from "../../utils/localeContext";
 import { getArticlesKeyWord } from "../../utils/keywords";
 import type { preparePost } from "../../utils/readerProps";
 import { revalidate } from "../../utils/loadConfig";
-import Custom404 from "../404";
 
 export type PostPagesProps = ReturnType<typeof preparePost> & {
   layoutProps: LayoutProps;
@@ -35,7 +34,6 @@ export type PostPagesProps = ReturnType<typeof preparePost> & {
   siteUrl: string;
 }
 const PostPages = (props: PostPagesProps) => {
-  if (!props.article) return <Custom404 name="文章" />;
   // Remount on navigation so an outstanding unlock cannot paint a different post.
   return <Reader key={props.article.id} {...props} />;
 };
@@ -150,6 +148,7 @@ function Reader(props: PostPagesProps) {
         cover={props.article.cover}
         pre={props.pre}
         next={props.next}
+        showViewCount={props.layoutProps.showViewCount}
         enableComment={props.article.disableComments ? "false" : props.layoutProps.enableComment}
         hideDonate={props.layoutProps.showDonateButton == "false"}
         hideCopyRight={props.layoutProps.showCopyRight == "false"}
@@ -181,9 +180,7 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({
   params,
-}: any): Promise<{ props: PostPagesProps; revalidate?: number }> {
-  return {
-    props: await getPostPagesProps(params.id),
-    ...revalidate,
-  };
+}: any) {
+  const props = await getPostPagesProps(params.id);
+  return props ? { props, ...revalidate } : { notFound: true, revalidate: 30 };
 }

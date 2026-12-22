@@ -49,9 +49,11 @@
 | `next-rail` | Sticky left `260px` dark brand header & author rail + centered literary reading stream | `railBg` (CSS color) |
 | `cactus` | Zero sidebar, compact intro + dense chronological `date · title · category` list | `terminalPrompt: true \| false` |
 | `bento` | 12-col homepage Bento dashboard (spotlight lead + KPI + topics) + 3-col visual card wall | `brutalist: true \| false`, `cardColumns: 3` |
+| `gallery` | Full-width cover strip and dated article index | `header: "gallery"`. Public covers only. Posts without covers still appear in the index. |
+| `motion` | Numbered posts with an interactive illustration selected by `header` | `harbor`, `arc`, `vinyl`, `orbit`, `metro`, `letters`. Use `config.motion: false` to disable animation. |
 | `academic` | Author profile and category-based groups on each page | Theme config keys `affiliation`, `cvUrl`, `scholarUrl`, `publications`, `projects` |
 
-The optional `manifest.layout.header` selects navigation independently of the home layout. Supported values are `classic`, `studio`, `folio`, `line`, `tide`, `poster`, `workshop`, `sidebar`, `glass`, `terminal`, `glacier` and `academic`. Missing values use `classic` except on the academic shell, which defaults to `academic`. Inspect `#nav[data-header]` on both the home and article pages.
+The optional `manifest.layout.header` selects navigation independently of the home layout. Supported values are `classic`, `studio`, `folio`, `line`, `tide`, `poster`, `workshop`, `sidebar`, `glass`, `terminal`, `glacier`, `academic`, `gallery`, `harbor`, `arc`, `vinyl`, `orbit`, `metro` and `letters`. The motion shell uses one of its six matching headers and defaults to `harbor`. The academic and gallery shells default to their respective names. Other shells default to `classic`. Inspect `#nav[data-header]` on both the home and article pages.
 
 ## 3. Guaranteed DOM Hooks & Selectors
 

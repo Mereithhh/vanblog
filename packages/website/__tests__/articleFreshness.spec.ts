@@ -153,7 +153,7 @@ describe("article updated time (#297)", () => {
     ).toBeNull();
   });
 
-  it("renders 更新于 / Updated on the article page and skips list and about cards", () => {
+  it("labels meaningful article updates and the single about-page date in each locale", () => {
     expect(t("updatedAtLabel", "zh-CN")).toBe("更新于");
     expect(t("updatedAtLabel", "zh-TW")).toBe("更新於");
     expect(t("updatedAtLabel", "en")).toBe("Updated");
@@ -180,10 +180,13 @@ describe("article updated time (#297)", () => {
     expect(renderSubtitle(created, updated, "zh-CN", "overview")).not.toContain(
       "data-article-updated",
     );
-    expect(renderSubtitle(created, updated, "zh-CN", "about")).not.toContain(
-      "data-article-updated",
-    );
-    expect(renderSubtitle(created, updated, "zh-CN", "about")).toContain("2024-06-03");
+    for (const locale of ["zh-CN", "zh-TW", "en"]) {
+      const about = renderSubtitle(created, updated, locale, "about");
+      expect(about).toContain(`${t("updatedAtLabel", locale)} 2024-06-03`);
+      expect(about).not.toContain("data-article-published");
+      expect(about).not.toContain("2024-06-01");
+      expect(about).not.toContain("vanblog-comment-list");
+    }
   });
 
   it("passes the existing expiration day setting into the article page alert", () => {

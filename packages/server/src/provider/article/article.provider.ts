@@ -136,10 +136,10 @@ export class ArticleProvider {
     const createdData = new this.articleModel(createArticleDto);
     const newId = id || (await this.getNewId());
     createdData.id = newId;
+    const res = await createdData.save();
     if (!skipUpdateWordCount) {
       this.metaProvider.updateTotalWords('新建文章');
     }
-    const res = createdData.save();
     return res;
   }
   async searchArticlesByLink(link: string, editor?: string) {
@@ -391,11 +391,7 @@ export class ArticleProvider {
         ],
       },
     ];
-    const articles = await this.articleModel
-      .find({
-        $and,
-      })
-      .exec();
+    const articles = await this.articleModel.find({ $and }, { content: 1 }).exec();
     articles.forEach((a) => {
       total = total + wordCount(a?.content || '');
     });
@@ -1026,7 +1022,7 @@ export class ArticleProvider {
     const contentData = rawData.filter((each) => each.content.toLocaleLowerCase().includes(s));
     const categoryData = rawData.filter((each) => each.category.toLocaleLowerCase().includes(s));
     const tagData = rawData.filter((each) =>
-      each.tags.map((t) => t.toLocaleLowerCase()).includes(s),
+      each.tags?.some((tag) => tag.toLocaleLowerCase().includes(s)),
     );
     const sortedData = [...titleData, ...contentData, ...tagData, ...categoryData];
     const resData = [];

@@ -1,9 +1,11 @@
 /** Shown for article view / comment counts until the real number has loaded. */
 export const COUNT_LOADING_PLACEHOLDER = "...";
+export const COUNT_UNAVAILABLE = "—";
+export type CountValue = number | null | typeof COUNT_UNAVAILABLE;
 
 export const ARTICLE_VIEWER_ATTR = "data-article-viewer";
 
-export function formatCountDisplay(count: number | null): string {
+export function formatCountDisplay(count: CountValue): string {
   if (count === null) {
     return COUNT_LOADING_PLACEHOLDER;
   }

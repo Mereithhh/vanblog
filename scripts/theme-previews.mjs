@@ -1,5 +1,6 @@
 // Build once with pnpm build. No running API, user data or live theme activation is needed.
 import { createRequire } from 'node:module';
+import { showcaseOrder } from './theme-order.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -10,6 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, 'dist');
 const website = createRequire(new URL('../packages/website/package.json', import.meta.url));
 const { createElement: h } = website('react');
+const { load } = createRequire(new URL('../packages/server/package.json', import.meta.url))('cheerio');
 const { renderToStaticMarkup } = website('react-dom/server');
 // Use the same context instance as the compiled Pages Router.
 const { RouterContext } = website('next/dist/server/future/route-modules/pages/module.compiled')
@@ -17,12 +19,20 @@ const { RouterContext } = website('next/dist/server/future/route-modules/pages/m
 const { default: Home, getStaticProps: getHome } = await website('./.next/server/pages/index.js');
 const { default: Reader, getStaticProps: getReader } = await website('./.next/server/pages/post/[id].js');
 const { pages } = website('./.next/build-manifest.json');
-const { BUILTIN_THEMES, THEME_LAYOUT_BLUEPRINTS, ThemeProvider } =
+const { BUILTIN_THEMES, THEME_SEEDS, THEME_LAYOUT_BLUEPRINTS, ThemeProvider } =
   website('../server/dist/provider/theme/theme.provider.js');
 const compiler = new ThemeProvider(null, null);
+const { mountGallery } = website('./components/ThemeLayouts/gallery.js');
+const { mountMotion } = website('./components/ThemeLayouts/motion.js');
 const styles = [...new Set([...pages['/_app'], ...pages['/'], ...pages['/post/[id]']])]
   .filter(file => file.endsWith('.css'))
-  .map(file => readFileSync(join(root, 'packages/website/.next', file), 'utf8')).join('\n');
+  .map(file => readFileSync(join(root, 'packages/website/.next', file), 'utf8'))
+  .concat(readFileSync(join(root, 'packages/website/public/studio.css'), 'utf8'))
+  .concat(readFileSync(join(root, 'packages/website/public/motion.css'), 'utf8'))
+  .concat(readFileSync(join(root, 'packages/website/public/gallery.css'), 'utf8'))
+  .concat(BUILTIN_THEMES.filter(t => t.manifest.layout?.shell === 'motion')
+    .map(t => readFileSync(join(root, 'packages/website/public/motion', t.manifest.layout.header + '.css'), 'utf8')))
+  .join('\n');
 assert(styles.includes('.journal-entry') && styles.includes('.reader-title'));
 
 const samples = [
@@ -43,6 +53,20 @@ samples[0].content += [
   '~~~ts\nconst notes = posts.filter(post => post.tags.includes("手记"));\n~~~',
   '## 留一个可以回来的地方', '我在旧文末尾加上了修订日期和相关文章。下次有人从搜索引擎进来，就知道这条经验还适不适用。',
 ].join('\n\n');
+// Generated sample photos are bundled only with the preview. A live blog supplies its own covers.
+const gallerySamples = samples.map((article, i) => {
+  const name = [null, 'ride', 'archive', 'rain', null][i];
+  if (!name) return article;
+  const image = readFileSync(join(root, 'scripts/fixtures/photo-journal', name + '.webp'));
+  const content = name === 'ride' ? [
+    article.content, '<!-- more -->', '## 沿海向东',
+    '小路上的雨水还没干，车轮碾过去，溅起一道细细的水线。',
+    '## 码头的日出', '太阳刚露出海面，我把车停在树下，等第一艘船开过。',
+  ].join('\n\n') : article.content;
+  return { ...article, content, cover: 'data:image/webp;base64,' + image.toString('base64') };
+});
+// Put the three photographs in the middle of the fan, with text-only prints at its edges.
+const filmSamples = [gallerySamples[1], gallerySamples[2], samples[0], samples[4], gallerySamples[3]];
 const researchSamples = [
   ['低照度下的城市步行路径识别', '论文', '用街景序列和路网拓扑联合估计夜间步行路径，讨论遮挡与光照变化造成的误差。', '计算机视觉'],
   ['开放街区观测计划', '项目', '整理多季节采集的步行路线和街景样本，提供可复现的标注流程。', '开放数据'],
@@ -61,7 +85,7 @@ const router = { asPath: '/', pathname: '/', events: { on() {}, off() {} } };
 const logo = 'data:image/svg+xml;base64,' +
   readFileSync(join(root, 'packages/website/public/logo.svg')).toString('base64') + '#avatar';
 // Exercise the production static-generation paths with offline fixtures. Never query a live blog.
-async function prepareSamples(layout, articles) {
+async function prepareSamples(layout, articles, featured) {
   const original = globalThis.fetch;
   try {
     globalThis.fetch = async input => {
@@ -73,13 +97,13 @@ async function prepareSamples(layout, articles) {
           tags: [], totalArticles: articles.length,
         },
         '/api/public/article': { articles, total: articles.length },
-        '/api/public/article/1': { article: articles[0] },
+        ['/api/public/article/' + featured.id]: { article: featured },
       }[path];
       assert(data, 'Missing preview fixture for ' + path);
       return Response.json({ statusCode: 200, data });
     };
     const home = await getHome();
-    const reader = await getReader({ params: { id: '1' } });
+    const reader = await getReader({ params: { id: String(featured.id) } });
     return { cards: home.props.articles, post: reader.props };
   } finally {
     globalThis.fetch = original;
@@ -89,10 +113,11 @@ async function prepareSamples(layout, articles) {
 const entries = [];
 // Check the official demo separately so release notices never enter the public theme previews.
 const demoHomes = new Map();
-for (const theme of BUILTIN_THEMES) {
+for (const theme of THEME_SEEDS) {
   const id = theme.themeId;
   const academic = id === 'research-folio';
-  const articles = academic ? researchSamples : samples;
+  const articles = academic ? researchSamples : id === 'photo-journal' ? gallerySamples
+    : id === 'film-arc' ? filmSamples : samples;
   const author = academic ? '林知遥' : 'Mereith';
   const categories = [...new Set(articles.map(a => a.category))];
   const layoutProps = {
@@ -107,7 +132,7 @@ for (const theme of BUILTIN_THEMES) {
     showFriends: 'false', showCopyRight: 'false', showDonateButton: 'false', enableComment: 'false',
     defaultTheme: 'auto', menus, categories, articlesPerPage: 5, socials: [],
     // Offline previews have no endpoint to resolve the view counter.
-    ...(id === 'vanblog-v2' ? { showViewCount: 'false' } : {}),
+    showViewCount: 'false',
     activeThemeId: id, activeThemeLayout: theme.manifest.layout || THEME_LAYOUT_BLUEPRINTS[id],
   };
   const authorCardProps = {
@@ -117,7 +142,8 @@ for (const theme of BUILTIN_THEMES) {
   const render = (page, props) => renderToStaticMarkup(
     h(RouterContext.Provider, { value: page === Home ? router : { ...router, asPath: '/post/1', pathname: '/post/[id]' } }, h(page, { layoutProps, ...props })),
   );
-  const { cards, post } = await prepareSamples(layoutProps, articles);
+  const featured = articles.find(a => a.cover) || articles[0];
+  const { cards, post } = await prepareSamples(layoutProps, articles, featured);
   const home = render(Home, { authorCardProps, currPage: 1, articles: cards });
   const demo = render(Home, {
     layoutProps: { ...layoutProps, demo: true, baseUrl: 'https://blog-demo.mereith.com' },
@@ -129,32 +155,64 @@ for (const theme of BUILTIN_THEMES) {
   demoHomes.set(id, demo);
   const reader = render(Reader, { ...post, layoutProps, author, pay: [], payDark: [], showSubMenu: 'false' });
   for (const html of [home, reader]) {
-    assert(html.includes('data-vanblog-theme="' + id + '"') && html.includes(articles[0].title), id);
+    assert(html.includes('data-vanblog-theme="' + id + '"') && html.includes(featured.title), id);
     assert(html.includes('data-header="' + layoutProps.activeThemeLayout.header + '"'), id);
     assert.equal((html.match(/id="nav"/g) || []).length, 1, id);
+    assert(!html.includes("data-article-viewer"), id);
     assert(!/<script\b/i.test(html), id);
   }
-  assert(home.includes(articles.at(-1).title), id);
+  assert(home.includes(articles[0].title) && home.includes(articles.at(-1).title), id);
+  if (id === 'photo-journal') assert.equal((home.match(/<figure/g) || []).length, 3);
   assert(reader.includes('id="toc-container"') && reader.includes('class="reader-title"') &&
-    reader.includes(academic ? '跨街区迁移' : '我在旧文末尾加上了修订日期'), id);
+    reader.includes(academic ? '跨街区迁移' : featured.cover ? '码头的日出' : '我在旧文末尾加上了修订日期'), id);
   if (academic) for (const group of ['publications', 'projects', 'researchNotes']) {
     assert(home.includes('data-section="' + group + '"'));
   }
-  entries.push({ id, name: theme.name, en: theme.manifest.i18n?.en?.name || theme.name, home, reader, css: compiler.compileThemeCss(theme) });
+  if (BUILTIN_THEMES.includes(theme)) entries.push({
+    id, name: theme.name, en: theme.manifest.i18n?.en?.name || theme.name,
+    home: motionPoster(home), reader, css: compiler.compileThemeCss(theme),
+  });
+}
+
+// Comparison tiles are sandboxed and inert. Show the initial selection even without a controller.
+function motionPoster(html) {
+  if (!html.includes('data-theme-shell="motion"')) return html;
+  const $ = load(html, null, false);
+  const rows = $('.motion-journal article.journal-entry');
+  // The active frame clears data-still according to its own motion preference on mount.
+  $('.motion-journal').attr({ 'data-ready': '', 'data-still': '' });
+  $('.motion-title').text(rows.first().find('h2 a').text());
+  $('.motion-excerpt').text(rows.first().find('.journal-copy > p').text());
+  $('[data-subject]').each((i, node) => { $(node).text(rows.eq(i).find('h2 a').text()); });
+  return $.html();
 }
 
 function preview(entry, kind, mode, css) {
   return '<!doctype html><html lang="zh-CN" class="' + mode + '"><meta charset="utf-8">' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">' +
-    '<style>' + css + '\n' + entry.css + '\nbody{min-height:100vh} a,button{pointer-events:none}</style>' +
+    '<style>' + css + '\n' + entry.css + '\nbody{min-height:100vh} a,body[inert] button{pointer-events:none} .motion-read{display:none}</style>' +
     '<body inert>' + entry[kind] + '</body></html>';
 }
-const data = JSON.stringify({ entries, styles }).replaceAll('<', '\\u003c');
 const template = readFileSync(new URL('./theme-previews.html', import.meta.url), 'utf8');
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'vanblog-preview.html'), template
-  .replace('/* render */', () => preview.toString())
-  .replace('/* data */', () => data));
+function writeGallery(filename, entries, motionOnly = false) {
+  const data = JSON.stringify({ entries, styles, motionOnly }).replaceAll('<', '\\u003c');
+  writeFileSync(join(out, filename), template
+    .replace('/* gallery */', () => mountGallery.toString())
+    .replace('/* motion */', () => mountMotion.toString())
+    .replace('/* render */', () => preview.toString())
+    .replace('/* data */', () => data));
+}
+const showcase = showcaseOrder(entries, entry => entry.id);
+writeGallery('vanblog-preview.html', showcase);
+// Load only the selected homepage when someone interacts with the docs showcase.
+mkdirSync(join(out, 'themes'), { recursive: true });
+for (const entry of showcase) {
+  if (!/data-theme-shell="(motion|gallery)"/.test(entry.home)) continue;
+  writeGallery('themes/' + entry.id + '.html', [{ ...entry, reader: '' }]);
+}
+const animated = showcase.filter(entry => entry.home.includes('data-theme-shell="motion"'));
+if (animated.length) writeGallery('vanblog-motion.html', animated, true);
 console.log('Previewed ' + entries.length + ' home and article layouts in dist/vanblog-preview.html');
 
 if (process.argv.includes('--screenshots')) {
@@ -185,6 +243,20 @@ if (process.argv.includes('--screenshots')) {
         await page.locator('main').waitFor();
         const file = join(folder, entry.id + '-' + mode + '.webp');
         await sharp(await page.screenshot({ animations: 'disabled' })).webp({ quality: 86 }).toFile(file);
+      }
+      // Unbroken names can enlarge a column even when the document clips overflow.
+      for (const kind of ['home', 'reader']) {
+        await page.setContent(preview(entry, kind, 'light', styles));
+        await page.locator('.edition-brand span, .journal-meta > a, .reader-title').evaluateAll(nodes => {
+          for (const node of nodes) node.textContent = 'LongNameWithoutSpaces'.repeat(4);
+        });
+        for (const width of [320, 820, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          const fits = await page.evaluate(() =>
+            [...document.querySelectorAll('html, .edition, .edition-identity, .journal-meta, .reader-title')]
+              .every(el => el.scrollWidth <= el.clientWidth + 1));
+          assert(fits, entry.id + ' ' + kind + ' long names at ' + width);
+        }
       }
     }
   } finally {

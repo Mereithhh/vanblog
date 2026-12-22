@@ -17,15 +17,19 @@ const themes: { themeId: string; manifest: { layout: ThemeLayoutBlueprint } }[] 
 
 describe("site-wide header contract", () => {
   it("keeps every official masthead distinct and preserves navigation for older packages", () => {
-    expect(themes).toHaveLength(12);
-    expect(new Set(themes.map((t) => resolveHeader(t.manifest.layout))).size).toBe(12);
+    expect(themes).toHaveLength(15);
+    expect(new Set(themes.map((t) => resolveHeader(t.manifest.layout))).size).toBe(15);
+    expect(resolveHeader({ shell: "classic" })).toBe("classic");
+    expect(resolveHeader({ shell: "studio", header: "glacier" })).toBe("glacier");
     expect(resolveHeader({ shell: "studio" })).toBe("classic");
     expect(isStudioFeed({ shell: "studio", header: "studio", cardColumns: 1 })).toBe(false);
     expect(themes.filter(t => isStudioFeed(t.manifest.layout)).map(t => t.themeId)).toEqual(["vanblog-v2"]);
     expect(resolveHeader({ shell: "cactus", header: "unknown" })).toBe("classic");
     expect(resolveHeader({ shell: "academic" })).toBe("academic");
+    expect(resolveHeader({ shell: "motion" })).toBe("harbor");
+    expect(resolveHeader({ shell: "motion", header: "unknown" })).toBe("harbor");
   });
-  it.each(themes.filter((t) => t.themeId !== "default"))(
+  it.each(themes)(
     "$themeId keeps links and tools on both pages",
     ({ manifest }) => {
       const variant = resolveHeader(manifest.layout);

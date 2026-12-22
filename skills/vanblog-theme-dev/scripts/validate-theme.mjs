@@ -5,10 +5,11 @@
  */
 import fs from 'node:fs';
 
-const VALID_SHELLS = new Set(['classic', 'studio', 'fluid', 'next-rail', 'cactus', 'bento', 'academic']);
+const VALID_SHELLS = new Set(['classic', 'studio', 'fluid', 'next-rail', 'cactus', 'bento', 'academic', 'motion', 'gallery']);
 const VALID_HEADERS = new Set([
   'classic', 'studio', 'folio', 'line', 'tide', 'poster', 'workshop',
   'sidebar', 'glass', 'terminal', 'glacier', 'academic',
+  'harbor', 'arc', 'vinyl', 'orbit', 'metro', 'letters', 'gallery',
 ]);
 const filePath = process.argv[2];
 

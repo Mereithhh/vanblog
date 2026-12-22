@@ -1,5 +1,7 @@
 import { Article } from "../../types/article";
 import { useState } from "react";
+import { useLocale } from "../../utils/localeContext";
+import { archivePostCount } from "../../utils/i18n";
 import ArticleList from "../ArticleList";
 import {
   CATEGORY_EXPAND_CHEVRON,
@@ -8,6 +10,7 @@ import {
 
 export default function (props: {
   date: string;
+  periodKey?: string;
   articles: Article[];
   defaultOpen?: boolean;
   open?: boolean;
@@ -25,11 +28,11 @@ export default function (props: {
     }
     props.onOpenChange?.(next);
   };
-  const calMaxHeight = props.articles.length * 50;
+  const { locale } = useLocale();
   const dateClass = props.compact
     ? "text-lg md:text-xl font-bold dark:text-dark"
     : "text-xl md:text-2xl font-bold dark:text-dark";
-  const panelId = `timeline-articles-${encodeURIComponent(props.date)}`;
+  const panelId = `timeline-articles-${encodeURIComponent(props.periodKey ?? props.date)}`;
   return (
     <div
       className="mb-4 overflow-hidden"
@@ -43,19 +46,20 @@ export default function (props: {
         onClick={() => {
           setVisible(!visible);
         }}
-        className="flex items-center mb-4 z-50 w-full text-left bg-transparent border-0 p-0 cursor-pointer group"
+        className="flex items-center min-h-10 mb-2 w-full text-left bg-transparent border-0 p-0 cursor-pointer group"
       >
-        <div className={dateClass}>{props.date}</div>
+        <span className={dateClass + " min-w-0 [overflow-wrap:anywhere]"}>{props.date}</span>
 
-        <div className="ml-2 text-sm md:text-base text-gray-400 font-normal dark:text-dark-400">{`${props.articles.length}篇`}</div>
+        <span className="ml-2 shrink-0 text-sm md:text-base text-gray-600 font-normal dark:text-slate-300">
+          {archivePostCount(locale, props.articles.length)}
+        </span>
         <span
           aria-hidden="true"
           data-expand-chevron=""
-          style={{ width: 22.5 }}
-          className="dark:text-dark-light dark:group-hover:bg-dark-light dark:group-hover:text-dark-r dark:bg-dark-1 inline-block text-center leading-tight font-normal text-lg bg-gray-200 rounded ml-2 group-hover:bg-gray-500 group-hover:text-gray-100 transition-all"
+          className="ml-auto grid size-8 shrink-0 place-items-center rounded-full text-gray-600 dark:text-slate-300 group-hover:bg-gray-100 dark:group-hover:bg-zinc-700"
         >
           <span
-            className={`inline-block transition-transform duration-200 ${
+            className={`inline-block font-mono text-base motion-safe:transition-transform duration-200 ${
               visible ? "rotate-90" : ""
             }`}
           >
@@ -65,16 +69,18 @@ export default function (props: {
       </button>
       <div
         id={panelId}
-        className="transition-all z-0 "
+        className="grid motion-safe:transition-[grid-template-rows]"
         aria-hidden={!visible}
         ref={(panel) => { if (panel) panel.inert = !visible; }}
-        style={{ maxHeight: visible ? `${calMaxHeight}px` : "0" }}
+        style={{ gridTemplateRows: visible ? "1fr" : "0fr" }}
       >
-        <ArticleList
-          articles={props.articles}
-          showYear={props.showYear}
-          openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
-        ></ArticleList>
+        <div className="min-h-0 min-w-0 overflow-hidden">
+          <ArticleList
+            articles={props.articles}
+            showYear={props.showYear}
+            openArticleLinksInNewWindow={props.openArticleLinksInNewWindow}
+          />
+        </div>
       </div>
     </div>
   );

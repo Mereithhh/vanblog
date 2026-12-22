@@ -47,13 +47,14 @@ html body #nav.edition {
 .edition-tools .nav-action > button:first-child > div:last-child { display: none; }
 .edition-tools :is(svg,path,span,div) { color: inherit; fill: currentColor; }
 .edition-tools :is(button,a):hover { opacity: .75; transform: none; }
-.edition-identity { min-width: 0; }
+.edition-identity { min-width: 0; max-width: 100%; }
 .edition-brand {
   display: inline-flex; align-items: center; gap: .75rem; vertical-align: middle;
   max-width: 100%; word-break: normal; line-height: 1.18; font-size: 1.3rem; font-weight: 750;
 }
 .edition-brand img, .edition-mark { flex: none; width: 2rem; height: 2rem; object-fit: contain; }
-.edition-brand span { min-width: 0; }
+.edition .edition-brand { overflow-wrap: anywhere; }
+.edition-brand span { min-width: 0; max-width: 100%; }
 .edition-identity p { text-wrap: balance; margin-top: .75rem; font-size: 1rem; color: var(--sub); line-height: 1.7; }
 .edition-links { min-width: 0; font-size: .9rem; }
 .edition-links > ul { height: auto; flex-wrap: wrap; color: inherit; gap: .1rem .3rem; list-style: none; }
@@ -195,7 +196,7 @@ html body #nav.edition {
 
 /* Poster — a heavy title block, flush tools and a numbered navigation grid. */
 [data-header="poster"] { --measure: 66rem; }
-.edition-block { align-items: flex-start; margin-top: 1.25rem; padding: 1.5rem; background: #e63229; color: #100e0d; }
+.edition-block { align-items: flex-start; margin-top: 1.25rem; padding: 1.5rem; background: #e63229; color: #060505; }
 .edition-block .edition-brand { font-size: clamp(2.6rem,7.7vw,6.8rem); letter-spacing: -.07em; font-weight: 950; text-transform: uppercase; }
 .edition-block p { color: inherit; font-weight: 600; }
 .edition-block .edition-tools { background: #111; color: white; }
@@ -252,17 +253,18 @@ html body #nav.edition {
 [data-header="tide"] .edition-deck { align-items: flex-start; }
 [data-header="tide"] .edition-landscape { left: 32%; mask-image: linear-gradient(90deg,transparent,#000 32%); }
 [data-header="tide"] .edition-landscape svg { position: absolute; right: 0; bottom: -10%; width: max(40rem,100%); height: 130%; }
+[data-header="tide"] .edition-landscape circle { cx: 337px; cy: 143px; r: 29px; }
+[data-header="tide"]:not([data-home]) .edition-landscape circle { display: none; }
 [data-header="tide"][data-home] .edition-deck { padding-block: 2rem 3rem; }
 [data-header="tide"] .edition-links > ul { border-top: 1px solid #ffffff50; padding-top: .5rem; margin-top: .6rem; }
 [data-header="tide"] .edition-tools { background: #041933a6; border-radius: .5rem; }
 [data-header="tide"] .nav-item-current { color: #a5f3fc; }
-[data-layout-header="tide"] .journal-island { box-shadow: none; }
 [data-header="glass"] .edition-landscape::after {
-  content: ""; position: absolute; inset: 0; background: linear-gradient(110deg,#091630aa,#162e4f33);
+  content: ""; position: absolute; inset: 0; background: linear-gradient(110deg,#091630aa,#12294788 55%,#162e4f55);
 }
 [data-header="glass"] .edition-landscape { opacity: .86; }
 .dark [data-header="glass"] .edition-landscape { opacity: .55; }
-.edition-capsule { padding: .3rem .75rem; background: #10304c80; backdrop-filter: blur(18px); border: 1px solid #ffffff66; border-radius: 2rem; }
+.edition-capsule { padding: .3rem .75rem; background: #10304cb3; backdrop-filter: blur(18px); border: 1px solid #ffffff66; border-radius: 2rem; }
 [data-header="glass"] .edition-identity { text-align: center; margin: 1.25rem 0 .4rem; }
 [data-header="glass"][data-home] .edition-identity { margin: clamp(2.4rem,5vw,4rem) 0 4rem; }
 [data-layout-header="glass"] .journal-island { margin-top: -2.5rem; z-index: 81; }
@@ -274,6 +276,7 @@ html body #nav.edition {
   [data-header="tide"][data-home] .edition-deck { padding: 0 0 1.5rem; }
   [data-header="tide"] .edition-tools { align-self: flex-end; }
   [data-header="tide"] .edition-landscape { left: 0; opacity: .65; }
+  [data-header="tide"] .edition-landscape circle { display: none; }
 }
 
 /* Glacier — a panoramic, paper-cut landscape with navigation on the snow line. */
@@ -313,6 +316,10 @@ html body #nav.edition {
 .research-bio p { color: var(--muted); margin-top: 1rem; font-size: .97rem; line-height: 1.85; }
 .research-links, .research-meta { display: flex; gap: .5rem 1rem; flex-wrap: wrap; font-size: .9rem; color: var(--link); }
 .research-links { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.research-index { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; margin-bottom: 1.4rem; color: var(--link); font-size: .9rem; }
+.research-index a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; }
+.research-index span { font: .8rem var(--mono); color: var(--muted); }
+.research-work section { scroll-margin-top: 1.5rem; }
 .research-work h2 { font-size: 1.6rem; padding-bottom: .7rem; border-bottom: 2px solid var(--link); }
 .research-work section + section { margin-top: 2.25rem; }
 .research-work .journal-entry { display: grid; grid-template-columns: 3.2rem minmax(0,1fr); gap: 1rem; padding-block: 1.25rem; }
@@ -320,10 +327,10 @@ html body #nav.edition {
 .research-work time { font: .9rem/1.85 var(--mono); color: var(--muted); }
 .research-work h3 { font-size: 1.28rem; font-weight: 650; }
 .research-work p { font-size: .96rem; line-height: 1.8; color: var(--muted); margin-block: .45rem .65rem; }
-.research-meta { font-size: .8rem; }
+.research-meta { font-size: .8rem; align-items: center; margin-top: .4rem; }
 @media (min-width: 768px) {
   .research { grid-template-columns: minmax(12rem,26%) minmax(0,1fr); }
-  .research-bio { position: sticky; top: 2rem; }
+  .research-bio { position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; scrollbar-width: thin; }
 }
 @media (max-width: 767px) {
   .edition-institution { gap: .3rem; padding-block: .65rem; }

@@ -158,8 +158,8 @@ describe("TimeLineItem expand control markup (#260)", () => {
     expect(html).toContain(">");
     expect(html).not.toMatch(/>\s*\+\s*</);
     expect(html).toContain("随笔");
-    expect(html).toContain("1篇");
-    expect(html).toContain("max-height:0");
+    expect(html).toContain("1 篇");
+    expect(html).toContain("grid-template-rows:0fr");
   });
 
   it("starts expanded when defaultOpen is true", () => {
@@ -176,7 +176,8 @@ describe("TimeLineItem expand control markup (#260)", () => {
     expect(html).toContain("aria-hidden=\"false\"");
     expect(html).toContain("rotate-90");
     expect(html).toContain("随笔一篇");
-    expect(html).not.toMatch(/max-height:0/);
+    expect(html).toContain("grid-template-rows:1fr");
+    expect(html).not.toContain("max-height");
     expect(html).not.toMatch(/>\s*\+\s*</);
   });
 });

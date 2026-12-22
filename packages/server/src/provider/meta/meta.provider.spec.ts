@@ -27,6 +27,35 @@ const urlNamed = {
   logo: 'https://example.com/logo.png',
 };
 
+describe('public word count on the next page build', () => {
+  it('coalesces writes and rechecks changes that arrive while counting', async () => {
+    const model = createMemoryMetaModel();
+    let finish: (n: number) => void;
+    const countTotalWords = jest.fn()
+      .mockImplementationOnce(() => new Promise<number>(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce(7489);
+    const meta = new MetaProvider(model as any, null, null, null, { countTotalWords } as any);
+    await meta.updateTotalWords('create');
+    await meta.updateTotalWords('batch');
+    const first = meta.getTotalWords();
+    const second = meta.getTotalWords();
+    expect(countTotalWords).toHaveBeenCalledTimes(1);
+    await meta.updateTotalWords('edit');
+    finish(16);
+    expect(await Promise.all([first, second, meta.getTotalWords()])).toEqual([7489, 7489, 7489]);
+    expect(await meta.getTotalWords()).toBe(7489);
+    expect(countTotalWords).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries on the next read if counting failed', async () => {
+    const countTotalWords = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(9);
+    const meta = new MetaProvider(createMemoryMetaModel() as any, null, null, null, { countTotalWords } as any);
+    await meta.updateTotalWords('create');
+    await expect(meta.getTotalWords()).rejects.toThrow('offline');
+    expect(await meta.getTotalWords()).toBe(9);
+  });
+});
+
 describe('MetaProvider friend links (#252)', () => {
   it('creates and deletes a link whose 伙伴名 is a URL', async () => {
     const { provider } = createProvider();

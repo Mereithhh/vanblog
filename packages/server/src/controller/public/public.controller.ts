@@ -216,13 +216,13 @@ export class PublicController {
   @Get('/meta')
   async getBuildMeta() {
     const tags = await this.tagProvider.getAllTags(false);
-    const meta = await this.metaProvider.getAll();
+    const meta = await this.metaProvider.getAll({ withWordCount: true });
     const metaDoc = (meta as any)?._doc || meta;
     const categories = await this.categoryProvider.getPublicCategoryNames();
     const menuSetting = await this.settingProvider.getMenuSetting();
     const menus = publicMenu(menuSetting?.data ?? normalizeMenu(metaDoc?.menus));
     const totalArticles = await this.articleProvider.getTotalNum(false);
-    const totalWordCount = await this.metaProvider.getTotalWords();
+    const totalWordCount = metaDoc?.totalWordCount || 0;
     const LayoutSetting = await this.settingProvider.getLayoutSetting();
     const LayoutRes = this.settingProvider.encodeLayoutSetting(LayoutSetting);
     const siteInfo = {
