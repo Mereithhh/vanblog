@@ -39,6 +39,22 @@ test('the release, bilingual guides and marketplace listings agree', () => {
   }
 });
 
+test('Pages serves interactive theme HTML and rejects the SPA fallback for missing assets', async () => {
+  const { default: worker } = await import('../../../docs/cloudflare/_worker.js');
+  const env = { ASSETS: { fetch: async () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } }) } };
+  const fetchAsset = (file: string) => worker.fetch(new Request('https://vanblog.mereith.com/assets/themes/' + file), env);
+  for (const id of featured.slice(1)) {
+    for (const suffix of ['.html?mode=dark', '?mode=dark']) {
+      const response = await fetchAsset(id + suffix);
+      expect(response.status, id).toBe(200);
+      expect(response.headers.get('Cache-Control')).toContain('max-age=60');
+    }
+  }
+  for (const missing of ['missing.html', 'missing', 'pixel-transit-light.webp', 'airmail.js']) {
+    expect((await fetchAsset(missing)).status, missing).toBe(404);
+  }
+});
+
 test('blog links share the matching language, article and current screenshot without JavaScript', () => {
   test.skip(!process.env.CI && !existsSync(path.join(dist, 'index.html')), 'Build docs using pnpm docs:build');
   for (const prefix of ['', 'en/']) {
