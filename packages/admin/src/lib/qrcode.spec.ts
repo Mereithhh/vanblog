@@ -32,4 +32,12 @@ describe('Offline QR code SVG generator', () => {
     expect(svg).toContain('fill="#000000"');
     expect(svg.endsWith('</svg>')).toBe(true);
   });
+
+  it('supports long UTF-8 Chinese otpauth URIs (versions 11-14)', () => {
+    const longUri =
+      'otpauth://totp/%E5%A5%B6%E8%9B%99%E5%8D%9A%E5%AE%A2%E6%B5%8B%E8%AF%95%E7%AB%99%E7%82%B9:mereith_admin?secret=ABCDEFGHIJKLMNOPQRSTUVWXYZ234567&issuer=%E5%A5%B6%E8%9B%99%E5%8D%9A%E5%AE%A2%E6%B5%8B%E8%AF%95%E7%AB%99%E7%82%B9&algorithm=SHA1&digits=6&period=30';
+    const matrix = generateQrMatrix(longUri);
+    expect(matrix.length).toBeGreaterThanOrEqual(61);
+    expect((matrix.length - 17) % 4).toBe(0);
+  });
 });

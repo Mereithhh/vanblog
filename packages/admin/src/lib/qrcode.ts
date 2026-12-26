@@ -25,6 +25,10 @@ const VERSION_SPECS: VersionSpec[] = [
   { version: 8, totalDataBytes: 154, ecPerBlock: 22, g1Blocks: 2, g1DataBytes: 38, g2Blocks: 2, g2DataBytes: 39, alignCenters: [6, 24, 42] },
   { version: 9, totalDataBytes: 182, ecPerBlock: 22, g1Blocks: 3, g1DataBytes: 36, g2Blocks: 2, g2DataBytes: 37, alignCenters: [6, 26, 46] },
   { version: 10, totalDataBytes: 216, ecPerBlock: 26, g1Blocks: 4, g1DataBytes: 43, g2Blocks: 1, g2DataBytes: 44, alignCenters: [6, 28, 50] },
+  { version: 11, totalDataBytes: 254, ecPerBlock: 30, g1Blocks: 1, g1DataBytes: 50, g2Blocks: 4, g2DataBytes: 51, alignCenters: [6, 30, 54] },
+  { version: 12, totalDataBytes: 290, ecPerBlock: 22, g1Blocks: 6, g1DataBytes: 36, g2Blocks: 2, g2DataBytes: 37, alignCenters: [6, 32, 58] },
+  { version: 13, totalDataBytes: 334, ecPerBlock: 22, g1Blocks: 8, g1DataBytes: 37, g2Blocks: 1, g2DataBytes: 38, alignCenters: [6, 34, 62] },
+  { version: 14, totalDataBytes: 365, ecPerBlock: 24, g1Blocks: 4, g1DataBytes: 40, g2Blocks: 5, g2DataBytes: 41, alignCenters: [6, 26, 46, 66] },
 ];
 
 // GF(256) with primitive polynomial 0x11d

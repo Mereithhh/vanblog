@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.12.0](https://github.com/Mereithhh/vanblog/compare/v2.11.1...v2.12.0) (2026-12-27)
+
+### 两步验证、Passkey 无密码登录与运行时间按年展示
+
+- **TOTP 两步验证（2FA）**（感谢 @lihuacai168，[#645](https://github.com/Mereithhh/vanblog/pull/645)）：在后台「系统设置 → 账号安全」开启两步验证，本地离线生成二维码，兼容 Google Authenticator、Apple 密码、1Password 等验证器。支持 8 组一次性恢复码，忘记验证器时可通过容器内 `/var/log/restore.key` 重置密码并自动关闭 2FA，同时兼容 SQLite 与 MongoDB。
+- **Passkey（WebAuthn）无密码登录**（感谢 @lihuacai168，[#646](https://github.com/Mereithhh/vanblog/pull/646)）：支持使用 Touch ID、Face ID、Windows Hello、安全密钥或密码管理器免密登录后台，可绑定、重命名和删除多台设备凭证。
+- **页脚运行时间按年显示**（感谢 @lihuacai168，[#647](https://github.com/Mereithhh/vanblog/pull/647)）：站点运行满 365 天后自动切换为「X 年 X 天」格式（支持简中、繁中与英文），未满一年保持原有天数显示。
+- 升级说明：本次更新未新增服务端依赖，使用 v2.8.0 及以上版本的用户可在后台检查更新，安装时博客会短暂重启。升级前请备份数据库和图片。
+
 ## [2.11.1](https://github.com/Mereithhh/vanblog/compare/v2.11.0...v2.11.1) (2026-12-23)
 
 ### Studio 首页恢复单列

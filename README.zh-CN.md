@@ -58,7 +58,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.11.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.11.1)** 修复 Studio 首页文章在平板和桌面端排成两列的问题，保留桌面端右侧作者栏。[查看主题介绍](https://vanblog.mereith.com/blog/vanblog-2-11-0)
+**[v2.12.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.12.0)** 新增 TOTP 两步验证、Passkey 无密码登录，以及站点运行满 365 天按年显示。[查看更新日志](https://vanblog.mereith.com/changelog)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 
