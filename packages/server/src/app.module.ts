@@ -24,6 +24,7 @@ import { AuthController } from './controller/admin/auth/auth.controller';
 import { UserProvider } from './provider/user/user.provider';
 import { AuthProvider } from './provider/auth/auth.provider';
 import { TwoFactorProvider } from './provider/auth/twoFactor.provider';
+import { PasskeyProvider } from './provider/auth/passkey.provider';
 import { LocalStrategy } from './provider/auth/local.strategy';
 import { JwtStrategy } from './provider/auth/jwt.strategy';
 import { InitController } from './controller/admin/init/init.controller';
@@ -177,6 +178,7 @@ import { initJwt } from './utils/initJwt';
     UserProvider,
     AuthProvider,
     TwoFactorProvider,
+    PasskeyProvider,
     LocalStrategy,
     JwtStrategy,
     InitProvider,

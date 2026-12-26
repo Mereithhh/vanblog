@@ -191,6 +191,7 @@ async function main() {
           ? { twoFactorRecoveryCodes: u.twoFactorRecoveryCodes }
           : {}),
         ...(typeof u.twoFactorLastStep === 'number' ? { twoFactorLastStep: u.twoFactorLastStep } : {}),
+        ...(Array.isArray(u.passkeys) ? { passkeys: u.passkeys } : {}),
       }),
     })),
     sqlite.prepare(

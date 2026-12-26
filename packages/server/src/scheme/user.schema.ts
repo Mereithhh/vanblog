@@ -4,6 +4,19 @@ import { Permission } from 'src/types/access/access';
 export type UserType = 'admin' | 'collaborator';
 export type UserDocument = User & Document;
 
+export interface PasskeyCredential {
+  credentialId: string;
+  publicKeyJwk: Record<string, any>;
+  algorithm: number;
+  counter: number;
+  name: string;
+  deviceType: 'singleDevice' | 'multiDevice';
+  backedUp: boolean;
+  transports?: string[];
+  createdAt: string;
+  lastUsedAt?: string;
+}
+
 @Schema()
 export class User extends Document {
   @Prop({ index: true, unique: true })
@@ -45,6 +58,9 @@ export class User extends Document {
 
   @Prop()
   twoFactorLastStep?: number;
+
+  @Prop({ type: [Object], default: [] })
+  passkeys?: PasskeyCredential[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

@@ -18,6 +18,7 @@ import { AiConnection } from '@/components/Agent/AiConnection';
 import { WebhookFields } from '@/components/WebhookFields';
 import { NotificationTestButton } from '@/components/NotificationTestButton';
 import { TwoFactorSettings } from '@/components/TwoFactorSettings';
+import { PasskeySettings } from '@/components/PasskeySettings';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { buildAdminWebMcpTools, getBrowserModelContext } from '@/lib/webmcp';
@@ -1371,6 +1372,7 @@ export default function SettingsPage() {
           {tab === 'user' && (
             <div className="space-y-4">
               <TwoFactorSettings />
+              <PasskeySettings />
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-semibold">协作者管理</h2>
               <p className="text-xs text-muted-foreground">

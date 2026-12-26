@@ -75,6 +75,7 @@ export class BackupController {
       delete userObj.twoFactorSecret;
       delete userObj.twoFactorRecoveryCodes;
       delete userObj.twoFactorLastStep;
+      delete userObj.passkeys;
     }
     const user = userObj;
     // 访客记录

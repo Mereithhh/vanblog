@@ -1,14 +1,18 @@
 import { rejectDemoWrite } from 'src/utils/demo';
 import {
-  Controller,
-  Request,
-  Get,
-  Post,
-  UseGuards,
-  Put,
+  BadRequestException,
   Body,
+  Controller,
+  Delete,
+  Get,
   Optional,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Request,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags } from '@nestjs/swagger';
@@ -16,6 +20,7 @@ import { UpdateUserDto } from 'src/types/user.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { AuthProvider } from 'src/provider/auth/auth.provider';
 import { TwoFactorProvider } from 'src/provider/auth/twoFactor.provider';
+import { PasskeyProvider } from 'src/provider/auth/passkey.provider';
 import { LogProvider } from 'src/provider/log/log.provider';
 import { UserProvider } from 'src/provider/user/user.provider';
 import { LoginGuard } from 'src/provider/auth/login.guard';
@@ -25,6 +30,7 @@ import { InitProvider } from 'src/provider/init/init.provider';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
 import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { ApiToken } from 'src/provider/swagger/token';
+import { resolveWebAuthnContext } from 'src/utils/webauthn';
 
 @ApiTags('tag')
 @Controller('/api/admin/auth/')
@@ -38,8 +44,29 @@ export class AuthController {
     private readonly initProvider: InitProvider,
     private readonly pipelineProvider: PipelineProvider,
     @Optional() private readonly twoFactorProvider?: TwoFactorProvider,
+    @Optional() private readonly passkeyProvider?: PasskeyProvider,
     @Optional() private readonly metaProvider?: MetaProvider,
   ) {}
+
+  private async getPasskeyContext(request: any) {
+    let baseUrl = '';
+    let siteName = 'VanBlog';
+    try {
+      const siteInfo = await this.metaProvider?.getSiteInfo();
+      baseUrl = siteInfo?.baseUrl || '';
+      if (siteInfo?.siteName) siteName = siteInfo.siteName;
+    } catch {
+      // ignore
+    }
+    try {
+      const context = resolveWebAuthnContext(request?.headers || {}, baseUrl);
+      return { context, siteName };
+    } catch (err: any) {
+      throw new BadRequestException(
+        err?.message || '当前来源不支持 Passkey，请通过 HTTPS 或 localhost 访问',
+      );
+    }
+  }
 
   @UseGuards(LoginGuard, AuthGuard('local'))
   @Post('/login')
@@ -180,6 +207,112 @@ export class AuthController {
       Number(request?.user?.id ?? 0),
       body?.password,
       body?.code,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @Post('/passkey/login/options')
+  async getPasskeyLoginOptions(@Request() request: any, @Body() body?: { username?: string }) {
+    const { context } = await this.getPasskeyContext(request);
+    const data = await this.passkeyProvider.createLoginOptions(body?.username, context);
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(LoginGuard)
+  @Post('/passkey/login/verify')
+  async verifyPasskeyLogin(@Request() request: any, @Body() body: any) {
+    try {
+      const user = await this.passkeyProvider.verifyLogin(body);
+      this.logProvider.login(request, true);
+      const data = await this.authProvider.login(user);
+      this.pipelineProvider.dispatchEvent('login', data);
+      return {
+        statusCode: 200,
+        data,
+      };
+    } catch (err) {
+      this.logProvider.login(request, false);
+      throw err;
+    }
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Get('/passkey')
+  async listPasskeys(@Request() request: any) {
+    const data = await this.passkeyProvider.listPasskeys(Number(request?.user?.id ?? 0));
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/passkey/register/options')
+  async getPasskeyRegisterOptions(@Request() request: any) {
+    rejectDemoWrite('演示站禁止管理 Passkey！');
+    const { context, siteName } = await this.getPasskeyContext(request);
+    const data = await this.passkeyProvider.createRegistrationOptions(
+      Number(request?.user?.id ?? 0),
+      context,
+      siteName,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/passkey/register/verify')
+  async verifyPasskeyRegistration(@Request() request: any, @Body() body: any) {
+    rejectDemoWrite('演示站禁止管理 Passkey！');
+    const data = await this.passkeyProvider.verifyRegistration(
+      Number(request?.user?.id ?? 0),
+      body,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Patch('/passkey/:credentialId')
+  async renamePasskey(
+    @Request() request: any,
+    @Param('credentialId') credentialId: string,
+    @Body() body: { name: string },
+  ) {
+    rejectDemoWrite('演示站禁止管理 Passkey！');
+    const data = await this.passkeyProvider.renamePasskey(
+      Number(request?.user?.id ?? 0),
+      credentialId,
+      body?.name,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Delete('/passkey/:credentialId')
+  async deletePasskey(@Request() request: any, @Param('credentialId') credentialId: string) {
+    rejectDemoWrite('演示站禁止管理 Passkey！');
+    const data = await this.passkeyProvider.deletePasskey(
+      Number(request?.user?.id ?? 0),
+      credentialId,
     );
     return {
       statusCode: 200,
