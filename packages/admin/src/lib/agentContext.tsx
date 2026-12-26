@@ -454,6 +454,9 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       if (!sessionsFetchedRef.current) {
         refreshSessions();
       }
+      const onFocus = () => refreshMeta();
+      window.addEventListener('focus', onFocus);
+      return () => window.removeEventListener('focus', onFocus);
     }
   }, [dockOpen, isAgentRoute, refreshMeta, refreshSessions]);
 
@@ -537,6 +540,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       let latestUpToId = compactedUpToTurnId;
       let latestCompactedCount = compactedCount;
       let awaitingApproval = false;
+      let wasAborted = false;
 
       try {
         const token = getToken();
@@ -717,7 +721,9 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } catch (err: any) {
-        if (err?.name !== 'AbortError') {
+        if (err?.name === 'AbortError') {
+          wasAborted = true;
+        } else {
           setTurns((prev) =>
             prev.map((turn) =>
               turn.id === assistantTurnId
@@ -728,6 +734,30 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
         }
       } finally {
         abortRef.current = null;
+        if (!awaitingApproval) {
+          const stoppedSummary = locale === 'en' ? 'Stopped' : '已停止';
+          setTurns((prev) =>
+            prev.map((turn) => {
+              if (turn.id !== assistantTurnId) return turn;
+              const hasRunning = turn.traces?.some((tr) => tr.status === 'running');
+              const nextTraces = hasRunning
+                ? turn.traces!.map((tr) =>
+                    tr.status === 'running'
+                      ? { ...tr, status: 'error' as const, summary: tr.summary || stoppedSummary }
+                      : tr,
+                  )
+                : turn.traces;
+              if (!hasRunning && !(wasAborted && !turn.content && !turn.error)) return turn;
+              return {
+                ...turn,
+                traces: nextTraces,
+                ...(wasAborted && !turn.content && !turn.error
+                  ? { statusNote: locale === 'en' ? 'Generation stopped' : '已停止生成' }
+                  : {}),
+              };
+            }),
+          );
+        }
         setStreaming(false);
         setRunPhase(awaitingApproval ? 'approval' : 'idle');
         setRunStatusMessage('');
@@ -936,23 +966,36 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     if (lastUserIdx < 0) return;
     const prompt = current[lastUserIdx].content;
     const trimmed = current.slice(0, lastUserIdx);
+    if (compactedUpToTurnId && !trimmed.some((t) => t.id === compactedUpToTurnId)) {
+      setCompactedUpToTurnId(undefined);
+    }
     turnsRef.current = trimmed;
     setTurns(trimmed);
     await sendMessage(prompt);
-  }, [streaming, compacting, sendMessage]);
+  }, [streaming, compacting, compactedUpToTurnId, sendMessage]);
 
   const handleApproval = useCallback(
     async (turnId: string, approvalId: string, approved: boolean) => {
       if (streaming) return;
+      const now = Date.now();
       setTurns((prev) =>
-        prev.map((t) =>
-          t.id === turnId && t.approval
-            ? {
-                ...t,
-                approval: { ...t.approval, resolved: approved ? 'approved' : 'rejected' },
-              }
-            : t,
-        ),
+        prev.map((t) => {
+          if (t.id !== turnId || !t.approval) return t;
+          const nextTraces = t.traces?.map((tr) =>
+            tr.status === 'pending_approval'
+              ? {
+                  ...tr,
+                  status: (approved ? 'running' : 'rejected') as ToolTrace['status'],
+                  ...(approved ? { startedAt: now } : {}),
+                }
+              : tr,
+          );
+          return {
+            ...t,
+            traces: nextTraces,
+            approval: { ...t.approval, resolved: approved ? 'approved' : 'rejected' },
+          };
+        }),
       );
       await consumeSseStream('/api/admin/ai/agent/approve', { approvalId, approved }, turnId);
     },

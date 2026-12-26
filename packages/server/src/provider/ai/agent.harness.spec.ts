@@ -433,4 +433,21 @@ describe('AgentHarnessProvider', () => {
     expect(res.summary).toContain('消息 1 内容');
     expect(res.tokensAfter).toBeLessThan(res.tokensBefore);
   });
+
+  it('always aligns compact split boundary so kept history starts with a user message', async () => {
+    (config as any).demo = 'false';
+    const { harness } = makeHarness();
+    harness.setLlmInvokerForTest(async () => ({ content: '### 摘要\n保留上下文', toolCalls: [] }));
+
+    // 11 messages ending on user (odd length: u1,a1,...,u6)
+    const oddMsgs = Array.from({ length: 11 }, (_, i) => ({
+      role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `轮次 ${i + 1}`,
+    }));
+
+    const res = await harness.compactConversation({ messages: oddMsgs, keepRecent: 6 });
+    // 11 - 6 = 5 (assistant), so splitIndex aligns back to 4 (user)
+    expect(res.keptFromIndex).toBe(4);
+    expect(oddMsgs[res.keptFromIndex].role).toBe('user');
+  });
 });

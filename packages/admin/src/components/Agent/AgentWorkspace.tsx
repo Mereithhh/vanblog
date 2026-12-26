@@ -770,6 +770,7 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
   const [dockHistoryOpen, setDockHistoryOpen] = useState(false);
   const [dockQuickOpen, setDockQuickOpen] = useState(false);
   const [copiedTurnId, setCopiedTurnId] = useState<string | null>(null);
+  const [slashIndex, setSlashIndex] = useState(0);
 
   const isFullscreen = mode === 'fullscreen';
   const extMcpCount = meta?.externalMcpServers?.length || 0;
@@ -874,6 +875,10 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
     const q = input.toLowerCase();
     return items.filter((it) => it.cmd.startsWith(q));
   }, [copy.slashClearDesc, copy.slashCompactDesc, copy.slashNewDesc, input]);
+
+  useEffect(() => {
+    setSlashIndex(0);
+  }, [input]);
 
   const contextColor =
     contextUsage.percent >= 80
@@ -1233,12 +1238,16 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
         {/* Slash command picker */}
         {slashMenuOpen && slashItems.length > 0 && !busy && (
           <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-border bg-card p-1.5 shadow-lg z-20">
-            {slashItems.map((item) => (
+            {slashItems.map((item, idx) => (
               <button
                 key={item.cmd}
                 type="button"
+                onMouseEnter={() => setSlashIndex(idx)}
                 onClick={() => sendMessage(item.cmd)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-muted cursor-pointer"
+                className={cn(
+                  'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs cursor-pointer transition-colors',
+                  idx === slashIndex ? 'bg-muted' : 'hover:bg-muted/70',
+                )}
               >
                 <span className="font-mono font-semibold text-[#275adb] dark:text-[#a8c0ff]">
                   {item.cmd}
@@ -1261,6 +1270,28 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
                 if (streaming) stopStream();
                 else if (slashMenuOpen) setInput('');
                 return;
+              }
+              if (slashMenuOpen && slashItems.length > 0 && !busy && !e.nativeEvent.isComposing) {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setSlashIndex((i) => (i + 1) % slashItems.length);
+                  return;
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setSlashIndex((i) => (i - 1 + slashItems.length) % slashItems.length);
+                  return;
+                }
+                if (e.key === 'Tab') {
+                  e.preventDefault();
+                  setInput(slashItems[slashIndex]?.cmd || slashItems[0].cmd);
+                  return;
+                }
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage(slashItems[slashIndex]?.cmd || slashItems[0].cmd);
+                  return;
+                }
               }
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -1297,7 +1328,7 @@ export function AgentWorkspace({ mode, onClose }: AgentWorkspaceProps) {
         </div>
 
         {/* Context meter + Compact button + sync status */}
-        <div className="flex items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10.5px] text-muted-foreground">
           <div className="flex items-center gap-2 min-w-0">
             <div
               title={`~${contextUsage.estimatedTokens.toLocaleString()} / ${contextUsage.budgetTokens.toLocaleString()} tokens`}

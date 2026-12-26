@@ -666,7 +666,14 @@ export class AgentHarnessProvider {
       throw new BadRequestException(`当前对话消息较少（仅 ${clean.length} 条），暂不需要压缩记忆`);
     }
 
-    const splitIndex = clean.length - keepRecent;
+    let splitIndex = clean.length - keepRecent;
+    // Ensure the kept slice starts with a 'user' message so strict providers (e.g. Anthropic) never reject assistant-first history.
+    while (splitIndex > 1 && clean[splitIndex]?.role !== 'user') {
+      splitIndex -= 1;
+    }
+    if (splitIndex <= 0) {
+      splitIndex = clean.length - keepRecent;
+    }
     const toCompact = clean.slice(0, splitIndex);
     const kept = clean.slice(splitIndex);
     const tokensBefore = estimateMessagesTokens(clean, params.existingSummary || '');
@@ -898,6 +905,12 @@ export class AgentHarnessProvider {
         continue;
       }
 
+      const startedAt = Date.now();
+      emit({
+        type: 'status',
+        phase: 'tool',
+        message: `正在执行已批准的工具 ${tc.function.name}…`,
+      });
       try {
         const output = await this.executeResolvedTool(tc.function.name, args, user, toolRegistry);
         if (!entry?.readOnly) {
@@ -910,6 +923,7 @@ export class AgentHarnessProvider {
           source: entry?.source,
           ok: true,
           summary: summarizeToolOutput(output),
+          durationMs: Date.now() - startedAt,
         });
         messages.push({
           role: 'tool',
@@ -926,6 +940,7 @@ export class AgentHarnessProvider {
           source: entry?.source,
           ok: false,
           summary: errMsg,
+          durationMs: Date.now() - startedAt,
         });
         messages.push({
           role: 'tool',
@@ -1361,16 +1376,20 @@ export class AgentHarnessProvider {
         }
         anthMessages.push({ role: 'assistant', content: blocks });
       } else if (m.role === 'tool') {
-        anthMessages.push({
-          role: 'user',
-          content: [
-            {
-              type: 'tool_result',
-              tool_use_id: m.tool_call_id,
-              content: m.content || '',
-            },
-          ],
-        });
+        const toolResultBlock = {
+          type: 'tool_result',
+          tool_use_id: m.tool_call_id,
+          content: m.content || '',
+        };
+        const prev = anthMessages[anthMessages.length - 1];
+        if (prev?.role === 'user' && Array.isArray(prev.content) && prev.content[0]?.type === 'tool_result') {
+          prev.content.push(toolResultBlock);
+        } else {
+          anthMessages.push({
+            role: 'user',
+            content: [toolResultBlock],
+          });
+        }
       }
     }
 

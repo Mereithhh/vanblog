@@ -143,6 +143,19 @@ test.describe('17 - VanBlog Agent Harness: Loading, Quick Actions, Persistence &
         timeout: 10000,
       });
       await expect(page.getByTestId('agent-compact-memory-card')).toBeVisible();
+
+      // 5. Verify zero horizontal overflow at desktop (1440) and mobile (390) + slash command /new via prefix Enter
+      const overflow1440 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow1440).toBeLessThanOrEqual(1);
+
+      await input.fill('/ne');
+      await input.press('Enter');
+      await expect(page.getByTestId('agent-compact-memory-card')).toBeHidden({ timeout: 5000 });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(150);
+      const overflow390 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow390).toBeLessThanOrEqual(1);
     } finally {
       await request.put('/api/admin/ai/setting', {
         headers: { token },
