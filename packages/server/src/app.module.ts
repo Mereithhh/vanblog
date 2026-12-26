@@ -87,6 +87,7 @@ import { PluginProvider } from './provider/plugin/plugin.provider';
 import { AdminPluginController, PublicPluginController } from './controller/plugin/plugin.controller';
 import { AiProvider } from './provider/ai/ai.provider';
 import { AgentHarnessProvider } from './provider/ai/agent.harness';
+import { AgentSessionProvider } from './provider/ai/agent-session.provider';
 import { CommunityController } from './controller/ai/community.controller';
 import { AiController } from './controller/ai/ai.controller';
 import { OtaProvider } from './provider/ota/ota.provider';
@@ -199,6 +200,7 @@ import { initJwt } from './utils/initJwt';
     PluginProvider,
     AiProvider,
     AgentHarnessProvider,
+    AgentSessionProvider,
     OtaProvider,
     RevisionProvider,
     TemplateProvider,

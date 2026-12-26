@@ -1,7 +1,7 @@
 import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { communityEndpoint, communityHost, officialGateway } from './community.controller';
 import { isDemoSite, rejectDemoWrite } from 'src/utils/demo';
-import { Body, Controller, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
@@ -12,6 +12,7 @@ import {
   AgentPageContext,
   AgentSkillId,
 } from 'src/provider/ai/agent.harness';
+import { AgentSessionProvider } from 'src/provider/ai/agent-session.provider';
 
 @ApiTags('admin-ai')
 @UseGuards(...AdminGuard)
@@ -22,6 +23,7 @@ export class AiController {
     private readonly aiProvider: AiProvider,
     private readonly agentHarness: AgentHarnessProvider,
     private readonly meta: MetaProvider,
+    @Optional() private readonly agentSessionProvider?: AgentSessionProvider,
   ) {}
 
   // The editor needs availability only. Keep profile details in Settings.
@@ -113,6 +115,75 @@ export class AiController {
     return { statusCode: 200, data };
   }
 
+  @Get('agent/sessions')
+  async listAgentSessions(@Req() req: Request) {
+    if (isDemoSite() || !this.agentSessionProvider) {
+      return { statusCode: 200, data: [] };
+    }
+    const data = await this.agentSessionProvider.listSessions((req as any).user);
+    return { statusCode: 200, data };
+  }
+
+  @Get('agent/sessions/:id')
+  async getAgentSession(@Param('id') id: string, @Req() req: Request) {
+    if (isDemoSite() || !this.agentSessionProvider) {
+      return { statusCode: 200, data: null };
+    }
+    const data = await this.agentSessionProvider.getSession((req as any).user, id);
+    return { statusCode: 200, data };
+  }
+
+  @Put('agent/sessions/:id')
+  async saveAgentSession(@Param('id') id: string, @Body() body: any, @Req() req: Request) {
+    rejectDemoWrite('演示站禁止保存会话历史');
+    if (!this.agentSessionProvider) {
+      return { statusCode: 200, data: null };
+    }
+    const data = await this.agentSessionProvider.saveSession((req as any).user, id, body || {});
+    return { statusCode: 200, data };
+  }
+
+  @Patch('agent/sessions/:id')
+  async renameAgentSession(
+    @Param('id') id: string,
+    @Body() body: { title: string },
+    @Req() req: Request,
+  ) {
+    rejectDemoWrite('演示站禁止修改会话历史');
+    if (!this.agentSessionProvider) {
+      return { statusCode: 200, data: null };
+    }
+    const data = await this.agentSessionProvider.renameSession((req as any).user, id, body?.title);
+    return { statusCode: 200, data };
+  }
+
+  @Delete('agent/sessions/:id')
+  async deleteAgentSession(@Param('id') id: string, @Req() req: Request) {
+    rejectDemoWrite('演示站禁止删除会话历史');
+    if (!this.agentSessionProvider) {
+      return { statusCode: 200, data: { deleted: false } };
+    }
+    const data = await this.agentSessionProvider.deleteSession((req as any).user, id);
+    return { statusCode: 200, data };
+  }
+
+  @Post('agent/compact')
+  async compactAgentConversation(
+    @Body()
+    body: {
+      messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+      existingSummary?: string;
+      keepRecent?: number;
+    },
+    @Req() req: Request,
+  ) {
+    rejectDemoWrite('演示站不调用模型压缩记忆');
+    const ac = new AbortController();
+    req.on('close', () => ac.abort());
+    const data = await this.agentHarness.compactConversation(body || { messages: [] }, ac.signal);
+    return { statusCode: 200, data };
+  }
+
   @Post('agent/chat')
   async agentChat(
     @Body()
@@ -122,6 +193,8 @@ export class AiController {
       pageContext?: AgentPageContext;
       autoApprove?: boolean;
       sessionScope?: string;
+      compactSummary?: string;
+      autoCompact?: boolean;
     },
     @Req() req: Request,
     @Res() res: Response,

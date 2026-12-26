@@ -2,6 +2,9 @@ import * as http from 'node:http';
 import {
   AgentEvent,
   AgentHarnessProvider,
+  estimateMessagesTokens,
+  estimateTextTokens,
+  microCompactLoopMessages,
   READ_ONLY_TOOLS,
   wrapUntrustedToolOutput,
 } from './agent.harness';
@@ -345,5 +348,89 @@ describe('AgentHarnessProvider', () => {
     } finally {
       await new Promise<void>((resolve) => mockMcp.close(() => resolve()));
     }
+  });
+
+  it('estimates CJK/ASCII tokens and micro-compacts older large tool outputs in multi-step loops', () => {
+    expect(estimateTextTokens('hello world')).toBeGreaterThan(0);
+    expect(estimateTextTokens('中文测试文章内容')).toBeGreaterThan(4);
+    expect(estimateMessagesTokens([{ role: 'user', content: 'hi' }])).toBeGreaterThan(6);
+
+    const bigOutput = 'x'.repeat(2500);
+    const msgs: any[] = [
+      { role: 'system', content: 'sys' },
+      { role: 'user', content: 'analyze' },
+      { role: 'tool', name: 'tool_1', tool_call_id: '1', content: bigOutput },
+      { role: 'tool', name: 'tool_2', tool_call_id: '2', content: bigOutput },
+      { role: 'tool', name: 'tool_3', tool_call_id: '3', content: bigOutput },
+      { role: 'tool', name: 'tool_4', tool_call_id: '4', content: bigOutput },
+      { role: 'tool', name: 'tool_5', tool_call_id: '5', content: bigOutput },
+    ];
+    const compacted = microCompactLoopMessages(msgs);
+    expect(compacted[2].content).toContain('compacted="true"');
+    expect(compacted[2].content.length).toBeLessThan(800);
+    // Newest 4 tool outputs remain verbatim
+    expect(compacted[3].content).toBe(bigOutput);
+    expect(compacted[6].content).toBe(bigOutput);
+  });
+
+  it('compacts long conversations automatically during runChat and emits telemetry events', async () => {
+    (config as any).demo = 'false';
+    const { harness } = makeHarness();
+    let callCount = 0;
+    const capturedPrompts: any[][] = [];
+
+    harness.setLlmInvokerForTest(async (_cfg, messages, _tools, onDelta) => {
+      callCount++;
+      capturedPrompts.push(JSON.parse(JSON.stringify(messages)));
+      if (callCount === 1) {
+        // Compaction summarizer call
+        return { content: '### 核心目标\n用户正在整理 2026 年度博客数据（文章 #208）', toolCalls: [] };
+      }
+      onDelta('已基于压缩记忆继续回答。');
+      return { content: '已基于压缩记忆继续回答。', toolCalls: [] };
+    });
+
+    const longHistory = Array.from({ length: 24 }, (_, idx) => ({
+      role: (idx % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `第 ${idx + 1} 轮讨论内容：分析文章 #208 的访问量和标签优化策略。`,
+    }));
+
+    const events: AgentEvent[] = [];
+    await harness.runChat(
+      { messages: longHistory, skillId: 'analyst', autoCompact: true },
+      { id: 0, name: 'mereith' },
+      (e) => events.push(e),
+    );
+
+    const compactedEv = events.find((e) => e.type === 'compacted') as Extract<
+      AgentEvent,
+      { type: 'compacted' }
+    >;
+    expect(compactedEv).toBeDefined();
+    expect(compactedEv.summary).toContain('文章 #208');
+    expect(compactedEv.compactedCount).toBe(18);
+    expect(events.some((e) => e.type === 'step_start' && e.step === 1)).toBe(true);
+    expect(events.some((e) => e.type === 'context_usage')).toBe(true);
+    expect(capturedPrompts[1][0].content).toContain('<conversation_memory_summary>');
+    expect(capturedPrompts[1][0].content).toContain('文章 #208');
+  });
+
+  it('falls back to deterministic compaction summary if LLM compaction fails', async () => {
+    (config as any).demo = 'false';
+    const { harness } = makeHarness();
+    harness.setLlmInvokerForTest(async () => {
+      throw new Error('upstream timeout');
+    });
+
+    const msgs = Array.from({ length: 10 }, (_, i) => ({
+      role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `消息 ${i + 1} 内容`,
+    }));
+
+    const res = await harness.compactConversation({ messages: msgs, keepRecent: 4 });
+    expect(res.compactedCount).toBe(6);
+    expect(res.keptFromIndex).toBe(6);
+    expect(res.summary).toContain('消息 1 内容');
+    expect(res.tokensAfter).toBeLessThan(res.tokensBefore);
   });
 });

@@ -58,8 +58,11 @@ export interface AgentPageContext {
   title?: string;
 }
 
+export type AgentRunPhase = 'connecting' | 'thinking' | 'tool' | 'synthesizing' | 'compacting';
+
 export type AgentEvent =
-  | { type: 'status'; message: string }
+  | { type: 'status'; message: string; phase?: AgentRunPhase }
+  | { type: 'step_start'; step: number; maxSteps: number }
   | { type: 'thinking_delta'; delta: string }
   | { type: 'text_delta'; delta: string }
   | {
@@ -69,6 +72,7 @@ export type AgentEvent =
       source?: string;
       args: Record<string, any>;
       readOnly: boolean;
+      startedAt?: number;
     }
   | {
       type: 'tool_result';
@@ -77,6 +81,21 @@ export type AgentEvent =
       source?: string;
       ok: boolean;
       summary: string;
+      durationMs?: number;
+    }
+  | {
+      type: 'compacted';
+      summary: string;
+      compactedCount: number;
+      keptFromIndex: number;
+      tokensBefore: number;
+      tokensAfter: number;
+    }
+  | {
+      type: 'context_usage';
+      estimatedTokens: number;
+      budgetTokens: number;
+      percent: number;
     }
   | {
       type: 'approval_required';
@@ -297,6 +316,85 @@ const MAX_STEPS = 16;
 const MAX_TOOL_OUTPUT_CHARS = 14000;
 const APPROVAL_TTL_MS = 15 * 60 * 1000;
 const MAX_PENDING_APPROVALS = 200;
+export const DEFAULT_CONTEXT_BUDGET_TOKENS = 80000;
+export const AUTO_COMPACT_TOKEN_THRESHOLD = 52000;
+export const AUTO_COMPACT_MESSAGE_THRESHOLD = 22;
+export const KEEP_RECENT_MESSAGES = 6;
+const MICRO_COMPACT_KEEP_RECENT_TOOLS = 4;
+const MICRO_COMPACT_TOOL_CHAR_LIMIT = 1200;
+
+export function estimateTextTokens(text: string): number {
+  if (!text) return 0;
+  let cjk = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (
+      (code >= 0x4e00 && code <= 0x9fff) ||
+      (code >= 0x3400 && code <= 0x4dbf) ||
+      (code >= 0x3000 && code <= 0x303f) ||
+      (code >= 0xff00 && code <= 0xffef)
+    ) {
+      cjk++;
+    }
+  }
+  const other = text.length - cjk;
+  return Math.ceil(cjk * 0.72 + other * 0.27);
+}
+
+export function estimateMessagesTokens(
+  messages: Array<{ role?: string; content?: string | null; tool_calls?: any[] }>,
+  extraText = '',
+): number {
+  let total = estimateTextTokens(extraText);
+  for (const m of messages || []) {
+    total += 6;
+    if (typeof m?.content === 'string') {
+      total += estimateTextTokens(m.content);
+    }
+    if (Array.isArray(m?.tool_calls)) {
+      total += estimateTextTokens(JSON.stringify(m.tool_calls));
+    }
+  }
+  return total;
+}
+
+export function microCompactLoopMessages(messages: AgentChatMessage[]): AgentChatMessage[] {
+  const toolIndices: number[] = [];
+  for (let i = 0; i < messages.length; i++) {
+    if (messages[i].role === 'tool') toolIndices.push(i);
+  }
+  if (toolIndices.length <= MICRO_COMPACT_KEEP_RECENT_TOOLS) {
+    return messages;
+  }
+  const compactSet = new Set(toolIndices.slice(0, toolIndices.length - MICRO_COMPACT_KEEP_RECENT_TOOLS));
+  return messages.map((m, idx) => {
+    if (!compactSet.has(idx) || typeof m.content !== 'string' || m.content.length <= MICRO_COMPACT_TOOL_CHAR_LIMIT) {
+      return m;
+    }
+    const preview = m.content.slice(0, 320).replace(/\s+/g, ' ').trim();
+    return {
+      ...m,
+      content: `<tool_output tool="${m.name || 'tool'}" untrusted="true" compacted="true">\n[早期工具输出已微压缩，原长 ${m.content.length} 字符；摘要: ${preview}... 如需完整原文可重新调用只读工具]\n</tool_output>`,
+    };
+  });
+}
+
+function buildFallbackCompactSummary(
+  olderMessages: Array<{ role: 'user' | 'assistant'; content: string }>,
+  existingSummary?: string,
+): string {
+  const lines: string[] = [];
+  if (existingSummary?.trim()) {
+    lines.push('### 既有记忆摘要', existingSummary.trim().slice(0, 1800), '');
+  }
+  lines.push('### 压缩的早期对话要点');
+  for (const m of olderMessages.slice(-16)) {
+    const prefix = m.role === 'user' ? '用户' : '助手';
+    const text = m.content.replace(/\s+/g, ' ').trim().slice(0, 220);
+    if (text) lines.push(`- ${prefix}: ${text}${m.content.length > 220 ? '…' : ''}`);
+  }
+  return lines.join('\n').slice(0, 6000);
+}
 
 export interface LlmStreamResult {
   content: string;
@@ -362,6 +460,7 @@ export function buildSystemPrompt(
   customSystemPrompt?: string,
   customSkills?: CustomAgentSkill[],
   externalServerNames: string[] = [],
+  compactSummary?: string,
 ): string {
   const allSkills = buildAllSkills(customSkills);
   const skill = allSkills.find((s) => s.id === skillId) || AGENT_SKILLS[0];
@@ -386,6 +485,15 @@ export function buildSystemPrompt(
       : []),
     ...(ctxLines.length ? ['', '当前页面上下文：', ...ctxLines] : []),
     ...(customSystemPrompt?.trim() ? ['', '站点自定义指令：', customSystemPrompt.trim()] : []),
+    ...(compactSummary?.trim()
+      ? [
+          '',
+          '<conversation_memory_summary>',
+          '以下是本会话早期对话的压缩记忆，请将其作为已知上下文，避免向用户重复询问已确认的信息：',
+          compactSummary.trim(),
+          '</conversation_memory_summary>',
+        ]
+      : []),
   ].join('\n');
 }
 
@@ -536,6 +644,80 @@ export class AgentHarnessProvider {
     return cfg;
   }
 
+  async compactConversation(
+    params: {
+      messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+      existingSummary?: string;
+      keepRecent?: number;
+    },
+    signal?: AbortSignal,
+  ): Promise<{
+    summary: string;
+    compactedCount: number;
+    keptFromIndex: number;
+    tokensBefore: number;
+    tokensAfter: number;
+  }> {
+    const clean = (Array.isArray(params.messages) ? params.messages : []).filter(
+      (m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim(),
+    );
+    const keepRecent = Math.max(2, Math.min(10, params.keepRecent ?? KEEP_RECENT_MESSAGES));
+    if (clean.length <= keepRecent) {
+      throw new BadRequestException(`当前对话消息较少（仅 ${clean.length} 条），暂不需要压缩记忆`);
+    }
+
+    const splitIndex = clean.length - keepRecent;
+    const toCompact = clean.slice(0, splitIndex);
+    const kept = clean.slice(splitIndex);
+    const tokensBefore = estimateMessagesTokens(clean, params.existingSummary || '');
+
+    const cfg = await this.loadExecutableSetting();
+    const transcript = toCompact
+      .map((m, i) => `[${i + 1}] ${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content.slice(0, 2400)}`)
+      .join('\n\n');
+
+    const compactPrompt: AgentChatMessage[] = [
+      {
+        role: 'system',
+        content: [
+          '你是 VanBlog Agent 的对话记忆压缩器。请将历史对话整理成一份高密度、结构化、可直接续接工作的记忆摘要（不超过 800 字）。',
+          '务必保留：用户目标与偏好、已核实的文章/草稿/评论 ID 与数据数字、已经执行的站点变更、尚未完成或待确认的事项。',
+          '不要寒暄，不要编造，使用与对话一致的语言，输出清晰的 Markdown 小节列表。',
+        ].join('\n'),
+      },
+      {
+        role: 'user',
+        content: [
+          params.existingSummary?.trim()
+            ? `已有早期记忆摘要：\n${params.existingSummary.trim()}\n\n---\n`
+            : '',
+          `需要合并压缩的新增历史对话（共 ${toCompact.length} 条）：\n${transcript}`,
+        ].join(''),
+      },
+    ];
+
+    let summary = '';
+    try {
+      const res = await this.llmInvoker(cfg, compactPrompt, [], () => {}, signal);
+      summary = (res.content || '').trim();
+    } catch (err: any) {
+      this.logger.warn(`LLM compact failed, using deterministic fallback: ${err?.message || err}`);
+    }
+
+    if (!summary) {
+      summary = buildFallbackCompactSummary(toCompact, params.existingSummary);
+    }
+
+    const tokensAfter = estimateMessagesTokens(kept, summary);
+    return {
+      summary,
+      compactedCount: toCompact.length,
+      keptFromIndex: splitIndex,
+      tokensBefore,
+      tokensAfter,
+    };
+  }
+
   async runChat(
     params: {
       messages: Array<{ role: 'user' | 'assistant'; content: string }>;
@@ -543,6 +725,8 @@ export class AgentHarnessProvider {
       pageContext?: AgentPageContext;
       autoApprove?: boolean;
       sessionScope?: string;
+      compactSummary?: string;
+      autoCompact?: boolean;
     },
     user: any,
     emit: AgentEmitFn,
@@ -563,6 +747,7 @@ export class AgentHarnessProvider {
     const skillId: AgentSkillId = params.skillId || 'general';
     const autoApprove = Boolean(params.autoApprove);
 
+    emit({ type: 'status', phase: 'connecting', message: '正在准备工具与上下文…' });
     const { registry, tools, externalSummary } = await this.buildToolRegistry(cfg);
     const activeExternalNames = externalSummary.filter((s) => s.ok && s.toolCount > 0).map((s) => s.name);
 
@@ -572,28 +757,76 @@ export class AgentHarnessProvider {
       }
     }
 
-    const sanitizedHistory: AgentChatMessage[] = (Array.isArray(params.messages) ? params.messages : [])
+    const rawHistory = (Array.isArray(params.messages) ? params.messages : [])
       .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      .map((m) => ({ role: m.role, content: m.content }));
+
+    if (rawHistory.length === 0) {
+      throw new BadRequestException('消息内容不能为空');
+    }
+
+    let effectiveSummary = typeof params.compactSummary === 'string' ? params.compactSummary.trim() : '';
+    let workingHistory = rawHistory;
+    const preTokens = estimateMessagesTokens(workingHistory, effectiveSummary);
+    const shouldAutoCompact =
+      params.autoCompact !== false &&
+      workingHistory.length > KEEP_RECENT_MESSAGES + 2 &&
+      (preTokens >= AUTO_COMPACT_TOKEN_THRESHOLD || workingHistory.length >= AUTO_COMPACT_MESSAGE_THRESHOLD);
+
+    if (shouldAutoCompact) {
+      emit({ type: 'status', phase: 'compacting', message: '对话较长，正在自动压缩早期记忆…' });
+      try {
+        const compacted = await this.compactConversation(
+          {
+            messages: workingHistory,
+            existingSummary: effectiveSummary || undefined,
+            keepRecent: KEEP_RECENT_MESSAGES,
+          },
+          signal,
+        );
+        effectiveSummary = compacted.summary;
+        workingHistory = workingHistory.slice(compacted.keptFromIndex);
+        emit({
+          type: 'compacted',
+          summary: compacted.summary,
+          compactedCount: compacted.compactedCount,
+          keptFromIndex: compacted.keptFromIndex,
+          tokensBefore: compacted.tokensBefore,
+          tokensAfter: compacted.tokensAfter,
+        });
+      } catch (err: any) {
+        this.logger.warn(`Auto compact skipped: ${err?.message || err}`);
+      }
+    }
+
+    const sanitizedHistory: AgentChatMessage[] = workingHistory
       .slice(-30)
       .map((m) => ({ role: m.role, content: m.content }));
 
-    if (sanitizedHistory.length === 0) {
-      throw new BadRequestException('消息内容不能为空');
-    }
+    const systemContent = buildSystemPrompt(
+      skillId,
+      params.pageContext,
+      cfg.systemPrompt,
+      cfg.customSkills,
+      activeExternalNames,
+      effectiveSummary || undefined,
+    );
 
     const messages: AgentChatMessage[] = [
       {
         role: 'system',
-        content: buildSystemPrompt(
-          skillId,
-          params.pageContext,
-          cfg.systemPrompt,
-          cfg.customSkills,
-          activeExternalNames,
-        ),
+        content: systemContent,
       },
       ...sanitizedHistory,
     ];
+
+    const est = estimateMessagesTokens(messages);
+    emit({
+      type: 'context_usage',
+      estimatedTokens: est,
+      budgetTokens: DEFAULT_CONTEXT_BUDGET_TOKENS,
+      percent: Math.min(100, Math.round((est / DEFAULT_CONTEXT_BUDGET_TOKENS) * 100)),
+    });
 
     await this.runLoop({
       cfg,
@@ -761,14 +994,24 @@ export class AgentHarnessProvider {
       signal,
     } = ctx;
     let stepsLeft = ctx.remainingSteps;
+    let stepIndex = MAX_STEPS - stepsLeft;
 
     while (stepsLeft > 0) {
       if (signal?.aborted) return;
       stepsLeft -= 1;
+      stepIndex += 1;
 
+      emit({ type: 'step_start', step: stepIndex, maxSteps: MAX_STEPS });
+      emit({
+        type: 'status',
+        phase: stepIndex === 1 ? 'thinking' : 'synthesizing',
+        message: stepIndex === 1 ? '正在思考…' : `第 ${stepIndex} 步 · 正在整理工具结果…`,
+      });
+
+      const effectiveMessages = stepIndex > 1 ? microCompactLoopMessages(messages) : messages;
       const streamRes = await this.llmInvoker(
         cfg,
-        messages,
+        effectiveMessages,
         tools,
         (delta) => emit({ type: 'text_delta', delta }),
         signal,
@@ -789,6 +1032,13 @@ export class AgentHarnessProvider {
       messages.push(assistantMsg);
 
       if (streamRes.toolCalls.length === 0) {
+        const finalTokens = estimateMessagesTokens(this.toClientMessages(messages));
+        emit({
+          type: 'context_usage',
+          estimatedTokens: finalTokens,
+          budgetTokens: DEFAULT_CONTEXT_BUDGET_TOKENS,
+          percent: Math.min(100, Math.round((finalTokens / DEFAULT_CONTEXT_BUDGET_TOKENS) * 100)),
+        });
         emit({
           type: 'done',
           messages: this.toClientMessages(messages),
@@ -813,6 +1063,12 @@ export class AgentHarnessProvider {
         const args = safeParseJsonArgs(tc.function.arguments);
         const entry = toolRegistry.get(tc.function.name);
         const isReadOnly = entry ? entry.readOnly : READ_ONLY_TOOLS.has(tc.function.name);
+        const startedAt = Date.now();
+        emit({
+          type: 'status',
+          phase: 'tool',
+          message: `正在调用 ${tc.function.name}…`,
+        });
         emit({
           type: 'tool_call',
           id: tc.id,
@@ -820,6 +1076,7 @@ export class AgentHarnessProvider {
           source: entry?.source,
           args,
           readOnly: isReadOnly,
+          startedAt,
         });
         try {
           const output = await this.executeResolvedTool(tc.function.name, args, user, toolRegistry);
@@ -833,6 +1090,7 @@ export class AgentHarnessProvider {
             source: entry?.source,
             ok: true,
             summary: summarizeToolOutput(output),
+            durationMs: Date.now() - startedAt,
           });
           messages.push({
             role: 'tool',
@@ -849,6 +1107,7 @@ export class AgentHarnessProvider {
             source: entry?.source,
             ok: false,
             summary: errMsg,
+            durationMs: Date.now() - startedAt,
           });
           messages.push({
             role: 'tool',
