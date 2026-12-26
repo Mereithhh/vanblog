@@ -95,6 +95,26 @@ export const api = {
       body: { username, password: encryptPwd(username, password) },
       skipAuthRedirect: true,
     }),
+  loginTwoFactor: (challengeToken: string, code: string) =>
+    apiFetch('/api/admin/auth/login/2fa', {
+      method: 'POST',
+      body: { challengeToken, code },
+      skipAuthRedirect: true,
+    }),
+  getTwoFactorStatus: () => apiFetch('/api/admin/auth/2fa/status'),
+  setupTwoFactor: () => apiFetch('/api/admin/auth/2fa/setup', { method: 'POST' }),
+  verifyTwoFactorSetup: (code: string) =>
+    apiFetch('/api/admin/auth/2fa/verify', { method: 'POST', body: { code } }),
+  disableTwoFactor: (username: string, password: string, code: string) =>
+    apiFetch('/api/admin/auth/2fa/disable', {
+      method: 'POST',
+      body: { password: encryptPwd(username, password), code },
+    }),
+  regenerateRecoveryCodes: (username: string, password: string, code: string) =>
+    apiFetch('/api/admin/auth/2fa/recovery-codes', {
+      method: 'POST',
+      body: { password: encryptPwd(username, password), code },
+    }),
   logout: () => apiFetch('/api/admin/auth/logout', { method: 'POST', skipAuthRedirect: true }),
   restore: (data: { name: string; password: string; key: string }) =>
     apiFetch('/api/admin/auth/restore', {

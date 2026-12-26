@@ -16,6 +16,72 @@ export class UserProvider {
     }
     return await this.userModel.findOne({ id: 0 }).exec();
   }
+
+  async getUserById(id: number) {
+    return await this.userModel.findOne({ id }).exec();
+  }
+
+  async verifyPasswordById(id: number, browserPassword: string): Promise<boolean> {
+    if (!browserPassword) return false;
+    const user = await this.getUserById(id);
+    if (!user) return false;
+    const expected = encryptPassword(user.name, browserPassword, user.salt);
+    return Boolean(expected && user.password === expected);
+  }
+
+  async setTwoFactor(
+    id: number,
+    data: {
+      enabled: boolean;
+      secret: string;
+      recoveryCodes: string[];
+      lastStep?: number;
+    },
+  ) {
+    return await this.userModel
+      .updateOne(
+        { id },
+        {
+          twoFactorEnabled: data.enabled,
+          twoFactorSecret: data.secret,
+          twoFactorRecoveryCodes: data.recoveryCodes,
+          twoFactorLastStep: data.lastStep,
+        },
+      )
+      .exec();
+  }
+
+  async updateTwoFactorUsage(
+    id: number,
+    data: {
+      lastStep?: number;
+      recoveryCodes?: string[];
+    },
+  ) {
+    const patch: Record<string, any> = {};
+    if (typeof data.lastStep === 'number') {
+      patch.twoFactorLastStep = data.lastStep;
+    }
+    if (Array.isArray(data.recoveryCodes)) {
+      patch.twoFactorRecoveryCodes = data.recoveryCodes;
+    }
+    if (Object.keys(patch).length === 0) return;
+    return await this.userModel.updateOne({ id }, patch).exec();
+  }
+
+  async clearTwoFactor(id: number) {
+    return await this.userModel
+      .updateOne(
+        { id },
+        {
+          twoFactorEnabled: false,
+          twoFactorSecret: '',
+          twoFactorRecoveryCodes: [],
+          twoFactorLastStep: null,
+        },
+      )
+      .exec();
+  }
   async washUserWithSalt() {
     // 如果没加盐的老版本，给改成带加盐的。
     const users = await this.userModel.find({

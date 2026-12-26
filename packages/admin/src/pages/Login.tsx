@@ -1,4 +1,4 @@
-import { Globe, Lock, User } from 'lucide-react';
+import { ArrowLeft, Globe, Lock, ShieldCheck, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -13,7 +13,17 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const { locale, setLocale, t } = useAdminLocale();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [challengeToken, setChallengeToken] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const completeLogin = async (token: string) => {
+    setToken(token);
+    await onLogin();
+    toast.success('登录成功');
+    navigate(restore ? '/site/setting?tab=backup' : '/welcome', { replace: true });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,13 +34,33 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
     setLoading(true);
     try {
       const res = await api.login(username.trim(), password);
-      if (res?.statusCode === 200 && res?.data?.token) {
-        setToken(res.data.token);
-        await onLogin();
-        toast.success('登录成功');
-        navigate(restore ? '/site/setting?tab=backup' : '/welcome', { replace: true });
+      if (res?.statusCode === 200 && res?.data?.requiresTwoFactor && res?.data?.challengeToken) {
+        setChallengeToken(res.data.challengeToken);
+        setTwoFactorCode('');
+        setUseRecovery(false);
+      } else if (res?.statusCode === 200 && res?.data?.token) {
+        await completeLogin(res.data.token);
       } else {
         toast.error(res?.message || '用户名或密码错误');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTwoFactorSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!twoFactorCode.trim()) {
+      toast.error(t('twoFactorEnterCode'));
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.loginTwoFactor(challengeToken, twoFactorCode.trim());
+      if (res?.statusCode === 200 && res?.data?.token) {
+        await completeLogin(res.data.token);
+      } else {
+        toast.error(res?.message || t('twoFactorCodeInvalid'));
       }
     } finally {
       setLoading(false);
@@ -60,10 +90,16 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
       <Card className="w-full max-w-sm p-6 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">
-            V
+            {challengeToken ? <ShieldCheck className="h-5 w-5" /> : 'V'}
           </div>
-          <h1 className="text-lg font-semibold tracking-tight">{t('loginTitle')}</h1>
-          {officialDemo ? (
+          <h1 className="text-lg font-semibold tracking-tight">
+            {challengeToken ? t('twoFactorLoginTitle') : t('loginTitle')}
+          </h1>
+          {challengeToken ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {useRecovery ? t('twoFactorRecoveryLoginHint') : t('twoFactorLoginSubtitle')}
+            </p>
+          ) : officialDemo ? (
             <div className="mt-3 space-y-1 text-sm leading-6">
               <p className="font-medium">{t('demoCredentials')}</p>
               <p className="text-muted-foreground">{t('demoPrivacy')}</p>
@@ -73,44 +109,94 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="username">{t('username')}</Label>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+        {challengeToken ? (
+          <form onSubmit={handleTwoFactorSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="two-factor-code">
+                {useRecovery ? t('twoFactorRecoveryInputLabel') : t('twoFactorCodeLabel')}
+              </Label>
               <Input
-                id="username"
-                name="username"
-                autoComplete="username"
-                placeholder={t('username')}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="pl-9"
+                id="two-factor-code"
+                name="two-factor-code"
+                autoFocus
+                inputMode={useRecovery ? 'text' : 'numeric'}
+                autoComplete="one-time-code"
+                placeholder={useRecovery ? 'XXXX-XXXX' : '123456'}
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                className="font-mono tracking-widest text-center"
               />
             </div>
-          </div>
 
-          <div>
-            <Label htmlFor="password">{t('password')}</Label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t('password')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pl-9"
-              />
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? '...' : t('twoFactorVerifySignIn')}
+            </Button>
+
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+                onClick={() => {
+                  setChallengeToken('');
+                  setTwoFactorCode('');
+                  setUseRecovery(false);
+                }}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {t('twoFactorBackToLogin')}
+              </button>
+              <button
+                type="button"
+                className="hover:text-foreground cursor-pointer"
+                onClick={() => {
+                  setUseRecovery((prev) => !prev);
+                  setTwoFactorCode('');
+                }}
+              >
+                {useRecovery ? t('twoFactorUseAuthenticator') : t('twoFactorUseRecovery')}
+              </button>
             </div>
-          </div>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="username">{t('username')}</Label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="username"
+                  name="username"
+                  autoComplete="username"
+                  placeholder={t('username')}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? '...' : t('signIn')}
-          </Button>
-        </form>
+            <div>
+              <Label htmlFor="password">{t('password')}</Label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder={t('password')}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? '...' : t('signIn')}
+            </Button>
+          </form>
+        )}
 
         <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <a href="/" className="hover:text-foreground">

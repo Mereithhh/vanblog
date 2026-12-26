@@ -33,6 +33,18 @@ export class User extends Document {
 
   @Prop({ index: true })
   salt: string;
+
+  @Prop({ default: false })
+  twoFactorEnabled?: boolean;
+
+  @Prop()
+  twoFactorSecret?: string;
+
+  @Prop()
+  twoFactorRecoveryCodes?: string[];
+
+  @Prop()
+  twoFactorLastStep?: number;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

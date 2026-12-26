@@ -37,7 +37,13 @@ export const permissionRoutes = Object.values(permissionPathMap);
 export const publicRoutes = [
   'get-/api/admin/meta',
   'post-/api/admin/auth/login',
+  'post-/api/admin/auth/login/2fa',
   'post-/api/admin/auth/logout',
+  'get-/api/admin/auth/2fa/status',
+  'post-/api/admin/auth/2fa/setup',
+  'post-/api/admin/auth/2fa/verify',
+  'post-/api/admin/auth/2fa/disable',
+  'post-/api/admin/auth/2fa/recovery-codes',
   'get-/api/admin/article',
   'get-/api/admin/draft',
   'get-/api/admin/category/all',

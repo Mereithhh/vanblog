@@ -184,7 +184,14 @@ async function main() {
       nickname: u.nickname ?? null,
       permissions: JSON.stringify(u.permissions || []),
       salt: u.salt || '',
-      extra: '{}',
+      extra: JSON.stringify({
+        ...(u.twoFactorEnabled !== undefined ? { twoFactorEnabled: Boolean(u.twoFactorEnabled) } : {}),
+        ...(u.twoFactorSecret ? { twoFactorSecret: u.twoFactorSecret } : {}),
+        ...(Array.isArray(u.twoFactorRecoveryCodes)
+          ? { twoFactorRecoveryCodes: u.twoFactorRecoveryCodes }
+          : {}),
+        ...(typeof u.twoFactorLastStep === 'number' ? { twoFactorLastStep: u.twoFactorLastStep } : {}),
+      }),
     })),
     sqlite.prepare(
       `INSERT OR REPLACE INTO users (_id,id,name,password,created_at,type,nickname,permissions,salt,extra)
