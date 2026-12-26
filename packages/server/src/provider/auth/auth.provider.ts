@@ -11,9 +11,15 @@ export class AuthProvider {
   async validateUser(username: string, pass: string): Promise<any> {
     const user = await this.usersService.validateUser(username, pass);
     if (user) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...result } = user;
-      return result;
+      const raw = (user as any)?._doc || user;
+      return {
+        id: raw.id,
+        name: raw.name,
+        type: raw.type,
+        nickname: raw.nickname,
+        permissions: raw.permissions,
+        twoFactorEnabled: Boolean(raw.twoFactorEnabled && raw.twoFactorSecret),
+      };
     }
     return null;
   }

@@ -2,10 +2,12 @@ import { rejectDemoWrite } from 'src/utils/demo';
 import {
   Controller,
   Request,
+  Get,
   Post,
   UseGuards,
   Put,
   Body,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
@@ -13,6 +15,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { UpdateUserDto } from 'src/types/user.dto';
 import { AdminGuard } from 'src/provider/auth/auth.guard';
 import { AuthProvider } from 'src/provider/auth/auth.provider';
+import { TwoFactorProvider } from 'src/provider/auth/twoFactor.provider';
 import { LogProvider } from 'src/provider/log/log.provider';
 import { UserProvider } from 'src/provider/user/user.provider';
 import { LoginGuard } from 'src/provider/auth/login.guard';
@@ -20,6 +23,7 @@ import { TokenProvider } from 'src/provider/token/token.provider';
 import { CacheProvider } from 'src/provider/cache/cache.provider';
 import { InitProvider } from 'src/provider/init/init.provider';
 import { PipelineProvider } from 'src/provider/pipeline/pipeline.provider';
+import { MetaProvider } from 'src/provider/meta/meta.provider';
 import { ApiToken } from 'src/provider/swagger/token';
 
 @ApiTags('tag')
@@ -33,6 +37,8 @@ export class AuthController {
     private readonly cacheProvider: CacheProvider,
     private readonly initProvider: InitProvider,
     private readonly pipelineProvider: PipelineProvider,
+    @Optional() private readonly twoFactorProvider?: TwoFactorProvider,
+    @Optional() private readonly metaProvider?: MetaProvider,
   ) {}
 
   @UseGuards(LoginGuard, AuthGuard('local'))
@@ -45,10 +51,136 @@ export class AuthController {
         message: '用户名或密码错误！',
       });
     }
+    const rawUser = request?.user?._doc || request?.user;
+    if (rawUser?.twoFactorEnabled && this.twoFactorProvider) {
+      const challengeToken = this.twoFactorProvider.createLoginChallenge(rawUser.id);
+      return {
+        statusCode: 200,
+        data: {
+          requiresTwoFactor: true,
+          challengeToken,
+        },
+      };
+    }
     // 能到这里登陆就成功了
     this.logProvider.login(request, true);
     const data = await this.authProvider.login(request.user);
     this.pipelineProvider.dispatchEvent('login', data);
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(LoginGuard)
+  @Post('/login/2fa')
+  async loginWithTwoFactor(
+    @Request() request: any,
+    @Body() body: { challengeToken: string; code: string },
+  ) {
+    if (!this.twoFactorProvider) {
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: '两步验证服务未启用！',
+      });
+    }
+    try {
+      const user = await this.twoFactorProvider.verifyLoginChallenge(
+        body?.challengeToken,
+        body?.code,
+      );
+      this.logProvider.login(request, true);
+      const data = await this.authProvider.login(user);
+      this.pipelineProvider.dispatchEvent('login', data);
+      return {
+        statusCode: 200,
+        data,
+      };
+    } catch (err) {
+      this.logProvider.login(request, false);
+      throw err;
+    }
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Get('/2fa/status')
+  async getTwoFactorStatus(@Request() request: any) {
+    const data = await this.twoFactorProvider.getStatus(Number(request?.user?.id ?? 0));
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/2fa/setup')
+  async setupTwoFactor(@Request() request: any) {
+    rejectDemoWrite('演示站禁止修改两步验证设置！');
+    let issuer = 'VanBlog';
+    try {
+      const siteInfo = await this.metaProvider?.getSiteInfo();
+      if (siteInfo?.siteName) {
+        issuer = siteInfo.siteName;
+      }
+    } catch {
+      // fallback to default issuer
+    }
+    const data = await this.twoFactorProvider.beginSetup(Number(request?.user?.id ?? 0), issuer);
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/2fa/verify')
+  async verifyTwoFactorSetup(@Request() request: any, @Body() body: { code: string }) {
+    rejectDemoWrite('演示站禁止修改两步验证设置！');
+    const data = await this.twoFactorProvider.confirmSetup(
+      Number(request?.user?.id ?? 0),
+      body?.code,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/2fa/disable')
+  async disableTwoFactor(
+    @Request() request: any,
+    @Body() body: { password: string; code: string },
+  ) {
+    rejectDemoWrite('演示站禁止修改两步验证设置！');
+    const data = await this.twoFactorProvider.disable(
+      Number(request?.user?.id ?? 0),
+      body?.password,
+      body?.code,
+    );
+    return {
+      statusCode: 200,
+      data,
+    };
+  }
+
+  @UseGuards(...AdminGuard)
+  @ApiToken
+  @Post('/2fa/recovery-codes')
+  async regenerateRecoveryCodes(
+    @Request() request: any,
+    @Body() body: { password: string; code: string },
+  ) {
+    rejectDemoWrite('演示站禁止修改两步验证设置！');
+    const data = await this.twoFactorProvider.regenerateRecoveryCodes(
+      Number(request?.user?.id ?? 0),
+      body?.password,
+      body?.code,
+    );
     return {
       statusCode: 200,
       data,
@@ -91,6 +223,7 @@ export class AuthController {
       name: body.name,
       password: body.password,
     });
+    await this.userProvider.clearTwoFactor(0);
     await this.initProvider.initRestoreKey();
     setTimeout(() => {
       // 在前端清理 localStore 之后

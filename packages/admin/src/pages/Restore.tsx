@@ -36,7 +36,7 @@ export default function Restore() {
       <Card className="w-full max-w-sm p-6">
         <h1 className="text-lg font-semibold mb-1">重置管理员密码</h1>
         <p className="text-xs text-muted-foreground mb-5">
-          恢复密钥位于容器日志目录 <code>/var/log/restore.key</code>。
+          恢复密钥位于容器日志目录 <code>/var/log/restore.key</code>。重置密码时会同时关闭管理员两步验证（2FA）。
         </p>
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>

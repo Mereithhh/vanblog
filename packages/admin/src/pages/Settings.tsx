@@ -17,6 +17,7 @@ import {
 import { AiConnection } from '@/components/Agent/AiConnection';
 import { WebhookFields } from '@/components/WebhookFields';
 import { NotificationTestButton } from '@/components/NotificationTestButton';
+import { TwoFactorSettings } from '@/components/TwoFactorSettings';
 import { api } from '@/lib/api';
 import { useAdminLocale } from '@/lib/i18n';
 import { buildAdminWebMcpTools, getBrowserModelContext } from '@/lib/webmcp';
@@ -1368,8 +1369,10 @@ export default function SettingsPage() {
           )}
 
           {tab === 'user' && (
-            <Card className="p-5 space-y-4">
-              <h2 className="text-sm font-semibold">协作者管理</h2>
+            <div className="space-y-4">
+              <TwoFactorSettings />
+              <Card className="p-5 space-y-4">
+                <h2 className="text-sm font-semibold">协作者管理</h2>
               <p className="text-xs text-muted-foreground">
                 {msg(
                   '新协作者只能管理自己创建或管理员分享的文章和草稿。',
@@ -1484,7 +1487,8 @@ export default function SettingsPage() {
                   ))}
                 </div>
               )}
-            </Card>
+              </Card>
+            </div>
           )}
 
           {tab === 'caddy' && (
