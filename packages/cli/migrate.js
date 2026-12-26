@@ -184,7 +184,9 @@ async function main() {
       nickname: u.nickname ?? null,
       permissions: JSON.stringify(u.permissions || []),
       salt: u.salt || '',
-      extra: '{}',
+      extra: JSON.stringify({
+        ...(Array.isArray(u.passkeys) ? { passkeys: u.passkeys } : {}),
+      }),
     })),
     sqlite.prepare(
       `INSERT OR REPLACE INTO users (_id,id,name,password,created_at,type,nickname,permissions,salt,extra)

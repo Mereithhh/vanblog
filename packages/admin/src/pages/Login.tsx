@@ -1,10 +1,15 @@
-import { Globe, Lock, User } from 'lucide-react';
+import { Globe, KeyRound, Lock, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button, Card, Input, Label } from '@/components/ui';
 import { api, setToken } from '@/lib/api';
 import { ADMIN_LOCALES, useAdminLocale } from '@/lib/i18n';
+import {
+  isPasskeySupported,
+  isSecurePasskeyContext,
+  startPasskeyAuthentication,
+} from '@/lib/webauthn';
 
 export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const navigate = useNavigate();
@@ -14,6 +19,15 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const passkeyAvailable = isPasskeySupported() && isSecurePasskeyContext();
+
+  const completeLogin = async (token: string) => {
+    setToken(token);
+    await onLogin();
+    toast.success('登录成功');
+    navigate(restore ? '/site/setting?tab=backup' : '/welcome', { replace: true });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,15 +39,41 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
     try {
       const res = await api.login(username.trim(), password);
       if (res?.statusCode === 200 && res?.data?.token) {
-        setToken(res.data.token);
-        await onLogin();
-        toast.success('登录成功');
-        navigate(restore ? '/site/setting?tab=backup' : '/welcome', { replace: true });
+        await completeLogin(res.data.token);
       } else {
         toast.error(res?.message || '用户名或密码错误');
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasskeyLogin = async () => {
+    setPasskeyLoading(true);
+    try {
+      const optRes = await api.getPasskeyLoginOptions(username.trim() || undefined);
+      if (optRes?.statusCode !== 200 || !optRes?.data?.options) {
+        toast.error(optRes?.message || t('passkeyLoginFailed'));
+        return;
+      }
+      const assertion = await startPasskeyAuthentication(optRes.data.options);
+      const verifyRes = await api.verifyPasskeyLogin({
+        challengeId: optRes.data.challengeId,
+        ...assertion,
+      });
+      if (verifyRes?.statusCode === 200 && verifyRes?.data?.token) {
+        await completeLogin(verifyRes.data.token);
+      } else {
+        toast.error(verifyRes?.message || t('passkeyLoginFailed'));
+      }
+    } catch (err: any) {
+      if (err?.name === 'NotAllowedError') {
+        toast.error(t('passkeyCancelled'));
+      } else {
+        toast.error(err?.message || t('passkeyLoginFailed'));
+      }
+    } finally {
+      setPasskeyLoading(false);
     }
   };
 
@@ -81,7 +121,7 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
               <Input
                 id="username"
                 name="username"
-                autoComplete="username"
+                autoComplete="username webauthn"
                 placeholder={t('username')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -107,10 +147,26 @@ export default function Login({ onLogin }: { onLogin: () => Promise<void> }) {
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading || passkeyLoading}>
             {loading ? '...' : t('signIn')}
           </Button>
         </form>
+
+        {passkeyAvailable && !officialDemo && (
+          <div className="mt-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={loading || passkeyLoading}
+              onClick={handlePasskeyLogin}
+              data-testid="passkey-login-btn"
+            >
+              <KeyRound className="h-4 w-4" />
+              {passkeyLoading ? '...' : t('passkeySignIn')}
+            </Button>
+          </div>
+        )}
 
         <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <a href="/" className="hover:text-foreground">

@@ -95,6 +95,32 @@ export const api = {
       body: { username, password: encryptPwd(username, password) },
       skipAuthRedirect: true,
     }),
+  getPasskeyLoginOptions: (username?: string) =>
+    apiFetch('/api/admin/auth/passkey/login/options', {
+      method: 'POST',
+      body: username ? { username } : {},
+      skipAuthRedirect: true,
+    }),
+  verifyPasskeyLogin: (body: any) =>
+    apiFetch('/api/admin/auth/passkey/login/verify', {
+      method: 'POST',
+      body,
+      skipAuthRedirect: true,
+    }),
+  listPasskeys: () => apiFetch('/api/admin/auth/passkey'),
+  getPasskeyRegisterOptions: () =>
+    apiFetch('/api/admin/auth/passkey/register/options', { method: 'POST' }),
+  verifyPasskeyRegistration: (body: any) =>
+    apiFetch('/api/admin/auth/passkey/register/verify', { method: 'POST', body }),
+  renamePasskey: (credentialId: string, name: string) =>
+    apiFetch(`/api/admin/auth/passkey/${encodeURIComponent(credentialId)}`, {
+      method: 'PATCH',
+      body: { name },
+    }),
+  deletePasskey: (credentialId: string) =>
+    apiFetch(`/api/admin/auth/passkey/${encodeURIComponent(credentialId)}`, {
+      method: 'DELETE',
+    }),
   logout: () => apiFetch('/api/admin/auth/logout', { method: 'POST', skipAuthRedirect: true }),
   restore: (data: { name: string; password: string; key: string }) =>
     apiFetch('/api/admin/auth/restore', {

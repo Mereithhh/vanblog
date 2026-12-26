@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nest
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { UpdateUserDto } from 'src/types/user.dto';
-import { User, UserDocument } from 'src/scheme/user.schema';
+import { PasskeyCredential, User, UserDocument } from 'src/scheme/user.schema';
 import { Collaborator } from 'src/types/collaborator';
 import { encryptPassword, makeSalt, washPassword } from 'src/utils/crypto';
 
@@ -15,6 +15,65 @@ export class UserProvider {
       return await this.userModel.findOne({ id: 0 }, { id: 1, name: 1, nickname: 1 });
     }
     return await this.userModel.findOne({ id: 0 }).exec();
+  }
+
+  async getUserById(id: number) {
+    return await this.userModel.findOne({ id }).exec();
+  }
+
+  async getUserByName(name: string) {
+    return await this.userModel.findOne({ name }).exec();
+  }
+
+  async listPasskeys(userId: number): Promise<PasskeyCredential[]> {
+    const user = await this.getUserById(userId);
+    const raw = (user as any)?._doc || user;
+    return Array.isArray(raw?.passkeys) ? raw.passkeys : [];
+  }
+
+  async findUserByPasskeyCredentialId(
+    credentialId: string,
+  ): Promise<{ user: any; passkey: PasskeyCredential } | null> {
+    if (!credentialId) return null;
+    const users = await this.userModel.find({}).exec();
+    for (const user of users || []) {
+      const raw = (user as any)?._doc || user;
+      const passkeys: PasskeyCredential[] = Array.isArray(raw?.passkeys) ? raw.passkeys : [];
+      const found = passkeys.find((p) => p?.credentialId === credentialId);
+      if (found) {
+        return { user, passkey: found };
+      }
+    }
+    return null;
+  }
+
+  async addPasskey(userId: number, credential: PasskeyCredential) {
+    const current = await this.listPasskeys(userId);
+    const next = [...current, credential];
+    await this.userModel.updateOne({ id: userId }, { passkeys: next }).exec();
+    return credential;
+  }
+
+  async updatePasskey(
+    userId: number,
+    credentialId: string,
+    patch: Partial<PasskeyCredential>,
+  ): Promise<PasskeyCredential | null> {
+    const current = await this.listPasskeys(userId);
+    const idx = current.findIndex((p) => p?.credentialId === credentialId);
+    if (idx === -1) return null;
+    const updated: PasskeyCredential = { ...current[idx], ...patch };
+    const next = current.map((p, i) => (i === idx ? updated : p));
+    await this.userModel.updateOne({ id: userId }, { passkeys: next }).exec();
+    return updated;
+  }
+
+  async removePasskey(userId: number, credentialId: string): Promise<boolean> {
+    const current = await this.listPasskeys(userId);
+    const next = current.filter((p) => p?.credentialId !== credentialId);
+    if (next.length === current.length) return false;
+    await this.userModel.updateOne({ id: userId }, { passkeys: next }).exec();
+    return true;
   }
   async washUserWithSalt() {
     // 如果没加盐的老版本，给改成带加盐的。

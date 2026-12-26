@@ -68,7 +68,12 @@ export class BackupController {
     const tags = await this.tagProvider.getAllTags(true);
     const meta = await this.metaProvider.getAll();
     const drafts = await this.draftProvider.getAll();
-    const user = await this.userProvider.getUser();
+    const rawUser = await this.userProvider.getUser();
+    const userObj = rawUser?.toObject ? rawUser.toObject() : rawUser ? { ...rawUser } : rawUser;
+    if (userObj && typeof userObj === 'object') {
+      delete userObj.passkeys;
+    }
+    const user = userObj;
     // 访客记录
     const viewer = await this.viewerProvider.getAll();
     const visit = await this.visitProvider.getAll();
