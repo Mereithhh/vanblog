@@ -140,6 +140,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     // Footer / Running time / 404
     runningPrefix: "本站居然运行了",
     runningFormat: "{days}天{hours}小时{mins}分{secs}秒",
+    runningFormatWithYears: "{years}年{days}天{hours}小时{mins}分{secs}秒",
     icpLabel: "ICP 编号:",
     gaBeianLabel: "公安备案:",
     notFoundText: "此{name}不存在",
@@ -312,6 +313,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     shareMore: "更多分享",
     runningPrefix: "本站已穩定運行 ",
     runningFormat: "{days}天{hours}小時{mins}分{secs}秒",
+    runningFormatWithYears: "{years}年{days}天{hours}小時{mins}分{secs}秒",
     icpLabel: "ICP 編號:",
     gaBeianLabel: "公安備案:",
     notFoundText: "此{name}不存在",
@@ -484,6 +486,7 @@ const DICT: Record<SiteLocale, Record<string, string>> = {
     shareMore: "Share",
     runningPrefix: "Running for ",
     runningFormat: "{days}d {hours}h {mins}m {secs}s",
+    runningFormatWithYears: "{years}y {days}d {hours}h {mins}m {secs}s",
     icpLabel: "ICP:",
     gaBeianLabel: "Record:",
     notFoundText: "This {name} does not exist",
