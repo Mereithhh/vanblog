@@ -1,5 +1,6 @@
 import { Inject, Injectable, forwardRef, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { escapeRegExp } from 'lodash';
 import { Model } from 'mongoose';
 import { CreateArticleDto, SearchArticleOption, UpdateArticleDto } from 'src/types/article.dto';
 import { Article, ArticleDocument } from 'src/scheme/article.schema';
@@ -651,7 +652,7 @@ export class ArticleProvider {
     }
     if (option.title) {
       and.push({
-        title: { $regex: `${option.title}`, $options: 'i' },
+        title: { $regex: escapeRegExp(option.title), $options: 'i' },
       });
     }
     if (option.startTime || option.endTime) {
