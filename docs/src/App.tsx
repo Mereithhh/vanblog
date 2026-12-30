@@ -67,8 +67,8 @@ function AppShell() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {home && (
         <ReleaseBar
-          href={(isEn ? '/en' : '') + releasePath}
-          label={isEn ? 'Read a blog by train' : '坐上像素列车读博客'}
+          href={releasePath}
+          label={isEn ? 'Find C++ and Node.js in titles' : '标题搜索支持 C++ 和 Node.js'}
           closeLabel={isEn ? 'Dismiss update' : '关闭更新提示'}
         />
       )}

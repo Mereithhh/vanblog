@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.13.1](https://github.com/Mereithhh/vanblog/compare/v2.13.0...v2.13.1) (2026-12-31)
+
+### 按原文搜索文章和草稿标题
+
+- 在后台、VanBlog Agent 和 MCP 中搜索标题时，直接输入 `C++` 或 `[basics]` 就能找到包含这段文字的文章和草稿。搜索 `Node.js` 仍会匹配 `NODE.JS`，不会再误匹配 `NodeXjs`。见 [#648](https://github.com/Mereithhh/vanblog/issues/648) 和 [#649](https://github.com/Mereithhh/vanblog/pull/649)。
+- 本版没有新增运行时依赖。升级前请备份数据库和图片。使用 v2.13.0 的站点可以在后台检查更新，安装时博客会短暂重启。
+
 ## [2.13.0](https://github.com/Mereithhh/vanblog/compare/v2.12.0...v2.13.0) (2026-12-27)
 
 ### VanBlog Agent 工作台与 Harness 升级

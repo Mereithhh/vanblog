@@ -3,7 +3,7 @@ import { useLocale } from "../utils/localeContext";
 import { ReleaseBar, releaseInit, releasePath } from "./ReleaseBar";
 
 export function DemoRelease({ sidebar }: { sidebar: boolean }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   return (
     <>
       <Head>
@@ -11,7 +11,7 @@ export function DemoRelease({ sidebar }: { sidebar: boolean }) {
       </Head>
       <ReleaseBar
         sidebar={sidebar}
-        href={`https://vanblog.mereith.com${locale === "en" ? "/en" : ""}${releasePath}`}
+        href={`https://vanblog.mereith.com${releasePath}`}
         label={t("readerUpdate")}
         closeLabel={t("closeUpdate")}
       />

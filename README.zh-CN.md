@@ -58,7 +58,7 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.13.0](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.0)** 升级 VanBlog Agent：全程运行态反馈、服务端多会话持久化、两层 `/compact` 记忆压缩与全场景快捷指令。[查看更新日志](https://vanblog.mereith.com/changelog)
+**[v2.13.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.1)** 后台、VanBlog Agent 和 MCP 搜索文章或草稿标题时，可以直接输入 `C++`、`Node.js` 或 `[basics]`，标点会按原文匹配。[查看更新日志](https://vanblog.mereith.com/changelog)
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 

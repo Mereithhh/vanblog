@@ -391,7 +391,7 @@ for (const width of [320, 360, 820, 1024, 1440]) {
           const stage = page.locator('.studio-preview img');
           const tabs = page.locator('.studio-switch').first();
           await expect(page.locator('[data-release-bar] a')).toContainText(version);
-          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', prefix + '/blog/vanblog-2-11-0');
+          await expect(page.locator('[data-release-bar] a')).toHaveAttribute('href', '/changelog');
           const schema = await page.locator('script[type="application/ld+json"]').first().textContent();
           expect(JSON.parse(schema!).softwareVersion).toBe(version);
           expect(JSON.parse(schema!).applicationSubCategory).toBe('AI-Native Blog');
