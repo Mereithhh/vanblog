@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { escapeRegExp } from 'lodash';
 import { Model } from 'mongoose';
 import { CreateArticleDto } from 'src/types/article.dto';
 import {
@@ -189,7 +190,7 @@ export class DraftProvider {
     }
     if (option.title) {
       and.push({
-        title: { $regex: `${option.title}`, $options: 'i' },
+        title: { $regex: escapeRegExp(option.title), $options: 'i' },
       });
     }
     if (option.startTime || option.endTime) {
