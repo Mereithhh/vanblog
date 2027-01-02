@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { config } from 'src/config';
@@ -54,6 +54,10 @@ describe('Backup events', () => {
     try {
       config.staticPath = dir;
       const path = await backup.executeBackupNow();
+      expect(path).toMatch(/auto-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{12}\.json$/);
+      if (process.platform !== 'win32') {
+        expect(statSync(path).mode & 0o777).toBe(0o600);
+      }
       expect(JSON.parse(readFileSync(path, 'utf8')).articles).toHaveLength(1);
       expect(hook).toHaveBeenCalledWith('onBackup', {
         source: 'scheduled',

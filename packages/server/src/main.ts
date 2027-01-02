@@ -39,12 +39,6 @@ async function bootstrap() {
 
   app.use(json({ limit: '50mb' }));
 
-  app.use('/static', guardUploadStatic);
-  app.useStaticAssets(globalConfig.staticPath, {
-    prefix: '/static/',
-    setHeaders: applyStaticFileHeaders,
-  });
-
   // 查看文件夹是否存在 并创建.
   checkOrCreate(globalConfig.codeRunnerPath);
   checkOrCreate(globalConfig.staticPath);
@@ -52,19 +46,28 @@ async function bootstrap() {
   checkOrCreate(path.join(globalConfig.staticPath, 'tmp'));
   checkOrCreate(path.join(globalConfig.staticPath, 'export'));
   checkOrCreate(path.join(globalConfig.staticPath, 'backups'));
-
-  // 自定义页面
   checkOrCreate(path.join(globalConfig.staticPath, 'customPage'));
+  checkOrCreate(path.join(globalConfig.staticPath, 'rss'));
+  checkOrCreate(path.join(globalConfig.staticPath, 'sitemap'));
+
+  // Defense in depth:
+  // 1. guardUploadStatic normalizes both originalUrl and mounted url and blocks private/dot paths;
+  // 2. applyStaticFileHeaders refuses to emit bytes if a resolved file path touches backups/export/.attachments.
+  // Keeping staticPath mounted preserves existing public root assets (e.g. /static/demo-v1-notice.js).
+  app.use('/static', guardUploadStatic);
+  app.useStaticAssets(globalConfig.staticPath, {
+    prefix: '/static/',
+    dotfiles: 'ignore',
+    setHeaders: applyStaticFileHeaders,
+  });
 
   app.use(xmlPreview(globalConfig.staticPath));
   // rss
-  checkOrCreate(path.join(globalConfig.staticPath, 'rss'));
   app.useStaticAssets(path.join(globalConfig.staticPath, 'rss'), {
     prefix: '/rss/',
   });
 
   // sitemap
-  checkOrCreate(path.join(globalConfig.staticPath, 'sitemap'));
   app.useStaticAssets(path.join(globalConfig.staticPath, 'sitemap'), {
     prefix: '/sitemap/',
   });

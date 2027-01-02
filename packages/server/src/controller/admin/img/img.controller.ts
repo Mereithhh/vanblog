@@ -172,6 +172,7 @@ export class ImgController {
   }
   @Post('export')
   async exportAllImgs() {
+    rejectDemoWrite();
     const res = await this.staticProvider.exportAllImg();
     return {
       statusCode: 200,

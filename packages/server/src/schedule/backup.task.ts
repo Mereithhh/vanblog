@@ -3,6 +3,7 @@ import type { Model } from 'mongoose';
 import type { MomentDocument } from 'src/scheme/moment.schema';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import dayjs from 'dayjs';
@@ -54,7 +55,7 @@ export class BackupTask {
 
   async executeBackupNow(maxKeep = 7) {
     const backupDir = path.join(config.staticPath, 'backups');
-    fs.mkdirSync(backupDir, { recursive: true });
+    fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
     const [articles, categoryDocs, tags, meta, drafts, staticSetting, staticItems, comments] =
       await Promise.all([
         this.articleProvider.getAll('admin', true),
@@ -78,9 +79,10 @@ export class BackupTask {
       comments,
       setting: { static: staticSetting },
     };
-    const fileName = `auto-backup-${dayjs().format('YYYY-MM-DD-HHmmss')}.json`;
+    const suffix = randomBytes(6).toString('hex');
+    const fileName = `auto-backup-${dayjs().format('YYYY-MM-DD-HHmmss')}-${suffix}.json`;
     const fullPath = path.join(backupDir, fileName);
-    fs.writeFileSync(fullPath, JSON.stringify(payload, null, 2), 'utf8');
+    fs.writeFileSync(fullPath, JSON.stringify(payload, null, 2), { encoding: 'utf8', mode: 0o600 });
     this.logger.log(`自动备份已保存: ${fullPath}`);
     this.pluginProvider.backupCompleted('scheduled', articles.length, comments.length);
 
