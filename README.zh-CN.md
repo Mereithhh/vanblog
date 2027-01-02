@@ -58,7 +58,9 @@ VanBlog 把公开文章预先生成静态 HTML，正文、公式和代码高亮�
 
 ## 近期变化
 
-**[v2.13.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.1)** 后台、VanBlog Agent 和 MCP 搜索文章或草稿标题时，可以直接输入 `C++`、`Node.js` 或 `[basics]`，标点会按原文匹配。[查看更新日志](https://vanblog.mereith.com/changelog)
+**[v2.13.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.2)** 加固 `/static` 路径规范化校验与定时备份文件权限，阻止非规范路径访问私密备份、导出包及非图片上传文件（感谢 Mironshoh Davronov）。[查看更新日志](https://vanblog.mereith.com/changelog)
+
+**[v2.13.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.1)** 后台、VanBlog Agent 和 MCP 搜索文章或草稿标题时，可以直接输入 `C++`、`Node.js` 或 `[basics]`，标点会按原文匹配。
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** 加固在线更新解包与静态文件删除的路径校验，拦截符号链接和越权路径（[#637](https://github.com/Mereithhh/vanblog/issues/637)）。
 

@@ -58,7 +58,9 @@ VanBlog renders public posts as static HTML, including equations and highlighted
 
 ## What’s new
 
-**[v2.13.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.1)** Search article and draft titles for `C++`, `Node.js` or `[basics]` in the dashboard, VanBlog Agent and MCP. Punctuation now matches exactly. [See changelog](https://vanblog.mereith.com/changelog)
+**[v2.13.2](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.2)** Hardens `/static` path normalization and scheduled backup file permissions so private backups, exports and non-image uploads stay blocked under non-normalized URLs (thanks to Mironshoh Davronov). [See changelog](https://vanblog.mereith.com/changelog)
+
+**[v2.13.1](https://github.com/Mereithhh/vanblog/releases/tag/v2.13.1)** Search article and draft titles for `C++`, `Node.js` or `[basics]` in the dashboard, VanBlog Agent and MCP. Punctuation now matches exactly.
 
 **[v2.8.3](https://github.com/Mereithhh/vanblog/releases/tag/v2.8.3)** hardens online update extraction and static file deletion against symlink and path traversal issues ([#637](https://github.com/Mereithhh/vanblog/issues/637)).
 
