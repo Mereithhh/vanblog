@@ -95,6 +95,11 @@ export function AiConnection({
       'Use an Anthropic API key. API billing is separate from Claude subscriptions.',
       '使用 Anthropic 的 API 金鑰，費用與 Claude 訂閱分開計算。',
     ),
+    'aiapi-network': tr(
+      '使用 aiapi.network 的密钥，可选用多家厂商的模型，默认 GPT-6.1 Terra。从预付余额中扣费。',
+      'Use an aiapi.network key for models from several labs, GPT-6.1 Terra by default. Billed from prepaid credit.',
+      '使用 aiapi.network 的金鑰，可選用多家廠商的模型，預設 GPT-6.1 Terra。從預付餘額中扣款。',
+    ),
     glm: tr(
       '智谱目前不收这款模型的输入和输出费用。需要申请密钥，并发量以账号为准。',
       'Zhipu currently offers free input and output for this model. A key is required and account limits apply.',

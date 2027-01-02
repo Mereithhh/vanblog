@@ -34,6 +34,12 @@ test('AI presets, local text probe, DNS failure, language and narrow screens', a
     'href',
     'https://openrouter.ai/settings/keys',
   );
+  await key.fill('fake-router-key');
+  await preset('aiapi-network').click();
+  await expect(key).toHaveValue('');
+  await expect(base).toHaveValue('https://api.aiapi.network/v1');
+  await expect(model).toHaveValue('gpt-6.1-terra');
+  await expect(card.getByRole('link')).toHaveAttribute('href', 'https://aiapi.network/keys');
   await preset('local').click();
   await expect(key).toHaveValue('ollama');
   await base.fill('http://127.0.0.1:3189/v1');

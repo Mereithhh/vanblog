@@ -33,6 +33,14 @@ export const aiPresets = [
     link: 'https://platform.claude.com/keys/api-keys',
   },
   {
+    id: 'aiapi-network',
+    group: 'paid',
+    name: 'AI API',
+    baseUrl: 'https://api.aiapi.network/v1',
+    model: 'gpt-6.1-terra',
+    link: 'https://aiapi.network/keys',
+  },
+  {
     id: 'glm',
     group: 'freeOrLocal',
     name: 'GLM-4.7-Flash',
